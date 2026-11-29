@@ -1,5 +1,7 @@
 #include "CodeEditor.h"
 
+#include "util/DesignTokens.h"
+
 #include <QFontDatabase>
 #include <QKeyEvent>
 #include <QPainter>
@@ -110,9 +112,6 @@ void LineNumberArea::paintEvent(QPaintEvent *event)
 Highlighter::Highlighter(QTextDocument *parent)
     : QSyntaxHighlighter(parent)
 {
-    QTextCharFormat keywordFormat;
-    keywordFormat.setForeground(QColor(QStringLiteral("#ff79c6")));
-    keywordFormat.setFontWeight(QFont::Bold);
     const QStringList keywords = {
         QStringLiteral("async"), QStringLiteral("await"), QStringLiteral("class"),
         QStringLiteral("const"), QStringLiteral("def"), QStringLiteral("delete"),
@@ -131,36 +130,63 @@ Highlighter::Highlighter(QTextDocument *parent)
         QStringLiteral("while"), QStringLiteral("with"), QStringLiteral("yield"),
     };
     // 所有关键字合并为一次扫描，避免每一行重复执行数十个正则表达式。
-    m_rules.append({QRegularExpression(
-                        QStringLiteral("\\b(?:%1)\\b").arg(keywords.join(QLatin1Char('|')))),
-                    keywordFormat});
+    m_patterns.append({QRegularExpression(
+                           QStringLiteral("\\b(?:%1)\\b").arg(keywords.join(QLatin1Char('|')))),
+                       Kind::Keyword});
 
     // 支持转义字符且不回溯跨越多个字符串，修正旧的贪婪 ".*" 匹配。
-    QTextCharFormat stringFormat;
-    stringFormat.setForeground(QColor(QStringLiteral("#f1fa8c")));
-    m_rules.append({QRegularExpression(QStringLiteral("\"(?:\\\\.|[^\"\\\\])*\"")),
-                    stringFormat});
-    m_rules.append({QRegularExpression(QStringLiteral("'(?:\\\\.|[^'\\\\])*'")),
-                    stringFormat});
+    m_patterns.append({QRegularExpression(QStringLiteral("\"(?:\\\\.|[^\"\\\\])*\"")),
+                       Kind::String});
+    m_patterns.append({QRegularExpression(QStringLiteral("'(?:\\\\.|[^'\\\\])*'")),
+                       Kind::String});
 
-    QTextCharFormat functionFormat;
-    functionFormat.setForeground(QColor(QStringLiteral("#50fa7b")));
-    m_rules.append({QRegularExpression(QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()")),
-                    functionFormat});
+    m_patterns.append({QRegularExpression(
+                           QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()")),
+                       Kind::Function});
 
-    QTextCharFormat selfFormat;
-    selfFormat.setForeground(QColor(QStringLiteral("#ff5555")));
-    selfFormat.setFontWeight(QFont::Bold);
-    m_rules.append({QRegularExpression(QStringLiteral("\\bself\\b")), selfFormat});
+    m_patterns.append({QRegularExpression(QStringLiteral("\\bself\\b")), Kind::Self});
 
-    QTextCharFormat numberFormat;
-    numberFormat.setForeground(QColor(QStringLiteral("#bd93f9")));
-    m_rules.append({QRegularExpression(
-                        QStringLiteral("\\b(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b")),
-                    numberFormat});
+    m_patterns.append({QRegularExpression(
+                           QStringLiteral("\\b(?:0[xX][0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b")),
+                       Kind::Number});
 
+    applyTheme();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
+}
+
+void Highlighter::applyTheme()
+{
+    const theme::Tokens t = theme::tokens();
+    m_rules.clear();
+    m_rules.reserve(m_patterns.size());
+    for (const Pattern &p : std::as_const(m_patterns)) {
+        QTextCharFormat format;
+        switch (p.kind) {
+        case Kind::Keyword:
+            format.setForeground(t.synKeyword);
+            format.setFontWeight(QFont::Bold);
+            break;
+        case Kind::String:
+            format.setForeground(t.synString);
+            break;
+        case Kind::Function:
+            format.setForeground(t.synFunction);
+            break;
+        case Kind::Self:
+            format.setForeground(t.synSymbol);
+            format.setFontWeight(QFont::Bold);
+            break;
+        case Kind::Number:
+            format.setForeground(t.synNumber);
+            break;
+        }
+        m_rules.append({p.pattern, format});
+    }
     // 注释最后应用，覆盖注释内部的关键字、数字等格式。
-    m_commentFormat.setForeground(QColor(QStringLiteral("#6272a4")));
+    m_commentFormat = QTextCharFormat();
+    m_commentFormat.setForeground(t.synComment);
+    if (document())
+        rehighlight();
 }
 
 void Highlighter::highlightBlock(const QString &text)
@@ -220,12 +246,28 @@ CodeEditor::CodeEditor(QWidget *parent)
     setLineWrapMode(QPlainTextEdit::NoWrap);
     setCursorWidth(2);
 
-    m_bracketFormat.setForeground(QColor(QStringLiteral("#f8f8f2")));
-    m_bracketFormat.setBackground(QColor(QStringLiteral("#6272a4")));
-    m_searchFormat.setBackground(QColor(241, 250, 140, 65));
-
     updateLineNumberAreaWidth(0);
+    applyTheme();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
+}
+
+void CodeEditor::applyTheme()
+{
+    const theme::Tokens t = theme::tokens();
+    // 括号匹配：主色淡底 + 正文色，深浅主题下都不会盖住字符本身。
+    m_bracketFormat = QTextCharFormat();
+    m_bracketFormat.setForeground(t.text);
+    m_bracketFormat.setBackground(theme::mix(t.surface, t.accent, 0.35));
+    // 查找命中：警示色半透明底。已生成的命中选区也要换成新格式。
+    QColor searchBackground = t.warning;
+    searchBackground.setAlpha(t.dark ? 80 : 70);
+    m_searchFormat = QTextCharFormat();
+    m_searchFormat.setBackground(searchBackground);
+    for (QTextEdit::ExtraSelection &selection : m_searchSelections)
+        selection.format = m_searchFormat;
+
     highlightCurrentLine();
+    m_lineNumberArea->update();
 }
 
 int CodeEditor::lineNumberAreaWidth() const
@@ -267,7 +309,10 @@ void CodeEditor::highlightCurrentLine()
     QList<QTextEdit::ExtraSelection> selections;
     if (!isReadOnly()) {
         QTextEdit::ExtraSelection currentLine;
-        currentLine.format.setBackground(QColor(68, 71, 90, 50));
+        // 当前行：在编辑区底色上叠一层很淡的正文色，深浅主题都只是"略有区别"。
+        QColor lineBackground = theme::tokens().text;
+        lineBackground.setAlpha(18);
+        currentLine.format.setBackground(lineBackground);
         currentLine.format.setProperty(QTextFormat::FullWidthSelection, true);
         currentLine.cursor = textCursor();
         currentLine.cursor.clearSelection();
@@ -338,7 +383,10 @@ void CodeEditor::createBracketSelection(
 void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent *event)
 {
     QPainter painter(m_lineNumberArea);
-    painter.fillRect(event->rect(), QColor(QStringLiteral("#282a36")));
+    // 行号栏用窗口底色（比编辑区略暗/略灰），原先写死 Dracula 的深色，
+    // 浅色主题下是一条黑边。
+    const theme::Tokens t = theme::tokens();
+    painter.fillRect(event->rect(), t.canvas);
     painter.setFont(font());
 
     QTextBlock block = firstVisibleBlock();
@@ -349,9 +397,7 @@ void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent *event)
 
     while (block.isValid() && top <= event->rect().bottom()) {
         if (block.isVisible() && bottom >= event->rect().top()) {
-            painter.setPen(blockNumber == currentLine
-                               ? QColor(QStringLiteral("#f8f8f2"))
-                               : QColor(QStringLiteral("#6272a4")));
+            painter.setPen(blockNumber == currentLine ? t.text : t.muted);
             painter.drawText(0, top, m_lineNumberArea->width() - 7,
                              fontMetrics().height(), Qt::AlignRight,
                              QString::number(blockNumber + 1));

@@ -8,9 +8,8 @@ qt_add_executable(cube-shell
     ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
 
     # qdarktheme 全局主题资源（由 resources/qdarktheme/export_from_venv.py 从
-    # Python 版 venv 的 pyqtdarktheme-fork 导出，与 cube-shell.py::setDarkTheme/
-    # setLightTheme 的 load_stylesheet 输出逐字一致，主色 #00A1FF/#E05B00 已在
-    # 导出时通过 custom_colors 注入）。qss 内 url 已改写为 :/qdarktheme/svg/*.svg，
+    # Python 版 venv 的 pyqtdarktheme-fork 导出，主色 深 #00A1FF / 浅 #0074B8 已在
+    # 导出时通过 custom_colors 注入，须与 util/DesignTokens 的 accentFor 一致）。qss 内 url 已改写为 :/qdarktheme/svg/*.svg，
     # 与 qrc 的 prefix "/qdarktheme" 严格对应。同样挂在可执行目标而非静态库
     # cube_core。ThemeManager::styleSheet() 在资源缺失时会 qWarning 并回退到内置 QSS。
     ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc

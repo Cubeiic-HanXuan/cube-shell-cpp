@@ -865,8 +865,17 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
 
         const qint64 totalSize = QFileInfo(localPath).size();
 
-        postToOwner(ctx, [fileId, filename, totalSize](SftpUploaderCore *self) {
-            emit self->uploadStarted(fileId, filename, totalSize);
+        qint64 startOffset = 0;
+        QJsonObject metadata;
+        if (totalSize && loadMetadataIn(metaDir, fileId, metadata)
+            && metadata.value(kMetaLocalPath).toString() == localPath
+            && metadata.value(kMetaRemotePath).toString() == remotePath) {
+            const qint64 saved = qint64(metadata.value(kMetaUploadedSize).toDouble());
+            if (saved >= 0 && saved <= totalSize)
+                startOffset = saved;
+        }
+        postToOwner(ctx, [fileId, filename, totalSize, startOffset](SftpUploaderCore *self) {
+            emit self->uploadStarted(fileId, filename, totalSize, startOffset);
         });
 
         // 空文件：无分片可传，直接创建远端空文件并报完成。
@@ -885,16 +894,6 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
                 emit self->uploadCompleted(fileId, filename);
             });
             break;
-        }
-
-        // 断点续传：元数据有效且 local/remote 一致时从 uploaded_size 续传。
-        qint64 startOffset = 0;
-        QJsonObject metadata;
-        if (loadMetadataIn(metaDir, fileId, metadata)
-            && metadata.value(kMetaLocalPath).toString() == localPath
-            && metadata.value(kMetaRemotePath).toString() == remotePath
-            && metadata.contains(kMetaUploadedSize)) {
-            startOffset = qint64(metadata.value(kMetaUploadedSize).toDouble());
         }
 
         FileTransferState state;
@@ -957,7 +956,9 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
     // 清理线程资源。对应Python: finally 中删除 upload_threads/stop_events。
     // 注意这里动的是 ctx 而不是本对象的成员：本对象可能早就析构了。
     QMutexLocker locker(&ctx->lock);
-    ctx->cancelFlags.remove(fileId);
+    // 终态已投递；同一目标可能已经重试，不能摘掉新一轮的取消标志。
+    if (ctx->cancelFlags.value(fileId) == cancel)
+        ctx->cancelFlags.remove(fileId);
 }
 
 } // namespace cubeshell

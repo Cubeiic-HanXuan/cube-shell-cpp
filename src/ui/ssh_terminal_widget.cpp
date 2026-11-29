@@ -1,5 +1,7 @@
 #include "ssh_terminal_widget.h"
 
+#include "util/DesignTokens.h"
+
 #include <QDebug>
 #include <QFileDialog>
 #include <QFontDatabase>
@@ -79,7 +81,9 @@ SshTerminalWidget::SshTerminalWidget(const DeviceEntry &device, QWidget *parent)
 
     m_reconnectReasonLabel = new QLabel(m_reconnectOverlay);
     m_reconnectReasonLabel->setAlignment(Qt::AlignCenter);
-    m_reconnectReasonLabel->setStyleSheet(QStringLiteral("color: white; font-size: 14px;"));
+    // 遮罩是压在终端上的半透明黑层，与应用主题无关，文字固定取"实心底上的文字"色。
+    m_reconnectReasonLabel->setStyleSheet(
+        QStringLiteral("color: %1; font-size: 14px;").arg(theme::css(theme::tokens().onFill)));
     overlayLayout->addWidget(m_reconnectReasonLabel);
 
     auto *buttonLayout = new QHBoxLayout();

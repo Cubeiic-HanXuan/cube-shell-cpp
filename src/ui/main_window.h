@@ -12,6 +12,8 @@
 #include "config/DeviceConfigStore.h"
 // ChatMode 用于槽签名、AiCommand 用于待确认命令缓存 — 均需完整类型。
 #include "ai/AiChatPanel.h"
+// SettingsDialog::Page 用于 showSettings 的参数（嵌套枚举无法前置声明）。
+#include "dialogs/SettingsDialog.h"
 
 class QTabWidget;
 class QSplitter;
@@ -23,6 +25,9 @@ class QAction;
 class QToolBar;
 class QShortcut;
 class QDialog;
+class QCloseEvent;
+class QVBoxLayout;
+class QToolButton;
 
 namespace cubeshell {
 
@@ -94,6 +99,10 @@ public:
     // 无 #ifdef：TCP/Telnet 不依赖任何可选组件。
     void openNetTab(const TcpSettings &settings);
 
+protected:
+    // 退出前确认（有活动会话时）并保存窗口布局。
+    void closeEvent(QCloseEvent *event) override;
+
 private:
     void setupUi();
     void setupMenus();
@@ -140,6 +149,8 @@ private:
     // 首页标签内容：居中的快捷键提示清单。
     // 对应Python: ui/main.py 的 self.index（label_7/9/11/12/13/14/15）
     QWidget *createHomePage();
+    // 按菜单项的真实快捷键填充首页提示（setupMenus 末尾调用）。
+    void populateHomeHints(const QList<QPair<QString, QAction *>> &hints);
     // 给会话标签装上左侧状态圆点 + 右侧 ✕ 关闭按钮。
     // 对应Python: cube-shell.py 里 setTabButton(TabStatusDot / TabCloseButton)
     void decorateSessionTab(QTabWidget *tabs, int index);
@@ -153,7 +164,25 @@ private:
     void importDevices();
 
     // --- 标签/分屏 ---
+    // 直接关闭（不确认）。程序自身触发的关闭走这里；用户操作走 requestCloseTab。
     void closeTabIn(QTabWidget *tabs, int index);
+    // 用户主动关闭标签：有活动连接时先确认，再 closeTabIn。
+    void requestCloseTab(QTabWidget *tabs, int index);
+    void requestCloseTabs(QPointer<QTabWidget> tabs, const QList<QPointer<QWidget>> &pages);
+    // page 上是否有活着的连接/进程（本机 shell、已连上的 SSH/RDP/串口/TCP）。
+    bool isLiveSession(QWidget *page) const;
+    // 关闭 pages（quitting=false）或退出应用（quitting=true）前的确认；
+    // 无活动会话或用户勾过"不再提示"时直接返回 true。
+    bool confirmDiscardSessions(const QList<QPointer<QWidget>> &pages, bool quitting);
+    // 去掉广播标记后的标签标题。
+    QString plainTabTitle(QTabWidget *tabs, int index) const;
+    // 给标签改名并同步窗口标题（代替直接 setTabText）。
+    void renameTab(QTabWidget *tabs, int index, const QString &text);
+    // 窗口标题 = 当前会话名 — cubeShell。
+    void updateWindowTitle();
+    // 窗口几何 / dock·工具栏布局 / 左栏宽度的记忆。
+    void restoreWindowState();
+    void saveWindowState();
     void closeCurrentTab();
     void nextTab();
     void prevTab();
@@ -222,6 +251,7 @@ private:
     void syncBrowserToTerminalCwd();
 
     friend struct RemoteMonitorReconnectTestAccess;
+    friend struct SessionCloseTestAccess;
     // --- 远程监控（状态栏 8 项指标） ---
     void bindMonitorToTab(QWidget *tabWidget);
     void subscribeCurrentMonitor();
@@ -277,7 +307,14 @@ private:
 
     // --- 对话框 ---
     // tabIndex：打开后选中的 Tab（0=主题 1=语言 2=通用），不同菜单入口定位不同页。
-    void showSettings(int tabIndex = 0);
+    // 会话标签下左栏在「文件」与「设备」之间切换（见 m_leftSwitcher）。
+    void setLeftShowDevices(bool on);
+    // 快速连接：左栏切到设备列表并把焦点放进搜索框。
+    void focusDeviceSearch();
+    // 统一的设置窗口；page 决定打开后定位到哪一页。
+    void showSettings(SettingsDialog::Page page = SettingsDialog::Page::Appearance);
+    // AI 设置保存后：刷新面板模型名，并让已缓存的 Agent 重新加载偏好。
+    void applyAiPreferences();
     // 对应Python: cube-shell.py::show_ai_settings（L2445）
     void showAiSettings();
     void showTunnelManager();
@@ -362,9 +399,16 @@ private:
     QStackedWidget *m_browserStack = nullptr; // 每个会话 Tab 一页文件浏览器
     QSplitter *m_termSplitter = nullptr;   // 顶层分屏容器（可嵌套子 splitter 实现多方向分屏）
     DeviceListWidget *m_deviceList = nullptr;
+    // 左栏顶部的「文件 | 设备」切换条：只在当前标签带文件浏览器时出现。
+    // 连上之后左栏默认让给文件树，想再连一台不必先切回首页——点「设备」即可。
+    QWidget *m_leftSwitcher = nullptr;
+    QToolButton *m_leftFilesButton = nullptr;
+    QToolButton *m_leftDevicesButton = nullptr;
+    bool m_leftShowDevices = false;        // 会话标签下用户选择看设备列表
     QList<TerminalTabWidget *> m_panes;    // 全部分屏面板（首个常驻，其余按需创建/销毁）
     QPointer<TerminalTabWidget> m_activePane; // 最后获得焦点的 pane
     QWidget *m_homePage = nullptr;         // 首页标签（index 0，不可关闭/移动）
+    QVBoxLayout *m_homeHintLayout = nullptr; // 首页快捷键提示的容器布局
     QLabel *m_statusBar = nullptr;
     QLabel *m_termSizeLabel = nullptr;
     QLabel *m_encodingLabel = nullptr;

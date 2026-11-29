@@ -2,6 +2,7 @@
 // 用途说明、原始 Shell 文本和安全依据分层展示；复制/批准保留原命令，不使用展示摘要。
 #include "CommandConfirmDialog.h"
 #include "widgets/ConversationWidgets.h"
+#include "util/DesignTokens.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
@@ -55,7 +56,8 @@ QColor riskColor(RiskLevel level, const Colors &c)
     switch (level) {
     case RiskLevel::Safe: return c.success;
     case RiskLevel::Low: return c.accent;
-    case RiskLevel::Medium: return c.canvas.lightness() < 128 ? QColor("#e6b66b") : QColor("#946000");
+    // Colors 没有警示色；按同一深浅判断取设计变量里的 warning。
+    case RiskLevel::Medium: return theme::tokensFor(c.canvas.lightness() < 128).warning;
     case RiskLevel::High:
     case RiskLevel::Critical: return c.error;
     }
@@ -115,13 +117,14 @@ void configureDialog(QDialog *dialog, const QSize &preferred)
         "QPushButton { color:%2; background:%3; border:1px solid %4; border-radius:7px; padding:8px 16px; font-weight:500; }"
         "QPushButton:hover { background:%7; border-color:%8; }"
         "QPushButton:focus { border:2px solid %8; padding:7px 15px; }"
-        "QPushButton[primary=\"true\"] { background:%9; border-color:%9; color:white; }"
+        "QPushButton[primary=\"true\"] { background:%9; border-color:%9; color:%11; }"
         "QPushButton[primary=\"true\"]:hover { background:%8; border-color:%8; }"
         "QPushButton:disabled { color:%10; background:%7; border-color:%4; }"
         "QLineEdit { background:%5; color:%2; border:1px solid %4; border-radius:6px; padding:8px; }"
         "QLineEdit:focus { border-color:%8; }")
         .arg(css(c.canvas), css(c.text), css(c.surface), css(c.border), css(c.code),
-             css(c.error), css(c.raised), css(c.accent), css(primary)).arg(css(c.muted)));
+             css(c.error), css(c.raised), css(c.accent), css(primary)).arg(css(c.muted))
+        .arg(css(theme::tokens(dialog->palette()).onFill)));
 }
 
 QPushButton *actionButton(const QString &text, QWidget *parent, bool primary = false)

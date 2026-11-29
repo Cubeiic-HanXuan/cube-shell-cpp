@@ -19,9 +19,11 @@ class TabStatusDot : public QWidget {
 public:
     explicit TabStatusDot(QWidget *parent = nullptr);
     void setConnected(bool connected);
+    bool isConnected() const { return m_connected; }
 
 private:
     QLabel *m_dot = nullptr;
+    bool m_connected = true;
 };
 
 // Tab 标题右侧的关闭按钮：整体 25x16，✕ 占左侧 16x16，右侧 9px 透明留白。

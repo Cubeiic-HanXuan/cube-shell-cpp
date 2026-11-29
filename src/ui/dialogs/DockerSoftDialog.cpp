@@ -2,6 +2,7 @@
 // 对应Python: cube-shell.py:1047-1077 + 4807-4908 + 6396-6458
 
 #include "DockerSoftDialog.h"
+#include "util/DesignTokens.h"
 
 #include <QCursor>
 #include <QGridLayout>
@@ -20,66 +21,10 @@ namespace cubeshell {
 
 namespace {
 
-// 对应Python: style/style.py:49-65 InstallButtonStyle（字符串照抄）
-const char *const kInstallButtonStyle = R"(
-    QPushButton {
-                    color: white;         /* 设置字体颜色 */
-                    background-color: #007BFF; /* 可选：设置背景色提高对比度 */
-                    border-radius: 5px;   /* 可选：圆角效果 */
-                    padding: 8px 16px;    /* 可选：内边距 */
-                }
-                
-                /* 设置不同状态下的颜色 */
-                QPushButton:hover {
-                    background-color: #0056b3;
-                }
-                
-                QPushButton:pressed {
-                    background-color: #003d80;
-                }
-)";
-
-// 对应Python: style/style.py:67-83 InstalledButtonStyle（字符串照抄）
-const char *const kInstalledButtonStyle = R"(
-    QPushButton {
-                    color: white;         /* 设置字体颜色 */
-                    background-color: #00f260; /* 可选：设置背景色提高对比度 */
-                    border-radius: 5px;   /* 可选：圆角效果 */
-                    padding: 8px 16px;    /* 可选：内边距 */
-                }
-                
-                /* 设置不同状态下的颜色 */
-                QPushButton:hover {
-                    background-color: #0056b3;
-                }
-                
-                QPushButton:pressed {
-                    background-color: #003d80;
-                }
-)";
-
-// 对应Python: cube-shell.py:6435-6454 CustomWidget.setStyleSheet（字符串照抄；
-// 原文即是无法解析的 qss，Python 侧同样不生效，保持行为一致）
-const char *const kCardStyle = R"(
-            QWidget
-            {
-                border - radius: 5px;
-            padding: 5
-            px;
-            }
-            QPushButton
-            {
-                background - color: rgb(50, 115, 245);
-            border - radius: 5
-            px;
-            padding: 5
-            px;
-            }
-            QPushButton: pressed
-            {
-                background - color: darkgray;
-            }
-            )";
+// 安装 / 已安装按钮的尺寸。填充色不在这里写：分别走设计变量的 Primary /
+// Success 变体（原先照抄 Python 的 #007BFF / #00f260，亮绿底白字几乎看不清）。
+const char *const kActionButtonGeometry =
+    "QPushButton { border-radius: 5px; padding: 8px 16px; }";
 
 // 对应Python: function/util.py:288-295 clear_grid_layout（递归清空子布局）
 void clearLayoutRecursive(QLayout *layout)
@@ -125,7 +70,8 @@ void DockerSoftDialog::refreshInfo()
     // 显示加载状态（qss 照抄 4824 行）
     auto *loadingLabel = new QLabel(tr("正在加载常用容器信息..."));
     loadingLabel->setAlignment(Qt::AlignCenter);
-    loadingLabel->setStyleSheet(QStringLiteral("font-size: 16px; color: #666;"));
+    loadingLabel->setStyleSheet(QStringLiteral("font-size: 16px;"));
+    theme::setTone(loadingLabel, theme::Tone::Muted);
     m_grid->addWidget(loadingLabel);
 
     // 对应Python: CommonContainersThread(ssh_conn, abspath('docker-compose-full.yml'))
@@ -219,21 +165,31 @@ QWidget *DockerSoftDialog::createCard(const CommonServiceInfo &service)
         installButton->setCursor(QCursor(Qt::PointingHandCursor));
         connect(installButton, &QPushButton::clicked,
                 this, &DockerSoftDialog::openComposeEditor);
-        installButton->setStyleSheet(QString::fromUtf8(kInstallButtonStyle));
+        installButton->setStyleSheet(QString::fromUtf8(kActionButtonGeometry));
+        theme::setVariant(installButton, theme::Variant::Primary);
         buttonLayout->addWidget(installButton);
     } else {
         // 已安装按钮
         auto *installButton = new QPushButton(tr("已安装"), card);
         installButton->setCursor(QCursor(Qt::PointingHandCursor));
-        installButton->setStyleSheet(QString::fromUtf8(kInstalledButtonStyle));
+        // 按钮是禁用的（只表示状态）。实心变体的禁用态是灰的，看不出"已装好"，
+        // 所以单独给一个成功色淡底。
+        theme::bindStyle(installButton, [](const theme::Tokens &t) {
+            return QStringLiteral(
+                       "QPushButton, QPushButton:disabled {"
+                       " border-radius: 5px; padding: 8px 16px;"
+                       " background-color: %1; border: 1px solid %2; color: %3; }")
+                .arg(theme::css(theme::mix(t.surface, t.success, 0.14)),
+                     theme::css(theme::mix(t.border, t.success, 0.45)), theme::css(t.success));
+        });
         installButton->setDisabled(true);
         buttonLayout->addWidget(installButton);
     }
 
     cardLayout->addLayout(buttonLayout);
 
-    // 设置样式表为小块添加边框
-    card->setStyleSheet(QString::fromUtf8(kCardStyle));
+    // 这里原先给 card 设了一段照抄 Python 的 QSS，但那段文本本身无法解析
+    //（"border - radius"、"5 px"），两边都不生效，已删除。
     return card;
 }
 

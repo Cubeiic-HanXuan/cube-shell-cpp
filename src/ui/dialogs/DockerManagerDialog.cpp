@@ -5,6 +5,7 @@
 //           + cube-shell.py:5221-5362 Docker 操作流程（标记/局部刷新/删除行）
 
 #include "DockerManagerDialog.h"
+#include "util/DesignTokens.h"
 
 #include <QAction>
 #include <QColor>
@@ -319,7 +320,12 @@ void DockerManagerDialog::startDockerOperation(const QString &op, const QStringL
 void DockerManagerDialog::markContainersOperating(const QStringList &ids, const QString &statusText,
                                                   bool highlight)
 {
-    const QColor background = highlight ? QColor(255, 193, 7, 80) : QColor(0, 0, 0, 0);
+    // 操作中的行用警示色的淡底标出；取消标记时还原为透明。
+    QColor background(Qt::transparent);
+    if (highlight) {
+        background = theme::tokens().warning;
+        background.setAlpha(80);
+    }
 
     for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
         QTreeWidgetItem *projectItem = m_tree->topLevelItem(i);
@@ -355,7 +361,7 @@ void DockerManagerDialog::updateContainerInfoInTree(const DockerStatePortsMap &i
                 containerItem->setText(ColState, it->first);
                 containerItem->setText(ColPorts, it->second);
                 // 清除高亮背景
-                containerItem->setBackground(ColState, QColor(0, 0, 0, 0));
+                containerItem->setBackground(ColState, QColor(Qt::transparent));
             }
         }
 
@@ -364,7 +370,7 @@ void DockerManagerDialog::updateContainerInfoInTree(const DockerStatePortsMap &i
         if (it != idToStatePorts.constEnd()) {
             projectItem->setText(ColState, it->first);
             projectItem->setText(ColPorts, it->second);
-            projectItem->setBackground(ColState, QColor(0, 0, 0, 0));
+            projectItem->setBackground(ColState, QColor(Qt::transparent));
         }
     }
 }

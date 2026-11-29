@@ -24,7 +24,6 @@ class QThread;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QLineEdit;
-class QProgressBar;
 class QToolButton;
 class QLabel;
 class QResizeEvent;
@@ -34,6 +33,7 @@ namespace cubeshell {
 
 class SshClient;
 class SftpUploaderCore;
+class SftpTransferPanel;
 
 class SftpBrowserWidget : public QWidget {
     Q_OBJECT
@@ -200,51 +200,25 @@ private:
     SftpClient *m_sftp = nullptr;    // child
     SftpUploaderCore *m_uploader = nullptr; // child，分片上传
 
-    // 并行上传的进度聚合：多个文件同时传时，各自的 progressChanged 会争抢同
-    // 一个进度条，单看最后一个信号会让进度条来回跳。这里按 fileId 记账，
-    // 进度条显示所有在传文件的字节总和。
-    struct UploadProgress {
-        qint64 done = 0;
-        qint64 total = 0;
-    };
-    QHash<QString, UploadProgress> m_activeUploads;
-    void refreshUploadProgress(); // 重算聚合进度并刷新进度条/状态栏
-
-    // 批量下载：多选入队、串行逐文件下载。SftpClient 的 m_cancel 是全局共享
-    // 单标志且每个 download() 入口都会复位它，并发多个下载 worker 下取消语义
-    // 是坏的；单个大文件内部已有多流并行，文件间串行即可。
-    // 取消语义：cancelTransfer() 取消当前在传文件，队列由 UI 侧 clear。
-    struct DownloadTask { QString remote; QString local; };
-    QQueue<DownloadTask> m_downloadQueue;
-    // 在传下载的进度记账（按远端路径），与上传侧 m_activeUploads 同款聚合。
-    QHash<QString, UploadProgress> m_activeDownloads;
-    // 本批已完成的文件数与失败清单，队列排空后一次性汇总汇报。
-    int m_downloadBatchDone = 0;
-    QStringList m_downloadFailures;
-    void dispatchNextDownload();    // 队列非空则取出首个任务点火
-    void refreshDownloadProgress(); // 重算聚合进度并刷新进度条/状态栏
-    // 含目录的下载：worker 线程把每个远端目录递归展开成文件任务后并入队列。
-    void expandDirsAndDownload(const QStringList &dirs, const QString &localRoot);
-    // 递归展开 remoteDir：文件追加为 (remote, local) 任务，子目录递归；
-    // 本地目录随之 mkpath。不跟随符号链接（防环）。出错把原因写进 err。
-    // 在 worker 线程跑（listdirAttr 持会话锁阻塞）。
+    SftpTransferPanel *m_transfers = nullptr;
+    QHash<QString, int> m_activeUploads;  // 远端目标 → 任务行；亦是续传元数据的 fileId
+    bool m_uploadNeedsRefresh = false;
+    QQueue<int> m_downloadQueue;         // 文件下载和目录扫描共用一条串行队列
+    int m_currentDownload = -1;
+    std::shared_ptr<std::atomic<bool>> m_scanCancel;
+    struct DownloadTask { QString remote, local; qint64 size; QString scanError; };
+    friend struct SftpTransferFeedbackTest;
+    void enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory = false);
+    void dispatchNextDownload();
+    void scanDirectory(int id);
     static void collectDownloadRecursive(SftpClient *sftp, const QString &remoteDir,
-                                         const QString &localDir,
-                                         QList<DownloadTask> &out, QString &err);
-    // 拖放上传的处理（eventFilter 的 Drop 分支）。
+                                         const QString &localDir, QList<DownloadTask> &out,
+                                         const std::atomic<bool> &cancel);
     void handleDropEvent(QDropEvent *event);
-    // 单个上传任务入队（进度记账 + 分发到线程池），uploadFiles/拖拽共用。
     void enqueueUpload(const QString &local, const QString &remote);
-    // 取消全部在传传输：下载清空批量队列 + cancelTransfer，上传逐文件
-    // cancelUpload。已传部分保留（断点续传），重新传输自动继续。
+    void submitUpload(int id);
+    void retryTransfers(const QList<int> &ids);
     void cancelTransfers();
-    // 有在传传输时显示取消按钮，空闲时隐藏。所有改变 m_activeUploads /
-    // m_activeDownloads / m_downloadQueue 的路径末尾都要调。
-    void updateCancelButton();
-    // 已请求取消、但在传任务还没收敛完。取消不是瞬时的（上传工作线程只在
-    // 4MB 分片边界看标志），这段窗口里按钮置灰防重复点击；在传集合排空时
-    // 自动复位，新起一轮传输也复位（见 enqueueUpload / dispatchNextDownload）。
-    bool m_cancelPending = false;
 
     QLineEdit *m_pathEdit = nullptr;
     QLabel *m_paneBadge = nullptr;     // 路径栏左侧的分屏序号圆角徽章
@@ -252,8 +226,6 @@ private:
     QWidget *m_filterBar = nullptr;    // 检索框所在行（默认隐藏）
     QLineEdit *m_filterEdit = nullptr;
     QTreeWidget *m_tree = nullptr;
-    QProgressBar *m_progress = nullptr;
-    QToolButton *m_cancelBtn = nullptr;
     QLabel *m_status = nullptr;
     // 状态栏完整文本（未截断），resize 后据此重新截断。
     QString m_statusFullText;

@@ -15,6 +15,10 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QThread>
+#include <QLineEdit>
+#include <QLabel>
+#include <QKeyEvent>
 #include <QDebug>
 #include <QList>
 #include <QMenu>
@@ -186,6 +190,74 @@ int main(int argc, char **argv)
     openMenuOn(&widget, tree, a, /*trigger=*/false);
     CHECK(g_actionFound);
     CHECK(!g_removeEmitted);
+
+    // (6) 搜索过滤：只留命中的设备，被滤掉的行同时退出选区。
+    auto *search = widget.findChild<QLineEdit *>(QStringLiteral("deviceSearch"));
+    auto *hint = widget.findChild<QLabel *>(QStringLiteral("deviceEmptyHint"));
+    CHECK(search && hint);
+    if (!search || !hint)
+        return 1;
+    tree->clearSelection();
+    a->setSelected(true);
+    b->setSelected(true);
+    search->setText(QStringLiteral("DEV-B"));   // 不区分大小写
+    CHECK(a->isHidden() && !b->isHidden() && c->isHidden() && d->isHidden());
+    CHECK(widget.selectedDeviceNames() == QStringList({QStringLiteral("dev-b")}));
+    CHECK(!hint->isVisible());
+    search->setText(QStringLiteral("10.0.0.1"));   // 按地址也能搜
+    CHECK(!a->isHidden() && !d->isHidden());
+    search->setText(QStringLiteral("no-such-device"));
+    CHECK(tree->topLevelItem(0)->isHidden());
+    CHECK(hint->isVisible());
+    search->clear();
+    CHECK(!tree->topLevelItem(0)->isHidden() && !a->isHidden());
+    CHECK(!hint->isVisible());
+
+    // (7) 键盘：搜索后回车连第一台命中的设备；树里 Delete 删除、F2 编辑、回车连接。
+    QString activatedName, editedName;
+    QObject::connect(&widget, &DeviceListWidget::activated, &widget,
+                     [&](const DeviceEntry &dev) { activatedName = dev.name; });
+    QObject::connect(&widget, &DeviceListWidget::editRequested, &widget,
+                     [&](const QString &n) { editedName = n; });
+    const auto press = [](QWidget *target, int key) {
+        QKeyEvent ev(QEvent::KeyPress, key, Qt::NoModifier);
+        QApplication::sendEvent(target, &ev);
+    };
+    QThread::msleep(550);   // 越过双击防抖窗口
+    search->setText(QStringLiteral("dev-c"));
+    press(search, Qt::Key_Return);
+    CHECK(activatedName == QStringLiteral("dev-c"));
+    search->clear();
+
+    CHECK(tree->focusPolicy() != Qt::NoFocus);
+    tree->clearSelection();
+    tree->setCurrentItem(d);
+    g_removeEmitted = false;
+    g_removeNames.clear();
+    press(tree, Qt::Key_Delete);
+    CHECK(g_removeEmitted);
+    CHECK(g_removeNames == QStringList({QStringLiteral("dev-d")}));
+    press(tree, Qt::Key_F2);
+    CHECK(editedName == QStringLiteral("dev-d"));
+    QThread::msleep(550);
+    activatedName.clear();
+    press(tree, Qt::Key_Return);
+    CHECK(activatedName == QStringLiteral("dev-d"));
+
+    // (8) 用户折叠的分组在刷新后保持折叠（此前每次刷新都 expandAll）。
+    tree->topLevelItem(0)->setExpanded(false);
+    widget.setDevices(devices);
+    CHECK(tree->topLevelItemCount() == 1);
+    CHECK(!tree->topLevelItem(0)->isExpanded());
+    // 搜索时临时展开，清空后回到折叠。
+    search->setText(QStringLiteral("dev-a"));
+    CHECK(tree->topLevelItem(0)->isExpanded());
+    search->clear();
+    CHECK(!tree->topLevelItem(0)->isExpanded());
+
+    // (9) 空列表给引导文案。
+    widget.setDevices({});
+    CHECK(hint->isVisible());
 
     if (failures == 0)
         qInfo() << "device_list_test: all checks passed";

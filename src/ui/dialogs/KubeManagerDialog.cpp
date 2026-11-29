@@ -2,6 +2,7 @@
 // 对应 docs/Kubernetes功能实现方案.md §5；结构对齐 dialogs/DockerManagerDialog.cpp。
 
 #include "KubeManagerDialog.h"
+#include "util/DesignTokens.h"
 
 #include "KubeLogViewer.h"
 #include "editors/KubeYamlEditor.h"
@@ -135,16 +136,17 @@ StatusSeverity statusSeverity(const QString &apiPlural, const QString &status)
     return StatusSeverity::Neutral;
 }
 
-// 深色用亮色、浅色用深色，保证两种主题下都可读不刺眼。
+// 语义色取自设计变量：深色用亮色、浅色用深色，两种主题下都可读不刺眼。
 QColor severityColor(StatusSeverity severity, bool darkTheme)
 {
+    const theme::Tokens t = theme::tokensFor(darkTheme);
     switch (severity) {
     case StatusSeverity::Ok:
-        return darkTheme ? QColor(0x4C, 0xAF, 0x50) : QColor(0x2E, 0x7D, 0x32);
+        return t.success;
     case StatusSeverity::Warn:
-        return darkTheme ? QColor(0xFF, 0xA7, 0x26) : QColor(0xE6, 0x51, 0x00);
+        return t.warning;
     case StatusSeverity::Error:
-        return darkTheme ? QColor(0xEF, 0x53, 0x50) : QColor(0xC6, 0x28, 0x28);
+        return t.danger;
     default:
         return QColor();
     }

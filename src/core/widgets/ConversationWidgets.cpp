@@ -3,6 +3,7 @@
 
 #include "widgets/ConversationWidgets.h"
 #include "widgets/CodeHighlighter.h"
+#include "util/DesignTokens.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
@@ -34,12 +35,6 @@
 namespace cubeshell {
 namespace sessionui {
 namespace {
-QColor mix(const QColor &a, const QColor &b, double amount)
-{
-    return QColor::fromRgbF(a.redF() * (1 - amount) + b.redF() * amount,
-                           a.greenF() * (1 - amount) + b.greenF() * amount,
-                           a.blueF() * (1 - amount) + b.blueF() * amount);
-}
 void drawGlyph(QPainter *p, Glyph glyph)
 {
     const auto line = [p](qreal x1, qreal y1, qreal x2, qreal y2) { p->drawLine(QPointF(x1, y1), QPointF(x2, y2)); };
@@ -102,22 +97,15 @@ private:
 }
 Colors colors(const QPalette &palette)
 {
-    const bool dark = palette.color(QPalette::Window).lightness() < 128;
+    // 色值统一由 util/DesignTokens 给出，这里只做字段映射；
+    // 列表、页头 / 页尾和对话画布共用应用底色（canvas = 调色板 Window）。
+    const theme::Tokens t = theme::tokens(palette);
     Colors c;
-    c.accent = palette.color(QPalette::Link);
-    // 列表、页头 / 页尾和对话画布共用应用底色，不能另设更黑的固定背景。
-    c.canvas = palette.color(QPalette::Window);
-    c.surface = dark ? QColor("#24272e") : QColor("#ffffff");
-    c.raised = dark ? QColor("#2d313a") : QColor("#f0f3f8");
-    c.code = dark ? QColor("#21242b") : QColor("#f5f7fa");
-    c.text = dark ? QColor("#e5e9f0") : QColor("#283244");
-    c.muted = dark ? QColor("#969eae") : QColor("#6b7688");
-    c.border = dark ? QColor("#363b45") : QColor("#e1e6ee");
-    c.accentSoft = mix(c.canvas, c.accent, dark ? .15 : .09);
-    c.user = mix(c.surface, c.accent, dark ? .11 : .07);
-    c.userBorder = mix(c.border, c.accent, .26);
-    c.success = dark ? QColor("#6fc7a5") : QColor("#247b5c");
-    c.error = dark ? QColor("#f08c96") : QColor("#b94052");
+    c.canvas = t.canvas; c.surface = t.surface; c.raised = t.raised; c.code = t.code;
+    c.text = t.text; c.muted = t.muted; c.border = t.border;
+    c.accent = t.accent; c.accentSoft = t.accentSoft;
+    c.user = t.user; c.userBorder = t.userBorder;
+    c.success = t.success; c.error = t.danger;
     return c;
 }
 QString css(const QColor &color) { return color.name(QColor::HexRgb); }

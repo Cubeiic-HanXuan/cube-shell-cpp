@@ -5,6 +5,7 @@
 
 #include "claude_code/ClaudeCodeBackend.h"
 #include "claude_code/McpEditDialog.h"
+#include "util/DesignTokens.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -100,8 +101,9 @@ void McpPanel::buildUi()
 
     // --- 底部说明 ---
     m_hintLabel = new QLabel(this);
-    m_hintLabel->setStyleSheet(
-        QStringLiteral("color: gray; font-size: 11px;"));
+    // 颜色走 tone（随主题切换），局部 QSS 只留字号。
+    m_hintLabel->setStyleSheet(QStringLiteral("font-size: 11px;"));
+    theme::setTone(m_hintLabel, theme::Tone::Muted);
     layout->addWidget(m_hintLabel);
     updateHint();
 }

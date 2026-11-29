@@ -1,14 +1,18 @@
 #include "device_list_widget.h"
+#include "util/DesignTokens.h"
 
 #include <QCheckBox>
 #include <QFont>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIcon>
+#include <QKeyEvent>
+#include <QLineEdit>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
+#include <QScopedValueRollback>
 #include <QStyle>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -21,6 +25,7 @@ namespace cubeshell {
 // Item payload roles. 对应Python: item.setData(0, Qt.UserRole, "group"/"device")
 static constexpr int kNameRole = Qt::UserRole;      // device name / group name
 static constexpr int kTypeRole = Qt::UserRole + 1;  // "group" | "device"
+static constexpr int kSearchRole = Qt::UserRole + 2; // 小写的搜索文本（名称 + 地址）
 
 static const QLatin1String kTypeGroup("group");
 static const QLatin1String kTypeDevice("device");
@@ -94,7 +99,9 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     m_tree->setIndentation(20);
     m_tree->setUniformRowHeights(true);
     m_tree->header()->setStretchLastSection(true);
-    m_tree->setFocusPolicy(Qt::NoFocus);
+    // 可获得键盘焦点：方向键选择、回车连接、Delete 删除、F2 编辑（见 eventFilter）。
+    m_tree->setFocusPolicy(Qt::StrongFocus);
+    m_tree->installEventFilter(this);
     m_tree->setSelectionMode(QTreeWidget::ExtendedSelection);
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     // 优化左侧图标显示间距。对应Python: treeWidget 的 item padding-left
@@ -105,8 +112,34 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     // 尺寸后由 Qt 按 devicePixelRatio 正确放大（与左侧工具栏 setIconSize(24) 同理）。
     updateIconSize();
 
+    // 搜索框：按名称 / 用户名 / 地址过滤，设备多了不用滚动找。
+    m_search = new QLineEdit(this);
+    m_search->setObjectName(QStringLiteral("deviceSearch"));
+    m_search->setPlaceholderText(tr("搜索设备（名称 / 地址）"));
+    m_search->setClearButtonEnabled(true);
+    m_search->installEventFilter(this);
+    connect(m_search, &QLineEdit::textChanged, this, &DeviceListWidget::applyFilter);
+
+    m_emptyHint = new QLabel(this);
+    m_emptyHint->setObjectName(QStringLiteral("deviceEmptyHint"));
+    m_emptyHint->setAlignment(Qt::AlignCenter);
+    m_emptyHint->setWordWrap(true);
+    m_emptyHint->setContentsMargins(8, 12, 8, 12);
+    theme::setTone(m_emptyHint, theme::Tone::Muted);
+    m_emptyHint->setVisible(false);
+
+    // 记住用户手动折叠了哪些分组（程序自己的展开/折叠不算）。
+    connect(m_tree, &QTreeWidget::itemCollapsed, this, [this](QTreeWidgetItem *item) {
+        if (!m_syncingExpansion)
+            m_collapsedGroups.insert(item->data(0, kNameRole).toString());
+    });
+    connect(m_tree, &QTreeWidget::itemExpanded, this, [this](QTreeWidgetItem *item) {
+        if (!m_syncingExpansion)
+            m_collapsedGroups.remove(item->data(0, kNameRole).toString());
+    });
+
     m_status = new QLabel(this);
-    m_status->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(m_status, theme::Tone::Muted);
     m_status->setVisible(false);   // 只有确有提示时才占位
 
     // 对应Python: ui.follow_folder / ui.remote_monitoring（左侧面板底部复选框）
@@ -127,6 +160,9 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
+    layout->setSpacing(2);
+    layout->addWidget(m_search);
+    layout->addWidget(m_emptyHint);
     layout->addWidget(m_tree, 1);
     layout->addLayout(checkboxRow);
     layout->addWidget(m_status);
@@ -166,8 +202,17 @@ void DeviceListWidget::setSessionActive(bool active)
 // 对应Python: 连接后 treeWidget 改为展示远程文件树，复选框固定在底部
 void DeviceListWidget::setBrowserMode(bool on)
 {
+    m_browserMode = on;
+    m_search->setVisible(!on);
     m_tree->setVisible(!on);
+    updateEmptyHint();
     m_status->setVisible(!on && !m_status->text().isEmpty());
+}
+
+void DeviceListWidget::focusSearch()
+{
+    m_search->setFocus(Qt::ShortcutFocusReason);
+    m_search->selectAll();
 }
 
 QString DeviceListWidget::selectedName() const
@@ -327,12 +372,142 @@ void DeviceListWidget::rebuildTree()
                 item->setIcon(0, QIcon(QStringLiteral(":/icons8-tcp-48.png")));
             else
                 item->setIcon(0, QIcon(QStringLiteral(":/icons8-ssh-48.png")));
-            item->setToolTip(0, deviceTooltip(*d));
+            const QString tooltip = deviceTooltip(*d);
+            item->setToolTip(0, tooltip);
+            item->setData(0, kSearchRole,
+                          (d->name + QLatin1Char(' ') + tooltip).toLower());
             item->setData(0, kNameRole, d->name);
             item->setData(0, kTypeRole, QString(kTypeDevice));
         }
     }
-    m_tree->expandAll();
+    // 展开状态由 applyFilter 统一决定：默认展开，用户折叠过的保持折叠。
+    applyFilter();
+}
+
+void DeviceListWidget::applyFilter()
+{
+    const QString needle = m_search->text().trimmed().toLower();
+    const QScopedValueRollback<bool> guard(m_syncingExpansion, true);
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        QTreeWidgetItem *root = m_tree->topLevelItem(i);
+        int shown = 0;
+        for (int j = 0; j < root->childCount(); ++j) {
+            QTreeWidgetItem *child = root->child(j);
+            const bool match = needle.isEmpty()
+                || child->data(0, kSearchRole).toString().contains(needle);
+            child->setHidden(!match);
+            // 被过滤掉的行不能留在选区里，否则 Delete / 右键会作用到看不见的设备。
+            if (!match)
+                child->setSelected(false);
+            shown += match ? 1 : 0;
+        }
+        if (needle.isEmpty()) {
+            root->setHidden(false);
+            root->setExpanded(!m_collapsedGroups.contains(
+                root->data(0, kNameRole).toString()));
+        } else {
+            // 搜索时：没有命中的分组整组隐藏，有命中的临时展开。
+            root->setHidden(shown == 0);
+            root->setExpanded(true);
+        }
+    }
+    updateEmptyHint();
+}
+
+void DeviceListWidget::updateEmptyHint()
+{
+    QString text;
+    if (m_devices.isEmpty()) {
+        text = tr("还没有设备\n右键空白处选择“添加配置”开始");
+    } else if (!m_search->text().trimmed().isEmpty()) {
+        bool any = false;
+        for (int i = 0; i < m_tree->topLevelItemCount() && !any; ++i)
+            any = !m_tree->topLevelItem(i)->isHidden();
+        if (!any)
+            text = tr("没有匹配“%1”的设备").arg(m_search->text().trimmed());
+    }
+    m_emptyHint->setText(text);
+    m_emptyHint->setVisible(!m_browserMode && !text.isEmpty());
+}
+
+bool DeviceListWidget::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() != QEvent::KeyPress)
+        return QWidget::eventFilter(watched, event);
+    const auto *key = static_cast<QKeyEvent *>(event);
+
+    // 第一台可见设备（搜索后回车直连、按 ↓ 进入列表都落在它上面）。
+    const auto firstVisibleDevice = [this]() -> QTreeWidgetItem * {
+        for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+            QTreeWidgetItem *root = m_tree->topLevelItem(i);
+            if (root->isHidden())
+                continue;
+            for (int j = 0; j < root->childCount(); ++j)
+                if (!root->child(j)->isHidden())
+                    return root->child(j);
+        }
+        return nullptr;
+    };
+
+    if (watched == m_search) {
+        switch (key->key()) {
+        case Qt::Key_Down:
+            if (QTreeWidgetItem *item = firstVisibleDevice())
+                m_tree->setCurrentItem(item);
+            m_tree->setFocus(Qt::TabFocusReason);
+            return true;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            // 有关键字时回车直接连第一台命中的设备。
+            if (!m_search->text().trimmed().isEmpty())
+                if (QTreeWidgetItem *item = firstVisibleDevice())
+                    onItemActivated(item, 0);
+            return true;
+        case Qt::Key_Escape:
+            if (m_search->text().isEmpty())
+                break;
+            m_search->clear();
+            return true;
+        default:
+            break;
+        }
+        return QWidget::eventFilter(watched, event);
+    }
+
+    if (watched == m_tree) {
+        QTreeWidgetItem *item = m_tree->currentItem();
+        const bool isDevice = item && item->data(0, kTypeRole).toString() == kTypeDevice;
+        switch (key->key()) {
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            // macOS 上回车默认不触发 itemActivated，各平台统一在这里处理。
+            if (isDevice)
+                onItemActivated(item, 0);
+            else if (item)
+                item->setExpanded(!item->isExpanded());
+            return true;
+        case Qt::Key_Delete:
+        case Qt::Key_Backspace: {
+            // 只发请求；确认框由主窗口弹（与右键“删除配置”同一条路径）。
+            const QStringList names = selectedDeviceNames();
+            if (!names.isEmpty())
+                emit removeRequested(names);
+            return true;
+        }
+        case Qt::Key_F2:
+            if (isDevice)
+                emit editRequested(item->data(0, kNameRole).toString());
+            return true;
+        default:
+            break;
+        }
+        if (key->matches(QKeySequence::Find)) {
+            m_search->setFocus(Qt::ShortcutFocusReason);
+            m_search->selectAll();
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 // 设置字号并即时重设已有节点字体。不重建树，避免收起用户已展开的分组。

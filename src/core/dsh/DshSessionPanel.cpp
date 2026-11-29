@@ -2,6 +2,8 @@
 
 #include "dsh/DshSessionPanel.h"
 
+#include "util/DesignTokens.h"
+
 #include <QBrush>
 #include <QColor>
 #include <QComboBox>
@@ -22,6 +24,17 @@ DshSessionPanel::DshSessionPanel(DshManager *manager, QWidget *parent)
     , m_manager(manager)
 {
     buildUi();
+    // 占位标题的前景色是写在表格项上的，不会随 QSS 变；切主题时只重刷颜色，
+    // 不走 refresh()（那会重新扫盘）。
+    theme::onThemeChanged(this, [this]() {
+        const QBrush muted(theme::tokens().muted);
+        const int rows = qMin(m_table->rowCount(), int(m_sessions.size()));
+        for (int i = 0; i < rows; ++i) {
+            QTableWidgetItem *item = m_table->item(i, 1);
+            if (item && m_sessions.at(i).title.isEmpty())
+                item->setForeground(muted);
+        }
+    });
 }
 
 void DshSessionPanel::buildUi()
@@ -127,6 +140,7 @@ void DshSessionPanel::refresh()
     }
 
     m_sessions = DshManager::listSessions();
+    const QBrush mutedBrush(theme::tokens().muted);
     m_table->setRowCount(m_sessions.size());
     for (int i = 0; i < m_sessions.size(); ++i) {
         const DshManager::SessionInfo &s = m_sessions.at(i);
@@ -138,7 +152,7 @@ void DshSessionPanel::refresh()
 
         auto *titleItem = new QTableWidgetItem(displayTitle(s));
         if (s.title.isEmpty())
-            titleItem->setForeground(QBrush(QColor(0x9e, 0x9e, 0x9e)));
+            titleItem->setForeground(mutedBrush);
         else
             titleItem->setToolTip(s.title); // 长标题被列宽截断时可悬停看全
         m_table->setItem(i, 1, titleItem);

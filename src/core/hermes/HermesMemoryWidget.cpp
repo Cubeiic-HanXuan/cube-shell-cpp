@@ -3,6 +3,8 @@
 
 #include "hermes/HermesMemoryWidget.h"
 
+#include "util/DesignTokens.h"
+
 #include <QComboBox>
 #include <QDateTime>
 #include <QHBoxLayout>
@@ -453,8 +455,9 @@ void HermesMemoryWidget::onMessagesLoaded(
 {
     if (messages.isEmpty())
         m_detailBrowser->setHtml(
-            QStringLiteral("<p style=\"color: #7f8c8d;\">%1</p>")
-                .arg(tr("该会话暂无消息记录")));
+            QStringLiteral("<p style=\"color: %1;\">%2</p>")
+                .arg(theme::css(theme::tokens().muted),
+                     tr("该会话暂无消息记录")));
     else
         m_detailBrowser->setHtml(renderMessagesHtml(messages));
     // 切换到对话详情 Tab
@@ -465,6 +468,11 @@ void HermesMemoryWidget::onMessagesLoaded(
 void HermesMemoryWidget::onSearchResults(
     const QList<HermesBackend::SqliteRow> &messages)
 {
+    // 色值按当前主题现取(HTML 是一次性渲染的,切主题后下次渲染生效)
+    const theme::Tokens t = theme::tokens();
+    const QString blockBg = theme::css(t.code);
+    const QString mutedColor = theme::css(t.muted);
+
     QStringList htmlParts;
     htmlParts << QStringLiteral("<h3>%1 (%2 %3)</h3>")
                      .arg(tr("搜索结果"))
@@ -483,16 +491,16 @@ void HermesMemoryWidget::onSearchResults(
 
         QString color;
         if (role == QLatin1String("user"))
-            color = QStringLiteral("#2980b9");
+            color = theme::css(t.info);
         else if (role == QLatin1String("assistant"))
-            color = QStringLiteral("#27ae60");
+            color = theme::css(t.success);
         else
-            color = QStringLiteral("#7f8c8d");
+            color = mutedColor;
 
         htmlParts << QStringLiteral(
             "<div style=\"margin-bottom: 10px; padding: 8px; "
-            "border-left: 3px solid %1; background: rgba(0,0,0,0.02);\">"
-            "<div style=\"color: #555; font-size: 11px; margin-bottom: 2px;\">"
+            "border-left: 3px solid %1; background: %6;\">"
+            "<div style=\"color: %7; font-size: 11px; margin-bottom: 2px;\">"
             "%2</div>"
             "<div style=\"color: %1; font-weight: bold;\">[%3] %4</div>"
             "<div style=\"white-space: pre-wrap;\">%5</div>"
@@ -500,7 +508,7 @@ void HermesMemoryWidget::onSearchResults(
             .arg(color,
                  tr("会话: %1 (ID: %2)")
                      .arg(escapeHtml(sessionTitle), escapeHtml(sessionId)),
-                 timeStr, role, contentEscaped);
+                 timeStr, role, contentEscaped, blockBg, mutedColor);
     }
     m_detailBrowser->setHtml(htmlParts.join(QString()));
     m_rightTab->setCurrentIndex(0);
@@ -521,8 +529,8 @@ void HermesMemoryWidget::onError(const QString &message)
 {
     qWarning() << "HermesMemoryWidget error:" << message;
     m_detailBrowser->setHtml(
-        QStringLiteral("<p style=\"color: #e74c3c; font-weight: bold;\">%1</p>")
-            .arg(escapeHtml(message)));
+        QStringLiteral("<p style=\"color: %1; font-weight: bold;\">%2</p>")
+            .arg(theme::css(theme::tokens().danger), escapeHtml(message)));
 }
 
 // ---------------------------------------------------------------------------
@@ -623,22 +631,53 @@ QString HermesMemoryWidget::escapeHtml(const QString &text)
 QString HermesMemoryWidget::renderMessagesHtml(
     const QList<HermesBackend::SqliteRow> &messages) const
 {
-    QStringList htmlParts;
-    htmlParts << QStringLiteral(
+    // 色值按当前主题现取(HTML 是一次性渲染的,切主题后下次渲染生效)。
+    // 角色色块:底色 = 表面色掺少量角色色,左边线和标题用角色色本身,
+    // 这样深浅两个主题下正文都压在接近表面色的底上,不会出现浅底白字。
+    const theme::Tokens t = theme::tokens();
+    const auto tint = [&t](const QColor &roleColor) {
+        return theme::css(theme::mix(t.surface, roleColor, .12));
+    };
+    const QString userColor = theme::css(t.info);
+    const QString assistantColor = theme::css(t.success);
+    const QString mutedColor = theme::css(t.muted);
+    // 弱化正文:比正文淡、比次要文字清楚(系统消息/其他角色的内容)
+    const QString dimColor = theme::css(theme::mix(t.text, t.muted, .5));
+    const QString neutralBg = theme::css(t.raised);
+    // 系统消息用分类紫。它是给实心色块定的明度,直接当文字在深色底上偏暗,
+    // 标题色向正文色靠一点,两个主题下都够读。
+    const QColor purple = theme::hue(theme::Hue::Purple);
+    const QString systemColor = theme::css(theme::mix(purple, t.text, .35));
+
+    QString style = QStringLiteral(
         "<style>"
-        ".msg-block { margin-bottom: 14px; padding: 10px 12px; border-radius: 6px; }"
-        ".msg-user { background: #1a3a5c; border-left: 4px solid #3498db; }"
-        ".msg-assistant { background: #1a3c2a; border-left: 4px solid #2ecc71; }"
-        ".msg-tool { background: #2a2a2a; border-left: 4px solid #7f8c8d; "
+        ".msg-block { margin-bottom: 14px; padding: 10px 12px; border-radius: 6px; }");
+    style += QStringLiteral(
+        ".msg-user { background: %1; border-left: 4px solid %2; }")
+        .arg(tint(t.info), userColor);
+    style += QStringLiteral(
+        ".msg-assistant { background: %1; border-left: 4px solid %2; }")
+        .arg(tint(t.success), assistantColor);
+    style += QStringLiteral(
+        ".msg-tool { background: %1; border-left: 4px solid %2; "
         "  font-family: \"SF Mono\", \"Menlo\", \"Monaco\", monospace; font-size: 11px; "
-        "  max-height: 120px; overflow: hidden; color: #999; }"
-        ".msg-system { background: #2a1a3a; border-left: 4px solid #9b59b6; }"
+        "  max-height: 120px; overflow: hidden; color: %2; }")
+        .arg(neutralBg, mutedColor);
+    style += QStringLiteral(
+        ".msg-system { background: %1; border-left: 4px solid %2; }")
+        .arg(tint(purple), theme::css(purple));
+    style += QStringLiteral(
         ".msg-header { font-weight: bold; margin-bottom: 6px; font-size: 12px; }"
-        ".msg-content { white-space: pre-wrap; word-break: break-word; line-height: 1.5; }"
-        ".tool-label { display: inline-block; background: #444; color: #aaa; "
+        ".msg-content { white-space: pre-wrap; word-break: break-word; line-height: 1.5; }");
+    style += QStringLiteral(
+        ".tool-label { display: inline-block; background: %1; color: %2; "
         "  padding: 1px 6px; border-radius: 3px; font-size: 10px; margin-left: 8px; }"
-        ".tool-hint { color: #666; font-style: italic; font-size: 11px; margin-top: 4px; }"
-        "</style>");
+        ".tool-hint { color: %3; font-style: italic; font-size: 11px; margin-top: 4px; }"
+        "</style>")
+        .arg(theme::css(t.neutralFill), theme::css(t.onFill), mutedColor);
+
+    QStringList htmlParts;
+    htmlParts << style;
 
     for (const HermesBackend::SqliteRow &row : messages) {
         const QString timeStr =
@@ -654,17 +693,17 @@ QString HermesMemoryWidget::renderMessagesHtml(
                                             : QStringLiteral("msg-assistant");
             const QString roleLabel = isUser ? QStringLiteral("👤 User")
                                              : QStringLiteral("🤖 Assistant");
-            const QString headerColor = isUser ? QStringLiteral("#3498db")
-                                               : QStringLiteral("#2ecc71");
+            const QString headerColor = isUser ? userColor : assistantColor;
             QString displayContent = contentEscaped;
             displayContent.replace(QLatin1Char('\n'), QLatin1String("<br>"));
             htmlParts << QStringLiteral(
                 "<div class=\"msg-block %1\">"
                 "<div class=\"msg-header\" style=\"color: %2;\">"
-                "%3 <span style=\"font-weight:normal;color:#888;font-size:11px;\">%4</span></div>"
+                "%3 <span style=\"font-weight:normal;color:%6;font-size:11px;\">%4</span></div>"
                 "<div class=\"msg-content\">%5</div>"
                 "</div>")
-                .arg(cssClass, headerColor, roleLabel, timeStr, displayContent);
+                .arg(cssClass, headerColor, roleLabel, timeStr, displayContent,
+                     mutedColor);
         } else if (role == QLatin1String("tool")) {
             // 工具输出:等宽字体,超 500 字符截断并给出提示
             QString truncated;
@@ -679,12 +718,12 @@ QString HermesMemoryWidget::renderMessagesHtml(
             truncated.replace(QLatin1Char('\n'), QLatin1String("<br>"));
             htmlParts << QStringLiteral(
                 "<div class=\"msg-block msg-tool\">"
-                "<div class=\"msg-header\" style=\"color: #7f8c8d;\">"
+                "<div class=\"msg-header\" style=\"color: %4;\">"
                 "🔧 Tool <span style=\"font-weight:normal;font-size:11px;\">%1</span></div>"
                 "<div class=\"msg-content\">%2</div>"
                 "%3"
                 "</div>")
-                .arg(timeStr, truncated, hint);
+                .arg(timeStr, truncated, hint, mutedColor);
         } else if (role == QLatin1String("system")) {
             // 系统消息超 300 字符截断
             QString displayContent;
@@ -698,22 +737,23 @@ QString HermesMemoryWidget::renderMessagesHtml(
             }
             htmlParts << QStringLiteral(
                 "<div class=\"msg-block msg-system\">"
-                "<div class=\"msg-header\" style=\"color: #9b59b6;\">"
-                "⚙️ System <span style=\"font-weight:normal;color:#888;font-size:11px;\">%1</span></div>"
-                "<div class=\"msg-content\" style=\"font-size:12px;color:#bbb;\">%2</div>"
+                "<div class=\"msg-header\" style=\"color: %3;\">"
+                "⚙️ System <span style=\"font-weight:normal;color:%4;font-size:11px;\">%1</span></div>"
+                "<div class=\"msg-content\" style=\"font-size:12px;color:%5;\">%2</div>"
                 "</div>")
-                .arg(timeStr, displayContent);
+                .arg(timeStr, displayContent, systemColor, mutedColor, dimColor);
         } else {
             // 其他角色(如 function)
             QString displayContent = contentEscaped.left(300);
             displayContent.replace(QLatin1Char('\n'), QLatin1String("<br>"));
             htmlParts << QStringLiteral(
-                "<div class=\"msg-block\" style=\"background:#2a2a2a;border-left:4px solid #95a5a6;\">"
-                "<div class=\"msg-header\" style=\"color: #95a5a6;\">"
-                "%1 <span style=\"font-weight:normal;color:#888;font-size:11px;\">%2</span></div>"
-                "<div class=\"msg-content\" style=\"font-size:12px;color:#aaa;\">%3</div>"
+                "<div class=\"msg-block\" style=\"background:%4;border-left:4px solid %5;\">"
+                "<div class=\"msg-header\" style=\"color: %5;\">"
+                "%1 <span style=\"font-weight:normal;color:%5;font-size:11px;\">%2</span></div>"
+                "<div class=\"msg-content\" style=\"font-size:12px;color:%6;\">%3</div>"
                 "</div>")
-                .arg(escapeHtml(role), timeStr, displayContent);
+                .arg(escapeHtml(role), timeStr, displayContent, neutralBg,
+                     mutedColor, dimColor);
         }
     }
     return htmlParts.join(QString());

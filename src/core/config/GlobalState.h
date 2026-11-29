@@ -119,6 +119,15 @@ public:
     QString appearance() const;
     void setAppearance(const QString &appearance);
 
+    // 外观模式 (theme.json 的 "appearance_mode"，C++ 独有)："system" | "dark" | "light"。
+    //
+    // 与上面的 appearance 分开存：appearance 是 Python 版也在读的键，它只认
+    // dark/light（其余一律当深色），所以那里始终写**解析后的**结果；
+    // "跟随系统"这个意图单独记在这里。缺省（旧配置没有这个键）回落为
+    // appearance() 的值，即沿用用户原先明确选过的深/浅色。
+    QString appearanceMode() const;
+    void setAppearanceMode(const QString &mode);
+
     // e.g. "zh_CN"; defaults to "zh_CN" like i18n/language_manager.py.
     QString language() const;
     void setLanguage(const QString &langCode);

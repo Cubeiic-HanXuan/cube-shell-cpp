@@ -1,5 +1,7 @@
 #include "terminal_tab_widget.h"
 
+#include "util/DesignTokens.h"
+
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QTabBar>
@@ -22,13 +24,17 @@ TabStatusDot::TabStatusDot(QWidget *parent)
     m_dot->setFixedSize(10, 10);
     layout->addWidget(m_dot);
     setConnected(true);
+    // 状态点颜色取自设计变量，切主题后按当前连接状态重刷一次。
+    theme::onThemeChanged(this, [this]() { setConnected(m_connected); });
 }
 
 void TabStatusDot::setConnected(bool connected)
 {
-    const QString color = connected ? QStringLiteral("#4CAF50") : QStringLiteral("#f44336");
+    m_connected = connected;
+    const theme::Tokens t = theme::tokens();
     m_dot->setStyleSheet(
-        QStringLiteral("QLabel { background-color: %1; border-radius: 5px; }").arg(color));
+        QStringLiteral("QLabel { background-color: %1; border-radius: 5px; }")
+            .arg(theme::css(connected ? t.success : t.danger)));
 }
 
 // ---------------------------------------------------------------------------
@@ -48,18 +54,20 @@ TabCloseButton::TabCloseButton(QWidget *parent)
     m_closeLabel->setText(QStringLiteral("✕"));
     m_closeLabel->setCursor(Qt::PointingHandCursor);
     // 红色 hover 只作用在 16x16 的 QLabel 上，不会画到右侧透明留白。
-    m_closeLabel->setStyleSheet(QStringLiteral(
-        "QLabel {"
-        "    background-color: transparent;"
-        "    color: #888;"
-        "    font-size: 14px;"
-        "    font-weight: bold;"
-        "    border-radius: 3px;"
-        "}"
-        "QLabel:hover {"
-        "    background-color: #e81123;"
-        "    color: white;"
-        "}"));
+    theme::bindStyle(m_closeLabel, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QLabel {"
+            "    background-color: transparent;"
+            "    color: %1;"
+            "    font-size: 14px;"
+            "    font-weight: bold;"
+            "    border-radius: 3px;"
+            "}"
+            "QLabel:hover {"
+            "    background-color: %2;"
+            "    color: %3;"
+            "}").arg(theme::css(t.muted), theme::css(t.dangerFill), theme::css(t.onFill));
+    });
 }
 
 void TabCloseButton::mousePressEvent(QMouseEvent *event)

@@ -20,6 +20,7 @@
 #endif
 #include <QMessageBox>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QTimer>
 
 #ifndef Q_OS_WIN
@@ -203,7 +204,27 @@ int main(int argc, char *argv[])
         qWarning("无法收紧配置文件权限（该卷可能不支持 POSIX 权限）: %s", qPrintable(path));
 
     // 2. 主题应用（QSS + QPalette）。对应Python: applyAppearance
+    //
+    // 外观模式为"跟随系统"时按系统当前配色解析，并在系统切换深/浅色时跟着换。
+    // theme.json 的 appearance 始终保存解析后的 dark/light（Python 版只认这两个值），
+    // 这里只改内存态，不为系统切换单独落盘。
+    state.setAppearance(cubeshell::ThemeManager::resolveAppearanceMode(
+        state.appearanceMode(), state.appearance()));
     cubeshell::ThemeManager::applyTheme(&app, state.appearance());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app,
+                     [&app](Qt::ColorScheme) {
+        cubeshell::GlobalState &gs = cubeshell::GlobalState::instance();
+        if (gs.appearanceMode() != QLatin1String("system"))
+            return;
+        const QString resolved = cubeshell::ThemeManager::resolveAppearanceMode(
+            QStringLiteral("system"), gs.appearance());
+        if (resolved == gs.appearance())
+            return;
+        gs.setAppearance(resolved);
+        cubeshell::ThemeManager::applyTheme(&app, resolved);
+    });
+#endif
 
     // 3. 语言加载（复用 Python 侧 i18n/*.qm）。
     // 对应Python: language_manager.initialize(app) + load_from_config

@@ -1,4 +1,5 @@
 #include "TextEditor.h"
+#include "util/DesignTokens.h"
 
 #include <QAction>
 #include <QCheckBox>
@@ -147,6 +148,10 @@ TextEditor::TextEditor(QWidget *parent)
     m_regexCheck->setObjectName(QStringLiteral("regexCheck"));
     m_regexCheck->setToolTip(tr("使用正则表达式；替换时可用 \\1、\\2 引用捕获组"));
     searchOptionsLayout->addWidget(m_regexCheck);
+    // macOS 原生样式下复选框的"布局矩形"比控件矩形小一圈，布局按前者排，
+    // 实际可见间距会从 20px 缩到 9px 左右；统一按控件矩形排，各样式下间距一致。
+    for (QCheckBox *check : {m_caseCheck, m_wordCheck, m_regexCheck})
+        check->setAttribute(Qt::WA_LayoutUsesWidgetRect);
     findRow->addLayout(searchOptionsLayout);
 
     auto *closeSearchButton = new QPushButton(QStringLiteral("×"), m_searchBar);
@@ -401,7 +406,8 @@ void TextEditor::updateSearchResults(bool selectMatch)
             m_replaceAllButton->setEnabled(false);
             m_findEdit->setToolTip(expression.errorString());
             m_findEdit->setStyleSheet(
-                QStringLiteral("QLineEdit { border: 1px solid #ff5555; }"));
+                QStringLiteral("QLineEdit { border: 1px solid %1; }")
+                    .arg(theme::css(theme::tokens().danger)));
             return;
         }
     }

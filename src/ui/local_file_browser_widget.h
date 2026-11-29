@@ -6,7 +6,12 @@
 // 外观与 SftpBrowserWidget 统一：路径栏 + 五列多层级目录树；目录首次展开时
 // 按需读取子项，双击只展开/收起，不再替换整棵树。
 
+#include <QList>
+#include <QStringList>
 #include <QWidget>
+
+#include <atomic>
+#include <memory>
 
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -17,10 +22,13 @@ class QEvent;
 
 namespace cubeshell {
 
+struct LocalCopyJob;
+
 class LocalFileBrowserWidget : public QWidget {
     Q_OBJECT
 public:
     explicit LocalFileBrowserWidget(QWidget *parent = nullptr);
+    ~LocalFileBrowserWidget() override;
 
     // 切换整棵树的根目录（follow_folder 联动 / 路径栏导航）；展开子目录不改变它。
     void setRootPath(const QString &path);
@@ -33,6 +41,10 @@ public:
     // paneNumber: 当前分屏序号（1-based）；totalPanes: 总分屏数（≤1 时隐藏徽章）；
     // tabTitle: 用于 tooltip 的标签名，展示完整的“分屏 N · 标签名”。
     void setPaneIndicator(int paneNumber, int totalPanes, const QString &tabTitle);
+
+    // 把一批文件复制进 targetDir（"上传"选完文件后走这里）。目标已有同名文件时
+    // 先问一次"覆盖 / 跳过"；复制在后台线程进行，完成后刷新该目录并报告失败项。
+    void copyFilesInto(const QStringList &sources, const QString &targetDir);
 
 signals:
     // “新建位于文件夹位置的终端窗口”：由外层（main_window）接线打开新本机终端。
@@ -76,6 +88,13 @@ private slots:
 #endif
 
 private:
+    enum class CopyKind { Download, Upload };
+    // 复制一批文件：规划 → 同名冲突问一次 → 后台线程执行 → 回主线程刷新并报告。
+    // preFailed：调用方组装任务时就已判定失败的文件名（如"下载"不支持文件夹）。
+    void startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
+                   const QStringList &preFailed, const QString &refreshDir);
+    void reportCopyFailures(CopyKind kind, const QStringList &failed);
+
     void populate(bool preserveTree = false);
     void populateDirectory(QTreeWidgetItem *parent, const QString &path);
     void loadChildren(QTreeWidgetItem *item, bool force = false);
@@ -98,6 +117,8 @@ private:
     // 表头排序状态（跨目录保持；默认按文件名升序，与原 ls 风格预排序一致）。
     int m_sortColumn = 0;
     Qt::SortOrder m_sortOrder = Qt::AscendingOrder;
+    // 面板销毁时置位，让仍在后台跑的复制在当前文件结束后停下。
+    std::shared_ptr<std::atomic_bool> m_copyAbort = std::make_shared<std::atomic_bool>(false);
 };
 
 } // namespace cubeshell

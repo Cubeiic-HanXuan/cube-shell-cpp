@@ -2,6 +2,7 @@
 // 对应 docs/Nginx可视化管理实现方案.md §5.1；结构对齐 dialogs/KubeManagerDialog.cpp。
 
 #include "NginxManagerDialog.h"
+#include "util/DesignTokens.h"
 
 #include "NginxLogViewer.h"
 #include "NginxSiteEditor.h"
@@ -265,7 +266,7 @@ void NginxManagerDialog::showPlaceholderRow(const QString &text)
     auto *item = new QTreeWidgetItem(m_tree);
     item->setText(ColName, text);
     item->setData(ColName, kSiteIndexRole, -1);
-    item->setForeground(ColName, QBrush(QColor(140, 140, 140)));
+    item->setForeground(ColName, QBrush(theme::tokens().muted));
 }
 
 void NginxManagerDialog::rebuildTree()
@@ -296,7 +297,7 @@ void NginxManagerDialog::rebuildTree()
         it->setData(ColName, kSiteIndexRole, i);
         it->setToolTip(ColName, s.filePath);
         if (!s.parseOk) {
-            it->setForeground(ColStatus, QBrush(QColor(200, 60, 60)));
+            it->setForeground(ColStatus, QBrush(theme::tokens().danger));
             it->setToolTip(ColStatus, s.error);
         }
         if (s.enabled)

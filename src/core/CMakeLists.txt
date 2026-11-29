@@ -51,6 +51,7 @@ set(CORE_SOURCES
     util/FileUtil.cpp           # port of function/traversal.py + core/compressor.py
     util/DataParser.cpp         # port of function/parse_data.py
     util/ThemeManager.cpp       # port of function/theme.py
+    util/DesignTokens.cpp       # 全局设计变量（语义色/圆角/字号），随主题切换
 
     # --- terminal (命令提示数据层) ---
     terminal/CommandIndex.cpp   # port of function/ssh_prompt_client.py::load_linux_commands + _compute_suggestions

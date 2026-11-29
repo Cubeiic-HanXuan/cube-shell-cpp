@@ -4,27 +4,27 @@
 // 全局 QSS 来自编译进二进制的 qdarktheme 导出资源
 //（cpp/resources/qdarktheme/{dark,light}.qss + svg/ 图标，由 export_from_venv.py
 // 从 Python 版 venv 的 pyqtdarktheme-fork 导出，见 src/app/CMakeLists.txt），
-// 与 Python 版 qdarktheme.load_stylesheet(custom_colors=...) 的输出逐字一致
-//（仅 url 从临时绝对路径改写为 Qt 资源路径），品牌主色 dark #00A1FF /
-// light #E05B00 已在导出时注入，无需额外 override。
+// url 已从临时绝对路径改写为 Qt 资源路径。品牌主色 dark #00A1FF /
+// light #0074B8 在导出时注入（与 theme::accentFor 保持一致），无需额外 override。
 
 #include "ThemeManager.h"
 
 #include <QApplication>
 #include <QColor>
 #include <QFile>
+#include <QStyleHints>
 #include <QTextStream>
 #include <QtGlobal>
 
 #include "DataParser.h"
+#include "DesignTokens.h"
 
 namespace cubeshell {
 
 namespace {
 
-// qdarktheme 风格配色。primary 色与 Python 侧 custom_colors 一致：
-// 对应Python: cube-shell.py::setDarkTheme ("[dark]": {"primary": "#00A1FF"})
-// 对应Python: cube-shell.py::setLightTheme ("[light]": {"primary": "#E05B00"})
+// qdarktheme 风格配色。primary 取自 theme::accentFor（深 #00A1FF / 浅 #0074B8），
+// 与 export_from_venv.py 注入全局 QSS 的 custom_colors 一致。
 struct ThemeColors {
     QString primary;
     QString background;
@@ -41,7 +41,7 @@ ThemeColors colorsFor(ThemeManager::Appearance appearance)
     if (appearance == ThemeManager::Appearance::Light) {
         // 参考 pyqtdarktheme light 主题基色
         return {
-            QStringLiteral("#E05B00"), // primary
+            theme::accentFor(false).name(), // primary
             QStringLiteral("#F8F9FA"), // background
             QStringLiteral("#FFFFFF"), // surface
             QStringLiteral("#DADCE0"), // border
@@ -53,7 +53,7 @@ ThemeColors colorsFor(ThemeManager::Appearance appearance)
     }
     // 参考 pyqtdarktheme dark 主题基色
     return {
-        QStringLiteral("#00A1FF"), // primary
+        theme::accentFor(true).name(), // primary
         QStringLiteral("#202124"), // background
         QStringLiteral("#2B2D30"), // surface
         QStringLiteral("#3F4042"), // border
@@ -306,6 +306,10 @@ QString ThemeManager::styleSheet(Appearance appearance)
 #ifdef CUBESHELL_PLATFORM_OHOS
     qss += ohosStylePatch();
 #endif
+    // 设计变量的全局规则（tone / variant 动态属性），放在最后以覆盖基础样式。
+    const ThemeColors c = colorsFor(appearance);
+    qss += theme::globalStyleSheet(theme::tokensFor(
+        appearance == Appearance::Dark, QColor(c.primary), QColor(c.background)));
     return qss;
 }
 
@@ -333,6 +337,42 @@ QPalette ThemeManager::palette(Appearance appearance)
     return pal;
 }
 
+bool ThemeManager::canFollowSystem()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    return true;
+#else
+    return false;
+#endif
+}
+
+ThemeManager::Appearance ThemeManager::systemAppearance(Appearance fallback)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    // 读的是平台主题上报的系统配色，与我们自己 setPalette 的结果无关，
+    // 所以应用了深色主题之后仍能问出"系统其实是浅色"。
+    if (const QStyleHints *hints = QGuiApplication::styleHints()) {
+        switch (hints->colorScheme()) {
+        case Qt::ColorScheme::Dark:
+            return Appearance::Dark;
+        case Qt::ColorScheme::Light:
+            return Appearance::Light;
+        default:
+            break;   // Unknown：平台没上报（部分 Linux 桌面、离屏平台）
+        }
+    }
+#endif
+    return fallback;
+}
+
+QString ThemeManager::resolveAppearanceMode(const QString &mode, const QString &fallback)
+{
+    const QString m = mode.trimmed().toLower();
+    if (m == QLatin1String("system"))
+        return appearanceToString(systemAppearance(appearanceFromString(fallback)));
+    return appearanceToString(appearanceFromString(m));
+}
+
 // 对应Python: cube-shell.py::applyAppearance
 void ThemeManager::applyTheme(QApplication *app, Appearance appearance)
 {
@@ -340,6 +380,8 @@ void ThemeManager::applyTheme(QApplication *app, Appearance appearance)
         return;
     app->setPalette(palette(appearance));
     app->setStyleSheet(styleSheet(appearance));
+    // 调色板和全局 QSS 都已就位，再通知按变量生成局部样式的控件重算。
+    theme::notifyThemeChanged();
 }
 
 // 对应Python: cube-shell.py::applyAppearance（字符串入口）

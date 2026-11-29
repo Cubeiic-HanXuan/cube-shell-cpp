@@ -4,12 +4,13 @@
 // 对应Python: function/theme.py + cube-shell.py::setDarkTheme/setLightTheme/applyAppearance
 //
 // Python 侧全局样式由 pyqtdarktheme(qdarktheme.load_stylesheet) 生成，
-// dark 主题 primary 色 #00A1FF、light 主题 primary 色 #E05B00
-//（见 cube-shell.py setDarkTheme/setLightTheme 的 custom_colors）。
+// dark 主题 primary 色 #00A1FF、light 主题 primary 色 #0074B8。
+// Python 版 light 用的是橙色 #E05B00，C++ 侧改为与深色同色相的蓝，
+// 两个主题不再像两个产品（主色定义见 util/DesignTokens.h 的 accentFor）。
 // C++ 侧直接使用从同一 venv 导出的 qdarktheme 真实 QSS + SVG 图标
 //（cpp/resources/qdarktheme/，由 export_from_venv.py 生成并编进二进制，
-// 主色已在导出时注入），与 Python 版视觉一比一一致；资源缺失时回退到
-// 内置自绘 QSS。
+// 主色已在导出时注入）；资源缺失时回退到内置自绘 QSS。
+// 全局 QSS 末尾会追加 theme::globalStyleSheet（setTone / setVariant 的规则）。
 //
 // conf/theme.json 现有格式保持不变（直接复用该文件）：
 // { "font", "theme", "theme_color", "appearance", "font_size",
@@ -39,6 +40,15 @@ public:
     // 对应Python: cube-shell.py::applyAppearance
     static Appearance appearanceFromString(const QString &name);
     static QString appearanceToString(Appearance appearance);
+
+    // 「跟随系统」支持（Qt ≥ 6.5 才能问到系统配色方案）。
+    static bool canFollowSystem();
+    // 系统当前是深色还是浅色；问不到（旧 Qt / 平台未上报）时返回 fallback。
+    static Appearance systemAppearance(Appearance fallback = Appearance::Dark);
+    // 外观模式 "system" | "dark" | "light" → 实际要应用的 "dark" / "light"。
+    // "system" 在问不到系统配色时落到 fallback。
+    static QString resolveAppearanceMode(const QString &mode,
+                                         const QString &fallback = QStringLiteral("dark"));
 
     // 加载 conf/theme.json；失败时保留默认值并返回 false
     // 对应Python: function/theme.py::MainWindow._load_current_settings
@@ -73,7 +83,8 @@ public:
     // 生成配套 QPalette（qdarktheme 同时会设置 palette）
     static QPalette palette(Appearance appearance);
 
-    // 应用主题到整个应用（setStyleSheet + setPalette）
+    // 应用主题到整个应用（setPalette + setStyleSheet），随后广播
+    // theme::notifyThemeChanged()，让 bindStyle / onThemeChanged 的控件重算样式。
     // 对应Python: cube-shell.py::applyAppearance
     static void applyTheme(QApplication *app, Appearance appearance);
     static void applyTheme(QApplication *app, const QString &themeName);

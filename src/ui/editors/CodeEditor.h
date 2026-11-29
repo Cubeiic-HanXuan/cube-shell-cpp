@@ -31,12 +31,16 @@ private:
     CodeEditor *m_editor;
 };
 
-// 简单关键字 + 正则规则高亮（Dracula 配色）。
+// 简单关键字 + 正则规则高亮。配色取自设计变量（util/DesignTokens），随主题切换；
+// 早期照搬 Python 版的 Dracula 配色只适合深色底，浅色主题下是淡黄字配白底。
 // 对应Python: ui/code_editor.py::Highlighter
 class Highlighter : public QSyntaxHighlighter {
     Q_OBJECT
 public:
     explicit Highlighter(QTextDocument *parent = nullptr);
+
+    // 按当前主题重建各规则的颜色并重新高亮。
+    void applyTheme();
 
 protected:
     void highlightBlock(const QString &text) override;
@@ -49,6 +53,13 @@ private:
     void applyRule(const QString &text, const QRegularExpression &expr,
                    const QTextCharFormat &format);
 
+    // 规则与颜色分开存：正则只编译一次，切主题时只换格式。
+    enum class Kind { Keyword, String, Function, Self, Number };
+    struct Pattern {
+        QRegularExpression pattern;
+        Kind kind;
+    };
+    QVector<Pattern> m_patterns;
     QVector<Rule> m_rules;
     QTextCharFormat m_commentFormat;
 };
@@ -101,6 +112,8 @@ private:
     void matchBrackets(QList<QTextEdit::ExtraSelection> &selections);
     void createBracketSelection(int pos,
                                 QList<QTextEdit::ExtraSelection> &selections) const;
+    // 括号匹配、查找命中的底色随主题重算，并让高亮器与行号栏跟着刷新。
+    void applyTheme();
     void indentSelectedLines(bool indent);
     void insertAutoIndentedNewline();
 

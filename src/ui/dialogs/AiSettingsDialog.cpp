@@ -35,11 +35,42 @@ AiSettingsDialog::AiSettingsDialog(QWidget *parent)
 {
     setWindowTitle(tr("AI 设置"));
     setModal(true);
-    setFixedWidth(520);
+    // 只限最小宽度：以前 setFixedWidth(520) 在高缩放 / 长译文下会截断，
+    // 用户也没法自己拉宽。
+    setMinimumWidth(520);
 
+    auto *layout = new QVBoxLayout(this);
+    m_form = new AiSettingsWidget(this);
+    layout->addWidget(m_form);
+
+    // ---- 按钮 ---- 对应Python: core/ai/ui.py:111-120
+    auto *btns = new QHBoxLayout();
+    auto *saveBtn = new QPushButton(tr("保存"), this);
+    saveBtn->setCursor(Qt::PointingHandCursor);
+    auto *cancelBtn = new QPushButton(tr("取消"), this);
+    cancelBtn->setCursor(Qt::PointingHandCursor);
+    btns->addStretch(1);
+    btns->addWidget(saveBtn);
+    btns->addWidget(cancelBtn);
+    layout->addLayout(btns);
+
+    connect(saveBtn, &QPushButton::clicked, this, &AiSettingsDialog::save);
+    connect(cancelBtn, &QPushButton::clicked, this, &AiSettingsDialog::reject);
+}
+
+void AiSettingsDialog::save()
+{
+    if (m_form->save())
+        accept();
+}
+
+AiSettingsWidget::AiSettingsWidget(QWidget *parent)
+    : QWidget(parent)
+{
     m_prefs = AiPreferences::load();
 
     auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
     auto *tabs = new QTabWidget(this);
     tabs->setObjectName(QStringLiteral("aiSettingsTabs"));
     layout->addWidget(tabs);
@@ -163,29 +194,16 @@ AiSettingsDialog::AiSettingsDialog(QWidget *parent)
 #endif
     voiceLayout->addStretch();
 
-    // ---- 按钮 ---- 对应Python: core/ai/ui.py:111-120
-    auto *btns = new QHBoxLayout();
-    auto *saveBtn = new QPushButton(tr("保存"), this);
-    saveBtn->setCursor(Qt::PointingHandCursor);
-    auto *cancelBtn = new QPushButton(tr("取消"), this);
-    cancelBtn->setCursor(Qt::PointingHandCursor);
-    btns->addStretch(1);
-    btns->addWidget(saveBtn);
-    btns->addWidget(cancelBtn);
-    layout->addLayout(btns);
-
     // ---- 信号连接 ---- 对应Python: core/ai/ui.py:122-125
     connect(m_providerCombo, &QComboBox::currentIndexChanged,
-            this, &AiSettingsDialog::onProviderChanged);
-    connect(saveBtn, &QPushButton::clicked, this, &AiSettingsDialog::save);
-    connect(cancelBtn, &QPushButton::clicked, this, &AiSettingsDialog::reject);
+            this, &AiSettingsWidget::onProviderChanged);
 
     // ---- 初始化：根据已保存的 provider 设置下拉框选中项 ----
     initProviderSelection();
 }
 
 // 对应Python: core/ai/ui.py:130 _init_provider_selection
-void AiSettingsDialog::initProviderSelection()
+void AiSettingsWidget::initProviderSelection()
 {
     int idx = m_providerCombo->findData(m_prefs.provider);
     if (idx < 0)
@@ -204,7 +222,7 @@ void AiSettingsDialog::initProviderSelection()
 }
 
 // 对应Python: core/ai/ui.py:145 _on_provider_changed
-void AiSettingsDialog::onProviderChanged(int index)
+void AiSettingsWidget::onProviderChanged(int index)
 {
     const QString providerKey = m_providerCombo->itemData(index).toString();
     const ProviderPreset preset = AiPreferences::providerPreset(providerKey);
@@ -240,7 +258,7 @@ void AiSettingsDialog::onProviderChanged(int index)
 }
 
 // 对应Python: core/ai/ui.py:183 _save
-void AiSettingsDialog::save()
+bool AiSettingsWidget::save()
 {
     const QString provider = m_providerCombo->currentData().toString();
 
@@ -268,7 +286,7 @@ void AiSettingsDialog::save()
             tr("保存失败: %1")
                 .arg(QStringLiteral("invalid literal for int() with base 10: '%1'")
                          .arg(maxTokensText)));
-        return;
+        return false;
     }
     prefs.maxTokens = maxTokens;
 
@@ -282,7 +300,7 @@ void AiSettingsDialog::save()
             tr("保存失败: %1")
                 .arg(QStringLiteral("could not convert string to float: '%1'")
                          .arg(temperatureText)));
-        return;
+        return false;
     }
     prefs.temperature = temperature;
 
@@ -296,7 +314,7 @@ void AiSettingsDialog::save()
     const QString voiceError = prefs.voiceConfigurationError();
     if (!voiceError.isEmpty()) {
         QMessageBox::warning(this, tr("错误"), voiceError);
-        return;
+        return false;
     }
 
     // API Key 非空才写钥匙串（绝不写入 ai.json）。对应Python: core/ai/ui.py:203-208
@@ -306,26 +324,34 @@ void AiSettingsDialog::save()
         keyTarget.provider = provider;
         if (!keyTarget.setApiKey(key)) {
             QMessageBox::warning(this, tr("错误"), tr("保存 API Key 失败"));
-            return;
+            return false;
         }
     }
 
     const QString voiceKey = m_voiceKeyEdit->text().trimmed();
     if (!voiceKey.isEmpty() && !prefs.setVoiceApiKey(voiceKey)) {
         QMessageBox::warning(this, tr("错误"), tr("保存语音 API Key 失败，请检查系统钥匙串是否可用"));
-        return;
+        return false;
     }
 
     // Persist the endpoint only after its credentials were successfully stored.
     QString saveError;
     if (!prefs.save(&saveError)) {
         QMessageBox::warning(this, tr("错误"), tr("保存失败: %1").arg(saveError));
-        return;
+        return false;
     }
 
     m_keyEdit->clear();
     m_voiceKeyEdit->clear();
-    accept();
+    // 再次保存（设置窗口不关、用户又点一次确定）要以刚落盘的这份为基线，
+    // 否则会拿打开时的旧 m_prefs 把没在表单里的字段写回去。
+    m_prefs = prefs;
+    // 刚存了 Key 的话，占位符要从"未保存"换成"已保存"。
+    if (!key.isEmpty())
+        m_keyEdit->setPlaceholderText(tr("已保存（输入新值可覆盖）"));
+    if (!voiceKey.isEmpty() && m_voiceKeyEdit->isEnabled())
+        m_voiceKeyEdit->setPlaceholderText(tr("已保存（留空保留，输入新值可覆盖）"));
+    return true;
 }
 
 } // namespace cubeshell

@@ -158,6 +158,8 @@ signals:
 
     // Transfer progress: bytesTransferred of bytesTotal (bytesTotal may be 0 if
     // unknown). Mirrors util progress_callback(current, total).
+    // 已有的断点计入进度，但不计入本次传输速度。
+    void downloadStarted(const QString &path, qint64 resumedBytes, qint64 bytesTotal);
     void transferProgress(const QString &path, qint64 bytesTransferred, qint64 bytesTotal);
     void transferFinished(const QString &path, bool success, const QString &message);
 

@@ -4,6 +4,7 @@
 #include "claude_code/StatusPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
+#include "util/DesignTokens.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -188,9 +189,9 @@ void StatusPanel::onStatusLoaded(const QString &version,
 
     // 版本信息
     if (!version.isEmpty()) {
-        setCardStatus(m_cardVersion, version, QStringLiteral("#27ae60"));
+        setCardStatus(m_cardVersion, version, theme::Tone::Success);
     } else {
-        setCardStatus(m_cardVersion, tr("未安装"), QStringLiteral("#e74c3c"));
+        setCardStatus(m_cardVersion, tr("未安装"), theme::Tone::Danger);
     }
     // 未安装（version 为空）时显示"安装 Claude Code"按钮，已安装则隐藏
     updateInstallButtonVisibility(!version.isEmpty());
@@ -219,14 +220,14 @@ void StatusPanel::onStatusLoaded(const QString &version,
                 statusText = QStringLiteral("%1 (%2)").arg(tr("已登录"), method);
             else
                 statusText = tr("已登录");
-            setCardStatus(m_cardAuth, statusText, QStringLiteral("#27ae60"));
+            setCardStatus(m_cardAuth, statusText, theme::Tone::Success);
         } else if (!account.isEmpty()) {
-            setCardStatus(m_cardAuth, account, QStringLiteral("#27ae60"));
+            setCardStatus(m_cardAuth, account, theme::Tone::Success);
         } else {
-            setCardStatus(m_cardAuth, tr("未登录"), QStringLiteral("#e74c3c"));
+            setCardStatus(m_cardAuth, tr("未登录"), theme::Tone::Danger);
         }
     } else {
-        setCardStatus(m_cardAuth, tr("未知"), QStringLiteral("#7f8c8d"));
+        setCardStatus(m_cardAuth, tr("未知"), theme::Tone::Muted);
     }
 
     // 守护进程状态
@@ -245,18 +246,19 @@ void StatusPanel::onStatusLoaded(const QString &version,
         }
         if (!workersText.isEmpty())
             statusText += QStringLiteral(" (%1 workers)").arg(workersText);
-        setCardStatus(m_cardDaemon, statusText, QStringLiteral("#27ae60"));
+        setCardStatus(m_cardDaemon, statusText, theme::Tone::Success);
     } else {
-        setCardStatus(m_cardDaemon, tr("未运行"), QStringLiteral("#e74c3c"));
+        setCardStatus(m_cardDaemon, tr("未运行"), theme::Tone::Danger);
     }
 
     // 安装路径（12px 绿色，区别于其它卡片的 14px 粗体）
     if (!binPath.isEmpty()) {
         m_cardPath.value->setText(binPath);
         m_cardPath.value->setStyleSheet(
-            QStringLiteral("font-size: 12px; border: none; color: #27ae60;"));
+            QStringLiteral("font-size: 12px; border: none;"));
+        theme::setTone(m_cardPath.value, theme::Tone::Success);
     } else {
-        setCardStatus(m_cardPath, tr("未找到"), QStringLiteral("#e74c3c"));
+        setCardStatus(m_cardPath, tr("未找到"), theme::Tone::Danger);
     }
 
     logAppend(QStringLiteral("[%1] %2").arg(timestamp, tr("状态刷新完成")));
@@ -292,12 +294,13 @@ StatusPanel::Card StatusPanel::createCard(const QString &titleText,
 
 // 对应Python: _set_card_status（行 338-343）
 void StatusPanel::setCardStatus(const Card &card, const QString &text,
-                                const QString &color)
+                                theme::Tone tone)
 {
     card.value->setText(text);
+    // 颜色不写进局部 QSS：交给 tone 属性 + 全局 QSS，切主题时自动跟随。
     card.value->setStyleSheet(
-        QStringLiteral("color: %1; font-size: 14px; font-weight: bold; "
-                       "border: none;").arg(color));
+        QStringLiteral("font-size: 14px; font-weight: bold; border: none;"));
+    theme::setTone(card.value, tone);
 }
 
 // 对应Python: _set_buttons_enabled

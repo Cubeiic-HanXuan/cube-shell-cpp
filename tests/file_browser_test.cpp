@@ -11,7 +11,11 @@
 #include <QApplication>
 #include <QDebug>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
+#include <QKeyEvent>
+#include <QProgressDialog>
 #include <QSpinBox>
 #include <QString>
 #include <QTemporaryDir>
@@ -342,6 +346,186 @@ static void testLocalLazyLoadingTree()
     CHECK(doubleClick(alpha)); // 已加载分支重新展开，不丢失子项
     CHECK(alpha->isExpanded());
     CHECK(directChild(sub, QStringLiteral("deep.txt")));
+
+    // 键盘：回车等同双击（折叠/展开目录），退格回上级目录。
+    const auto press = [tree](int key) {
+        QKeyEvent ev(QEvent::KeyPress, key, Qt::NoModifier);
+        QApplication::sendEvent(tree, &ev);
+    };
+    tree->setCurrentItem(alpha);
+    press(Qt::Key_Return);
+    CHECK(!alpha->isExpanded());
+    press(Qt::Key_Return);
+    CHECK(alpha->isExpanded());
+    press(Qt::Key_Backspace);
+    CHECK(QDir(browser.rootPath()) == QDir(QFileInfo(root).absolutePath()));
+}
+
+static bool writeFile(const QString &path, const QByteArray &content)
+{
+    QFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(content) == content.size();
+}
+
+static QByteArray readFile(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<unreadable>");
+}
+
+// 本地复制的规划与执行：同名不再静默覆盖，自己复制到自己不会删掉源，
+// 同一批里撞车的目标不会悄悄丢一个。
+static void testLocalCopyPlanning()
+{
+    QTemporaryDir tmp;
+    CHECK(tmp.isValid());
+    const QString srcDir = tmp.path() + QStringLiteral("/src");
+    const QString otherDir = tmp.path() + QStringLiteral("/other");
+    const QString dstDir = tmp.path() + QStringLiteral("/dst");
+    CHECK(QDir().mkpath(srcDir) && QDir().mkpath(otherDir) && QDir().mkpath(dstDir));
+    CHECK(writeFile(srcDir + QStringLiteral("/a.txt"), "new-a"));
+    CHECK(writeFile(srcDir + QStringLiteral("/b.txt"), "new-b"));
+    CHECK(writeFile(otherDir + QStringLiteral("/b.txt"), "other-b"));
+    CHECK(writeFile(dstDir + QStringLiteral("/a.txt"), "old-a"));
+
+    const QList<LocalCopyJob> requested = {
+        {srcDir + QStringLiteral("/a.txt"), dstDir + QStringLiteral("/a.txt")},    // 目标已存在
+        {srcDir + QStringLiteral("/b.txt"), dstDir + QStringLiteral("/b.txt")},    // 新文件
+        {otherDir + QStringLiteral("/b.txt"), dstDir + QStringLiteral("/b.txt")},  // 与上一条撞车
+        {dstDir + QStringLiteral("/a.txt"), dstDir + QStringLiteral("/a.txt")},    // 自己复制到自己
+    };
+    const LocalCopyPlan plan = planLocalCopy(requested);
+    CHECK(plan.jobs.size() == 2);
+    CHECK(plan.conflicts == QStringList({QStringLiteral("a.txt")}));
+    CHECK(plan.duplicates == QStringList({QStringLiteral("b.txt")}));
+
+    // 跳过同名：已有文件原样保留，新文件照常复制，跳过不算失败。
+    QStringList seen;
+    QStringList failed = runLocalCopy(plan.jobs, /*overwrite=*/false, {},
+                                      [&seen](int, const QString &name) { seen << name; });
+    CHECK(failed.isEmpty());
+    CHECK(seen == QStringList({QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
+    CHECK(readFile(dstDir + QStringLiteral("/a.txt")) == "old-a");
+    CHECK(readFile(dstDir + QStringLiteral("/b.txt")) == "new-b");
+
+    // 覆盖：目标换成新内容，目录里不留临时文件。
+    failed = runLocalCopy(plan.jobs, /*overwrite=*/true);
+    CHECK(failed.isEmpty());
+    CHECK(readFile(dstDir + QStringLiteral("/a.txt")) == "new-a");
+    CHECK(QDir(dstDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot).size() == 2);
+
+    // 覆盖失败（源不存在）不能把原有的同名文件弄丢。
+    failed = runLocalCopy({{srcDir + QStringLiteral("/missing.txt"), dstDir + QStringLiteral("/a.txt")}},
+                          /*overwrite=*/true);
+    CHECK(failed == QStringList({QStringLiteral("missing.txt")}));
+    CHECK(readFile(dstDir + QStringLiteral("/a.txt")) == "new-a");
+    CHECK(QDir(dstDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot).size() == 2);
+
+    // 以前 100 个候选临时名都被占用时，会把最后一个原有文件当成自己的删掉。
+    QStringList occupied;
+    for (int i = 0; i < 100; ++i) {
+        const QString name = dstDir + QStringLiteral("/.a.txt.cubeshell-tmp")
+            + (i ? QString::number(i) : QString());
+        CHECK(writeFile(name, "keep-me"));
+        occupied << name;
+    }
+    CHECK(writeFile(srcDir + QStringLiteral("/a.txt"), "replacement"));
+    failed = runLocalCopy({requested.first()}, true);
+    CHECK(failed.isEmpty());
+    CHECK(readFile(dstDir + QStringLiteral("/a.txt")) == "replacement");
+    for (const QString &path : occupied)
+        CHECK(readFile(path) == "keep-me");
+
+    // 提交阶段失败（目标是非空目录），不能损坏目标或留下临时副本。
+    const QString blocked = dstDir + QStringLiteral("/not-a-file");
+    CHECK(QDir().mkdir(blocked));
+    CHECK(writeFile(blocked + QStringLiteral("/child"), "keep-child"));
+    const auto entries = [&] { return QDir(dstDir).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot); };
+    const QStringList before = entries();
+    CHECK(runLocalCopy({{requested.first().src, blocked}}, true) == QStringList{QStringLiteral("a.txt")});
+    CHECK(entries() == before);
+    CHECK(readFile(blocked + QStringLiteral("/child")) == "keep-child");
+
+    // 自己复制到自己：规划阶段就丢弃，源文件必须还在。
+    const LocalCopyPlan selfPlan = planLocalCopy(
+        {{dstDir + QStringLiteral("/a.txt"), dstDir + QStringLiteral("/./a.txt")}});
+    CHECK(selfPlan.jobs.isEmpty() && selfPlan.conflicts.isEmpty());
+    CHECK(readFile(dstDir + QStringLiteral("/a.txt")) == "replacement");
+
+    // 取消：在第二个文件开始前停下，已复制的保留。
+    const QString cancelDir = tmp.path() + QStringLiteral("/cancel");
+    CHECK(QDir().mkpath(cancelDir));
+    int asked = 0;
+    failed = runLocalCopy({{srcDir + QStringLiteral("/a.txt"), cancelDir + QStringLiteral("/a.txt")},
+                           {srcDir + QStringLiteral("/b.txt"), cancelDir + QStringLiteral("/b.txt")}},
+                          false, [&asked]() { return ++asked > 1; });
+    CHECK(failed.isEmpty());
+    CHECK(QFileInfo::exists(cancelDir + QStringLiteral("/a.txt")));
+    CHECK(!QFileInfo::exists(cancelDir + QStringLiteral("/b.txt")));
+}
+
+// 删除前剔除祖先已在列表里的路径：目录进回收站后子项已不存在。
+static void testPruneNestedPaths()
+{
+    const QStringList pruned = pruneNestedPaths({
+        QStringLiteral("/tmp/x/dir/file.txt"),
+        QStringLiteral("/tmp/x/dir"),
+        QStringLiteral("/tmp/x/dir.txt"),          // 只是名字前缀相同，不是子项
+        QStringLiteral("/tmp/x/dir/sub/deep.txt"),
+        QStringLiteral("/tmp/x/other"),
+        QStringLiteral("/tmp/x/other/"),           // 重复项
+    });
+    CHECK(pruned == QStringList({QStringLiteral("/tmp/x/dir"), QStringLiteral("/tmp/x/dir.txt"),
+                                 QStringLiteral("/tmp/x/other")}));
+    CHECK(pruneNestedPaths({}).isEmpty());
+
+    CHECK(summarizeFileNames({QStringLiteral("a"), QStringLiteral("b")}) == QStringLiteral("a\nb"));
+    const QString folded = summarizeFileNames(
+        {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")}, 2);
+    CHECK(folded.startsWith(QStringLiteral("a\nb\n")) && folded.contains(QLatin1Char('3')));
+}
+
+static QTreeWidgetItem *topLevelByName(QTreeWidget *tree, const QString &name)
+{
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        if (tree->topLevelItem(i)->text(0) == name)
+            return tree->topLevelItem(i);
+    }
+    return nullptr;
+}
+
+// 面板级：复制走后台线程，完成后刷新目录，新文件出现在树里。
+static void testLocalCopyIntoRefreshesTree()
+{
+    QTemporaryDir tmp;
+    CHECK(tmp.isValid());
+    const QString root = QDir(tmp.path()).canonicalPath();
+    const QString srcDir = root + QStringLiteral("/src");
+    const QString dstDir = root + QStringLiteral("/dst");
+    CHECK(QDir().mkpath(srcDir) && QDir().mkpath(dstDir));
+    CHECK(writeFile(srcDir + QStringLiteral("/payload.bin"), QByteArray(64 * 1024, 'x')));
+
+    LocalFileBrowserWidget browser;
+    browser.resize(480, 360);
+    browser.setRootPath(dstDir);
+    auto *tree = browser.findChild<QTreeWidget *>();
+    CHECK(tree);
+    if (!tree)
+        return;
+    CHECK(!topLevelByName(tree, QStringLiteral("payload.bin")));
+
+    browser.copyFilesInto({srcDir + QStringLiteral("/payload.bin")}, dstDir);
+    QElapsedTimer timer;
+    timer.start();
+    while (!topLevelByName(tree, QStringLiteral("payload.bin"))
+           && timer.elapsed() < 5000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    CHECK(topLevelByName(tree, QStringLiteral("payload.bin")));
+    CHECK(QFileInfo(dstDir + QStringLiteral("/payload.bin")).size() == 64 * 1024);
+    // 进度框只是延时弹出的提示，完成后不能留在界面上。
+    QCoreApplication::processEvents();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    CHECK(browser.findChildren<QProgressDialog *>().isEmpty());
 }
 
 // 本地与远程面板使用同一个字号入口；无效值不能破坏当前字体。
@@ -398,6 +582,9 @@ int main(int argc, char *argv[])
     testApplyFileFilterEndToEnd();
     testNestedTreeSortAndFilter();
     testLocalLazyLoadingTree();
+    testLocalCopyPlanning();
+    testPruneNestedPaths();
+    testLocalCopyIntoRefreshesTree();
     testFileTreeFontSize();
     testSftpFontSettingControl();
     if (failures) {

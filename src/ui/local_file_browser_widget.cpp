@@ -31,6 +31,11 @@
 #include <QProcess>
 #endif
 #include <QSaveFile>
+#include <QFutureWatcher>
+#include <QPair>
+#include <QProgressDialog>
+#include <QPromise>
+#include <QPushButton>
 #include <QShortcut>
 #ifndef CUBESHELL_PLATFORM_OHOS
 #include <QStandardPaths>
@@ -44,6 +49,7 @@
 #include <QTreeWidgetItem>
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
+#include <QtConcurrent>
 
 #include <algorithm>
 
@@ -95,6 +101,12 @@ static QString ownerText(const QFileInfo &fi)
     if (group.isEmpty())
         group = QString::number(fi.groupId());
     return owner + QLatin1Char('/') + group;
+}
+
+// 面板销毁后，仍在线程池里跑的复制在当前文件结束后停下（见 startCopy）。
+LocalFileBrowserWidget::~LocalFileBrowserWidget()
+{
+    m_copyAbort->store(true);
 }
 
 // 对应Python: 本机终端时左侧 treeWidget 展示本地目录（与远程文件树同款五列）
@@ -188,6 +200,8 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     connect(findShortcut, &QShortcut::activated, m_filterBtn, &QToolButton::toggle);
     // 检索框里的 Esc 走 eventFilter（QLineEdit 自身不消化 Esc）。
     m_filterEdit->installEventFilter(this);
+    // 树上的键盘操作（F2 / Delete / 回车 / 退格 / F5），见 eventFilter。
+    m_tree->installEventFilter(this);
 
     // 右键菜单。对应Python: cube-shell.py::treeRight（已连接 + is_local 分支）
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -451,6 +465,40 @@ bool LocalFileBrowserWidget::eventFilter(QObject *obj, QEvent *event)
             return true;
         }
     }
+    // 键盘操作：此前只有 Ctrl+F，其余全靠右键菜单。
+    //   F2 重命名 · Delete / Ctrl+退格（macOS 为 ⌘⌫）删除 · 回车 = 双击
+    //   退格 回上级 · F5 刷新
+    // 删除沿用 removeSelected 自带的确认框，键盘不会绕过确认。
+    if (obj == m_tree && event->type() == QEvent::KeyPress) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        const Qt::KeyboardModifiers mods =
+            ke->modifiers() & ~(Qt::KeypadModifier | Qt::GroupSwitchModifier);
+        const bool plain = mods == Qt::NoModifier;
+        switch (ke->key()) {
+        case Qt::Key_F2:
+            if (plain) { renameSelected(); return true; }
+            break;
+        case Qt::Key_F5:
+            if (plain) { refresh(); return true; }
+            break;
+        case Qt::Key_Delete:
+            if (plain) { removeSelected(); return true; }
+            break;
+        case Qt::Key_Backspace:
+            if (mods == Qt::ControlModifier) { removeSelected(); return true; }
+            if (plain) { goUp(); return true; }
+            break;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            if (plain && m_tree->currentItem()) {
+                onItemDoubleClicked(m_tree->currentItem(), 0);
+                return true;
+            }
+            break;
+        default:
+            break;
+        }
+    }
     return QWidget::eventFilter(obj, event);
 }
 
@@ -567,6 +615,106 @@ void LocalFileBrowserWidget::showContextMenu(const QPoint &pos)
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }
 
+void LocalFileBrowserWidget::reportCopyFailures(CopyKind kind, const QStringList &failed)
+{
+    if (failed.isEmpty())
+        return;
+    if (kind == CopyKind::Download) {
+        QMessageBox::warning(this, tr("下载文件"),
+                             tr("无法下载文件，请确认！") + QLatin1Char('\n')
+                                 + summarizeFileNames(failed));
+    } else {
+        QMessageBox::warning(this, tr("上传文件"),
+                             tr("上传失败：%1").arg(failed.join(QStringLiteral(", "))));
+    }
+}
+
+// 此前"上传 / 下载"复制前直接 QFile::remove(dst)，同名文件被静默覆盖，
+// 而且整个循环跑在 UI 线程，大文件会卡住窗口。
+void LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
+                                       const QStringList &preFailed, const QString &refreshDir)
+{
+    const QString title = kind == CopyKind::Download ? tr("下载文件") : tr("上传文件");
+    const LocalCopyPlan plan = planLocalCopy(requested);
+
+    bool overwrite = false;
+    if (!plan.conflicts.isEmpty()) {
+        QMessageBox box(QMessageBox::Question, title,
+                        tr("目标位置已有 %1 个同名文件：").arg(plan.conflicts.size()),
+                        QMessageBox::NoButton, this);
+        box.setInformativeText(summarizeFileNames(plan.conflicts));
+        QPushButton *overwriteBtn = box.addButton(tr("覆盖"), QMessageBox::DestructiveRole);
+        QPushButton *skipBtn = box.addButton(tr("跳过同名"), QMessageBox::AcceptRole);
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(skipBtn);   // 默认走不丢数据的那条路
+        box.exec();
+        if (box.clickedButton() == overwriteBtn)
+            overwrite = true;
+        else if (box.clickedButton() != skipBtn)
+            return;
+    }
+
+    const QStringList earlyFailed = preFailed + plan.duplicates;
+    if (plan.jobs.isEmpty()) {
+        reportCopyFailures(kind, earlyFailed);
+        return;
+    }
+
+    // 进度框非模态：复制期间终端和其它面板照常可用。小文件瞬间完成，
+    // minimumDuration 之内结束就不会弹出来。
+    const int total = plan.jobs.size();
+    auto *progress = new QProgressDialog(tr("正在复制…"), tr("取消"), 0, total, this);
+    progress->setWindowTitle(title);
+    progress->setMinimumDuration(600);
+    progress->setAutoClose(false);
+    progress->setAutoReset(false);
+
+    // 取消只在文件之间生效（QFile::copy 不可中断），已复制的保留。
+    auto cancelled = std::make_shared<std::atomic_bool>(false);
+    connect(progress, &QProgressDialog::canceled, this,
+            [cancelled]() { cancelled->store(true); });
+
+    auto *watcher = new QFutureWatcher<QStringList>(this);
+    connect(watcher, &QFutureWatcherBase::progressValueChanged, progress,
+            &QProgressDialog::setValue);
+    connect(watcher, &QFutureWatcherBase::progressTextChanged, progress,
+            &QProgressDialog::setLabelText);
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, progress, kind, earlyFailed, refreshDir]() {
+        QStringList failed = earlyFailed;
+        if (watcher->future().resultCount() > 0)
+            failed += watcher->result();
+        watcher->deleteLater();
+        progress->reset();   // 停掉延时弹出的定时器，避免完成后才闪出来
+        progress->hide();
+        progress->deleteLater();
+        refreshDirectory(refreshDir);
+        reportCopyFailures(kind, failed);
+    });
+
+    const std::shared_ptr<std::atomic_bool> abort = m_copyAbort;
+    const QList<LocalCopyJob> jobs = plan.jobs;
+    watcher->setFuture(QtConcurrent::run(
+        [jobs, overwrite, total, cancelled, abort](QPromise<QStringList> &promise) {
+            promise.setProgressRange(0, total);
+            promise.addResult(runLocalCopy(
+                jobs, overwrite,
+                [cancelled, abort]() { return cancelled->load() || abort->load(); },
+                [&promise, total](int index, const QString &name) {
+                    promise.setProgressValueAndText(
+                        index, tr("正在复制 %1/%2：%3").arg(index + 1).arg(total).arg(name));
+                }));
+        }));
+}
+
+void LocalFileBrowserWidget::copyFilesInto(const QStringList &sources, const QString &targetDir)
+{
+    QList<LocalCopyJob> jobs;
+    for (const QString &src : sources)
+        jobs.append({src, targetDir + QLatin1Char('/') + QFileInfo(src).fileName()});
+    startCopy(CopyKind::Upload, jobs, {}, targetDir);
+}
+
 // 本机“下载”= 把选中文件复制到用户选择的目录。
 // 对应Python: downloadFile（本机路径下 download_with_resume 退化为本地拷贝）
 void LocalFileBrowserWidget::downloadSelected()
@@ -580,6 +728,7 @@ void LocalFileBrowserWidget::downloadSelected()
     if (directory.isEmpty())
         return;
     QStringList failed;
+    QList<LocalCopyJob> jobs;
     for (const QString &src : paths) {
         const QFileInfo fi(src);
         // Python 本机分支同样不支持文件夹下载（open 目录会失败弹窗）
@@ -587,14 +736,9 @@ void LocalFileBrowserWidget::downloadSelected()
             failed.append(fi.fileName());
             continue;
         }
-        const QString dst = directory + QLatin1Char('/') + fi.fileName();
-        QFile::remove(dst);   // 覆盖同名目标（QFile::copy 遇同名会失败）
-        if (!QFile::copy(src, dst))
-            failed.append(fi.fileName());
+        jobs.append({src, directory + QLatin1Char('/') + fi.fileName()});
     }
-    if (!failed.isEmpty())
-        QMessageBox::warning(this, tr("下载文件"),
-                             tr("无法下载文件，请确认！") + QLatin1Char('\n') + failed.join(QLatin1Char('\n')));
+    startCopy(CopyKind::Download, jobs, failed, directory);
 }
 
 // 本机“上传”= 把选择的文件复制进当前目录。
@@ -605,18 +749,7 @@ void LocalFileBrowserWidget::uploadFiles()
                                                             tr("所有文件 (*)"));
     if (files.isEmpty())
         return;
-    QStringList failed;
-    const QString targetDir = currentDirectoryPath();
-    for (const QString &src : files) {
-        const QString dst = targetDir + QLatin1Char('/') + QFileInfo(src).fileName();
-        QFile::remove(dst);
-        if (!QFile::copy(src, dst))
-            failed.append(QFileInfo(src).fileName());
-    }
-    refreshDirectory(targetDir);
-    if (!failed.isEmpty())
-        QMessageBox::warning(this, tr("上传文件"),
-                             tr("上传失败：%1").arg(failed.join(QStringLiteral(", "))));
+    copyFilesInto(files, currentDirectoryPath());
 }
 
 // 本机文件编辑：直接读本地文件 → TextEditor → 保存回写。
@@ -794,25 +927,54 @@ void LocalFileBrowserWidget::showPermissions()
         QMessageBox::warning(this, tr("权限设置"), tr("设置权限失败：%1").arg(path));
 }
 
-// 删除：文件 QFile::remove，目录递归删除。对应Python: remove（批量 + 确认框）
+// 删除：优先移到回收站（可恢复）；回收站不可用（网络盘、部分平台）时
+// 再单独确认一次才永久删除。确认框列出文件名。
 void LocalFileBrowserWidget::removeSelected()
 {
-    const QStringList paths = selectedPaths();
+    // 目录和它里面的文件同时被选中时只处理目录：目录进回收站后子项已不存在，
+    // 逐个处理会把它们误报成"无法移到回收站"。
+    const QStringList paths = pruneNestedPaths(selectedPaths());
     if (paths.isEmpty())
         return;
-    if (QMessageBox::question(this, tr("确认删除"),
-                              tr("确定删除选中项目吗？这将无法恢复！")) != QMessageBox::Yes)
-        return;
-    QStringList failed;
+    QStringList names;
+    for (const QString &p : paths)
+        names << QFileInfo(p).fileName();
+    {
+        QMessageBox box(QMessageBox::Question, tr("确认删除"),
+                        tr("将 %1 个项目移到回收站？").arg(paths.size()),
+                        QMessageBox::Yes | QMessageBox::Cancel, this);
+        box.setInformativeText(summarizeFileNames(names));
+        box.setDefaultButton(QMessageBox::Cancel);
+        if (box.exec() != QMessageBox::Yes)
+            return;
+    }
+    QStringList untrashed;
     for (const QString &p : paths) {
-        const QFileInfo fi(p);
-        bool ok = false;
-        if (fi.isDir() && !fi.isSymLink())
-            ok = QDir(p).removeRecursively();
-        else
-            ok = QFile::remove(p);
-        if (!ok)
-            failed.append(fi.fileName());
+        if (!QFile::moveToTrash(p))
+            untrashed.append(p);
+    }
+    QStringList failed;
+    if (!untrashed.isEmpty()) {
+        QStringList untrashedNames;
+        for (const QString &p : untrashed)
+            untrashedNames << QFileInfo(p).fileName();
+        QMessageBox box(QMessageBox::Warning, tr("确认删除"),
+                        tr("%1 个项目无法移到回收站，是否永久删除？此操作无法恢复。")
+                            .arg(untrashed.size()),
+                        QMessageBox::NoButton, this);
+        box.setInformativeText(summarizeFileNames(untrashedNames));
+        QPushButton *deleteBtn = box.addButton(tr("永久删除"), QMessageBox::DestructiveRole);
+        box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+        box.exec();
+        if (box.clickedButton() == deleteBtn) {
+            for (const QString &p : untrashed) {
+                const QFileInfo fi(p);
+                const bool ok = (fi.isDir() && !fi.isSymLink())
+                    ? QDir(p).removeRecursively() : QFile::remove(p);
+                if (!ok)
+                    failed.append(fi.fileName());
+            }
+        }
     }
     refreshParents(paths);
     if (!failed.isEmpty())

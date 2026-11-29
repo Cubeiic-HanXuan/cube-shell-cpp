@@ -12,7 +12,11 @@
 
 #include <Qt>
 #include <QtGlobal>
+#include <QList>
 #include <QString>
+#include <QStringList>
+
+#include <functional>
 
 class QIcon;
 class QPalette;
@@ -72,6 +76,47 @@ void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order);
 // 树控件字体。桌面平台使用磅值；OHOS 使用像素值并显式考虑屏幕密度，规避
 // 平台插件 setPointSize 不随 devicePixelRatio 缩放的问题。非法字号直接忽略。
 void setFileTreeFontSize(QTreeWidget *tree, int pointSize);
+
+// ---- 本地文件复制 / 删除的规划与执行 ---------------------------------------
+// 本机面板的"上传 / 下载"都是本地复制。此前复制前直接 QFile::remove(目标)，
+// 同名文件被静默覆盖；这里拆成"规划（纯函数，可单测）→ 询问 → 执行"三步，
+// 询问放在面板里，规划与执行不碰任何控件。
+
+// 一对 (源, 目标) 绝对路径。
+struct LocalCopyJob {
+    QString src;
+    QString dst;
+};
+
+struct LocalCopyPlan {
+    QList<LocalCopyJob> jobs;   // 真正要执行的复制
+    QStringList conflicts;      // jobs 中目标已存在的文件名：需要问一次"覆盖 / 跳过"
+    QStringList duplicates;     // 同一批里目标路径撞车的源文件名（后到者），无法同时落地
+};
+
+// 规划一批复制：
+//  - 源与目标是同一个文件（往所在目录"上传"它自己）直接丢弃，既不复制也不算冲突
+//    ——否则"覆盖"会先删目标，也就是删掉源；
+//  - 同一批里两个源落到同一个目标时只保留先到的，后到的记入 duplicates。
+LocalCopyPlan planLocalCopy(const QList<LocalCopyJob> &requested);
+
+// 按计划逐个复制，返回失败的源文件名。
+//  - overwrite=false：目标已存在的跳过（不算失败）；
+//  - overwrite=true：先复制到同卷的独占临时目录，再原子替换目标；复制或提交
+//    失败不会破坏原有的同名文件，也不清理其它任务的文件；
+//  - shouldCancel 在每个文件开始前问一次，返回 true 即停（已复制的保留）；
+//  - progress(index, fileName) 在每个文件开始前回调。
+// 不碰任何控件，可在工作线程调用。
+QStringList runLocalCopy(const QList<LocalCopyJob> &jobs, bool overwrite,
+                         const std::function<bool()> &shouldCancel = {},
+                         const std::function<void(int, const QString &)> &progress = {});
+
+// 删除前剔除"祖先目录也在列表里"的路径（以及重复项）：同时选中目录和它里面的
+// 文件时，目录进回收站后子项已不存在，逐个处理会把它们误报成"无法移到回收站"。
+QStringList pruneNestedPaths(const QStringList &paths);
+
+// 确认框里列文件名：最多列 maxShown 个，其余折成"…等共 N 项"，避免对话框撑出屏幕。
+QString summarizeFileNames(const QStringList &names, int maxShown = 8);
 
 // ---- 筛选按钮图标 ---------------------------------------------------------
 // 手绘放大镜（QPainter），随调色板着色，深浅色主题下都可见；

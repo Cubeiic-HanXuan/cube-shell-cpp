@@ -10,6 +10,7 @@
 // bottom of the left panel in the Python UI.
 
 #include <QElapsedTimer>
+#include <QSet>
 #include <QStringList>
 #include <QWidget>
 
@@ -20,6 +21,7 @@ class QTreeWidget;
 class QTreeWidgetItem;
 class QLabel;
 class QCheckBox;
+class QLineEdit;
 
 namespace cubeshell {
 
@@ -51,6 +53,10 @@ public:
     // 设置设备列表字号（分组/设备节点），即时重设已有节点字体，不重建树。
     void setFontSize(int pointSize);
 
+    // 把键盘焦点交给搜索框并全选已有关键字（“快速连接”入口：输入几个字 + 回车
+    // 就连上第一台命中的设备，见 eventFilter 里搜索框的回车分支）。
+    void focusSearch();
+
 signals:
     // User double-clicked a device; the main window opens an SSH tab.
     void activated(const cubeshell::DeviceEntry &device);
@@ -67,6 +73,10 @@ signals:
     void followFolderToggled(bool enabled);
     void remoteMonitoringToggled(bool enabled);
 
+protected:
+    // 设备树与搜索框的键盘操作（回车连接、Delete 删除、F2 编辑、上下键换焦点）。
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private slots:
     void onItemActivated(QTreeWidgetItem *item, int column);
     void onContextMenu(const QPoint &pos);
@@ -78,18 +88,29 @@ private:
     void applyFonts();
     // 让树图标尺寸随 m_fontSize 走（鸿蒙高密度屏默认样式图标偏小的修复）。
     void updateIconSize();
+    // 按搜索框内容显隐节点；无关键字时恢复用户自己的折叠状态。
+    void applyFilter();
+    // 空列表 / 无匹配时的引导文案。
+    void updateEmptyHint();
     // 对应Python: _create_new_group / _rename_group / _delete_group
     void createGroup();
     void renameGroup(const QString &oldName);
     void deleteGroup(const QString &name);
 
+    QLineEdit *m_search = nullptr;
     QTreeWidget *m_tree = nullptr;
+    QLabel *m_emptyHint = nullptr;
     QLabel *m_status = nullptr;
     QCheckBox *m_followFolder = nullptr;
     QCheckBox *m_remoteMonitoring = nullptr;
 
     GroupManager m_groups;              // groups.json（与 Python 侧共用格式）
     QList<DeviceEntry> m_devices;       // cache for rebuildTree()
+    // 用户手动折叠的分组。重建树（增删改设备、移动分组）后按它恢复，
+    // 不再无条件 expandAll。搜索期间的临时展开不记入。
+    QSet<QString> m_collapsedGroups;
+    bool m_syncingExpansion = false;    // 程序自己在展开/折叠，别当成用户操作记下来
+    bool m_browserMode = false;
     int m_fontSize = 0;                 // 设备列表字号（构造时从 GlobalState 读）
 
     // 防抖：抑制双击时 itemActivated + itemDoubleClicked 双触发。

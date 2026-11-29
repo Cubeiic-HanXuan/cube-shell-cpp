@@ -1038,6 +1038,7 @@ void SftpClient::doDownload(const QString &remotePath, const QString &localPath)
     // 多流并行下它是按需扩展的稀疏文件，尺寸够不代表中间没有空洞。
     if (QFile::exists(localPath) && QFileInfo(localPath).size() >= remoteSize) {
         qCDebug(sftpLog) << "download: already complete" << remotePath;
+        emit downloadStarted(remotePath, remoteSize, remoteSize);
         emit transferFinished(remotePath, true, QStringLiteral("already downloaded"));
         return;
     }
@@ -1105,6 +1106,7 @@ void SftpClient::doDownload(const QString &remotePath, const QString &localPath)
         QFile::remove(metaPath);
     }
 
+    emit downloadStarted(remotePath, state.done.load(), remoteSize);
     const qint64 remaining = remoteSize - state.done.load();
     const int streams = planStreamCount(remaining);
     qCDebug(sftpLog) << "download" << remotePath << "size" << remoteSize

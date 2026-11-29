@@ -3,6 +3,8 @@
 
 #include "status_box_item.h"
 
+#include "util/DesignTokens.h"
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QSizePolicy>
@@ -26,9 +28,9 @@ StatusBoxItem::StatusBoxItem(const QString &iconColor, const QString &iconChar,
     m_iconLabel->setFixedSize(18, 16);
     m_iconLabel->setAlignment(Qt::AlignCenter);
     m_iconLabel->setStyleSheet(QStringLiteral(
-        "background-color: %1; color: white; "
+        "background-color: %1; color: %2; "
         "border-radius: 2px; font-size: 9px; font-weight: bold; "
-        "border: none; padding: 0px;").arg(iconColor));
+        "border: none; padding: 0px;").arg(iconColor, theme::css(theme::tokens().onFill)));
     layout->addWidget(m_iconLabel);
 
     // 文字标签。颜色用 palette(window-text) 跟随主题调色板：亮色主题下为深色、

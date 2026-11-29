@@ -224,6 +224,24 @@ void GlobalState::setAppearance(const QString &appearance)
     m_theme.insert(QStringLiteral("appearance"), appearance.toLower());
 }
 
+QString GlobalState::appearanceMode() const
+{
+    QMutexLocker lock(&m_themeMutex);
+    const QString mode = m_theme.value(QStringLiteral("appearance_mode")).toString().toLower();
+    if (mode == QLatin1String("system") || mode == QLatin1String("dark")
+        || mode == QLatin1String("light"))
+        return mode;
+    // 没有（或写坏了）就沿用 appearance：不能在这里调 appearance()，它也要取这把锁。
+    const QString a = m_theme.value(QStringLiteral("appearance")).toString().toLower();
+    return a == QLatin1String("light") ? a : QStringLiteral("dark");
+}
+
+void GlobalState::setAppearanceMode(const QString &mode)
+{
+    QMutexLocker lock(&m_themeMutex);
+    m_theme.insert(QStringLiteral("appearance_mode"), mode.toLower());
+}
+
 // 对应Python: conf/theme.json 的 "language" 字段 + language_manager 默认 zh_CN
 QString GlobalState::language() const
 {

@@ -40,7 +40,7 @@ SVG_DIR.mkdir(parents=True, exist_ok=True)
 # 与 cube-shell.py::setDarkTheme / setLightTheme 完全相同的调用参数
 dark_qss = qdarktheme.load_stylesheet(custom_colors={"[dark]": {"primary": "#00A1FF"}})
 light_qss = qdarktheme.load_stylesheet(
-    theme="light", custom_colors={"[light]": {"primary": "#E05B00"}}
+    theme="light", custom_colors={"[light]": {"primary": "#0074B8"}}
 )
 
 URL_RE = re.compile(r"url\(([^)\"']+\.svg)\)")

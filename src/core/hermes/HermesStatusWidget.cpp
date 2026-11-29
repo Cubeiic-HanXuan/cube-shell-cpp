@@ -4,6 +4,7 @@
 #include "hermes/HermesStatusWidget.h"
 
 #include "hermes/HermesBackend.h"
+#include "util/DesignTokens.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -22,10 +23,21 @@
 namespace cubeshell {
 
 namespace {
-// 状态色与 Python 版一致
-const QLatin1String kColorGreen("#27ae60");
-const QLatin1String kColorRed("#e74c3c");
-const QLatin1String kColorGray("#7f8c8d");
+// 状态语义键（正常 / 异常 / 未知）。不再写死色值：setCardStatus 把键换成
+// theme::Tone，具体颜色由全局 QSS 按当前主题给出，切主题自动跟随。
+// 头文件里 setCardStatus 的第三个参数是 QString，所以用键名传递。
+const QLatin1String kToneOk("success");
+const QLatin1String kToneFail("danger");
+const QLatin1String kToneUnknown("muted");
+
+theme::Tone toneFromKey(const QString &key)
+{
+    if (key == kToneOk)
+        return theme::Tone::Success;
+    if (key == kToneFail)
+        return theme::Tone::Danger;
+    return theme::Tone::Muted;
+}
 
 // 官方一键安装脚本(hermes-agent README)——Hermes 不发布到 PyPI
 const QLatin1String kInstallShell(
@@ -175,12 +187,13 @@ HermesStatusWidget::StatusCard HermesStatusWidget::createCard(
 // 对应Python: _set_card_status
 void HermesStatusWidget::setCardStatus(const StatusCard &card,
                                        const QString &text,
-                                       const QString &color)
+                                       const QString &tone)
 {
     card.value->setText(text);
+    // 样式表只留与颜色无关的声明，颜色交给 setTone
     card.value->setStyleSheet(
-        QStringLiteral("color: %1; font-size: 14px; font-weight: bold; "
-                       "border: none;").arg(color));
+        QStringLiteral("font-size: 14px; font-weight: bold; border: none;"));
+    theme::setTone(card.value, toneFromKey(tone));
 }
 
 // ---------------------------------------------------------------------------
@@ -504,9 +517,9 @@ void HermesStatusWidget::handleVersionResult(const QString &description,
     const bool installed = !trimmed.isEmpty()
         && !output.toLower().contains(QLatin1String("not found"));
     if (installed)
-        setCardStatus(m_cardInstall, tr("已安装"), kColorGreen);
+        setCardStatus(m_cardInstall, tr("已安装"), kToneOk);
     else
-        setCardStatus(m_cardInstall, tr("未安装"), kColorRed);
+        setCardStatus(m_cardInstall, tr("未安装"), kToneFail);
     updateInstallButtonVisibility(installed);
 }
 
@@ -520,25 +533,25 @@ void HermesStatusWidget::handleStatusResult(const QString &description,
     // 解析网关状态
     if (text.contains(QLatin1String("gateway"))
         && text.contains(QLatin1String("running"))) {
-        setCardStatus(m_cardGateway, tr("运行中"), kColorGreen);
+        setCardStatus(m_cardGateway, tr("运行中"), kToneOk);
     } else if (text.contains(QLatin1String("gateway"))
                && (text.contains(QLatin1String("stopped"))
                    || text.contains(QLatin1String("inactive")))) {
-        setCardStatus(m_cardGateway, tr("已停止"), kColorRed);
+        setCardStatus(m_cardGateway, tr("已停止"), kToneFail);
     } else {
-        setCardStatus(m_cardGateway, tr("未知"), kColorGray);
+        setCardStatus(m_cardGateway, tr("未知"), kToneUnknown);
     }
 
     // 解析 API Server 状态
     if (text.contains(QLatin1String("api"))
         && text.contains(QLatin1String("running"))) {
-        setCardStatus(m_cardApi, tr("运行中"), kColorGreen);
+        setCardStatus(m_cardApi, tr("运行中"), kToneOk);
     } else if (text.contains(QLatin1String("api"))
                && (text.contains(QLatin1String("stopped"))
                    || text.contains(QLatin1String("inactive")))) {
-        setCardStatus(m_cardApi, tr("已停止"), kColorRed);
+        setCardStatus(m_cardApi, tr("已停止"), kToneFail);
     } else {
-        setCardStatus(m_cardApi, tr("未知"), kColorGray);
+        setCardStatus(m_cardApi, tr("未知"), kToneUnknown);
     }
 
     setButtonsEnabled(true);

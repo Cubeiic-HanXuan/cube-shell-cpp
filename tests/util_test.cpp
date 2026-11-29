@@ -265,15 +265,17 @@ static void testThemeManager()
     CHECK(ThemeManager::appearanceFromString(QStringLiteral("anything")) == ThemeManager::Appearance::Dark);
     CHECK(ThemeManager::appearanceToString(ThemeManager::Appearance::Light) == QStringLiteral("light"));
 
-    // 生成非空 QSS，且 primary 色与 Python custom_colors 一致。
+    // 生成非空 QSS，且 primary 色与 theme::accentFor / 导出脚本的 custom_colors 一致。
     // qdarktheme 导出的 qss 里颜色统一为 rgba() 形式：
-    // #00A1FF -> rgba(0, 161, 255, 1.000)，#E05B00 -> rgba(224, 91, 0, 1.000)
+    // #00A1FF -> rgba(0, 161, 255, 1.000)，#0074B8 -> rgba(0, 116, 184, 1.000)
     const QString darkQss = ThemeManager::styleSheet(ThemeManager::Appearance::Dark);
     CHECK(!darkQss.isEmpty());
     CHECK(darkQss.contains(QStringLiteral("rgba(0, 161, 255, 1.000)")));
     const QString lightQss = ThemeManager::styleSheet(ThemeManager::Appearance::Light);
     CHECK(!lightQss.isEmpty());
-    CHECK(lightQss.contains(QStringLiteral("rgba(224, 91, 0, 1.000)")));
+    CHECK(lightQss.contains(QStringLiteral("rgba(0, 116, 184, 1.000)")));
+    // 浅色主题不再使用 Python 版的橙色主色，深浅两套同色相。
+    CHECK(!lightQss.contains(QStringLiteral("rgba(224, 91, 0, 1.000)")));
     CHECK(darkQss != lightQss);
     // url 已全部改写为 Qt 资源路径，不应残留导出机器上的绝对缓存路径
     CHECK(darkQss.contains(QStringLiteral("url(\":/qdarktheme/svg/")));

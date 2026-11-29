@@ -1,9 +1,14 @@
 #pragma once
 
-// SettingsDialog.h — 设置对话框（Tab 式布局：主题 / 语言 / 通用）。
+// SettingsDialog.h — 统一的设置窗口：左侧分类导航 + 右侧页面。
 // 对应Python: function/theme.py::MainWindow（主题设置窗）
 //           + cube-shell.py::show_language_settings（语言设置）
-// 主题选中即实时预览（ThemeManager），Cancel 撤销预览；
+//           + core/ai/ui.py::AISettingsDialog（AI 设置，现为其中一页）
+//
+// 以前主题 / 通用 / AI 是三个菜单项、两个对话框，「通用」一页塞了二十多项。
+// 现在收成一个窗口，按用途分页（见 Page）。各菜单入口只是打开后定位到不同页。
+//
+// 外观选中即实时预览（ThemeManager），Cancel 撤销预览；
 // OK 保存到 QSettings，并同步 GlobalState（theme.json，与 Python 版共享）。
 
 #include <QDialog>
@@ -14,19 +19,34 @@ class QCheckBox;
 class QComboBox;
 class QFontComboBox;
 class QLineEdit;
+class QFormLayout;
 class QListWidget;
 class QSpinBox;
-class QTabWidget;
+class QStackedWidget;
+class QVBoxLayout;
 
 namespace cubeshell {
+
+class AiSettingsWidget;
 
 class SettingsDialog : public QDialog {
     Q_OBJECT
 public:
     explicit SettingsDialog(QWidget *parent = nullptr);
 
-    // 打开后选中指定 Tab（0=主题 1=语言 2=通用 3=代理），供不同菜单入口定位。
-    void setCurrentTab(int index);
+    // 页面顺序即左侧导航顺序。用枚举而不是下标：以前调用点写的是 0/2 这种
+    // 字面量，页面一调整顺序入口就全部错位。
+    enum class Page {
+        Appearance,   // 外观：主题、语言、列表字号
+        Terminal,     // 终端：字体、编码、回滚、补全、关闭确认
+        Connection,   // SSH 连接：超时、主机密钥、保活
+        SessionLog,   // 会话日志录制
+        Proxy,        // 全局代理
+        Ai,           // AI 助手（聊天模型 / 语音识别）
+    };
+    // 打开后定位到指定页，供不同菜单入口使用。
+    void setCurrentPage(Page page);
+    Page currentPage() const;
 
     // --- 代理页 ------------------------------------------------------------
     //
@@ -64,16 +84,31 @@ signals:
     void scrollbackLinesChanged(int lines);
     // 命令补全开关已修改，已打开的终端可即时生效（无需重开会话）。
     void commandCompletionEnabledChanged(bool enabled);
+    // AI 页已保存（ai.json / 钥匙串已更新），主窗口据此刷新面板与各会话的 Agent。
+    void aiSettingsSaved();
 
 private:
-    QWidget *createThemeTab();
-    QWidget *createLanguageTab();
-    QWidget *createGeneralTab();
-    QWidget *createProxyTab();
+    // 新建一页（标题 + 可滚动内容区）并登记到左侧导航，返回内容区的布局。
+    QVBoxLayout *addPage(Page page, const QString &title);
+    // 在页面里追加一个带小标题的表单分组。
+    QFormLayout *addSection(QVBoxLayout *pageLayout, const QString &title);
+    void buildAppearancePage();
+    void buildTerminalPage();
+    void buildConnectionPage();
+    void buildSessionLogPage();
+    void buildProxyPage();
+    void buildAiPage();
+    // AI 表单首次切到该页时才创建：它一构造就会向钥匙串查询已存的 API Key，
+    // 只想换个主题的人不该为此看到钥匙串授权框。
+    void ensureAiForm();
     void loadCurrentSettings();
+    // 外观下拉当前选中的模式（"system" / "dark" / "light"）及其解析结果。
+    QString selectedAppearanceMode() const;
+    QString resolvedAppearance(const QString &mode) const;
 
-    QTabWidget *m_tabWidget = nullptr;
-    QListWidget *m_themeList = nullptr;   // dark / light（选中即实时预览）
+    QListWidget *m_nav = nullptr;         // 左侧分类导航
+    QStackedWidget *m_pages = nullptr;    // 右侧页面，顺序与 Page 一致
+    QComboBox *m_appearanceMode = nullptr; // 跟随系统 / 深色 / 浅色（选中即实时预览）
     QComboBox *m_language = nullptr;      // LanguageManager 支持列表
     QFontComboBox *m_fontFamily = nullptr;
     QSpinBox *m_fontSize = nullptr;
@@ -83,6 +118,8 @@ private:
     QComboBox *m_encoding = nullptr;      // UTF-8 / GBK / GB2312
     QSpinBox *m_scrollback = nullptr;     // 终端回滚行数（搜索可检索的范围）
     QCheckBox *m_commandCompletion = nullptr; // 终端命令补全开关（默认开启）
+    QCheckBox *m_confirmCloseSession = nullptr; // 关闭活动会话前确认（默认开启）
+    QCheckBox *m_confirmQuit = nullptr;         // 有活动会话时退出前确认（默认开启）
     QComboBox *m_hostKeyVerification = nullptr; // 主机密钥校验策略
     QCheckBox *m_keepaliveEnabled = nullptr;    // SSH 保活开关
     QSpinBox *m_keepaliveInterval = nullptr;    // SSH 保活间隔（秒）
@@ -94,7 +131,9 @@ private:
     QSpinBox *m_logMaxMB = nullptr;             // 单文件上限 MB（0=不轮转）
     QSpinBox *m_logBackupCount = nullptr;       // 轮转保留卷数
     ProxySettingsWidget *m_proxy = nullptr;   // 「代理」页：那份全局代理
-    QString m_originalAppearance;         // Cancel 时还原实时预览
+    QVBoxLayout *m_aiPageLayout = nullptr;    // 「AI」页容器（表单惰性创建）
+    AiSettingsWidget *m_ai = nullptr;         // 首次进入 AI 页时创建
+    QString m_originalAppearance;         // 打开时实际生效的外观；Cancel 时还原实时预览
 };
 
 } // namespace cubeshell

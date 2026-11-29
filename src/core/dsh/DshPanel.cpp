@@ -24,6 +24,7 @@
 #include "dsh/DshPluginPanel.h"
 #include "dsh/DshSessionPanel.h"
 #include "dsh/DshSettingsPanel.h"
+#include "util/DesignTokens.h"
 
 namespace cubeshell {
 
@@ -51,6 +52,8 @@ DshPanel::DshPanel(QWidget *parent)
     // 否则首次打开面板会卡住 UI 线程。这里只把界面置成「检测中」。
     refreshEnvironment();
     updateStatusUi();
+    // 状态圆点的颜色取自主题变量，切主题时按当前状态重算一次（幂等，开销很小）。
+    theme::onThemeChanged(this, [this]() { updateStatusUi(); });
 }
 
 // ---------------------------------------------------------------------------
@@ -360,16 +363,17 @@ void DshPanel::updateStatusUi()
     using Status = DshManager::Status;
     const Status st = m_manager->status();
 
-    QString color;
+    const theme::Tokens t = theme::tokens();
+    QColor color = t.muted;
     QString text;
     switch (st) {
-    case Status::Stopped:  color = QStringLiteral("#9e9e9e"); text = tr("未运行");   break;
-    case Status::Starting: color = QStringLiteral("#fb8c00"); text = tr("启动中…"); break;
-    case Status::Running:  color = QStringLiteral("#43a047"); text = tr("运行中");   break;
-    case Status::Failed:   color = QStringLiteral("#e53935"); text = tr("失败");     break;
+    case Status::Stopped:  color = t.muted;   text = tr("未运行");   break;
+    case Status::Starting: color = t.warning; text = tr("启动中…"); break;
+    case Status::Running:  color = t.success; text = tr("运行中");   break;
+    case Status::Failed:   color = t.danger;  text = tr("失败");     break;
     }
     m_statusDot->setStyleSheet(
-        QStringLiteral("background:%1;border-radius:6px;").arg(color));
+        QStringLiteral("background:%1;border-radius:6px;").arg(theme::css(color)));
     m_statusText->setText(text);
 
     const bool running = (st == Status::Starting || st == Status::Running);

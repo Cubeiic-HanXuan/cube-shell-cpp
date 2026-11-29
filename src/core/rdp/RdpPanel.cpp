@@ -248,6 +248,8 @@ RdpPanel::RdpPanel(QWidget *parent)
     controlLayout->addWidget(m_statusLabel, /*stretch=*/1);
 
     // 画面显示区。对应Python: RDPWidget._label（等比缩放居中，深色底）
+    // 深色底是有意写死的：这里是远程画面的"视频面"，等比缩放留出的黑边
+    // 不该随应用主题变浅；浅灰提示文字在这块深底上两种主题下都可读。
     m_canvas = new QLabel(this);
     m_canvas->setMinimumSize(1, 1);
     m_canvas->setAlignment(Qt::AlignCenter);

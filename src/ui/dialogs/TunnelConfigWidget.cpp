@@ -1,4 +1,5 @@
 #include "TunnelConfigWidget.h"
+#include "util/DesignTokens.h"
 
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -33,7 +34,7 @@ TunnelConfigWidget::TunnelConfigWidget(TunnelPool *pool, QWidget *parent)
     m_remove = new QPushButton(tr("删除"), this);
 
     m_log = new QLabel(this);
-    m_log->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(m_log, theme::Tone::Muted);
     m_log->setWordWrap(true);
 
     auto *btnRow = new QHBoxLayout;

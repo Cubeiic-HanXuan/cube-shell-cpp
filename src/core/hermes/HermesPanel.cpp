@@ -6,6 +6,7 @@
 
 #include "hermes/HermesBackend.h"
 #include "ssh/CommandExecutor.h"
+#include "util/DesignTokens.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -364,7 +365,9 @@ QFrame *HermesPanel::createPlatformCard(const GatewayPlatform &platform,
 
     // Token 状态
     auto *tokenLabel = new QLabel(tr("Token: 未配置"), card);
-    tokenLabel->setStyleSheet(QStringLiteral("color: #999; border: none;"));
+    // 颜色走 theme::setTone（随主题切换），样式表里只留与颜色无关的声明
+    tokenLabel->setStyleSheet(QStringLiteral("border: none;"));
+    theme::setTone(tokenLabel, theme::Tone::Muted);
     cardLayout->addWidget(tokenLabel);
 
     // 按钮行
@@ -611,8 +614,8 @@ void HermesPanel::onStopGatewayClicked()
 void HermesPanel::setGatewayStatusPending(const QString &text)
 {
     m_gatewayStatusLabel->setText(text);
-    m_gatewayStatusLabel->setStyleSheet(
-        QStringLiteral("font-weight: bold; color: #e0a800;"));
+    // 粗体样式在创建时已设置，这里只换语义色
+    theme::setTone(m_gatewayStatusLabel, theme::Tone::Warning);
     m_gatewayStartBtn->setEnabled(false);
     m_gatewayStopBtn->setEnabled(false);
 }
@@ -707,16 +710,13 @@ void HermesPanel::updateCardsFromConfig(
         // 更新 Token 状态显示
         if (connected) {
             it->tokenLabel->setText(tr("状态: 已连接"));
-            it->tokenLabel->setStyleSheet(
-                QStringLiteral("color: green; border: none;"));
+            theme::setTone(it->tokenLabel, theme::Tone::Success);
         } else if (hasAnyValue) {
             it->tokenLabel->setText(tr("Token: 已配置"));
-            it->tokenLabel->setStyleSheet(
-                QStringLiteral("color: orange; border: none;"));
+            theme::setTone(it->tokenLabel, theme::Tone::Warning);
         } else {
             it->tokenLabel->setText(tr("Token: 未配置"));
-            it->tokenLabel->setStyleSheet(
-                QStringLiteral("color: #999; border: none;"));
+            theme::setTone(it->tokenLabel, theme::Tone::Muted);
         }
 
         // 填充字段值
@@ -732,12 +732,10 @@ void HermesPanel::onStatusChecked(bool isRunning)
 {
     if (isRunning) {
         m_gatewayStatusLabel->setText(tr("网关状态：运行中"));
-        m_gatewayStatusLabel->setStyleSheet(
-            QStringLiteral("font-weight: bold; color: green;"));
+        theme::setTone(m_gatewayStatusLabel, theme::Tone::Success);
     } else {
         m_gatewayStatusLabel->setText(tr("网关状态：已停止"));
-        m_gatewayStatusLabel->setStyleSheet(
-            QStringLiteral("font-weight: bold; color: red;"));
+        theme::setTone(m_gatewayStatusLabel, theme::Tone::Danger);
     }
     // 运行中:仅允许停止;已停止:仅允许启动
     m_gatewayStartBtn->setEnabled(!isRunning);

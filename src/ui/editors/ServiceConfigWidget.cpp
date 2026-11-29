@@ -2,6 +2,7 @@
 // 对应Python: core/docker/docker_compose_editor.py:19-445 (ServiceConfigWidget)
 
 #include "ServiceConfigWidget.h"
+#include "util/DesignTokens.h"
 
 #include <QComboBox>
 #include <QFormLayout>
@@ -282,7 +283,8 @@ void ServiceConfigWidget::addPairRow(QVBoxLayout *layout,
     auto *valueEdit = new QLineEdit(value);
     valueEdit->setMinimumWidth(150);
     auto *deleteBtn = new QPushButton(QStringLiteral("—"));
-    deleteBtn->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
+    deleteBtn->setStyleSheet(QStringLiteral("font-weight: bold;"));
+    theme::setTone(deleteBtn, theme::Tone::Danger);
     // 对应Python: remove_build_arg / remove_env
     connect(deleteBtn, &QPushButton::clicked, this, [list, row, keyEdit, valueEdit]() {
         list->removeOne(qMakePair(keyEdit, valueEdit));
@@ -306,7 +308,8 @@ void ServiceConfigWidget::addSingleRow(QVBoxLayout *layout, QList<QLineEdit *> *
     auto *edit = new QLineEdit(value);
     edit->setMinimumWidth(300);
     auto *deleteBtn = new QPushButton(deleteText);
-    deleteBtn->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
+    deleteBtn->setStyleSheet(QStringLiteral("font-weight: bold;"));
+    theme::setTone(deleteBtn, theme::Tone::Danger);
     // 对应Python: remove_port / remove_volume / remove_depends_on / remove_network
     connect(deleteBtn, &QPushButton::clicked, this, [list, row, edit]() {
         list->removeOne(edit);

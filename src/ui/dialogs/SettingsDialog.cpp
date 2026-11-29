@@ -1,4 +1,7 @@
 #include "SettingsDialog.h"
+#include "util/DesignTokens.h"
+
+#include "app_settings_keys.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -16,9 +19,11 @@
 #include <QSettings>
 #include <QSizePolicy>
 #include <QSpinBox>
-#include <QTabWidget>
+#include <QScrollArea>
+#include <QStackedWidget>
 #include <QVBoxLayout>
 
+#include "AiSettingsDialog.h"
 #include "LanguageManager.h"
 #include "config/GlobalState.h"
 #include "util/ThemeManager.h"
@@ -72,136 +77,211 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     : QDialog(parent)
 {
     setWindowTitle(tr("设置"));
-    setMinimumSize(560, 380);
+    // 只给最小尺寸，窗口可自由拉大；各页内容区自带滚动，小屏 / 高缩放下不截断。
+    setMinimumSize(720, 480);
+    resize(780, 560);
 
-    m_tabWidget = new QTabWidget(this);
-    m_tabWidget->addTab(createThemeTab(), tr("主题设置"));
-    m_tabWidget->addTab(createLanguageTab(), tr("语言设置"));
-    m_tabWidget->addTab(createGeneralTab(), tr("通用"));
-    // 代理页排在最后：既有的 setCurrentTab 调用点用的是 0/1/2 三个字面量
-    // （见其声明处的注释），插在中间会把那些入口全部错位。
-    m_tabWidget->addTab(createProxyTab(), tr("代理"));
+    m_nav = new QListWidget(this);
+    m_nav->setObjectName(QStringLiteral("settingsNav"));
+    m_nav->setFixedWidth(168);
+    m_nav->setSpacing(3);
+    m_nav->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_nav->setMouseTracking(true);
+    auto *viewport = m_nav->viewport();
+    connect(m_nav, &QListWidget::itemEntered, viewport, [viewport] {
+        viewport->setCursor(Qt::PointingHandCursor);
+    });
+    connect(m_nav, &QListWidget::viewportEntered, viewport, &QWidget::unsetCursor);
+
+    theme::bindStyle(m_nav, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QListWidget#settingsNav::item { min-height: 36px; padding: 0 12px;"
+            " border-left: 3px solid transparent; border-radius: %1px; }"
+            "QListWidget#settingsNav::item:hover:!selected { background: %2; }"
+            "QListWidget#settingsNav::item:selected { background: %3; color: %4;"
+            " border-left-color: %5; }")
+            .arg(theme::radius::md).arg(theme::css(t.raised), theme::css(t.accentSoft),
+                                        theme::css(t.text), theme::css(t.accent));
+    });
+
+    m_pages = new QStackedWidget(this);
+    m_pages->setObjectName(QStringLiteral("settingsPages"));
+
+    // 顺序必须与 Page 枚举一致（setCurrentPage 直接拿枚举值当行号）。
+    buildAppearancePage();
+    buildTerminalPage();
+    buildConnectionPage();
+    buildSessionLogPage();
+    buildProxyPage();
+    buildAiPage();
+
+    connect(m_nav, &QListWidget::currentRowChanged, this, [this](int row) {
+        if (row < 0)
+            return;
+        m_pages->setCurrentIndex(row);
+        if (row == int(Page::Ai))
+            ensureAiForm();
+    });
+    m_nav->setCurrentRow(int(Page::Appearance));
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &SettingsDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &SettingsDialog::reject);
 
+    auto *body = new QHBoxLayout;
+    body->setSpacing(12);
+    body->addWidget(m_nav);
+    body->addWidget(m_pages, 1);
+
     auto *layout = new QVBoxLayout(this);
-    layout->addWidget(m_tabWidget, 1);
+    layout->addLayout(body, 1);
     layout->addWidget(buttons);
 
     loadCurrentSettings();
 
-    // 选中主题即实时预览（确认前不落盘；Cancel 经 reject() 还原）。
+    // 选中外观即实时预览（确认前不落盘；Cancel 经 reject() 还原）。
+    // 必须在 loadCurrentSettings 之后再接：回填下拉框不该触发一次换肤。
     // 对应Python: theme.py 单选切换后立即 applyAppearance
-    connect(m_themeList, &QListWidget::currentItemChanged, this,
-            [](QListWidgetItem *current, QListWidgetItem *) {
-                if (current)
-                    ThemeManager::applyTheme(qApp, current->data(Qt::UserRole).toString());
-            });
+    connect(m_appearanceMode, &QComboBox::currentIndexChanged, this, [this](int) {
+        ThemeManager::applyTheme(qApp, resolvedAppearance(selectedAppearanceMode()));
+    });
 }
 
-// 打开后选中指定 Tab（主题设置入口定位主题页，通用设置入口定位通用页）。
-void SettingsDialog::setCurrentTab(int index)
+void SettingsDialog::setCurrentPage(Page page)
 {
-    if (index >= 0 && index < m_tabWidget->count())
-        m_tabWidget->setCurrentIndex(index);
+    const int row = int(page);
+    if (row >= 0 && row < m_nav->count())
+        m_nav->setCurrentRow(row);
 }
 
-// 主题 Tab：可用主题列表 + 实时预览说明。
-// 对应Python: theme.py 的 dark/light 单选
-QWidget *SettingsDialog::createThemeTab()
+SettingsDialog::Page SettingsDialog::currentPage() const
 {
-    auto *page = new QWidget(this);
-    auto *layout = new QVBoxLayout(page);
+    return Page(qMax(0, m_nav->currentRow()));
+}
 
-    auto *tip = new QLabel(tr("选中主题即可实时预览，点“确定”后应用并保存。"), page);
-    tip->setWordWrap(true);
-    tip->setStyleSheet(QStringLiteral("color: gray;"));
-    layout->addWidget(tip);
+QVBoxLayout *SettingsDialog::addPage(Page page, const QString &title)
+{
+    Q_ASSERT(m_pages->count() == int(page));   // 建页顺序与枚举错位时立刻暴露
+    Q_UNUSED(page);
+    m_nav->addItem(title);
 
-    m_themeList = new QListWidget(page);
+    // 内容放进滚动区：页面再长也不会把对话框撑出屏幕。
+    auto *scroll = new QScrollArea(m_pages);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *content = new QWidget(scroll);
+    auto *layout = new QVBoxLayout(content);
+    layout->setContentsMargins(4, 0, 12, 0);
+    layout->setSpacing(10);
+    scroll->setWidget(content);
+    m_pages->addWidget(scroll);
+    return layout;
+}
+
+QFormLayout *SettingsDialog::addSection(QVBoxLayout *pageLayout, const QString &title)
+{
+    QWidget *host = pageLayout->parentWidget();
+    auto *heading = new QLabel(title, host);
+    QFont f = heading->font();
+    f.setBold(true);
+    heading->setFont(f);
+    pageLayout->addWidget(heading);
+
+    auto *form = new QFormLayout;
+    form->setContentsMargins(0, 0, 0, 8);
+    form->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    pageLayout->addLayout(form);
+    return form;
+}
+
+// 外观页：主题 + 语言 + 两处列表字号。
+// 对应Python: theme.py 的 dark/light 单选 + cube-shell.py::show_language_settings
+void SettingsDialog::buildAppearancePage()
+{
+    QVBoxLayout *page = addPage(Page::Appearance, tr("外观"));
+    QWidget *host = page->parentWidget();
+
+    QFormLayout *themeForm = addSection(page, tr("主题"));
+    m_appearanceMode = new QComboBox(host);
+    m_appearanceMode->setObjectName(QStringLiteral("appearanceMode"));
+    // 问不到系统配色的 Qt 版本（< 6.5）不提供这一项，免得选了没反应。
+    if (ThemeManager::canFollowSystem())
+        m_appearanceMode->addItem(tr("跟随系统"), QStringLiteral("system"));
     for (const QString &name : ThemeManager::availableThemes()) {
-        auto *item = new QListWidgetItem(
+        m_appearanceMode->addItem(
             name.compare(QLatin1String("light"), Qt::CaseInsensitive) == 0
                 ? tr("亮色") : tr("暗色"),
-            m_themeList);
-        item->setData(Qt::UserRole, name);
+            name);
     }
-    layout->addWidget(m_themeList, 1);
-    return page;
-}
+    unifyFieldWidth(m_appearanceMode);
+    themeForm->addRow(tr("界面主题"), m_appearanceMode);
+    auto *tip = new QLabel(tr("选中即可实时预览，点“确定”后应用并保存。"), host);
+    tip->setWordWrap(true);
+    theme::setTone(tip, theme::Tone::Muted);
+    themeForm->addRow(tip);
 
-// 语言 Tab：语言下拉（重启后全量生效）。
-// 对应Python: cube-shell.py::show_language_settings 的语言下拉
-QWidget *SettingsDialog::createLanguageTab()
-{
-    auto *page = new QWidget(this);
-    auto *form = new QFormLayout(page);
-
-    m_language = new QComboBox(page);
+    QFormLayout *langForm = addSection(page, tr("语言"));
+    m_language = new QComboBox(host);
     const auto langs = LanguageManager::supportedLanguages();
     for (const LanguageInfo &info : langs)
         m_language->addItem(QStringLiteral("%1 (%2)").arg(info.nativeName, info.code), info.code);
     unifyFieldWidth(m_language);
     addFullTextToolTip(m_language);
-    form->addRow(tr("选择应用程序语言"), m_language);
-
-    auto *hint = new QLabel(tr("更改语言后需要重启应用程序才能生效"), page);
+    langForm->addRow(tr("选择应用程序语言"), m_language);
+    auto *hint = new QLabel(tr("更改语言后需要重启应用程序才能生效"), host);
     hint->setWordWrap(true);
-    hint->setStyleSheet(QStringLiteral("color: gray;"));
-    form->addRow(hint);
-    return page;
-}
+    theme::setTone(hint, theme::Tone::Muted);
+    langForm->addRow(hint);
 
-// 通用 Tab：字体 / SSH 超时 / 默认终端编码。
-// 对应Python: theme.py::apply_font_settings + 命令执行超时策略
-QWidget *SettingsDialog::createGeneralTab()
-{
-    auto *page = new QWidget(this);
-    auto *form = new QFormLayout(page);
-
-    m_fontFamily = new QFontComboBox(page);
-    m_fontFamily->setFontFilters(QFontComboBox::MonospacedFonts);
-    unifyFieldWidth(m_fontFamily);
-    addFullTextToolTip(m_fontFamily);
-    form->addRow(tr("终端字体"), m_fontFamily);
-
-    m_fontSize = new QSpinBox(page);
-    m_fontSize->setRange(8, 40);
-    unifyFieldWidth(m_fontSize);
-    form->addRow(tr("终端字体大小:"), m_fontSize);
-
+    QFormLayout *listForm = addSection(page, tr("列表"));
     // 设备列表（左侧分组/设备树）字号，与终端字号相互独立。
-    m_deviceListFontSize = new QSpinBox(page);
+    m_deviceListFontSize = new QSpinBox(host);
     m_deviceListFontSize->setRange(8, 40);
     unifyFieldWidth(m_deviceListFontSize);
-    form->addRow(tr("设备列表字体大小:"), m_deviceListFontSize);
+    listForm->addRow(tr("设备列表字体大小:"), m_deviceListFontSize);
 
     // 文件目录树字号独立于终端和设备列表；名称沿用“SFTP 列表”，实际同时
     // 应用于本地连接与远程连接，避免同一文件区域在两种会话下字号不一致。
-    m_sftpListFontSize = new QSpinBox(page);
+    m_sftpListFontSize = new QSpinBox(host);
     m_sftpListFontSize->setObjectName(QStringLiteral("sftpListFontSize"));
     m_sftpListFontSize->setRange(8, 40);
     m_sftpListFontSize->setToolTip(tr("本地与远程 SFTP 文件目录树的字号，保存后立即生效。"));
     unifyFieldWidth(m_sftpListFontSize);
-    form->addRow(tr("SFTP 列表字体大小:"), m_sftpListFontSize);
+    listForm->addRow(tr("SFTP 列表字体大小:"), m_sftpListFontSize);
 
-    m_sshTimeout = new QSpinBox(page);
-    m_sshTimeout->setRange(5, 600);
-    m_sshTimeout->setSuffix(tr(" 秒"));
-    unifyFieldWidth(m_sshTimeout);
-    form->addRow(tr("SSH 连接超时："), m_sshTimeout);
+    page->addStretch(1);
+}
 
-    m_encoding = new QComboBox(page);
+// 终端页：字体 / 编码 / 回滚 / 补全 / 关闭确认。
+// 对应Python: theme.py::apply_font_settings
+void SettingsDialog::buildTerminalPage()
+{
+    QVBoxLayout *page = addPage(Page::Terminal, tr("终端"));
+    QWidget *host = page->parentWidget();
+
+    QFormLayout *fontForm = addSection(page, tr("字体与编码"));
+    m_fontFamily = new QFontComboBox(host);
+    m_fontFamily->setFontFilters(QFontComboBox::MonospacedFonts);
+    unifyFieldWidth(m_fontFamily);
+    addFullTextToolTip(m_fontFamily);
+    fontForm->addRow(tr("终端字体"), m_fontFamily);
+
+    m_fontSize = new QSpinBox(host);
+    m_fontSize->setRange(8, 40);
+    unifyFieldWidth(m_fontSize);
+    fontForm->addRow(tr("终端字体大小:"), m_fontSize);
+
+    m_encoding = new QComboBox(host);
     m_encoding->addItems({QStringLiteral("UTF-8"), QStringLiteral("GBK"),
                           QStringLiteral("GB2312")});
     unifyFieldWidth(m_encoding);
     addFullTextToolTip(m_encoding);
-    form->addRow(tr("默认终端编码："), m_encoding);
+    fontForm->addRow(tr("默认终端编码："), m_encoding);
 
+    QFormLayout *behaviorForm = addSection(page, tr("行为"));
     // 回滚行数：决定能往回翻多少输出，也决定「查找」能检索到多大范围。
-    m_scrollback = new QSpinBox(page);
+    m_scrollback = new QSpinBox(host);
     m_scrollback->setRange(0, 1000000);
     m_scrollback->setSingleStep(1000);
     m_scrollback->setSuffix(tr(" 行"));
@@ -209,17 +289,42 @@ QWidget *SettingsDialog::createGeneralTab()
     m_scrollback->setToolTip(tr("终端保留的历史输出行数，也是“查找”能检索的范围。\n"
                                 "行数越大越占内存，排查线上日志建议 10000 以上。"));
     unifyFieldWidth(m_scrollback);
-    form->addRow(tr("终端回滚行数："), m_scrollback);
+    behaviorForm->addRow(tr("终端回滚行数："), m_scrollback);
 
     // 命令补全总开关：关掉后终端输入时不再弹候选窗、Ctrl+Space 也不唤起。
     // 默认开启，保持加开关之前的行为；历史命令始终照常记录。
-    m_commandCompletion = new QCheckBox(tr("启用（输入时自动弹出候选，Ctrl+Space 手动唤起）"), page);
+    m_commandCompletion = new QCheckBox(tr("启用（输入时自动弹出候选，Ctrl+Space 手动唤起）"), host);
     m_commandCompletion->setToolTip(tr("开启后在终端输入时自动弹出命令补全候选（历史命令 + 常用命令）。\n"
                                        "关闭则完全不弹候选窗，Ctrl+Space 也不再唤起。"));
-    form->addRow(tr("终端命令补全："), m_commandCompletion);
+    behaviorForm->addRow(tr("终端命令补全："), m_commandCompletion);
+
+    // 关闭确认：两个开关与确认框里的"不再提示"是同一份设置，
+    // 在确认框里勾掉之后从这里恢复。
+    m_confirmCloseSession = new QCheckBox(tr("关闭活动会话前确认"), host);
+    m_confirmCloseSession->setToolTip(tr("关闭仍连着的会话标签（或正在运行的本机终端）前弹出确认。"));
+    behaviorForm->addRow(tr("关闭确认："), m_confirmCloseSession);
+    m_confirmQuit = new QCheckBox(tr("有活动会话时退出前确认"), host);
+    m_confirmQuit->setToolTip(tr("还有活动会话时退出应用前弹出确认，避免误触丢掉全部连接。"));
+    behaviorForm->addRow(QString(), m_confirmQuit);
+
+    page->addStretch(1);
+}
+
+// SSH 连接页：超时 / 主机密钥校验 / 保活。
+void SettingsDialog::buildConnectionPage()
+{
+    QVBoxLayout *page = addPage(Page::Connection, tr("SSH 连接"));
+    QWidget *host = page->parentWidget();
+
+    QFormLayout *connForm = addSection(page, tr("建立连接"));
+    m_sshTimeout = new QSpinBox(host);
+    m_sshTimeout->setRange(5, 600);
+    m_sshTimeout->setSuffix(tr(" 秒"));
+    unifyFieldWidth(m_sshTimeout);
+    connForm->addRow(tr("SSH 连接超时："), m_sshTimeout);
 
     // 主机密钥校验策略：决定首次连接或密钥变更时如何提示/阻断。
-    m_hostKeyVerification = new QComboBox(page);
+    m_hostKeyVerification = new QComboBox(host);
     m_hostKeyVerification->addItem(tr("询问（首次连接确认，变更时阻断）"), 1); // Ask
     m_hostKeyVerification->addItem(tr("自动接受新密钥并保存"), 2);            // AcceptNew
     m_hostKeyVerification->addItem(tr("严格（拒绝未知和变更）"), 0);           // Strict
@@ -229,28 +334,45 @@ QWidget *SettingsDialog::createGeneralTab()
                                          "自动接受新模式会静默记录首次密钥但拒绝变更。"));
     unifyFieldWidth(m_hostKeyVerification);
     addFullTextToolTip(m_hostKeyVerification);
-    form->addRow(tr("SSH 主机密钥校验："), m_hostKeyVerification);
+    connForm->addRow(tr("SSH 主机密钥校验："), m_hostKeyVerification);
 
-    m_keepaliveEnabled = new QCheckBox(tr("启用 SSH 保活"), page);
+    QFormLayout *keepForm = addSection(page, tr("保活"));
+    m_keepaliveEnabled = new QCheckBox(tr("启用 SSH 保活"), host);
     m_keepaliveEnabled->setToolTip(tr("周期性发送 SSH keepalive，防止 NAT/防火墙切断空闲连接。"));
-    form->addRow(tr("SSH 保活："), m_keepaliveEnabled);
+    keepForm->addRow(tr("SSH 保活："), m_keepaliveEnabled);
 
-    m_keepaliveInterval = new QSpinBox(page);
+    m_keepaliveInterval = new QSpinBox(host);
     m_keepaliveInterval->setRange(5, 600);
     m_keepaliveInterval->setSuffix(tr(" 秒"));
     m_keepaliveInterval->setToolTip(tr("向服务器发送 keepalive 的间隔。"));
     unifyFieldWidth(m_keepaliveInterval);
-    form->addRow(tr("保活间隔："), m_keepaliveInterval);
+    keepForm->addRow(tr("保活间隔："), m_keepaliveInterval);
 
-    m_keepaliveGrace = new QSpinBox(page);
+    m_keepaliveGrace = new QSpinBox(host);
     m_keepaliveGrace->setRange(10, 300);
     m_keepaliveGrace->setSuffix(tr(" 秒"));
     m_keepaliveGrace->setToolTip(tr("连续多久未收到 keepalive 应答后判定连接已断开。"));
     unifyFieldWidth(m_keepaliveGrace);
-    form->addRow(tr("无响应判定断开："), m_keepaliveGrace);
+    keepForm->addRow(tr("无响应判定断开："), m_keepaliveGrace);
+    // 保活关掉时下面两项不起作用，置灰免得让人以为还在生效。
+    const auto syncKeepalive = [this](bool on) {
+        m_keepaliveInterval->setEnabled(on);
+        m_keepaliveGrace->setEnabled(on);
+    };
+    connect(m_keepaliveEnabled, &QCheckBox::toggled, this, syncKeepalive);
+    syncKeepalive(m_keepaliveEnabled->isChecked());
 
-    // --- 会话日志录制（SSH/Telnet/串口 共用；C++ 独有，只写 GlobalState）---
-    auto *logDirRow = new QWidget(page);
+    page->addStretch(1);
+}
+
+// 会话日志录制页（SSH/Telnet/串口 共用；C++ 独有，只写 GlobalState）。
+void SettingsDialog::buildSessionLogPage()
+{
+    QVBoxLayout *page = addPage(Page::SessionLog, tr("会话日志"));
+    QWidget *host = page->parentWidget();
+
+    QFormLayout *form = addSection(page, tr("录制"));
+    auto *logDirRow = new QWidget(host);
     auto *logDirLayout = new QHBoxLayout(logDirRow);
     logDirLayout->setContentsMargins(0, 0, 0, 0);
     m_logDir = new QLineEdit(logDirRow);
@@ -267,52 +389,81 @@ QWidget *SettingsDialog::createGeneralTab()
     logDirLayout->addWidget(browseBtn);
     form->addRow(tr("日志录制目录："), logDirRow);
 
-    m_logAutoName = new QCheckBox(tr("自动按“设备名 + 时间”命名"), page);
+    m_logAutoName = new QCheckBox(tr("自动按“设备名 + 时间”命名"), host);
     m_logAutoName->setToolTip(tr("开启后录制直接落到上面目录，无需每次另存为。"));
     form->addRow(tr("日志命名："), m_logAutoName);
 
-    m_logTimestamps = new QCheckBox(tr("行首加时间戳"), page);
+    m_logTimestamps = new QCheckBox(tr("行首加时间戳"), host);
     m_logTimestamps->setToolTip(tr("审计定位用：在每行输出前加 [HH:MM:SS.zzz]。"));
     form->addRow(tr("日志时间戳："), m_logTimestamps);
 
-    m_logMaxMB = new QSpinBox(page);
+    QFormLayout *rotateForm = addSection(page, tr("轮转"));
+    m_logMaxMB = new QSpinBox(host);
     m_logMaxMB->setRange(0, 10240);
     m_logMaxMB->setSuffix(tr(" MB"));
     m_logMaxMB->setSpecialValueText(tr("不轮转"));
     m_logMaxMB->setToolTip(tr("单个日志文件超过该大小就切到新卷；0 表示不轮转。"));
     unifyFieldWidth(m_logMaxMB);
-    form->addRow(tr("单文件上限："), m_logMaxMB);
+    rotateForm->addRow(tr("单文件上限："), m_logMaxMB);
 
-    m_logBackupCount = new QSpinBox(page);
+    m_logBackupCount = new QSpinBox(host);
     m_logBackupCount->setRange(1, 100);
     m_logBackupCount->setToolTip(tr("轮转时保留的历史卷数，最老的超出即删除。"));
     unifyFieldWidth(m_logBackupCount);
-    form->addRow(tr("保留卷数："), m_logBackupCount);
-    return page;
+    rotateForm->addRow(tr("保留卷数："), m_logBackupCount);
+
+    page->addStretch(1);
 }
 
-// 代理 Tab：那份「全局代理」。设备的代理类型选「全局代理」时取的就是这里。
+// 代理页：那份「全局代理」。设备的代理类型选「全局代理」时取的就是这里。
 // Python 版没有代理功能，故无对应实现。
-QWidget *SettingsDialog::createProxyTab()
+void SettingsDialog::buildProxyPage()
 {
-    auto *page = new QWidget(this);
-    auto *layout = new QVBoxLayout(page);
+    QVBoxLayout *page = addPage(Page::Proxy, tr("代理"));
+    QWidget *host = page->parentWidget();
 
     auto *tip = new QLabel(
         tr("这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，\n"
            "改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。"),
-        page);
+        host);
     tip->setWordWrap(true);
-    tip->setStyleSheet(QStringLiteral("color: gray;"));
-    layout->addWidget(tip);
+    theme::setTone(tip, theme::Tone::Muted);
+    page->addWidget(tip);
 
     // 关掉「全局代理」这一项：这一页**自己就是**全局代理，选出 Global→Global
     // 是唯一的无限递归入口（见 ProxySettingsWidget::setGlobalOptionEnabled）。
-    m_proxy = new ProxySettingsWidget(page);
+    m_proxy = new ProxySettingsWidget(host);
     m_proxy->setGlobalOptionEnabled(false);
-    layout->addWidget(m_proxy);
-    layout->addStretch(1);
-    return page;
+    page->addWidget(m_proxy);
+    page->addStretch(1);
+}
+
+// AI 页：只搭容器，表单在首次进入该页时由 ensureAiForm 创建。
+void SettingsDialog::buildAiPage()
+{
+    m_aiPageLayout = addPage(Page::Ai, tr("AI 助手"));
+}
+
+void SettingsDialog::ensureAiForm()
+{
+    if (m_ai)
+        return;
+    m_ai = new AiSettingsWidget(m_aiPageLayout->parentWidget());
+    m_ai->setObjectName(QStringLiteral("aiSettingsForm"));
+    m_aiPageLayout->addWidget(m_ai);
+    m_aiPageLayout->addStretch(1);
+}
+
+QString SettingsDialog::selectedAppearanceMode() const
+{
+    const QString mode = m_appearanceMode->currentData().toString();
+    return mode.isEmpty() ? m_originalAppearance : mode;
+}
+
+// "system" 解析成当前系统配色；问不到时保持打开对话框时的外观不变。
+QString SettingsDialog::resolvedAppearance(const QString &mode) const
+{
+    return ThemeManager::resolveAppearanceMode(mode, m_originalAppearance);
 }
 
 void SettingsDialog::setProxyDeviceCatalog(const QList<ProxyDeviceItem> &devices)
@@ -334,16 +485,15 @@ void SettingsDialog::loadCurrentSettings()
     GlobalState &state = GlobalState::instance();
     QSettings qs;
 
-    m_originalAppearance =
-        qs.value(settings_keys::kTheme, state.appearance()).toString();
-    for (int i = 0; i < m_themeList->count(); ++i) {
-        if (m_themeList->item(i)->data(Qt::UserRole).toString() == m_originalAppearance) {
-            m_themeList->setCurrentRow(i);
-            break;
-        }
-    }
-    if (!m_themeList->currentItem() && m_themeList->count() > 0)
-        m_themeList->setCurrentRow(0);
+    // 外观：打开时**实际生效**的是 state.appearance()（启动时已按模式解析过，
+    // 系统切换深浅色时也会同步更新），Cancel 就还原到它。
+    // 模式（跟随系统 / 深 / 浅）只存 GlobalState：这是 C++ 独有的键，
+    // 理由同下面的代理——不再造 QSettings 里的第二份真相。
+    m_originalAppearance = state.appearance();
+    int modeIdx = m_appearanceMode->findData(state.appearanceMode());
+    if (modeIdx < 0)   // 存的是 "system" 但这个 Qt 版本不支持 → 落到当前外观
+        modeIdx = m_appearanceMode->findData(m_originalAppearance);
+    m_appearanceMode->setCurrentIndex(qMax(0, modeIdx));
 
     const int langIdx = m_language->findData(
         qs.value(settings_keys::kLanguage, state.language()).toString());
@@ -375,6 +525,11 @@ void SettingsDialog::loadCurrentSettings()
     m_commandCompletion->setChecked(
         qs.value(settings_keys::kCommandCompletion,
                  state.commandCompletionEnabled()).toBool());
+
+    m_confirmCloseSession->setChecked(
+        qs.value(QLatin1String(app_settings::kConfirmCloseSession), true).toBool());
+    m_confirmQuit->setChecked(
+        qs.value(QLatin1String(app_settings::kConfirmQuit), true).toBool());
 
     const int hkv = qs.value(settings_keys::kHostKeyVerification,
                              state.hostKeyVerification()).toInt();
@@ -426,17 +581,29 @@ void SettingsDialog::accept()
     // 连接期只会得到一句"连接超时"，没人能从那句话看出是代理地址空着。
     QString proxyErr;
     if (!m_proxy->validate(&proxyErr)) {
-        if (QWidget *proxyPage = m_proxy->parentWidget())
-            m_tabWidget->setCurrentIndex(m_tabWidget->indexOf(proxyPage));
+        setCurrentPage(Page::Proxy);
         QMessageBox::warning(this, tr("代理设置"), proxyErr);
         return;   // 刻意不调 QDialog::accept()：对话框留着让用户改
     }
 
-    // 主题：实时预览已应用，这里确认并落盘。
-    QString appearance = m_originalAppearance;
-    if (QListWidgetItem *item = m_themeList->currentItem())
-        appearance = item->data(Qt::UserRole).toString();
+    // AI 页：只有用户进过这一页才有表单（惰性创建）。它自己校验并落盘
+    //（ai.json + 钥匙串），失败时已弹出原因——同样停在原地，且排在其余设置
+    // 落盘之前，免得"前半截存了、后半截没存"。
+    if (m_ai) {
+        if (!m_ai->save()) {
+            setCurrentPage(Page::Ai);
+            return;
+        }
+        emit aiSettingsSaved();
+    }
+
+    // 外观：实时预览已应用，这里确认并落盘。
+    // theme.json 的 appearance 写解析后的 dark/light（Python 版只认这两个值），
+    // "跟随系统"这个意图另存在 appearance_mode。
+    const QString appearanceMode = selectedAppearanceMode();
+    const QString appearance = resolvedAppearance(appearanceMode);
     const bool appearanceDirty = appearance != state.appearance();
+    state.setAppearanceMode(appearanceMode);
     state.setAppearance(appearance);
     ThemeManager::applyTheme(qApp, appearance);
 
@@ -490,6 +657,9 @@ void SettingsDialog::accept()
     qs.setValue(settings_keys::kEncoding, m_encoding->currentText());
     qs.setValue(settings_keys::kScrollback, scrollback);
     qs.setValue(settings_keys::kCommandCompletion, completion);
+    qs.setValue(QLatin1String(app_settings::kConfirmCloseSession),
+                m_confirmCloseSession->isChecked());
+    qs.setValue(QLatin1String(app_settings::kConfirmQuit), m_confirmQuit->isChecked());
     qs.setValue(settings_keys::kHostKeyVerification, m_hostKeyVerification->currentData().toInt());
     qs.setValue(settings_keys::kKeepaliveEnabled, m_keepaliveEnabled->isChecked());
     qs.setValue(settings_keys::kKeepaliveInterval, m_keepaliveInterval->value());
@@ -528,9 +698,7 @@ void SettingsDialog::accept()
 // Cancel/Esc：撤销主题实时预览，恢复打开对话框时的外观。
 void SettingsDialog::reject()
 {
-    QListWidgetItem *item = m_themeList->currentItem();
-    const QString previewed =
-        item ? item->data(Qt::UserRole).toString() : m_originalAppearance;
+    const QString previewed = resolvedAppearance(selectedAppearanceMode());
     if (previewed != m_originalAppearance)
         ThemeManager::applyTheme(qApp, m_originalAppearance);
     QDialog::reject();

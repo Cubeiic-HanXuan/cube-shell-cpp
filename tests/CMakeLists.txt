@@ -147,6 +147,21 @@ target_link_libraries(util_test PRIVATE
     cube_core
 )
 
+# 设计变量：对比度、全局 QSS 可解析、tone/variant/bindStyle 随主题切换。
+qt_add_executable(design_tokens_test
+    design_tokens_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+)
+target_include_directories(design_tokens_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/core
+)
+target_link_libraries(design_tokens_test PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    cube_core
+)
+
 # End-to-end SSH integration test (needs a reachable sshd; see file header).
 qt_add_executable(ssh_integration_test
     ssh_integration_test.cpp
@@ -489,6 +504,11 @@ target_link_libraries(terminal_prompt_test PRIVATE
 )
 
 # SFTP 面板「代理端不提供文件浏览」判定（纯逻辑，无网络、无显示）。
+qt_add_executable(sftp_transfer_feedback_test sftp_transfer_feedback_test.cpp)
+target_link_libraries(sftp_transfer_feedback_test PRIVATE cube_ui)
+add_test(NAME sftp_transfer_feedback_test COMMAND sftp_transfer_feedback_test)
+set_tests_properties(sftp_transfer_feedback_test PROPERTIES TIMEOUT 30)
+
 qt_add_executable(sftp_browser_test
     sftp_browser_test.cpp
 )
@@ -567,6 +587,12 @@ set_tests_properties(sftp_initial_directory_integration_test sftp_initial_direct
     PROPERTIES SKIP_RETURN_CODE 2 TIMEOUT 60)
 set_tests_properties(sftp_reconnect_test PROPERTIES TIMEOUT 60)
 set_tests_properties(sftp_reconnect_integration_test PROPERTIES SKIP_RETURN_CODE 2 TIMEOUT 120)
+
+# 关闭确认运行嵌套事件循环：分屏和目标页在用户应答前可能已消失。
+qt_add_executable(session_close_test session_close_test.cpp)
+target_link_libraries(session_close_test PRIVATE cube_ui)
+add_test(NAME session_close_test COMMAND session_close_test)
+set_tests_properties(session_close_test PROPERTIES TIMEOUT 30)
 
 # 文件树筛选/排序共用逻辑（file_browser_common）纯函数单测，无显示环境。
 qt_add_executable(file_browser_test
@@ -879,6 +905,7 @@ add_test(NAME snippets_store_test COMMAND snippets_store_test)
 add_test(NAME ssh_key_store_test COMMAND ssh_key_store_test)
 add_test(NAME config_group_test COMMAND config_group_test)
 add_test(NAME util_test COMMAND util_test)
+add_test(NAME design_tokens_test COMMAND design_tokens_test)
 add_test(NAME url_dispatch_test COMMAND url_dispatch_test)
 add_test(NAME platform_test COMMAND platform_test)
 add_test(NAME sse_parser_test COMMAND sse_parser_test)

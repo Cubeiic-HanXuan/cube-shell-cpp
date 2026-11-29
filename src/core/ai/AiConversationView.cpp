@@ -5,6 +5,7 @@
 #include "MarkdownView.h"
 #include "ChatHistory.h"
 #include "widgets/ConversationWidgets.h"
+#include "util/DesignTokens.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -183,7 +184,7 @@ public:
                     status += QStringLiteral(" exit %1").arg(entry.result.exitCode);
             } else if (entry.state == AiStepState::Running) m_dot = c.accent;
             else if (entry.state == AiStepState::AllowedFailure || entry.state == AiStepState::Unknown)
-                m_dot = c.canvas.lightness() < 128 ? QColor("#edbd8b") : QColor("#925513");
+                m_dot = theme::tokens(palette()).warning; // sessionui::Colors 没有警示色，直接取设计变量
             m_status->setText(entry.state == AiStepState::AllowedFailure ? tr("允许失败") : aiStepLabel(entry.state));
             m_status->setToolTip(status);
             m_status->setStyleSheet(QStringLiteral("color:%1;").arg(css(m_dot)));

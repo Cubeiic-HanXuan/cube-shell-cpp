@@ -1,4 +1,6 @@
 #include "sftp_browser_widget.h"
+#include "sftp_transfer_panel.h"
+#include "util/DesignTokens.h"
 
 #include <QAction>
 #include <QCheckBox>
@@ -25,7 +27,6 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPointer>
-#include <QProgressBar>
 #include <QResizeEvent>
 #include <QShortcut>
 #include <QSizePolicy>
@@ -227,19 +228,11 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     m_tree->header()->setSortIndicatorShown(true);
     m_tree->header()->setSortIndicator(m_sortColumn, m_sortOrder);
 
-    m_progress = new QProgressBar(this);
-    m_progress->setVisible(false);
-    // 进度条旁的取消按钮：下载（含批量队列）走上层 m_sftp->cancelTransfer()，
-    // 上传走 m_uploader->cancelUpload()。取消即"暂停"——断点续传已内建，
-    // 半成品文件保留，重新传输自动从断点继续。
-    m_cancelBtn = new QToolButton(this);
-    m_cancelBtn->setText(QStringLiteral("×"));
-    m_cancelBtn->setToolTip(tr("取消传输（已传部分保留，可断点续传）"));
-    m_cancelBtn->setAutoRaise(true);
-    m_cancelBtn->setVisible(false);
-    connect(m_cancelBtn, &QToolButton::clicked, this, &SftpBrowserWidget::cancelTransfers);
+    m_transfers = new SftpTransferPanel(this);
+    connect(m_transfers, &SftpTransferPanel::cancelRequested, this, &SftpBrowserWidget::cancelTransfers);
+    connect(m_transfers, &SftpTransferPanel::retryRequested, this, &SftpBrowserWidget::retryTransfers);
     m_status = new QLabel(this);
-    m_status->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(m_status, theme::Tone::Muted);
     // 长文本（如一整段 SFTP 错误信息）会把 label 的 sizeHint 撑得很宽，
     // 进而撑宽左侧文件面板、挤压右侧终端。水平方向改用 Ignored 策略，
     // 让 label 只占据布局实际分给它的宽度，超出部分省略号截断，
@@ -253,13 +246,7 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     layout->addWidget(pathBar);
     layout->addWidget(m_filterBar);
     layout->addWidget(m_tree, 1);
-    // 进度条 + 取消按钮一行：按钮仅在传输进行中可见（updateCancelButton）。
-    auto *progressRow = new QHBoxLayout();
-    progressRow->setContentsMargins(0, 0, 0, 0);
-    progressRow->setSpacing(4);
-    progressRow->addWidget(m_progress, 1);
-    progressRow->addWidget(m_cancelBtn);
-    layout->addLayout(progressRow);
+    layout->addWidget(m_transfers);
     layout->addWidget(m_status);
 
     connect(m_pathEdit, &QLineEdit::returnPressed, this, &SftpBrowserWidget::onPathEdited);
@@ -291,6 +278,8 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     m_tree->viewport()->installEventFilter(this);
     // 检索框里的 Esc 走 eventFilter（QLineEdit 自身不消化 Esc）。
     m_filterEdit->installEventFilter(this);
+    // 树上的键盘操作（F2 / Delete / 回车 / 退格 / F5），见 eventFilter。
+    m_tree->installEventFilter(this);
 }
 
 SftpBrowserWidget::~SftpBrowserWidget()
@@ -303,6 +292,7 @@ void SftpBrowserWidget::releaseClient()
     // 先让旧信号/排队回调失效，再停任务。disconnect 不能撤销已投递的信号，
     // 所以各回调还要检查它捕获的这一代关停标志。
     m_shuttingDown->store(true);
+    if (m_scanCancel) m_scanCancel->store(true);
     ++m_loadSeq;
     if (m_sftp)
         m_sftp->disconnect(this);
@@ -349,13 +339,10 @@ void SftpBrowserWidget::releaseClient()
     m_uploader = nullptr;
     m_client.reset();
     m_activeUploads.clear();
-    m_activeDownloads.clear();
     m_downloadQueue.clear();
-    m_downloadFailures.clear();
-    m_downloadBatchDone = 0;
-    m_cancelPending = false;
-    m_progress->setVisible(false);
-    updateCancelButton();
+    m_currentDownload = -1;
+    m_scanCancel.reset();
+    m_transfers->reset();
 }
 
 // 登记并启动自建 worker 线程：finished 后 deleteLater，QPointer 随删除自动置空；
@@ -385,64 +372,28 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
     SshClient *raw = m_client.get();
     if (!m_sftp) {
         m_sftp = new SftpClient(raw, this);
-        // 下载进度按远端路径记账后聚合（与上传侧同款），批量下载时多个
-        // transferProgress 才不会把同一个进度条来回拉扯。
+        const auto current = [this, connection](const QString &path) {
+            return !connection->load() && m_currentDownload >= 0
+                && m_transfers->task(m_currentDownload).kind == SftpTransferPanel::Download
+                && m_transfers->task(m_currentDownload).remote == path;
+        };
+        connect(m_sftp, &SftpClient::downloadStarted, this,
+                [this, current](const QString &path, qint64 offset, qint64 size) {
+            if (current(path)) m_transfers->started(m_currentDownload, offset, size);
+        });
         connect(m_sftp, &SftpClient::transferProgress, this,
-                [this, connection](const QString &path, qint64 cur, qint64 total) {
-            if (connection->load())
-                return;
-            auto it = m_activeDownloads.find(path);
-            if (it == m_activeDownloads.end())
-                return; // 非本面板发起的传输（防御）
-            it->done = cur;
-            it->total = total;
-            refreshDownloadProgress();
+                [this, current](const QString &path, qint64 done, qint64 size) {
+            if (current(path)) m_transfers->progress(m_currentDownload, done, size);
         });
         connect(m_sftp, &SftpClient::transferFinished, this,
-                [this, connection](const QString &path, bool ok, const QString &msg) {
-            if (connection->load())
-                return;
-            // 之前已处理过本批的任何文件（或队列里还有）都算批量：整批全失败时
-            // 最后一个文件也要走汇总文案，而不是退回单文件的"传输失败"。
-            const bool wasBatch = (m_downloadBatchDone + m_downloadFailures.size()) > 0
-                || !m_downloadQueue.isEmpty();
-            // 用户主动取消（cancelTransfer 的收尾消息）不算失败。
-            const bool cancelled = !ok && msg == QLatin1String("cancelled");
-            m_activeDownloads.remove(path);
-            if (ok)
-                ++m_downloadBatchDone;
-            else if (!cancelled)
-                m_downloadFailures.append(QFileInfo(path).fileName());
-            // 队列非空：单个文件失败不卡整批（与 removeSelected 收集失败项同款哲学）。
-            if (!m_downloadQueue.isEmpty()) {
-                dispatchNextDownload();
-                refreshDownloadProgress();
-                return;
-            }
-            m_progress->setVisible(false);
-            if (cancelled) {
-                setStatusText(m_downloadBatchDone > 0
-                                  ? tr("下载已取消（已完成 %1 个文件）").arg(m_downloadBatchDone)
-                                  : tr("已取消：%1").arg(QFileInfo(path).fileName()));
-            } else if (wasBatch) {
-                // 整批结束一次性汇总（镜像 removeSelected 的失败清单风格）。
-                if (m_downloadFailures.isEmpty()) {
-                    setStatusText(tr("已完成 %1 个文件的下载").arg(m_downloadBatchDone));
-                } else {
-                    setStatusText(tr("下载完成：成功 %1 个，失败 %2 个（%3）")
-                                      .arg(m_downloadBatchDone)
-                                      .arg(m_downloadFailures.size())
-                                      .arg(m_downloadFailures.join(QStringLiteral(", "))));
-                }
-            } else {
-                setStatusText(ok ? tr("已完成：%1").arg(QFileInfo(path).fileName())
-                                 : tr("传输失败：%1").arg(msg));
-            }
-            m_downloadFailures.clear();
-            m_downloadBatchDone = 0;
-            updateCancelButton();
-            if (ok)
-                refresh();
+                [this, current](const QString &path, bool ok, const QString &error) {
+            if (!current(path)) return;
+            const bool cancelled = m_transfers->cancelling() || error == QLatin1String("cancelled");
+            const auto state = ok ? SftpTransferPanel::Succeeded
+                : cancelled ? SftpTransferPanel::Cancelled : SftpTransferPanel::Failed;
+            m_transfers->finish(m_currentDownload, state, state == SftpTransferPanel::Failed ? error : QString());
+            m_currentDownload = -1;
+            dispatchNextDownload();
         });
         connect(m_sftp, &SftpClient::operationFailed, this, [this, connection](const QString &op, const QString &, const QString &msg) {
             if (connection->load())
@@ -454,52 +405,33 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
         // 分片上传核心（进度信号已在内部回投到本线程，按工程约定仍显式 QueuedConnection）。
         // 对应Python: core/uploader/sftp_uploader_core.py 的进度信号接线
         m_uploader = new SftpUploaderCore(raw, this);
-        // 字节级进度：多文件并行上传时按 fileId 记账后聚合显示，
-        // 否则各文件的信号会把同一个进度条来回拉扯。
+        connect(m_uploader, &SftpUploaderCore::uploadStarted, this,
+                [this, connection](const QString &key, const QString &, qint64 size, qint64 offset) {
+            if (!connection->load() && m_activeUploads.contains(key))
+                m_transfers->started(m_activeUploads.value(key), offset, size);
+        }, Qt::QueuedConnection);
         connect(m_uploader, &SftpUploaderCore::progressChanged, this,
-                [this, connection](const QString &fileId, qint64 done, qint64 total) {
-                    if (connection->load())
-                        return;
-                    // 用 find 而不是 operator[]：已完成/失败/取消后迟到的进度
-                    // （上一个被取消的同名列还在收尾时会再发 progressChanged），
-                    // operator[] 会把已删除的条目重新插回去，让进度条复活卡住。
-                    auto it = m_activeUploads.find(fileId);
-                    if (it == m_activeUploads.end())
-                        return;
-                    it->done = done;
-                    it->total = total;
-                    refreshUploadProgress();
-                }, Qt::QueuedConnection);
+                [this, connection](const QString &key, qint64 done, qint64 size) {
+            if (!connection->load() && m_activeUploads.contains(key))
+                m_transfers->progress(m_activeUploads.value(key), done, size);
+        }, Qt::QueuedConnection);
         connect(m_uploader, &SftpUploaderCore::uploadCompleted, this,
-                [this, connection](const QString &fileId, const QString &filename) {
-                    if (connection->load())
-                        return;
-                    m_activeUploads.remove(fileId);
-                    if (m_activeUploads.isEmpty()) {
-                        m_progress->setVisible(false);
-                        setStatusText(tr("上传完成：%1").arg(filename));
-                    } else {
-                        refreshUploadProgress();
-                    }
-                    updateCancelButton();
-                    refresh();
-                }, Qt::QueuedConnection);
+                [this, connection](const QString &key, const QString &) {
+            if (connection->load()) return;
+            if (m_activeUploads.contains(key))
+                m_transfers->finish(m_activeUploads.take(key), SftpTransferPanel::Succeeded);
+            if (m_activeUploads.isEmpty()) refresh();
+            else m_uploadNeedsRefresh = true;
+        }, Qt::QueuedConnection);
         connect(m_uploader, &SftpUploaderCore::uploadFailed, this,
-                [this, connection](const QString &fileId, const QString &filename, const QString &error) {
-                    if (connection->load())
-                        return;
-                    m_activeUploads.remove(fileId);
-                    if (m_activeUploads.isEmpty())
-                        m_progress->setVisible(false);
-                    else
-                        refreshUploadProgress();
-                    // 用户主动取消不算失败（cancelUpload 的收尾错误是"上传已取消"）。
-                    if (error.contains(QStringLiteral("已取消")))
-                        setStatusText(tr("已取消上传：%1").arg(filename));
-                    else
-                        setStatusText(tr("上传失败：%1（%2）").arg(filename, error));
-                    updateCancelButton();
-                }, Qt::QueuedConnection);
+                [this, connection](const QString &key, const QString &, const QString &error) {
+            if (!connection->load() && m_activeUploads.contains(key)) {
+                const bool cancelled = m_transfers->cancelling() || error.contains(QStringLiteral("已取消"));
+                m_transfers->finish(m_activeUploads.take(key), cancelled ? SftpTransferPanel::Cancelled
+                    : SftpTransferPanel::Failed, cancelled ? QString() : error);
+                if (m_activeUploads.isEmpty() && m_uploadNeedsRefresh) refresh();
+            }
+        }, Qt::QueuedConnection);
     }
     // 后台预建并行传输连接：每条要走完整 SSH 握手，等用户点上传时再建
     // 会把握手成本压在首次传输上（高延迟链路上足以让并行反而更慢）。
@@ -1144,49 +1076,19 @@ void SftpBrowserWidget::removeSelected()
     startWorker(worker);
 }
 
-// 聚合所有在传文件的字节数刷新进度条。并行上传下单个文件的百分比没有参考
-// 意义（几个文件同时推进），这里统一按总字节算，状态栏显示文件数和并行度。
-void SftpBrowserWidget::refreshUploadProgress()
-{
-    if (m_activeUploads.isEmpty()) {
-        m_progress->setVisible(false);
-        updateCancelButton();
-        return;
-    }
-    qint64 done = 0, total = 0;
-    for (const UploadProgress &p : std::as_const(m_activeUploads)) {
-        done += p.done;
-        total += p.total;
-    }
-    m_progress->setVisible(true);
-    m_progress->setMaximum(100);
-    const int percent = total > 0 ? int(qMin<qint64>(100, done * 100 / total)) : 0;
-    m_progress->setValue(percent);
-
-    const int fileCount = m_activeUploads.size();
-    const int streams = m_uploader ? m_uploader->activeTransferConnections() : 1;
-    if (fileCount > 1) {
-        setStatusText(tr("正在上传 %1 个文件 … %2%（%3 条并行连接）")
-                              .arg(fileCount).arg(percent).arg(streams));
-    } else {
-        setStatusText(tr("正在上传 %1 … %2%（%3 条并行连接）")
-                              .arg(QFileInfo(m_activeUploads.constBegin().key()).fileName())
-                              .arg(percent).arg(streams));
-    }
-    updateCancelButton();
-}
-
 void SftpBrowserWidget::uploadFiles()
 {
     if (!m_uploader)
         return;
     if (blockedByUnavailable(tr("上传文件")))
         return;
-    const QStringList files = QFileDialog::getOpenFileNames(this, tr("上传文件"));
+    if (m_transfers->cancelling()) return;
+    const auto connection = m_shuttingDown;
     const QString targetDir = currentDirectoryPath();
+    const QStringList files = QFileDialog::getOpenFileNames(this, tr("上传文件"));
+    if (connection->load() || m_transfers->cancelling()) return;
     for (const QString &local : files)
         enqueueUpload(local, joinPath(targetDir, QFileInfo(local).fileName()));
-    refreshUploadProgress();
 }
 
 // 单个上传任务入队：进度记账 + 分发到 SftpUploaderCore 线程池。
@@ -1195,9 +1097,20 @@ void SftpBrowserWidget::uploadFiles()
 // 对应Python: sftp_uploader_core.py::upload_file
 void SftpBrowserWidget::enqueueUpload(const QString &local, const QString &remote)
 {
-    m_cancelPending = false;   // 新一轮传输：取消闸门复位（见 updateCancelButton）
-    m_activeUploads.insert(remote, UploadProgress{0, QFileInfo(local).size()});
-    m_uploader->uploadFile(remote, local, remote);
+    if (!m_uploader || m_transfers->cancelling()) return;
+    submitUpload(m_transfers->add(SftpTransferPanel::Upload, local, remote, QFileInfo(local).size()));
+}
+
+void SftpBrowserWidget::submitUpload(int id)
+{
+    const auto &t = m_transfers->task(id);
+    if (m_activeUploads.contains(t.remote)) {
+        m_transfers->finish(id, SftpTransferPanel::Failed, tr("同一远端目标已有上传任务，请在其结束后重试"));
+        return;
+    }
+    if (m_activeUploads.isEmpty()) m_uploadNeedsRefresh = false;
+    m_activeUploads.insert(t.remote, id);
+    m_uploader->uploadFile(t.remote, t.local, t.remote);
 }
 
 // ---- 拖拽上传 ---------------------------------------------------------------
@@ -1224,6 +1137,40 @@ bool SftpBrowserWidget::eventFilter(QObject *obj, QEvent *event)
         } else if (event->type() == QEvent::Drop) {
             handleDropEvent(static_cast<QDropEvent *>(event));
             return true;
+        }
+    }
+    // 键盘操作：此前只有 Ctrl+F，其余全靠右键菜单。
+    //   F2 重命名 · Delete / Ctrl+退格（macOS 为 ⌘⌫）删除 · 回车 = 双击
+    //   退格 回上级 · F5 刷新
+    // 删除沿用 removeSelected 自带的确认框，键盘不会绕过确认。
+    if (obj == m_tree && event->type() == QEvent::KeyPress) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        const Qt::KeyboardModifiers mods =
+            ke->modifiers() & ~(Qt::KeypadModifier | Qt::GroupSwitchModifier);
+        const bool plain = mods == Qt::NoModifier;
+        switch (ke->key()) {
+        case Qt::Key_F2:
+            if (plain) { renameSelected(); return true; }
+            break;
+        case Qt::Key_F5:
+            if (plain) { refresh(); return true; }
+            break;
+        case Qt::Key_Delete:
+            if (plain) { removeSelected(); return true; }
+            break;
+        case Qt::Key_Backspace:
+            if (mods == Qt::ControlModifier) { removeSelected(); return true; }
+            if (plain) { goUp(); return true; }
+            break;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            if (plain && m_tree->currentItem()) {
+                onItemDoubleClicked(m_tree->currentItem(), 0);
+                return true;
+            }
+            break;
+        default:
+            break;
         }
     }
     return QWidget::eventFilter(obj, event);
@@ -1306,7 +1253,6 @@ void SftpBrowserWidget::handleDropEvent(QDropEvent *event)
     }
     for (const auto &task : tasks)
         enqueueUpload(task.first, task.second);
-    refreshUploadProgress();
     event->acceptProposedAction();
 }
 
@@ -1315,221 +1261,132 @@ void SftpBrowserWidget::handleDropEvent(QDropEvent *event)
 // 对应Python: downloadFile（多选时逐个下载到所选目录）
 void SftpBrowserWidget::downloadSelected()
 {
+    if (!m_sftp || m_transfers->cancelling()) return;
+    const auto connection = m_shuttingDown;
     QList<QPair<QString, bool>> selected;
-    const QList<QTreeWidgetItem *> items = m_tree->selectedItems();
-    for (QTreeWidgetItem *item : items) {
-        if (item->data(0, kIsUpRole).toBool())
-            continue;
-        const QString p = item->data(0, kPathRole).toString();
-        if (!p.isEmpty())
-            selected.append({p, item->data(0, kIsDirRole).toBool()});
+    QHash<QString, qint64> sizes;
+    for (auto *item : m_tree->selectedItems()) {
+        const QString path = item->data(0, kPathRole).toString();
+        if (path.isEmpty() || item->data(0, kIsUpRole).toBool()) continue;
+        selected.append({path, item->data(0, kIsDirRole).toBool()});
+        sizes.insert(path, item->data(0, kSizeRole).toLongLong());
     }
     QStringList files, dirs;
     partitionDownloadSelection(selected, files, dirs);
-    if (files.isEmpty() && dirs.isEmpty())
-        return;
-
-    if (files.size() == 1 && dirs.isEmpty()) {
-        // 单文件：维持原有"另存为"交互。
-        const QString local = QFileDialog::getSaveFileName(
-            this, tr("另存为"), QFileInfo(files.first()).fileName());
-        if (local.isEmpty())
-            return;
-        m_progress->setVisible(true);
-        m_cancelPending = false;   // 新一轮传输：取消闸门复位
-        m_activeDownloads.insert(files.first(), UploadProgress{0, 0});
-        updateCancelButton();
-        m_sftp->download(files.first(), local);
-        return;
-    }
-
-    // 多文件/含目录：选保存文件夹（与本地侧 LocalFileBrowserWidget::downloadSelected 同款对话框）。
-    const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("选择保存文件夹"), QString(),
-        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
-    if (dir.isEmpty())
-        return;
-    m_downloadQueue.clear();
-    m_downloadFailures.clear();
-    m_downloadBatchDone = 0;
-    // 散文件直接入队。
-    for (const QString &remote : files)
-        m_downloadQueue.enqueue(DownloadTask{remote, downloadTargetPath(dir, remote)});
-
-    if (dirs.isEmpty()) {
-        m_progress->setVisible(true);
-        dispatchNextDownload();
-        return;
-    }
-    // 含目录：worker 线程递归展开成文件任务，并入队列后点火。
-    expandDirsAndDownload(dirs, dir);
+    if (files.isEmpty() && dirs.isEmpty()) return;
+    const bool single = files.size() == 1 && dirs.isEmpty();
+    const QString dest = single
+        ? QFileDialog::getSaveFileName(this, tr("另存为"), QFileInfo(files.first()).fileName())
+        : QFileDialog::getExistingDirectory(this, tr("选择保存文件夹"), {},
+                                            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    if (dest.isEmpty() || connection->load() || m_transfers->cancelling()) return;
+    // 先扫描再下载，拿到整批分母再显示百分比。新操作追加，不丢弃在传队列。
+    for (const auto &dir : dirs)
+        enqueueDownload(dir, downloadTargetPath(dest, dir), 0, true);
+    for (const auto &file : files)
+        enqueueDownload(file, single ? dest : downloadTargetPath(dest, file), sizes.value(file));
+    dispatchNextDownload();
 }
 
-// 含目录下载的入口：递归展开每个远端目录为平铺文件任务，保持目录结构落到
-// localRoot/<目录名>/ 下。展开是阻塞 listdir 链，放 worker 线程避免卡 UI。
-void SftpBrowserWidget::expandDirsAndDownload(const QStringList &dirs,
-                                              const QString &localRoot)
+void SftpBrowserWidget::enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory)
 {
-    if (!m_sftp)
-        return;
-    setStatusText(tr("正在扫描文件夹…"));
-    SftpClient *sftp = m_sftp;
+    m_downloadQueue.enqueue(m_transfers->add(directory ? SftpTransferPanel::Scan : SftpTransferPanel::Download,
+                                           local, remote, size));
+}
+
+void SftpBrowserWidget::dispatchNextDownload()
+{
+    if (!m_sftp || m_currentDownload >= 0 || m_downloadQueue.isEmpty()) return;
+    m_currentDownload = m_downloadQueue.dequeue();
+    const auto &t = m_transfers->task(m_currentDownload);
+    m_transfers->started(m_currentDownload, 0, t.total);
+    if (t.kind == SftpTransferPanel::Scan) scanDirectory(m_currentDownload);
+    else m_sftp->download(t.remote, t.local);
+}
+
+void SftpBrowserWidget::scanDirectory(int id)
+{
+    const auto task = m_transfers->task(id);
     const auto connection = m_shuttingDown;
+    auto cancel = m_scanCancel = std::make_shared<std::atomic<bool>>(false);
+    SftpClient *sftp = m_sftp;
     QPointer<SftpBrowserWidget> self(this);
-    QThread *worker = QThread::create([this, self, sftp, dirs, localRoot, connection]() {
-        QList<DownloadTask> tasks;
-        QStringList failed;
-        for (const QString &d : dirs) {
-            QString err;
-            // 本地落点：所选目录名作为 localRoot 下的一级子目录。
-            collectDownloadRecursive(sftp, d, downloadTargetPath(localRoot, d),
-                                     tasks, err);
-            if (!err.isEmpty())
-                failed.append(QStringLiteral("%1（%2）").arg(d, err));
-        }
-        if (connection->load() || !self)
-            return;
-        QMetaObject::invokeMethod(self, [this, tasks, failed, connection]() {
-            if (connection->load())
-                return;
-            for (const DownloadTask &t : tasks)
-                m_downloadQueue.enqueue(t);
-            m_downloadFailures.append(failed);
-            if (tasks.isEmpty()) {
-                // 没扫到任何文件（全空目录或全部失败）：不进队列，直接汇报。
-                m_progress->setVisible(false);
-                if (!failed.isEmpty())
-                    setStatusText(tr("文件夹扫描失败：%1").arg(failed.join(tr("；"))));
-                else
-                    setStatusText(tr("所选文件夹为空"));
-                updateCancelButton();
-                return;
+    startWorker(QThread::create([self, sftp, task, id, connection, cancel] {
+        QList<DownloadTask> files;
+        collectDownloadRecursive(sftp, task.remote, task.local, files, *cancel);
+        if (connection->load() || !self) return;
+        QMetaObject::invokeMethod(self, [self, id, files = std::move(files), connection, cancel] {
+            if (connection->load()) return;
+            auto *panel = self->m_transfers;
+            QString rootError;
+            if (!cancel->load()) {
+                for (const auto &file : files) {
+                    if (file.scanError.isEmpty()) {
+                        self->m_downloadQueue.enqueue(panel->add(SftpTransferPanel::Download,
+                            file.local, file.remote, file.size));
+                    } else if (file.remote == panel->task(id).remote) {
+                        rootError = file.scanError;
+                    } else {
+                        // 只重试列举失败的子目录，不会重新下载成功的兄弟分支。
+                        int child = panel->add(SftpTransferPanel::Scan, file.local, file.remote, 0);
+                        panel->finish(child, SftpTransferPanel::Failed, file.scanError);
+                    }
+                }
             }
-            m_progress->setVisible(true);
-            dispatchNextDownload();
+            panel->finish(id, cancel->load() ? SftpTransferPanel::Cancelled :
+                rootError.isEmpty() ? SftpTransferPanel::Succeeded : SftpTransferPanel::Failed, rootError);
+            self->m_scanCancel.reset();
+            self->m_currentDownload = -1;
+            self->dispatchNextDownload();
         }, Qt::QueuedConnection);
-    });
-    startWorker(worker);
+    }));
 }
 
-// 递归把 remoteDir 展开成 (remote, local) 文件任务。子目录递归、本地目录随之
-// mkpath（空目录也因此被保留）；符号链接不跟随，避免成环。出错写 err 后返回，
-// 已收集的任务保留（尽力而为）。
-void SftpBrowserWidget::collectDownloadRecursive(SftpClient *sftp,
-                                                 const QString &remoteDir,
-                                                 const QString &localDir,
-                                                 QList<DownloadTask> &out,
-                                                 QString &err)
+void SftpBrowserWidget::collectDownloadRecursive(SftpClient *sftp, const QString &remoteDir,
+                                                 const QString &localDir, QList<DownloadTask> &out,
+                                                 const std::atomic<bool> &cancel)
 {
+    if (cancel.load()) return;
     if (!QDir().mkpath(localDir)) {
-        err = tr("无法创建本地目录 %1").arg(localDir);
+        out.append({remoteDir, localDir, 0, tr("无法创建本地目录 %1").arg(localDir)});
         return;
     }
     SshError e;
-    const SftpFileInfoList entries = sftp->listdirAttr(remoteDir, e);
-    if (entries.isEmpty() && !e.message.isEmpty()) {
-        err = e.message;
+    const auto entries = sftp->listdirAttr(remoteDir, e);
+    if (!e.message.isEmpty()) {
+        out.append({remoteDir, localDir, 0, e.message});
         return;
     }
-    for (const SftpFileInfo &info : entries) {
-        const QString childRemote = joinPath(remoteDir, info.filename);
-        const QString childLocal = localDir + QLatin1Char('/') + info.filename;
-        if (info.isSymlink())
-            continue;   // 不跟随符号链接，防环
-        if (info.isDirectory())
-            collectDownloadRecursive(sftp, childRemote, childLocal, out, err);
-        else
-            out.append(DownloadTask{childRemote, childLocal});
+    for (const auto &info : entries) {
+        if (cancel.load()) return;
+        if (info.isSymlink()) continue;
+        const QString remote = joinPath(remoteDir, info.filename);
+        const QString local = localDir + QLatin1Char('/') + info.filename;
+        if (info.isDirectory()) collectDownloadRecursive(sftp, remote, local, out, cancel);
+        else out.append({remote, local, info.size, {}});
     }
 }
 
-// 串行点火下一个下载任务。记账 total 先填 0，首个 transferProgress 会带回真实大小。
-void SftpBrowserWidget::dispatchNextDownload()
+void SftpBrowserWidget::retryTransfers(const QList<int> &ids)
 {
-    if (m_downloadQueue.isEmpty())
-        return;
-    const DownloadTask task = m_downloadQueue.dequeue();
-    m_cancelPending = false;   // 新一轮传输：取消闸门复位
-    m_activeDownloads.insert(task.remote, UploadProgress{0, 0});
-    updateCancelButton();
-    m_sftp->download(task.remote, task.local);
+    if (!m_sftp || !m_uploader || m_transfers->cancelling()) return;
+    for (int id : ids) {
+        if (!m_transfers->requeue(id)) continue;
+        if (m_transfers->task(id).kind == SftpTransferPanel::Upload) submitUpload(id);
+        else m_downloadQueue.enqueue(id);
+    }
+    dispatchNextDownload();
 }
 
-// 与 refreshUploadProgress 同构：按总字节聚合，状态栏显示批量进度。
-void SftpBrowserWidget::refreshDownloadProgress()
-{
-    if (m_activeDownloads.isEmpty()) {
-        if (m_downloadQueue.isEmpty())
-            m_progress->setVisible(false);
-        updateCancelButton();
-        return;
-    }
-    qint64 done = 0, total = 0;
-    for (const UploadProgress &p : std::as_const(m_activeDownloads)) {
-        done += p.done;
-        total += p.total;
-    }
-    // 队列中未点火的任务大小未知，只按已知部分算百分比（串行下最多一个在传）。
-    m_progress->setVisible(true);
-    m_progress->setMaximum(100);
-    const int percent = total > 0 ? int(qMin<qint64>(100, done * 100 / total)) : 0;
-    m_progress->setValue(percent);
-
-    const int remaining = m_activeDownloads.size() + m_downloadQueue.size();
-    if (remaining > 1) {
-        setStatusText(tr("正在下载 %1 个文件 … %2%")
-                              .arg(remaining).arg(percent));
-    } else {
-        setStatusText(tr("正在下载 %1 … %2%")
-                              .arg(QFileInfo(m_activeDownloads.constBegin().key()).fileName())
-                              .arg(percent));
-    }
-}
-
-void SftpBrowserWidget::updateCancelButton()
-{
-    if (!m_cancelBtn)
-        return;
-    const bool busy = !m_activeUploads.isEmpty()
-                      || !m_activeDownloads.isEmpty()
-                      || !m_downloadQueue.isEmpty();
-    // 在传集合排空 = 上一次取消已经收敛，闸门复位，下一轮传输的取消按钮可用。
-    if (!busy)
-        m_cancelPending = false;
-    m_cancelBtn->setVisible(busy);
-    // 取消已请求但还没停稳：置灰。工作线程只在分片边界看取消标志，正在飞的
-    // 那片 4MB 写完才停，这中间按钮若还是可点的，用户会以为没生效而反复点。
-    m_cancelBtn->setEnabled(!m_cancelPending);
-    m_cancelBtn->setToolTip(m_cancelPending
-                                ? tr("正在取消，等待当前分片结束…")
-                                : tr("取消传输（已传部分保留，可断点续传）"));
-}
-
-// 取消全部在传传输。取消即"暂停"：下载/上传都支持断点续传，半成品文件
-// 保留，重新传输自动从断点继续。
 void SftpBrowserWidget::cancelTransfers()
 {
-    // 已经请求过、还没收敛：忽略重复点击（按钮此时也是置灰的）。
-    if (m_cancelPending)
-        return;
-    // 下载：清空批量队列（整批取消），再取消当前在传文件。
-    m_downloadQueue.clear();
-    if (m_sftp)
-        m_sftp->cancelTransfer();
-    // 上传：逐文件取消（已入队的跳过、在传的分片边界停止）。
+    while (!m_downloadQueue.isEmpty())
+        m_transfers->finish(m_downloadQueue.dequeue(), SftpTransferPanel::Cancelled);
+    if (m_scanCancel) m_scanCancel->store(true);
+    else if (m_currentDownload >= 0 && m_sftp) m_sftp->cancelTransfer();
     if (m_uploader) {
-        const QList<QString> ids = m_activeUploads.keys();
-        for (const QString &fileId : ids)
-            m_uploader->cancelUpload(fileId);
+        for (const auto &key : m_activeUploads.keys()) m_uploader->cancelUpload(key);
     }
-    // 立刻给反馈：真正停下来要等分片边界（大文件分片下可达数秒），期间
-    // 状态栏若还写着"正在上传 … 87%"，看着就像这一下没点着。
-    const bool busy = !m_activeUploads.isEmpty() || !m_activeDownloads.isEmpty();
-    if (busy) {
-        m_cancelPending = true;
-        setStatusText(tr("正在取消传输…"));
-    }
-    updateCancelButton();
 }
 
 // 右键菜单：与 Python 已连接分支逐字对齐（项目、顺序、分隔线）。

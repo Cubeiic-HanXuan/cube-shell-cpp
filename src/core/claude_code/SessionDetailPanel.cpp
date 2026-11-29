@@ -5,6 +5,7 @@
 #include "claude_code/ClaudeCodeBackend.h"
 #include "claude_code/SessionTimelineView.h"
 #include "claude_code/SessionWidgets.h"
+#include "util/DesignTokens.h"
 
 #include <QAction>
 #include <QApplication>
@@ -88,7 +89,7 @@ void SessionDetailPanel::buildUi()
     connect(m_previous, &QToolButton::clicked, this, [this] { emit navigateRequested(-1); });
     connect(m_next, &QToolButton::clicked, this, [this] { emit navigateRequested(1); });
     m_resume = new QPushButton(tr("恢复会话"), m_header); m_resume->setObjectName(QStringLiteral("sessionResume"));
-    m_resume->setIcon(icon(Glyph::Play, Qt::white)); m_resume->setMinimumHeight(36);
+    m_resume->setMinimumHeight(36); // 图标颜色随主题，在 applyTheme 里设置
     m_resume->setToolTip(tr("在所属本地 / SSH 终端中恢复会话"));
     m_resume->setCursor(Qt::PointingHandCursor);
     connect(m_resume, &QPushButton::clicked, this, [this] { emit resumeRequested(m_session); }); top->addWidget(m_resume);
@@ -228,6 +229,10 @@ void SessionDetailPanel::buildUi()
 void SessionDetailPanel::applyTheme()
 {
     const auto c = colors(QApplication::palette());
+    const theme::Tokens t = theme::tokens(QApplication::palette());
+    // 恢复按钮是实心主色块配 onFill 文字：深色主题的主色太亮，白字对比度不足 3:1，
+    // 与全局 QSS 的 primary 变体一样压暗一档再打底。
+    const QColor resumeFill = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.28) : t.accent;
     const auto sheet = QStringLiteral(
         "QWidget#sessionDetail { background:%1; color:%2; }"
         "QFrame#sessionHeader { background:%1; border:0; border-bottom:1px solid %3; }"
@@ -246,15 +251,18 @@ void SessionDetailPanel::applyTheme()
         "QToolButton#sessionFailures { background:transparent; color:%8; border:1px solid transparent; padding:3px 6px; border-radius:6px; }"
         "QToolButton#sessionFailures:hover, QToolButton#sessionFailures:checked { background:%6; }"
         "QToolButton#sessionFailures:focus { border-color:%8; }"
-        "QPushButton#sessionResume { border:1px solid transparent; border-radius:8px; background:%7; color:white; font-weight:bold; padding:7px 17px; }"
-        "QPushButton#sessionResume:hover { border-color:white; }"
+        "QPushButton#sessionResume { border:1px solid transparent; border-radius:8px; background:%9; color:%10; font-weight:bold; padding:7px 17px; }"
+        "QPushButton#sessionResume:hover { border-color:%10; }"
         "QPushButton#sessionResume:focus { border-color:%2; }"
         "QPushButton#sessionResume:pressed { background:%5; }"
         "QPushButton#sessionResume:disabled { background:%3; color:%5; }"
         "QPushButton#sessionLatest { background:%4; border:1px solid %3; border-radius:8px; color:%2; padding:4px 12px; }"
         "QPushButton#sessionLatest:hover { background:%6; } QPushButton#sessionLatest:focus { border-color:%7; }")
-        .arg(css(c.canvas), css(c.text), css(c.border), css(c.surface), css(c.muted), css(c.accentSoft), css(c.accent), css(c.error));
+        .arg(css(c.canvas), css(c.text), css(c.border), css(c.surface), css(c.muted), css(c.accentSoft), css(c.accent), css(c.error),
+             css(resumeFill))
+        .arg(css(t.onFill)); // 一次 arg 最多 9 个参数，%10 单独接一段
     if (styleSheet() != sheet) setStyleSheet(sheet);
+    if (m_resume) m_resume->setIcon(icon(Glyph::Play, t.onFill));
     for (auto *button : m_header->findChildren<QToolButton *>()) {
         if (button->property("sessionGlyph").isValid()) styleIconButton(button, c);
     }

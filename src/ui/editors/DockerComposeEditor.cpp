@@ -2,6 +2,7 @@
 // 对应Python: core/docker/docker_compose_editor.py:592-1100 (DockerComposeEditor)
 
 #include "DockerComposeEditor.h"
+#include "util/DesignTokens.h"
 
 #include <QCloseEvent>
 #include <QFile>
@@ -47,16 +48,19 @@ DockerComposeEditor::DockerComposeEditor(DockerManager *manager, QWidget *parent
     auto *leftWidget = new QWidget;
     auto *leftLayout = new QVBoxLayout(leftWidget);
 
-    // 添加服务列表标题（qss 与 Python 版一致）
+    // 添加服务列表标题。结构沿用 Python 版，颜色改取设计变量——原样式只有浅色
+    // 一套，深色主题下是一条刺眼的浅灰带。
     auto *servicesTitle = new QLabel(tr("服务列表"), leftWidget);
-    servicesTitle->setStyleSheet(QStringLiteral(R"(
-            font-size: 16px; 
-            font-weight: bold; 
-            color: #333; 
+    theme::bindStyle(servicesTitle, [](const theme::Tokens &t) {
+        return QStringLiteral(R"(
+            font-size: 16px;
+            font-weight: bold;
+            color: %1;
             padding: 5px;
-            background-color: #f0f0f0;
-            border-bottom: 1px solid #ccc;
-        )"));
+            background-color: %2;
+            border-bottom: 1px solid %3;
+        )").arg(theme::css(t.text), theme::css(t.raised), theme::css(t.border));
+    });
     servicesTitle->setAlignment(Qt::AlignCenter);
     leftLayout->addWidget(servicesTitle);
 
@@ -64,28 +68,32 @@ DockerComposeEditor::DockerComposeEditor(DockerManager *manager, QWidget *parent
     m_servicesTree->setHeaderHidden(true); // 隐藏表头
     m_servicesTree->setAnimated(true);     // 展开/折叠动画
     m_servicesTree->setAlternatingRowColors(false); // 禁用交替行颜色，避免显示问题
-    m_servicesTree->setStyleSheet(QStringLiteral(R"(
+    theme::bindStyle(m_servicesTree, [](const theme::Tokens &t) {
+        // 选中行用主色淡底 + 正文色：深色主题的主色偏亮，实心铺底放白字对比度不够。
+        return QStringLiteral(R"(
             QTreeWidget {
-                border: 1px solid #ccc;
+                border: 1px solid %1;
                 border-radius: 4px;
                 padding: 5px;
             }
             QTreeWidget::item {
                 padding: 10px;
-                border-bottom: 1px solid #eee;
+                border-bottom: 1px solid %1;
             }
             QTreeWidget::item:selected {
-                background-color: #0078d7;
-                color: #ffffff;
+                background-color: %2;
+                color: %3;
             }
             QTreeWidget::item:hover {
-                background-color: rgba(0, 120, 215, 0.1);
+                background-color: %4;
             }
             QTreeWidget::item:selected:hover {
-                background-color: #3297e6;
-                color: #ffffff;
+                background-color: %5;
+                color: %3;
             }
-        )"));
+        )").arg(theme::css(t.border), theme::css(t.accentSoft), theme::css(t.text),
+                theme::css(t.raised), theme::css(theme::mix(t.accentSoft, t.accent, 0.12)));
+    });
     m_servicesTree->setRootIsDecorated(false);
     m_servicesTree->setIndentation(0);
     m_servicesTree->setIconSize(QSize(24, 24));
@@ -94,22 +102,10 @@ DockerComposeEditor::DockerComposeEditor(DockerManager *manager, QWidget *parent
     leftLayout->addWidget(m_servicesTree);
 
     auto *addServiceBtn = new QPushButton(tr("添加服务"), leftWidget);
-    addServiceBtn->setStyleSheet(QStringLiteral(R"(
-            QPushButton {
-                background-color: #4CAF50;
-                color: white;
-                font-weight: bold;
-                border: none;
-                padding: 8px;
-                border-radius: 4px;
-            }
-            QPushButton:hover {
-                background-color: #45a049;
-            }
-            QPushButton:pressed {
-                background-color: #3d8b40;
-            }
-        )"));
+    // 填充色（含 hover / pressed / disabled）由全局的 Success 变体给出，这里只留尺寸。
+    addServiceBtn->setStyleSheet(QStringLiteral(
+        "QPushButton { font-weight: bold; padding: 8px; border-radius: 4px; }"));
+    theme::setVariant(addServiceBtn, theme::Variant::Success);
     addServiceBtn->setCursor(Qt::PointingHandCursor);
     connect(addServiceBtn, &QPushButton::clicked, this, &DockerComposeEditor::addService);
     leftLayout->addWidget(addServiceBtn);
@@ -163,9 +159,11 @@ DockerComposeEditor::DockerComposeEditor(DockerManager *manager, QWidget *parent
     m_outputText->setMinimumHeight(200);
     // 设置等宽字体
     m_outputText->setFont(QFont(QStringLiteral("Courier New"), 10));
-    // 设置深色背景
-    m_outputText->setStyleSheet(
-        QStringLiteral("background-color: #1e1e1e; color: #d4d4d4;"));
+    // 输出区用"代码/日志"底色，随主题切换（原先写死深色）。
+    theme::bindStyle(m_outputText, [](const theme::Tokens &t) {
+        return QStringLiteral("background-color: %1; color: %2;")
+            .arg(theme::css(t.code), theme::css(t.text));
+    });
     commandLayout->addWidget(m_outputText);
 
     // 添加垂直分割器部件

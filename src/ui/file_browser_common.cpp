@@ -1,16 +1,23 @@
 #include "file_browser_common.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QItemSelectionModel>
 #include <QFont>
+#include <QObject>
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
+#include <QSet>
 #include <QString>
+#include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QTreeWidgetItemIterator>
 
 #include <algorithm>
+#include <filesystem>
 #include <functional>
 
 namespace cubeshell {
@@ -186,6 +193,131 @@ void setFileTreeFontSize(QTreeWidget *tree, int pointSize)
     font.setPointSize(pointSize);
 #endif
     tree->setFont(font);
+}
+
+// ---- 本地文件复制 / 删除的规划与执行 ---------------------------------------
+
+LocalCopyPlan planLocalCopy(const QList<LocalCopyJob> &requested)
+{
+    LocalCopyPlan plan;
+    QSet<QString> seenTargets;
+    for (const LocalCopyJob &job : requested) {
+        const QFileInfo src(job.src);
+        const QFileInfo dst(job.dst);
+        const bool dstExists = dst.exists();
+        if (dstExists) {
+            // canonicalFilePath 对不存在的文件返回空串，所以只在目标存在时比。
+            const QString canonicalSrc = src.canonicalFilePath();
+            if (!canonicalSrc.isEmpty() && canonicalSrc == dst.canonicalFilePath())
+                continue;
+        }
+        const QString target = QDir::cleanPath(dst.absoluteFilePath());
+        if (seenTargets.contains(target)) {
+            plan.duplicates << src.fileName();
+            continue;
+        }
+        seenTargets.insert(target);
+        plan.jobs << job;
+        if (dstExists)
+            plan.conflicts << dst.fileName();
+    }
+    return plan;
+}
+
+namespace {
+
+bool copyReplacing(const QString &src, const QString &dst)
+{
+    // 独占的临时目录与目标同卷。QFile::copy 保留源文件权限；任何失败都只清理自己的副本。
+    const QFileInfo target(dst);
+    QTemporaryDir staging(target.absoluteDir().filePath(QStringLiteral(".cubeshell-copy-XXXXXX")));
+    if (!staging.isValid())
+        return false;
+    const QFileInfo staged(staging.filePath(QStringLiteral("payload")));
+    if (!QFile::copy(src, staged.filePath()))
+        return false;
+
+    // QFile::rename 不覆盖已有文件。一次系统 rename 替换目录项：失败时旧文件仍在，
+    // 目标若是符号链接，也不会像 QSaveFile 那样写穿链接修改它指向的文件。
+    std::error_code error;
+    std::filesystem::rename(staged.filesystemFilePath(), target.filesystemFilePath(), error);
+    return !error;
+}
+
+} // namespace
+
+QStringList runLocalCopy(const QList<LocalCopyJob> &jobs, bool overwrite,
+                         const std::function<bool()> &shouldCancel,
+                         const std::function<void(int, const QString &)> &progress)
+{
+    QStringList failed;
+    // 本批已经写出的目标（规范路径）。大小写不敏感的文件系统上 a.txt 与 A.TXT
+    // 是同一个文件，planLocalCopy 按字面路径去重发现不了，这里兜住：
+    // 不能让后一个把前一个刚复制好的覆盖掉，也不能悄悄跳过。
+    QSet<QString> written;
+    for (int i = 0; i < jobs.size(); ++i) {
+        if (shouldCancel && shouldCancel())
+            break;
+        const LocalCopyJob &job = jobs.at(i);
+        const QString name = QFileInfo(job.src).fileName();
+        if (progress)
+            progress(i, name);
+        bool ok = false;
+        if (QFileInfo::exists(job.dst)) {
+            if (written.contains(QFileInfo(job.dst).canonicalFilePath())) {
+                failed << name;
+                continue;
+            }
+            if (!overwrite)
+                continue;
+            ok = copyReplacing(job.src, job.dst);
+        } else {
+            ok = QFile::copy(job.src, job.dst);
+        }
+        if (ok)
+            written.insert(QFileInfo(job.dst).canonicalFilePath());
+        else
+            failed << name;
+    }
+    return failed;
+}
+
+QStringList pruneNestedPaths(const QStringList &paths)
+{
+    QSet<QString> selected;
+    for (const QString &p : paths)
+        selected.insert(QDir::cleanPath(p));
+    QStringList result;
+    QSet<QString> emitted;
+    for (const QString &p : paths) {
+        const QString clean = QDir::cleanPath(p);
+        if (emitted.contains(clean))
+            continue;
+        bool nested = false;
+        // 逐级向上找祖先；slash > 0 即不把根目录 "/" 自身当候选（树里选不到根）。
+        for (int slash = clean.lastIndexOf(QLatin1Char('/')); slash > 0;
+             slash = clean.lastIndexOf(QLatin1Char('/'), slash - 1)) {
+            if (selected.contains(clean.left(slash))) {
+                nested = true;
+                break;
+            }
+        }
+        if (nested)
+            continue;
+        emitted.insert(clean);
+        result << p;
+    }
+    return result;
+}
+
+QString summarizeFileNames(const QStringList &names, int maxShown)
+{
+    QString text = names.mid(0, maxShown).join(QLatin1Char('\n'));
+    if (names.size() > maxShown) {
+        text += QLatin1Char('\n')
+            + QObject::tr("…等共 %1 项").arg(names.size());
+    }
+    return text;
 }
 
 // ---- 筛选按钮图标 ---------------------------------------------------------

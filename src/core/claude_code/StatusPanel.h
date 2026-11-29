@@ -14,6 +14,10 @@ class QTextEdit;
 
 namespace cubeshell {
 
+namespace theme {
+enum class Tone; // 定义在 util/DesignTokens.h，这里只需前置声明
+}
+
 class ClaudeCodeBackend;
 
 class StatusPanel : public QWidget {
@@ -48,9 +52,9 @@ private:
 
     void buildUi();
     Card createCard(const QString &titleText, const QString &valueText);
-    // 对应Python: _set_card_status
+    // 对应Python: _set_card_status（颜色改为语义色，随主题切换）
     void setCardStatus(const Card &card, const QString &text,
-                       const QString &color);
+                       theme::Tone tone);
     // 对应Python: _open_in_selected_dir（QFileDialog 选目录 → cd && claude）
     void openInSelectedDir(const QString &claudeCmd, const QString &caption);
     void setButtonsEnabled(bool enabled);

@@ -1,4 +1,5 @@
 #include "CodeHighlighter.h"
+#include "util/DesignTokens.h"
 
 #include <QRegularExpression>
 #include <QSet>
@@ -9,12 +10,13 @@ CodeHighlighter::CodeHighlighter(QTextDocument *document, const Colors &c,
                                  const QString &language, bool markdown)
     : QSyntaxHighlighter(document), m_language(language.toLower()), m_markdown(markdown)
 {
-    const bool dark = c.canvas.lightness() < 128;
-    m_keyword = dark ? QColor("#c4afff") : QColor("#7040a0");
-    m_string = dark ? QColor("#9ad6ae") : QColor("#267346");
-    m_number = dark ? QColor("#edbd8b") : QColor("#925513");
+    // 语法色统一取设计变量；深浅仍由调用方传入的底色决定，与原先一致。
+    const theme::Tokens t = theme::tokensFor(c.canvas.lightness() < 128);
+    m_keyword = t.synKeyword;
+    m_string = t.synString;
+    m_number = t.synNumber;
     m_comment = c.muted;
-    m_symbol = dark ? QColor("#80cddd") : QColor("#166d85");
+    m_symbol = t.synSymbol;
     m_error = c.error;
 }
 

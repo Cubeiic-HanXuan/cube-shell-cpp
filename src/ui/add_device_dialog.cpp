@@ -1,4 +1,5 @@
 #include "add_device_dialog.h"
+#include "util/DesignTokens.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -519,8 +520,7 @@ void AddDeviceDialog::onTestFinished(bool ok, const QString &message)
 {
     setTestingUi(false);
     m_testStatus->setText((ok ? tr("✓ ") : tr("✗ ")) + message);
-    m_testStatus->setStyleSheet(ok ? QStringLiteral("color: #1a7f37;")
-                                   : QStringLiteral("color: #cf222e;"));
+    theme::setTone(m_testStatus, ok ? theme::Tone::Success : theme::Tone::Danger);
     m_testStatus->setToolTip(message);
     m_testStatus->setVisible(true);
 }

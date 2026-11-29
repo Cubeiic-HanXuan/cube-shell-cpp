@@ -1,5 +1,7 @@
 #include "suggestion_popup.h"
 
+#include "util/DesignTokens.h"
+
 // suggestion_popup.cpp — 终端智能提示候选弹窗实现。
 // 对应Python: cube-shell.py::_SuggestionPopup (L7083-7290)
 //           + _SuggestionDelegate (L7042-7080)
@@ -35,9 +37,8 @@ public:
         if (kind.isEmpty())
             kind = QStringLiteral("token");
         // 类型 -> 圆点颜色（history 蓝、token/command 紫）(L7047-7051)
-        const QColor dotColor(kind == QLatin1String("history")
-                                  ? QStringLiteral("#4fc1ff")
-                                  : QStringLiteral("#c586c0"));
+        const theme::Tokens t = theme::tokens();
+        const QColor dotColor = kind == QLatin1String("history") ? t.info : t.synKeyword;
         const QRect rect = option.rect;
         painter->save();
         const int dotX = rect.left() + 10;
@@ -93,12 +94,14 @@ SuggestionPopup::SuggestionPopup(QWidget *owner)
     });
     layout->addWidget(m_list);
 
-    // 样式表照抄 Python (L7121-7143)
-    setStyleSheet(QStringLiteral(R"(
+    // 结构沿用 Python (L7121-7143)，颜色改取设计变量：原样式只有深色一套，
+    // 浅色主题下是一块突兀的黑色浮层。
+    theme::bindStyle(this, [](const theme::Tokens &t) {
+        return QStringLiteral(R"(
             QFrame {
-                background-color: #252526;
-                color: #cccccc;
-                border: 1px solid #404040;
+                background-color: %1;
+                color: %2;
+                border: 1px solid %3;
                 border-radius: 6px;
             }
             QListWidget {
@@ -110,13 +113,15 @@ SuggestionPopup::SuggestionPopup(QWidget *owner)
                 padding: 2px 8px 2px 26px;
             }
             QListWidget::item:selected {
-                background-color: #094771;
-                color: #ffffff;
+                background-color: %4;
+                color: %2;
             }
             QListWidget::item:hover {
-                background-color: #2a2d2e;
+                background-color: %5;
             }
-        )"));
+        )").arg(theme::css(t.surface), theme::css(t.text), theme::css(t.border),
+                theme::css(t.accentSoft), theme::css(t.raised));
+    });
 }
 
 // 鼠标移入弹窗时标记为交互中，用于暂停候选自动刷新。

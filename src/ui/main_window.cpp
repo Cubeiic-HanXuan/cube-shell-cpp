@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QDesktopServices>
 #include <QDialog>
+#include <QCheckBox>
+#include <QCloseEvent>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
@@ -30,6 +32,7 @@
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -37,6 +40,7 @@
 #include <utility>
 
 #include "add_device_dialog.h"
+#include "app_settings_keys.h"
 #include "device_list_widget.h"
 #include "local_file_browser_widget.h"
 #include "sftp_browser_widget.h"
@@ -47,7 +51,6 @@
 #include "terminal_tab_widget.h"
 #include "dialogs/AboutDialog.h"
 #include "dialogs/AddTunnelDialog.h"
-#include "dialogs/AiSettingsDialog.h"
 #ifdef CUBESHELL_WITH_LOCALPROC
 #include "dialogs/DockerManagerDialog.h"
 #include "dialogs/DockerSoftDialog.h"
@@ -106,6 +109,7 @@
 #include "Session.h"
 #include "Emulation.h"
 #include "terminal_theme_util.h"
+#include "util/DesignTokens.h"
 
 #include "config/snippets_store.h"
 #include "dialogs/SnippetsDialog.h"
@@ -119,34 +123,16 @@ namespace {
 // 参考样式：深色条形栏 + 圆角“悬浮”标签，激活标签比栏更亮、底部与终端内容
 // 无缝衔接，非激活标签融入栏内、hover 时微微抬升。与 qdarktheme 默认的
 // “透明选中 + 蓝色下划线”不同，这里改为实心浅色块 + 圆角。
-// 颜色按 GlobalState 当前 appearance（dark/light）取值，切主题时重建。
+// 颜色取自设计变量（当前应用调色板），切主题时由 updatePaneHighlight 重建。
 QString windowsTerminalTabStyle()
 {
-    const bool light =
-        GlobalState::instance().appearance().trimmed().compare(
-            QStringLiteral("light"), Qt::CaseInsensitive) == 0;
-
-    QString bar;        // 标签栏底色（与窗口一致，标签“浮”在上面）
-    QString active;     // 激活标签实心色（比栏亮）
-    QString hover;      // 非激活标签 hover 抬升色（介于栏与激活之间）
-    QString textActive; // 激活标签文字
-    QString textIdle;   // 非激活标签文字
-    QString textDisabled; // 滚动按钮到尽头（不可再切换）时的箭头色
-    if (light) {
-        bar = QStringLiteral("#F8F9FA");
-        active = QStringLiteral("#FFFFFF");
-        hover = QStringLiteral("#ECECEC");
-        textActive = QStringLiteral("#1F2123");
-        textIdle = QStringLiteral("#5F6368");
-        textDisabled = QStringLiteral("#C3C7CB");
-    } else {
-        bar = QStringLiteral("#202124");
-        active = QStringLiteral("#2B2D30");
-        hover = QStringLiteral("#33373B");
-        textActive = QStringLiteral("#E4E7EB");
-        textIdle = QStringLiteral("#9AA0A6");
-        textDisabled = QStringLiteral("#54585C");
-    }
+    const theme::Tokens t = theme::tokens();
+    const QString bar = theme::css(t.canvas);            // 标签栏底色（与窗口一致，标签“浮”在上面）
+    const QString active = theme::css(t.surface);        // 激活标签实心色（比栏亮）
+    const QString hover = theme::css(t.raised);          // 非激活标签 hover 抬升色
+    const QString textActive = theme::css(t.text);       // 激活标签文字
+    const QString textIdle = theme::css(t.muted);        // 非激活标签文字
+    const QString textDisabled = theme::css(t.disabled); // 滚动按钮到尽头（不可再切换）时的箭头色
 
     // 说明：
     //  - pane 去边框：激活标签底部与终端内容连为一体（Windows Terminal 的“连通”感）
@@ -184,6 +170,7 @@ QString windowsTerminalTabStyle()
                "}"
                "QTabBar::tab:top:!selected:hover {"
                "    background-color: %3;"
+               "    color: %4;"
                "}"
                // 溢出时的左右滚动按钮：必须不透明，盖住滑到其下的标签（否则深色
                // 主题下按钮背景透明，被遮住标签的状态点会透过按钮显示，看着像重合）。
@@ -222,6 +209,11 @@ MainWindow::MainWindow(QWidget *parent)
     // 没有 devices.json 时它照样可能存在。隧道是懒建连（setupTunnels 只装
     // resolver），所以排在它后面也不迟。
     publishGlobalProxyPassword();
+    // 全部控件（含 dock / 工具栏）建好之后再恢复上次的窗口布局。
+    restoreWindowState();
+    updateWindowTitle();
+    // 标签栏 QSS 是按当前主题取色拼出来的，切主题（含设置页里的预览/撤销）后重建。
+    theme::onThemeChanged(this, [this]() { updatePaneHighlight(); });
 }
 
 MainWindow::~MainWindow()
@@ -243,8 +235,9 @@ MainWindow::~MainWindow()
 // 对应Python: cube-shell.py::MainWindow.__init__（主窗组装部分）
 void MainWindow::setupUi()
 {
-    // Python 侧标题为空，窗口默认 1370x777。对应Python: ui/main.py
-    setWindowTitle(QString());
+    // 默认 1370x777（对应Python: ui/main.py）；上次的几何由 restoreWindowState 覆盖。
+    // 标题由 updateWindowTitle 维护（当前会话名 + 应用名），不再留空——空标题在
+    // 任务栏和窗口切换器里认不出连的是哪台主机。
     resize(1370, 777);
 
     m_deviceList = new DeviceListWidget(this);
@@ -279,16 +272,67 @@ void MainWindow::setupUi()
     m_leftSplitter->setStretchFactor(1, 0);
     m_leftSplitter->setChildrenCollapsible(false);
 
+    // 左栏顶部的「文件 | 设备」切换条。连接后左栏默认让给文件树，以前想再连
+    // 一台必须先切回首页标签；现在点「设备」就地换回设备列表，连上后自动回到文件。
+    m_leftSwitcher = new QWidget(this);
+    m_leftSwitcher->setObjectName(QStringLiteral("leftSwitcher"));
+    auto *switchLayout = new QHBoxLayout(m_leftSwitcher);
+    switchLayout->setContentsMargins(4, 4, 4, 4);
+    switchLayout->setSpacing(4);
+    const auto makeSwitchButton = [this](const QString &text, const char *objName) {
+        auto *btn = new QToolButton(m_leftSwitcher);
+        btn->setObjectName(QLatin1String(objName));
+        btn->setText(text);
+        btn->setCheckable(true);
+        btn->setAutoExclusive(true);
+        btn->setCursor(Qt::PointingHandCursor);
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        return btn;
+    };
+    m_leftFilesButton = makeSwitchButton(tr("文件"), "leftSwitchFiles");
+    m_leftDevicesButton = makeSwitchButton(tr("设备"), "leftSwitchDevices");
+    m_leftFilesButton->setChecked(true);
+    switchLayout->addWidget(m_leftFilesButton);
+    switchLayout->addWidget(m_leftDevicesButton);
+    theme::bindStyle(m_leftSwitcher, [](const theme::Tokens &t) {
+        return QStringLiteral(
+                   "QToolButton { border: 1px solid %1; border-radius: %2px; padding: 3px 8px;"
+                   " background: transparent; color: %3; }"
+                   "QToolButton:hover { background: %4; }"
+                   "QToolButton:checked { background: %5; border-color: %6; color: %7; }")
+            .arg(theme::css(t.border))
+            .arg(theme::radius::sm)
+            .arg(theme::css(t.muted), theme::css(t.raised), theme::css(t.accentSoft),
+                 theme::css(t.accent), theme::css(t.text));
+    });
+    m_leftSwitcher->setVisible(false);
+    connect(m_leftFilesButton, &QToolButton::clicked, this,
+            [this]() { setLeftShowDevices(false); });
+    connect(m_leftDevicesButton, &QToolButton::clicked, this,
+            [this]() { setLeftShowDevices(true); });
+
+    auto *leftColumn = new QWidget(this);
+    auto *leftLayout = new QVBoxLayout(leftColumn);
+    leftLayout->setContentsMargins(0, 0, 0, 0);
+    leftLayout->setSpacing(0);
+    leftLayout->addWidget(m_leftSwitcher);
+    leftLayout->addWidget(m_leftSplitter, 1);
+
     m_splitter = new QSplitter(this);
-    m_splitter->addWidget(m_leftSplitter);
+    m_splitter->addWidget(leftColumn);
     m_splitter->addWidget(m_termSplitter);
     m_splitter->setStretchFactor(0, 0);
     m_splitter->setStretchFactor(1, 1);
     m_splitter->setSizes({280, 1090});   // 对应Python: splitter_3.setSizes([280, 1090])
     setCentralWidget(m_splitter);
 
-    connect(m_deviceList, &DeviceListWidget::activated,
-            this, &MainWindow::openSshSession);
+    connect(m_deviceList, &DeviceListWidget::activated, this,
+            [this](const DeviceEntry &device) {
+        // 从「设备」页连出去之后这趟绕路就结束了：左栏回到文件，
+        // 新会话的文件树一挂上就能看到。
+        m_leftShowDevices = false;
+        openSshSession(device);
+    });
 #ifdef CUBESHELL_WITH_LOCALPTY
     connect(m_deviceList, &DeviceListWidget::localTerminalRequested,
             this, &MainWindow::openLocalTerminal);
@@ -355,7 +399,7 @@ TerminalTabWidget *MainWindow::createPane()
 #endif
 
     connect(tabs, &QTabWidget::tabCloseRequested, this,
-            [this, tabs](int index) { closeTabIn(tabs, index); });
+            [this, tabs](int index) { requestCloseTab(tabs, index); });
     connect(tabs, &QTabWidget::currentChanged, this, [this, tabs](int) {
         // 切换标签即是对该 pane 的操作 —— 先把它记为活动 pane。
         // 不能只依赖 focusChanged：点击标签栏时 currentChanged 可能早于
@@ -365,6 +409,7 @@ TerminalTabWidget *MainWindow::createPane()
         setActivePane(tabs);
         bindMonitorToTab(tabs->currentWidget());
         updateTerminalInfo();
+        updateWindowTitle();
         // 同 pane 内切标签也换了当前终端，广播源要跟着换。
         rewireBroadcast();
         // 左侧文件浏览器跟随当前标签。对应Python: shell_tab_current_changed → refreshDirs
@@ -384,8 +429,12 @@ TerminalTabWidget *MainWindow::createPane()
     return tabs;
 }
 
-// 首页：七条快捷键提示，水平/垂直居中。
+// 首页：快捷键提示清单，水平/垂直居中。
 // 对应Python: ui/main.py 的 self.index（gridLayout_2 内 7 个 QLabel）
+//
+// 这里只搭容器；具体条目由 setupMenus 末尾的 populateHomeHints 按菜单项的
+// 真实快捷键生成。以前文案是照 Python 版手抄的字母，菜单改了快捷键后提示
+// 就对不上（"帮助 = P"实际是 H，"查找命令行 = C"实际是 P）。
 QWidget *MainWindow::createHomePage()
 {
     auto *page = new QWidget(this);
@@ -394,34 +443,30 @@ QWidget *MainWindow::createHomePage()
     outer->setSpacing(0);
 
     auto *box = new QWidget(page);
-    auto *grid = new QVBoxLayout(box);
-    grid->setContentsMargins(0, 117, 0, 117);   // 对应Python: setContentsMargins(0, 117, 0, 117)
-    grid->setSpacing(0);
-
-    // macOS 上 Qt 把 Ctrl 渲染为 Command，文案跟随平台。
-#ifdef Q_OS_MACOS
-    const QString mod = QStringLiteral("Command");
-#else
-    const QString mod = QStringLiteral("Ctrl");
-#endif
-    // 顺序与 Python 侧 gridLayout_2 的行号一致。
-    const QList<QPair<QString, QString>> hints = {
-        {tr("添加配置"), QStringLiteral("A")},
-        {tr("添加隧道"), QStringLiteral("S")},
-        {tr("帮助"),     QStringLiteral("P")},
-        {tr("关于"),     QStringLiteral("B")},
-        {tr("查找命令行"), QStringLiteral("C")},
-        {tr("导入配置"), QStringLiteral("I")},
-        {tr("导出配置"), QStringLiteral("E")},
-    };
-    for (const auto &hint : hints) {
-        auto *label = new QLabel(QStringLiteral("%1 Shift+%2+%3")
-                                     .arg(hint.first, mod, hint.second), box);
-        grid->addWidget(label);
-    }
+    m_homeHintLayout = new QVBoxLayout(box);
+    m_homeHintLayout->setContentsMargins(0, 117, 0, 117);   // 对应Python: setContentsMargins(0, 117, 0, 117)
+    m_homeHintLayout->setSpacing(0);
 
     outer->addWidget(box, 0, Qt::AlignHCenter | Qt::AlignVCenter);
     return page;
+}
+
+// 按菜单项的当前快捷键生成首页提示。NativeText 让文案跟随平台
+//（macOS 显示 ⇧⌘A，其他平台显示 Ctrl+Shift+A）。
+void MainWindow::populateHomeHints(const QList<QPair<QString, QAction *>> &hints)
+{
+    if (!m_homeHintLayout)
+        return;
+    QWidget *box = m_homeHintLayout->parentWidget();
+    for (const auto &hint : hints) {
+        if (!hint.second || hint.second->shortcut().isEmpty())
+            continue;
+        auto *label = new QLabel(
+            QStringLiteral("%1  %2").arg(
+                hint.first, hint.second->shortcut().toString(QKeySequence::NativeText)),
+            box);
+        m_homeHintLayout->addWidget(label);
+    }
 }
 
 // 对应Python: cube-shell.py 里给新建标签 setTabButton 的那两句
@@ -436,7 +481,7 @@ void MainWindow::decorateSessionTab(QTabWidget *tabs, int index)
     connect(closeBtn, &TabCloseButton::clicked, this, [this, tabs, page]() {
         const int i = tabs->indexOf(page);
         if (i >= 0)
-            closeTabIn(tabs, i);
+            requestCloseTab(tabs, i);
     });
     bar->setTabButton(index, QTabBar::RightSide, closeBtn);
 }
@@ -473,7 +518,9 @@ void MainWindow::setupMenus()
     addTun->setStatusTip(tr("新增SSH隧道"));
     fileMenu->addSeparator();
     QAction *expDev = fileMenu->addAction(tr("&导出设备配置"), this, &MainWindow::exportDevices);
-    expDev->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+E")));   // 导出设备配置
+    // 导出用 O（与导入的 I 成对）。原先的 Shift+Ctrl+E 与"垂直分屏"撞键，
+    // Qt 遇到歧义快捷键时两个动作都不触发；分屏更常用，保留 E 给它。
+    expDev->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+O")));   // 导出设备配置
     expDev->setStatusTip(tr("导出设备配置"));
     QAction *impDev = fileMenu->addAction(tr("&导入设备配置"), this, &MainWindow::importDevices);
     impDev->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+I")));   // 导入设备配置
@@ -579,6 +626,14 @@ void MainWindow::setupMenus()
     toggleDevices->setCheckable(true);
     toggleDevices->setChecked(true);
     connect(toggleDevices, &QAction::toggled, m_deviceList, &QWidget::setVisible);
+    // 快速连接：任何标签下都能直接搜设备并回车连接，不用先回首页。
+    // L 是少数还空着的 Ctrl+Shift 组合（K 已给 AI 面板）。
+    QAction *quickConnect = viewMenu->addAction(tr("快速连接设备…"), this,
+                                                &MainWindow::focusDeviceSearch);
+    quickConnect->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+L")));
+    quickConnect->setStatusTip(tr("在设备列表中搜索，回车连接第一台匹配的设备"));
+    connect(quickConnect, &QAction::triggered, toggleDevices,
+            [toggleDevices]() { toggleDevices->setChecked(true); });
     // 片段快捷按钮栏（顶部，一键下发常用片段到当前会话）。
     QAction *toggleSnippetBar = viewMenu->addAction(tr("片段按钮栏"));
     toggleSnippetBar->setCheckable(true);
@@ -624,7 +679,13 @@ void MainWindow::setupMenus()
         pruneEmptyPanes();
         first->setFocus();
     });
-    closePane->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+W")));
+#ifdef Q_OS_MACOS
+    closePane->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+W")));   // Cmd+Shift+W
+#else
+    // 非 macOS 上 Ctrl+Shift+W 让给"关闭标签页"（见下方终端菜单的说明），
+    // 分屏操作统一在 Ctrl+Alt 这一族（与 Ctrl+Alt+←/→ 切换分屏一致）。
+    closePane->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+W")));
+#endif
     viewMenu->addAction(tr("均分所有分屏"), this, [this]() {
         // 递归均分整棵 splitter 树。
         std::function<void(QSplitter *)> equalizeTree = [&](QSplitter *sp) {
@@ -642,7 +703,14 @@ void MainWindow::setupMenus()
     QMenu *termMenu = menuBar()->addMenu(tr("终端"));
 #ifdef CUBESHELL_WITH_LOCALPTY
     QAction *newTerm = termMenu->addAction(tr("新建本机终端"), this, &MainWindow::openLocalTerminal);
-    newTerm->setShortcut(QKeySequence(QStringLiteral("Ctrl+T")));
+#ifdef Q_OS_MACOS
+    newTerm->setShortcut(QKeySequence(QStringLiteral("Ctrl+T")));           // Cmd+T
+#else
+    // 非 macOS 不能占用裸 Ctrl+字母：Ctrl+T 是 readline 的 transpose-chars，
+    // 终端不会替应用拦下它（TerminalDisplay 的 overrideShortcutCheck 无人连接），
+    // 菜单快捷键会先于 shell 吃掉按键。与复制/粘贴/查找一样加 Shift。
+    newTerm->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+N")));
+#endif
 #endif
 #ifdef CUBESHELL_WITH_RDP
     // 新建空白 RDP 面板，连接参数由用户在表单中填写后点“连接”。
@@ -675,7 +743,13 @@ void MainWindow::setupMenus()
         openNetTab(dlg.settings());
     });
     QAction *closeTab = termMenu->addAction(tr("关闭标签页"), this, &MainWindow::closeCurrentTab);
-    closeTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+W")));
+#ifdef Q_OS_MACOS
+    closeTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+W")));          // Cmd+W
+#else
+    // 同上：Ctrl+W 是 shell 的 unix-word-rubout（删词），绑在这里会让用户在终端里
+    // 删一个词就把会话关掉。改用终端软件通行的 Ctrl+Shift+W。
+    closeTab->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+W")));
+#endif
     termMenu->addSeparator();
     QAction *next = termMenu->addAction(tr("下一个标签页"), this, &MainWindow::nextTab);
     next->setShortcut(QKeySequence(QStringLiteral("Ctrl+Tab")));
@@ -711,24 +785,36 @@ void MainWindow::setupMenus()
 
     // --- 设置 --- 对应Python: menuBarController 的 setting_menu（L2227 + L2260-2292）
     QMenu *settingsMenu = menuBar()->addMenu(tr("设置"));
+    // 主题 / 通用 / AI 以前是三个菜单项、两个对话框；现在是同一个设置窗口
+    //（左侧分类导航，见 SettingsDialog）。主入口是「设置…」，下面两项只是
+    // 打开后直接定位到对应页的捷径，原有快捷键保留。
+    QAction *general = settingsMenu->addAction(
+        tr("&设置…"), this, [this] { showSettings(SettingsDialog::Page::Terminal); });
+#ifdef Q_OS_MACOS
+    // macOS 上 Shift+Ctrl+G 就是 Cmd+Shift+G，与"查找上一个"（FindPrevious）撞键，
+    // 两个动作都不会触发。这里改用系统通行的偏好设置键 Cmd+,。
+    general->setShortcut(QKeySequence(QKeySequence::Preferences));
+#else
+    general->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+G")));    // 设置
+#endif
+    general->setStatusTip(tr("字体、编码、超时等通用设置"));
+    // macOS：归到应用菜单的"设置…"（系统约定的位置）。
+    general->setMenuRole(QAction::PreferencesRole);
+    settingsMenu->addSeparator();
 #ifndef CUBESHELL_PLATFORM_OHOS
-    // 主题设置 Shift+Ctrl+T：打开 SettingsDialog（主题 Tab）。桌面平台保留此快捷
-    // 入口；鸿蒙下不单列——主题只是同一个 SettingsDialog 里的一个 Tab，经“通用设置”
-    // 打开后切换即可，单列会造成菜单重复。
-    QAction *settings = settingsMenu->addAction(tr("&主题设置"), this, [this] { showSettings(0); });
+    // 主题设置 Shift+Ctrl+T：直达外观页。桌面平台保留此快捷入口；鸿蒙下不单列
+    //（菜单重复，经「设置…」打开后点左侧"外观"即可）。
+    QAction *settings = settingsMenu->addAction(
+        tr("&主题设置"), this, [this] { showSettings(SettingsDialog::Page::Appearance); });
     settings->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+T")));   // 主题设置
     settings->setStatusTip(tr("设置主题"));
-    settings->setMenuRole(QAction::PreferencesRole);
+    settings->setMenuRole(QAction::NoRole);
 #endif
-    // AI 设置（无快捷键）。对应Python: cube-shell.py L2267-2270
+    // AI 设置（无快捷键）：直达 AI 页。对应Python: cube-shell.py L2267-2270
     QAction *aiSettings = settingsMenu->addAction(tr("&AI 设置"), this,
                                                  &MainWindow::showAiSettings);
-    aiSettings->setStatusTip(tr("配置 GLM-4.7 AI 能力"));
-    // 通用设置 Shift+Ctrl+G：同一个 SettingsDialog（通用 Tab），
-    // 内含字体/编码/SSH 超时/回滚行数等，语言设置也在该对话框的语言 Tab。
-    QAction *general = settingsMenu->addAction(tr("&通用设置"), this, [this] { showSettings(2); });
-    general->setShortcut(QKeySequence(QStringLiteral("Shift+Ctrl+G")));    // 通用设置
-    general->setStatusTip(tr("字体、编码、超时等通用设置"));
+    aiSettings->setStatusTip(tr("配置 AI 助手的模型、接口与语音识别"));
+    aiSettings->setMenuRole(QAction::NoRole);
     // 平台右键菜单集成（按当前平台只编译/显示对应项）。
     // 对应Python: cube-shell.py L2279-2292（platform.system() 分支）
 #ifdef Q_OS_MACOS
@@ -763,6 +849,17 @@ void MainWindow::setupMenus()
     help->setStatusTip(tr("cubeShell使用说明"));
     connect(help, &QAction::triggered, this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/BestZYQ/cube-shell")));
+    });
+
+    // 首页快捷键提示：直接读上面各菜单项的真实快捷键，改键后提示自动跟着变。
+    populateHomeHints({
+        {tr("添加配置"), addDev},
+        {tr("添加隧道"), addTun},
+        {tr("导入配置"), impDev},
+        {tr("导出配置"), expDev},
+        {tr("Linux常用命令"), linuxCmds},
+        {tr("帮助"), help},
+        {tr("关于"), about},
     });
 }
 
@@ -840,24 +937,25 @@ void MainWindow::setupStatusBar()
     statusBar()->addPermanentWidget(m_termSizeLabel);
     statusBar()->addPermanentWidget(m_encodingLabel);
 
-    // 参数: (图标背景色, 图标字符, 初始文字, objectName) —— 与 Python 侧一致。
-    auto makeItem = [this](const char *color, const QString &iconChar,
+    // 参数: (图标底色的色相, 图标字符, 初始文字, objectName)。
+    // 底色只为区分指标、不表达语义，统一取设计变量里的分类色。
+    auto makeItem = [this](theme::Hue hue, const QString &iconChar,
                            const QString &initText, const char *objName) {
-        auto *item = new StatusBoxItem(QLatin1String(color), iconChar, initText, this);
+        auto *item = new StatusBoxItem(theme::hue(hue).name(), iconChar, initText, this);
         item->setObjectName(QLatin1String(objName));
         item->setVisible(false);   // 未连接时隐藏，对应Python: sb.hide()
         statusBar()->addPermanentWidget(item);
         return item;
     };
 
-    m_statusHostname = makeItem("#c0392b", QStringLiteral("IP"), QStringLiteral("—"), "status_hostname");
-    m_statusCpu      = makeItem("#27ae60", QStringLiteral("C"), QStringLiteral("CPU: —"), "status_cpu");
-    m_statusMem      = makeItem("#e67e22", QStringLiteral("M"), QStringLiteral("MEM: —"), "status_mem");
-    m_statusUpload   = makeItem("#16a085", QStringLiteral("↑"), QStringLiteral("— Mb/s"), "status_upload");
-    m_statusDownload = makeItem("#2980b9", QStringLiteral("↓"), QStringLiteral("— Mb/s"), "status_download");
-    m_statusUptime   = makeItem("#8e44ad", QStringLiteral("T"), QStringLiteral("—"), "status_uptime");
-    m_statusUser     = makeItem("#2980b9", QStringLiteral("U"), QStringLiteral("—"), "status_user");
-    m_statusDisk     = makeItem("#636e72", QStringLiteral("D"), QStringLiteral("/: —%"), "status_disk");
+    m_statusHostname = makeItem(theme::Hue::Red, QStringLiteral("IP"), QStringLiteral("—"), "status_hostname");
+    m_statusCpu      = makeItem(theme::Hue::Green, QStringLiteral("C"), QStringLiteral("CPU: —"), "status_cpu");
+    m_statusMem      = makeItem(theme::Hue::Orange, QStringLiteral("M"), QStringLiteral("MEM: —"), "status_mem");
+    m_statusUpload   = makeItem(theme::Hue::Teal, QStringLiteral("↑"), QStringLiteral("— MB/s"), "status_upload");
+    m_statusDownload = makeItem(theme::Hue::Blue, QStringLiteral("↓"), QStringLiteral("— MB/s"), "status_download");
+    m_statusUptime   = makeItem(theme::Hue::Purple, QStringLiteral("T"), QStringLiteral("—"), "status_uptime");
+    m_statusUser     = makeItem(theme::Hue::Blue, QStringLiteral("U"), QStringLiteral("—"), "status_user");
+    m_statusDisk     = makeItem(theme::Hue::Slate, QStringLiteral("D"), QStringLiteral("/: —%"), "status_disk");
 
     statusBar()->setObjectName(QStringLiteral("bottomStatusBar"));
     statusBar()->setSizeGripEnabled(false);
@@ -879,7 +977,7 @@ static QString formatSpeed(double speed)
 // 快捷键绑定汇总（菜单未覆盖的部分）。
 void MainWindow::setupShortcuts()
 {
-    // Ctrl+T/W/Tab 等已绑定在菜单 QAction 上（见 setupMenus），此处无需重复。
+    // 新建终端 / 关闭标签 / 切换标签等已绑定在菜单 QAction 上（见 setupMenus），此处无需重复。
 
     // 片段按钮栏显隐持久化（QSettings）；setupToolbar 已建栏，这里补可见性与快捷键。
     m_snippetBarVisible =
@@ -1240,7 +1338,7 @@ void MainWindow::showHermesPanel()
         if (pane) {
             const int idx = pane->indexOf(term);
             if (idx >= 0)
-                pane->setTabText(idx, QStringLiteral("hermes:%1").arg(profileName));
+                renameTab(pane, idx, QStringLiteral("hermes:%1").arg(profileName));
         }
         const QString command = QStringLiteral("hermes -p %1 chat").arg(profileName);
         // 延迟 500ms 发送,等 shell 就绪(与 openClaudeTerminal 一致)
@@ -1372,7 +1470,7 @@ void MainWindow::openClaudeTerminal(const QString &command)
     if (QTabWidget *pane = paneOf(term)) {
         const int idx = pane->indexOf(term);
         if (idx >= 0)
-            pane->setTabText(idx, claudeTabName(command));
+            renameTab(pane, idx, claudeTabName(command));
     }
     // 对应Python: QTimer.singleShot(500, _send_terminal_line)；
     // Windows ConPTY 需要 \r 才能执行，macOS/Linux 用 \n。
@@ -1399,7 +1497,7 @@ void MainWindow::openDshTerminal(const QString &command, const QString &workingD
     if (QTabWidget *pane = paneOf(term)) {
         const int idx = pane->indexOf(term);
         if (idx >= 0)
-            pane->setTabText(idx, QStringLiteral("dsh"));
+            renameTab(pane, idx, QStringLiteral("dsh"));
     }
     QTimer::singleShot(500, term, [term, command]() {
 #ifdef Q_OS_WIN
@@ -1929,7 +2027,7 @@ void MainWindow::removeDevice(const QStringList &names)
     saveDevices();
 }
 
-// 对应Python: cube-shell.py::export_config（导出设备配置 Shift+Ctrl+E）
+// 对应Python: cube-shell.py::export_config（导出设备配置；C++ 侧快捷键为 Shift+Ctrl+O）
 void MainWindow::exportDevices()
 {
     const QString path = QFileDialog::getSaveFileName(
@@ -2082,13 +2180,218 @@ void MainWindow::closeTabIn(QTabWidget *tabs, int index)
     // 关闭标签后，活动 pane 可能已被清理（pruneEmptyPanes）——刷新时指定
     // 首个 pane，避免 activeTabWidget() 返回已销毁的 QPointer。
     updateLeftPanel(m_panes.isEmpty() ? nullptr : m_panes.first());
+    updateWindowTitle();
 }
 
 void MainWindow::closeCurrentTab()
 {
     QTabWidget *tabs = activeTabWidget();
-    if (tabs->count() > 0)
-        closeTabIn(tabs, tabs->currentIndex());
+    if (tabs && tabs->count() > 0)
+        requestCloseTab(tabs, tabs->currentIndex());
+}
+
+// 用户主动关闭标签的统一入口：有活动连接时先确认。
+// 程序自身触发的关闭（shell 退出、连接失败）直接走 closeTabIn，不打扰用户。
+void MainWindow::requestCloseTab(QTabWidget *tabs, int index)
+{
+    if (!tabs || index < 0 || index >= tabs->count())
+        return;
+    requestCloseTabs(tabs, {tabs->widget(index)});
+}
+
+void MainWindow::requestCloseTabs(QPointer<QTabWidget> tabs, const QList<QPointer<QWidget>> &pages)
+{
+    if (!tabs || pages.isEmpty() || !confirmDiscardSessions(pages, false))
+        return;
+    // 确认框运行嵌套事件循环：会话可能自行结束，最后一个标签退出会连分屏一起销毁。
+    // 只关闭原分屏中仍存活的目标；不按旧下标关，也不把新建/移入的标签算进去。
+    for (const auto &page : pages) {
+        if (!tabs)
+            return;
+        if (!page || page == m_homePage)
+            continue;
+        const int now = tabs->indexOf(page);
+        if (now >= 0)
+            closeTabIn(tabs, now);
+    }
+}
+
+// page 是否承载着一条活着的连接/进程（关掉它会丢东西）。
+//  - 本机终端：标签页本身就是 QTermWidget，shell 进程在跑；
+//  - SSH / RDP / 串口 / TCP·Telnet：以标签左侧状态点为准（连上才算，
+//    已断开或还没连上的标签关掉没有损失，不必确认）；
+//  - Hermes / Claude Code 等管理面板：不是连接，不算。
+bool MainWindow::isLiveSession(QWidget *page) const
+{
+    if (!page || page == m_homePage)
+        return false;
+    if (qobject_cast<QTermWidget *>(page))
+        return true;
+    bool connectable = qobject_cast<SshSessionTab *>(page) != nullptr
+                       || qobject_cast<NetTerminalWidget *>(page) != nullptr;
+#ifdef CUBESHELL_WITH_RDP
+    connectable = connectable || qobject_cast<RdpPanel *>(page) != nullptr;
+#endif
+#ifdef CUBESHELL_WITH_SERIAL
+    connectable = connectable || qobject_cast<SerialTerminalWidget *>(page) != nullptr;
+#endif
+    if (!connectable)
+        return false;
+    QTabWidget *tabs = paneOf(page);
+    if (!tabs)
+        return false;
+    auto *dot = qobject_cast<TabStatusDot *>(
+        tabs->tabBar()->tabButton(tabs->indexOf(page), QTabBar::LeftSide));
+    // 找不到状态点时按"活动"处理：宁可多问一次，不要静默断连。
+    return !dot || dot->isConnected();
+}
+
+// 关闭 pages / 退出应用前的确认。返回 true 表示继续。
+// 没有活动会话、或用户此前勾过"不再提示"时不弹框直接放行。
+bool MainWindow::confirmDiscardSessions(const QList<QPointer<QWidget>> &pages, bool quitting)
+{
+    QStringList liveNames;
+    for (QWidget *page : pages) {
+        if (!isLiveSession(page))
+            continue;
+        QTabWidget *tabs = paneOf(page);
+        liveNames.append(tabs ? plainTabTitle(tabs, tabs->indexOf(page)) : QString());
+    }
+    if (liveNames.isEmpty())
+        return true;
+
+    const char *key = quitting ? app_settings::kConfirmQuit
+                               : app_settings::kConfirmCloseSession;
+    QSettings qs;
+    if (!qs.value(QLatin1String(key), true).toBool())
+        return true;
+
+    QMessageBox box(this);
+    box.setIcon(QMessageBox::Question);
+    box.setWindowTitle(quitting ? tr("退出") : tr("关闭会话"));
+    if (quitting) {
+        box.setText(tr("还有 %n 个活动会话，退出将断开全部连接。", nullptr,
+                       int(liveNames.count())));
+    } else if (liveNames.count() == 1) {
+        box.setText(tr("确定关闭会话“%1”？").arg(liveNames.first()));
+        box.setInformativeText(tr("连接将被断开，正在运行的任务会中止。"));
+    } else {
+        box.setText(tr("将关闭 %n 个活动会话，连接都会断开。", nullptr,
+                       int(liveNames.count())));
+    }
+    if (quitting || liveNames.count() > 1) {
+        // 列出会话名，让用户看清楚到底断哪些（过多时截断，免得对话框撑满屏幕）。
+        const int kMaxListed = 8;
+        QStringList listed = liveNames.mid(0, kMaxListed);
+        if (liveNames.count() > kMaxListed)
+            listed.append(tr("… 等 %1 个").arg(liveNames.count()));
+        box.setInformativeText(listed.join(QLatin1Char('\n')));
+    }
+    QPushButton *proceed = box.addButton(quitting ? tr("退出") : tr("关闭"),
+                                         QMessageBox::AcceptRole);
+    QPushButton *cancel = box.addButton(QMessageBox::Cancel);
+    // 默认按钮给"取消"：误触快捷键后用户往往还在继续敲命令，随手一个回车
+    // 不应该把会话送走。Esc 同样是取消。
+    box.setDefaultButton(cancel);
+    box.setEscapeButton(cancel);
+    auto *dontAsk = new QCheckBox(tr("不再提示（可在“通用设置”中恢复）"), &box);
+    box.setCheckBox(dontAsk);
+    box.exec();
+
+    if (box.clickedButton() != proceed)
+        return false;
+    // 只有确认执行时才记住"不再提示"——取消的同时关掉提示不符合直觉。
+    if (dontAsk->isChecked())
+        qs.setValue(QLatin1String(key), false);
+    return true;
+}
+
+// 去掉广播成员标记"◉ "后的标签标题（用于窗口标题和确认框）。
+QString MainWindow::plainTabTitle(QTabWidget *tabs, int index) const
+{
+    if (!tabs || index < 0 || index >= tabs->count())
+        return QString();
+    QString text = tabs->tabText(index);
+    const QString marker = QStringLiteral("◉ ");
+    if (text.startsWith(marker))
+        text = text.mid(marker.length());
+    return text;
+}
+
+// 窗口标题：当前会话名 + 应用名。首页或没有标签时只显示应用名。
+void MainWindow::updateWindowTitle()
+{
+    const QString app = QStringLiteral("cubeShell");
+    QTabWidget *tabs = activeTabWidget();
+    QWidget *page = tabs ? tabs->currentWidget() : nullptr;
+    QString session;
+    if (page && page != m_homePage)
+        session = plainTabTitle(tabs, tabs->currentIndex());
+    setWindowTitle(session.isEmpty() ? app
+                                     : QStringLiteral("%1 — %2").arg(session, app));
+}
+
+// 给标签改名并同步窗口标题。连接建立后各协议都会把标签从占位名换成真实主机名，
+// 当前标签的改名必须反映到窗口标题上；QTabWidget 没有"标题变了"的信号，
+// 所以改名统一走这里。
+void MainWindow::renameTab(QTabWidget *tabs, int index, const QString &text)
+{
+    if (!tabs || index < 0 || index >= tabs->count())
+        return;
+    tabs->setTabText(index, text);
+    updateWindowTitle();
+}
+
+// ---------------------------------------------------------------------------
+// 窗口状态记忆 / 退出确认
+// ---------------------------------------------------------------------------
+
+void MainWindow::restoreWindowState()
+{
+    QSettings qs;
+#ifndef CUBESHELL_PLATFORM_OHOS
+    // 鸿蒙的窗口位置/大小由系统窗口管理器接管，这里不强行恢复几何。
+    // restoreGeometry 自带越界保护：保存时的屏幕已拔掉会落回可用屏幕。
+    const QByteArray geometry = qs.value(QLatin1String(app_settings::kWindowGeometry)).toByteArray();
+    if (!geometry.isEmpty())
+        restoreGeometry(geometry);
+#endif
+    // dock（AI 面板）与工具栏布局。restoreState 会连可见性一起恢复：
+    //  - 片段按钮栏的显隐有自己的持久化开关且空片段集时要收起，恢复后重新裁决一次；
+    //  - AI 面板若恢复为显示，补上"显示时绑定当前会话"那一步（见 toggleAiPanel）。
+    const QByteArray state = qs.value(QLatin1String(app_settings::kWindowState)).toByteArray();
+    if (!state.isEmpty() && restoreState(state)) {
+        rebuildSnippetBar();
+        if (m_aiDock && !m_aiDock->isHidden())
+            connectAiToCurrentTab();
+    }
+    const QByteArray splitter = qs.value(QLatin1String(app_settings::kMainSplitter)).toByteArray();
+    if (!splitter.isEmpty())
+        m_splitter->restoreState(splitter);
+}
+
+void MainWindow::saveWindowState()
+{
+    QSettings qs;
+    qs.setValue(QLatin1String(app_settings::kWindowGeometry), saveGeometry());
+    qs.setValue(QLatin1String(app_settings::kWindowState), saveState());
+    qs.setValue(QLatin1String(app_settings::kMainSplitter), m_splitter->saveState());
+}
+
+// 关窗 / 退出（菜单"退出"、Cmd+Q、窗口关闭按钮都会走到这里）。
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    QList<QPointer<QWidget>> pages;
+    for (QTabWidget *tabs : allPanes()) {
+        for (int i = 0; i < tabs->count(); ++i)
+            pages.append(tabs->widget(i));
+    }
+    if (!confirmDiscardSessions(pages, true)) {
+        event->ignore();
+        return;
+    }
+    saveWindowState();
+    QMainWindow::closeEvent(event);
 }
 
 void MainWindow::nextTab()
@@ -2114,18 +2417,28 @@ void MainWindow::showTabContextMenu(QTabWidget *tabs, const QPoint &pos)
     if (tabs->widget(index) == m_homePage)
         return;   // 首页没有关闭/分屏菜单
     QMenu menu(this);
-    menu.addAction(tr("关闭"), this, [this, tabs, index]() { closeTabIn(tabs, index); });
-    menu.addAction(tr("关闭其他标签页"), this, [this, tabs, index]() {
-        QWidget *keep = tabs->widget(index);
-        for (int i = tabs->count() - 1; i >= 0; --i) {
-            if (tabs->widget(i) != keep)
-                closeTabIn(tabs, i);
+    const QPointer<QTabWidget> pane(tabs);
+    const QPointer<QWidget> anchor(tabs->widget(index));
+    // 菜单本身也有事件循环：用户点动作时锚点可能已经换了下标或退出。
+    menu.addAction(tr("关闭"), this, [this, pane, anchor]() {
+        requestCloseTabs(pane, {anchor});
+    });
+    const auto closeOthers = [this, pane, anchor](bool rightOnly) {
+        if (!pane || !anchor)
+            return;
+        const int keep = pane->indexOf(anchor);
+        if (keep < 0)
+            return;
+        QList<QPointer<QWidget>> pages;
+        for (int i = pane->count() - 1; i >= (rightOnly ? keep + 1 : 0); --i) {
+            QWidget *page = pane->widget(i);
+            if (i != keep && page != m_homePage)
+                pages.append(page);
         }
-    });
-    menu.addAction(tr("关闭右侧标签页"), this, [this, tabs, index]() {
-        for (int i = tabs->count() - 1; i > index; --i)
-            closeTabIn(tabs, i);
-    });
+        requestCloseTabs(pane, pages);
+    };
+    menu.addAction(tr("关闭其他标签页"), this, [closeOthers]() { closeOthers(false); });
+    menu.addAction(tr("关闭右侧标签页"), this, [closeOthers]() { closeOthers(true); });
     menu.addSeparator();
     menu.addAction(tr("水平分屏"), this, [this, tabs, index]() {
         splitTab(tabs, index, Qt::Horizontal);
@@ -2348,6 +2661,7 @@ void MainWindow::setActivePane(TerminalTabWidget *pane)
         return;
     m_activePane = pane;
     updatePaneHighlight();
+    updateWindowTitle();
     // 活动 pane 变了，广播转发源也要跟着换到新的当前终端。
     rewireBroadcast();
 }
@@ -2718,11 +3032,22 @@ void MainWindow::updateLeftPanel(QTabWidget *pane)
     QWidget *page = tabs ? tabs->currentWidget() : nullptr;
     QWidget *browser = page ? m_tabBrowsers.value(page) : nullptr;
     if (!browser) {
+        m_leftSwitcher->setVisible(false);
         m_browserStack->setVisible(false);
         m_deviceList->setBrowserMode(false);
         return;
     }
     m_browserStack->setCurrentWidget(browser);
+    m_leftSwitcher->setVisible(true);
+    (m_leftShowDevices ? m_leftDevicesButton : m_leftFilesButton)->setChecked(true);
+    if (m_leftShowDevices) {
+        // 会话标签下临时看设备列表：文件树收起（页面保留，切回来不重载），
+        // 设备树恢复；底部两个会话复选框照常由 setSessionActive 控制。
+        m_browserStack->setVisible(false);
+        m_deviceList->setBrowserMode(false);
+        updatePaneIndicator(tabs, page);
+        return;
+    }
     m_deviceList->setBrowserMode(true);
     if (!m_browserStack->isVisible()) {
         m_browserStack->setVisible(true);
@@ -2738,6 +3063,31 @@ void MainWindow::updateLeftPanel(QTabWidget *pane)
     // 对应Python: follow_folder 勾选时切 tab 自动 refreshDirs
     if (m_deviceList->followFolderEnabled())
         syncBrowserToTerminalCwd();
+}
+
+void MainWindow::setLeftShowDevices(bool on)
+{
+    if (m_leftShowDevices == on)
+        return;
+    m_leftShowDevices = on;
+    updateLeftPanel();
+}
+
+// 快速连接入口（视图菜单 / 快捷键）：左栏换到设备列表，焦点进搜索框。
+// 输入关键字后回车即连第一台命中的设备（DeviceListWidget::eventFilter）。
+void MainWindow::focusDeviceSearch()
+{
+    if (!m_deviceList)
+        return;
+    // 设备列表可能被「视图 → 设备列表」关掉，或左栏被拖到了 0 宽。
+    if (m_deviceList->isHidden())
+        m_deviceList->setVisible(true);
+    const QList<int> sizes = m_splitter->sizes();
+    if (sizes.size() == 2 && sizes.at(0) < 120)
+        m_splitter->setSizes({280, qMax(200, sizes.at(0) + sizes.at(1) - 280)});
+    m_leftShowDevices = true;
+    updateLeftPanel();
+    m_deviceList->focusSearch();
 }
 
 // 刷新文件浏览器路径栏左侧的分屏徽章，让用户知道当前看的是谁的目录。
@@ -2884,8 +3234,9 @@ void MainWindow::updateStatusStats(const RemoteStats &stats)
         m_statusUser->setText(dev.username);
     }
     if (stats.cpuValid)
-        m_statusCpu->setText(QStringLiteral("CPU: %1%").arg(stats.cpu.totalUsage, 0, 'f', 2));
-    m_statusMem->setText(QStringLiteral("MEM: %1%").arg(stats.memory.usagePercent, 0, 'f', 2));
+        // 一位小数足够：两位小数每秒都在跳，读不出趋势只添噪声。
+        m_statusCpu->setText(QStringLiteral("CPU: %1%").arg(stats.cpu.totalUsage, 0, 'f', 1));
+    m_statusMem->setText(QStringLiteral("MEM: %1%").arg(stats.memory.usagePercent, 0, 'f', 1));
     if (stats.networkValid) {
         // 字节动态单位。对应Python: util.format_speed(transmit/receive_speed)
         m_statusUpload->setText(formatSpeed(stats.txSpeed));
@@ -2929,8 +3280,8 @@ void MainWindow::resetStatusItems()
     m_statusHostname->setText(QStringLiteral("—"));
     m_statusCpu->setText(QStringLiteral("CPU: —"));
     m_statusMem->setText(QStringLiteral("MEM: —"));
-    m_statusUpload->setText(QStringLiteral("— Mb/s"));
-    m_statusDownload->setText(QStringLiteral("— Mb/s"));
+    m_statusUpload->setText(QStringLiteral("— MB/s"));
+    m_statusDownload->setText(QStringLiteral("— MB/s"));
     m_statusUptime->setText(QStringLiteral("—"));
     m_statusUser->setText(QStringLiteral("—"));
     m_statusDisk->setText(QStringLiteral("/: —%"));
@@ -3250,7 +3601,7 @@ void MainWindow::openRdpTab(const RdpSettings &settings)
         for (QTabWidget *tabs : allPanes()) {
             const int i = tabs->indexOf(panel);
             if (i >= 0) {
-                tabs->setTabText(i, QStringLiteral("RDP: %1").arg(host));
+                renameTab(tabs, i, QStringLiteral("RDP: %1").arg(host));
                 break;
             }
         }
@@ -3265,7 +3616,7 @@ void MainWindow::openRdpTab(const RdpSettings &settings)
             if (i >= 0) {
                 const QString text = tabs->tabText(i);
                 if (!text.startsWith(prefix))
-                    tabs->setTabText(i, prefix + text);
+                    renameTab(tabs, i, prefix + text);
                 break;
             }
         }
@@ -3319,7 +3670,7 @@ void MainWindow::openSerialTab(const SerialSettings &settings)
         for (QTabWidget *tabs : allPanes()) {
             const int i = tabs->indexOf(panel);
             if (i >= 0) {
-                tabs->setTabText(i, QStringLiteral("Serial: %1").arg(s.portName));
+                renameTab(tabs, i, QStringLiteral("Serial: %1").arg(s.portName));
                 break;
             }
         }
@@ -3334,7 +3685,7 @@ void MainWindow::openSerialTab(const SerialSettings &settings)
             if (i >= 0) {
                 const QString text = tabs->tabText(i);
                 if (!text.startsWith(prefix))
-                    tabs->setTabText(i, prefix + text);
+                    renameTab(tabs, i, prefix + text);
                 break;
             }
         }
@@ -3378,7 +3729,7 @@ void MainWindow::openNetTab(const TcpSettings &settings)
         for (QTabWidget *tabs : allPanes()) {
             const int i = tabs->indexOf(panel);
             if (i >= 0) {
-                tabs->setTabText(i, QStringLiteral("%1: %2").arg(label, s.host));
+                renameTab(tabs, i, QStringLiteral("%1: %2").arg(label, s.host));
                 break;
             }
         }
@@ -3393,7 +3744,7 @@ void MainWindow::openNetTab(const TcpSettings &settings)
             if (i >= 0) {
                 const QString text = tabs->tabText(i);
                 if (!text.startsWith(prefix))
-                    tabs->setTabText(i, prefix + text);
+                    renameTab(tabs, i, prefix + text);
                 break;
             }
         }
@@ -3414,10 +3765,12 @@ void MainWindow::openNetTab(const TcpSettings &settings)
 // ---------------------------------------------------------------------------
 
 // 对应Python: function/theme.py + cube-shell.py::show_language_settings
-void MainWindow::showSettings(int tabIndex)
+void MainWindow::showSettings(SettingsDialog::Page page)
 {
     SettingsDialog dlg(this);
-    dlg.setCurrentTab(tabIndex);
+    dlg.setCurrentPage(page);
+    // AI 页保存成功 → 立刻让面板和各会话的 Agent 用上新配置。
+    connect(&dlg, &SettingsDialog::aiSettingsSaved, this, &MainWindow::applyAiPreferences);
     // 代理页需要设备存储才能填的两样东西（对话框自己不认识 DeviceConfigStore）。
     // hasStoredProxyPassword 会解锁钥匙串——这是用户主动打开设置页，不是启动期，
     // 弹一次授权框可以接受（启动期刻意不碰，见 DeviceConfigStore 的「密码」段）。
@@ -3448,11 +3801,8 @@ void MainWindow::showSettings(int tabIndex)
                 for (LocalFileBrowserWidget *browser : localBrowsers)
                     browser->setFontSize(pointSize);
             });
-    // 切换 dark/light 后重建标签页 QSS（颜色按新主题取值），无需重启。
-    connect(&dlg, &SettingsDialog::appearanceChanged, this, [this](const QString &) {
-        for (TerminalTabWidget *tabs : std::as_const(m_panes))
-            tabs->setStyleSheet(windowsTerminalTabStyle());
-    });
+    // 标签页 QSS 随主题重建由构造函数里注册的 theme::onThemeChanged 负责
+    //（预览、保存、取消回滚三条路径都会触发），这里不用再单独接 appearanceChanged。
     // 回滚行数即时应用到所有打开的终端。注意：Session 换 HistoryType 会丢弃
     // 已有的回滚内容（History.cpp 不做迁移），所以只在用户确实改了值时才下发。
     connect(&dlg, &SettingsDialog::scrollbackLinesChanged, this, [this](int lines) {
@@ -3487,14 +3837,17 @@ void MainWindow::showSettings(int tabIndex)
     publishJumpHostCatalog();
 }
 
-// AI 设置对话框：关闭后刷新面板模型名，并把所有已缓存 Agent 的偏好重新从磁盘加载，
-// 使新设置（模型/提供商/Base URL/API Key）无需重启立即生效。
-// 对应Python: cube-shell.py::show_ai_settings（L2445-2463，两段都有 try/except 容错）
+// AI 设置：统一设置窗口的 AI 页。
+// 对应Python: cube-shell.py::show_ai_settings（L2445-2463）
 void MainWindow::showAiSettings()
 {
-    AiSettingsDialog dlg(this);
-    dlg.exec();
+    showSettings(SettingsDialog::Page::Ai);
+}
 
+// AI 设置保存后刷新面板模型名，并把所有已缓存 Agent 的偏好重新从磁盘加载，
+// 使新设置（模型/提供商/Base URL/API Key）无需重启立即生效。
+void MainWindow::applyAiPreferences()
+{
     if (m_aiPanel)
         m_aiPanel->refreshModelLabel();
 
@@ -3638,12 +3991,13 @@ void MainWindow::showContextMenuIntegration(
 
     // 当前安装状态。
     auto *statusLabel = new QLabel(&dialog);
+    statusLabel->setStyleSheet(QStringLiteral("font-weight: bold;"));
     if (installed) {
         statusLabel->setText(tr("● 当前状态：已安装"));
-        statusLabel->setStyleSheet(QStringLiteral("color: green; font-weight: bold;"));
+        theme::setTone(statusLabel, theme::Tone::Success);
     } else {
         statusLabel->setText(tr("● 当前状态：未安装"));
-        statusLabel->setStyleSheet(QStringLiteral("color: gray; font-weight: bold;"));
+        theme::setTone(statusLabel, theme::Tone::Muted);
     }
     layout->addWidget(statusLabel);
 

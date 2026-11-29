@@ -2,9 +2,13 @@
 // 对应Python: 无直接对应(移植契约要求的轻量 Markdown→HTML 内联实现)
 
 #include "claude_code/ClaudeCodeRenderer.h"
+#include "util/DesignTokens.h"
 
 #include <QRegularExpression>
 #include <QStringList>
+
+// 颜色在每次渲染时按当前主题取：HTML 是一次性生成的静态文本，
+// 切主题后由调用方（会话时间线 applyTheme 重建行）重新渲染即可跟上。
 
 namespace cubeshell {
 
@@ -50,19 +54,32 @@ QString ClaudeCodeRenderer::renderInline(const QString &escapedLine)
         QStringLiteral("\\[([^\\]]+)\\]\\((https?://[^)\\s]+)\\)"));
     out.replace(reLink, QStringLiteral("<a href=\"\\2\">\\1</a>"));
 
-    // 恢复行内码占位符
-    for (int i = 0; i < codeSpans.size(); ++i) {
-        out.replace(QStringLiteral("\x01%1\x02").arg(i),
-                    QStringLiteral("<code style=\"background:#2d2d2d;"
-                                   "color:#e6db74;padding:1px 4px;"
-                                   "border-radius:3px;\">%1</code>")
-                        .arg(codeSpans.at(i)));
+    // 恢复行内码占位符（没有行内码的行不必取色）
+    if (!codeSpans.isEmpty()) {
+        const theme::Tokens t = theme::tokens();
+        const QString codeHtml =
+            QStringLiteral("<code style=\"background:%1;color:%2;"
+                           "padding:1px 4px;border-radius:3px;\">")
+                .arg(theme::css(t.raised), theme::css(t.synString));
+        for (int i = 0; i < codeSpans.size(); ++i) {
+            out.replace(QStringLiteral("\x01%1\x02").arg(i),
+                        codeHtml + codeSpans.at(i)
+                            + QStringLiteral("</code>"));
+        }
     }
     return out;
 }
 
 QString ClaudeCodeRenderer::toHtml(const QString &markdown)
 {
+    const theme::Tokens t = theme::tokens();
+    // 代码块：底色 / 正文 / 语言标签分别走 code / text / muted。
+    const QString preOpen =
+        QStringLiteral("<pre style=\"background:%1;color:%2;padding:8px;"
+                       "border-radius:4px;white-space:pre-wrap;\">")
+            .arg(theme::css(t.code), theme::css(t.text));
+    const QString preClose = QStringLiteral("</pre>");
+
     const QStringList lines = markdown.split(QLatin1Char('\n'));
     QStringList html;
     bool inCodeBlock = false;
@@ -99,13 +116,11 @@ QString ClaudeCodeRenderer::toHtml(const QString &markdown)
                 QString label;
                 if (!codeLang.isEmpty())
                     label = QStringLiteral(
-                        "<div style=\"color:#75715e;font-size:11px;\">%1</div>")
-                        .arg(escapeHtml(codeLang));
-                html.append(QStringLiteral(
-                    "%1<pre style=\"background:#1e1e1e;color:#d4d4d4;"
-                    "padding:8px;border-radius:4px;white-space:pre-wrap;\">"
-                    "%2</pre>")
-                    .arg(label, escapeHtml(codeLines.join(QLatin1Char('\n')))));
+                        "<div style=\"color:%1;font-size:11px;\">%2</div>")
+                        .arg(theme::css(t.muted), escapeHtml(codeLang));
+                html.append(label + preOpen
+                            + escapeHtml(codeLines.join(QLatin1Char('\n')))
+                            + preClose);
             }
             continue;
         }
@@ -157,10 +172,8 @@ QString ClaudeCodeRenderer::toHtml(const QString &markdown)
 
     // 未闭合的代码块按已闭合处理
     if (inCodeBlock && !codeLines.isEmpty()) {
-        html.append(QStringLiteral(
-            "<pre style=\"background:#1e1e1e;color:#d4d4d4;padding:8px;"
-            "border-radius:4px;white-space:pre-wrap;\">%1</pre>")
-            .arg(escapeHtml(codeLines.join(QLatin1Char('\n')))));
+        html.append(preOpen + escapeHtml(codeLines.join(QLatin1Char('\n')))
+                    + preClose);
     }
     closeList();
     return html.join(QLatin1Char('\n'));

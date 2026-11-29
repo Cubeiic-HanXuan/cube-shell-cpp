@@ -8,6 +8,7 @@ set(UI_SOURCES
     ssh_terminal_widget.cpp
     ssh_session_tab.cpp
     sftp_browser_widget.cpp
+    sftp_transfer_panel.cpp
     local_file_browser_widget.cpp
     file_browser_common.cpp   # 两棵文件树共用的筛选/排序逻辑（见 file_browser_common.h）
     file_icons.cpp

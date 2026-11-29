@@ -1,4 +1,5 @@
 #include "ProxySettingsWidget.h"
+#include "util/DesignTokens.h"
 
 #include <QComboBox>
 #include <QFormLayout>
@@ -53,7 +54,7 @@ ProxySettingsWidget::ProxySettingsWidget(QWidget *parent)
     noParamLay->setContentsMargins(0, 0, 0, 0);
     m_noParamHint = new QLabel(noParamPage);
     m_noParamHint->setWordWrap(true);
-    m_noParamHint->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(m_noParamHint, theme::Tone::Muted);
     noParamLay->addWidget(m_noParamHint);
 
     // --- page 1: HTTP / SOCKS5（字段完全相同，共用一页）---
@@ -86,7 +87,7 @@ ProxySettingsWidget::ProxySettingsWidget(QWidget *parent)
            "占位符：%h = 目标主机，%p = 目标端口，%r = 登录用户名，%% = 百分号。"),
         cmdPage);
     cmdHint->setWordWrap(true);
-    cmdHint->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(cmdHint, theme::Tone::Muted);
     m_commandForm->addRow(QString(), cmdHint);
 
     // --- page 3: 跳转服务器 ---
@@ -105,7 +106,7 @@ ProxySettingsWidget::ProxySettingsWidget(QWidget *parent)
     jumpLay->addWidget(addRow);
     m_hopHint = new QLabel(jumpPage);
     m_hopHint->setWordWrap(true);
-    m_hopHint->setStyleSheet(QStringLiteral("color: gray;"));
+    theme::setTone(m_hopHint, theme::Tone::Muted);
     jumpLay->addWidget(m_hopHint);
 
     m_stack->addWidget(noParamPage);   // kPageNoParam

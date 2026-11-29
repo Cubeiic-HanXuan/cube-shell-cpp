@@ -14,23 +14,19 @@
 #include <QString>
 #include <QWidget>
 
+#include "util/DesignTokens.h"
+
 namespace cubeshell {
 
 // 分屏配色：按序号循环取用，让徽章颜色与分屏形成稳定关联。
 inline QColor paneBadgeColor(int paneNumber)
 {
-    static const QColor kColors[] = {
-        QColor(0x3d, 0x8b, 0xd4),   // 蓝
-        QColor(0x2e, 0xa0, 0x63),   // 绿
-        QColor(0xd4, 0x7b, 0x2f),   // 橙
-        QColor(0x9b, 0x59, 0xb6),   // 紫
-        QColor(0xc0, 0x50, 0x5a),   // 红
-        QColor(0x17, 0x9b, 0x9b),   // 青
-    };
-    constexpr int kCount = int(sizeof(kColors) / sizeof(kColors[0]));
+    // 取设计变量里的分类色（蓝/绿/橙/紫/红/青）；末位的灰不参与，
+    // 灰色徽章看起来像"未激活"，不适合用来区分分屏。
+    constexpr int kCount = theme::kHueCount - 1;
     if (paneNumber < 1)
-        return kColors[0];
-    return kColors[(paneNumber - 1) % kCount];
+        return theme::hue(0);
+    return theme::hue((paneNumber - 1) % kCount);
 }
 
 // 创建徽章标签（初始隐藏，由 updatePaneBadge 决定是否显示）。
@@ -58,12 +54,12 @@ inline void updatePaneBadge(QLabel *badge, int paneNumber, int totalPanes,
     badge->setStyleSheet(QStringLiteral(
         "QLabel {"
         "  background-color: %1;"
-        "  color: white;"
+        "  color: %2;"
         "  border-radius: 3px;"
         "  padding: 0px 5px;"
         "  font-size: 10px;"
         "  font-weight: bold;"
-        "}").arg(c.name()));
+        "}").arg(c.name(), theme::css(theme::tokens().onFill)));
     badge->setToolTip(tabTitle.isEmpty()
                           ? QObject::tr("分屏 %1").arg(paneNumber)
                           : QObject::tr("分屏 %1 · %2").arg(paneNumber).arg(tabTitle));

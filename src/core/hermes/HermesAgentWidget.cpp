@@ -5,6 +5,7 @@
 
 #include "hermes/HermesBackend.h"
 #include "hermes/HermesHighlighters.h"
+#include "util/DesignTokens.h"
 
 #include <QDialogButtonBox>
 #include <QFontMetrics>
@@ -94,19 +95,22 @@ void ProfileItemDelegate::paint(QPainter *painter,
     const bool isSelected = option.state & QStyle::State_Selected;
     const bool isHovered = option.state & QStyle::State_MouseOver;
 
+    // 每次绘制现取当前主题的色值,不缓存——切主题后重绘即生效
+    const theme::Tokens t = theme::tokens();
+
     // ─── 背景绘制 ───
-    QColor bgColor(QStringLiteral("#1e1e1e"));
+    QColor bgColor = t.surface;
     if (isSelected)
-        bgColor = QColor(QStringLiteral("#2a4a6b"));
+        bgColor = t.accentSoft;
     else if (isHovered)
-        bgColor = QColor(QStringLiteral("#2a2a2a"));
+        bgColor = t.raised;
     painter->fillRect(rect, bgColor);
 
-    // ─── 活跃标识:左侧蓝色竖条 ───
+    // ─── 活跃标识:左侧主色竖条 ───
     if (isActive) {
         const QRect barRect(rect.left(), rect.top() + 4,
                             kActiveBarWidth, rect.height() - 8);
-        painter->fillRect(barRect, QColor(QStringLiteral("#1e90ff")));
+        painter->fillRect(barRect, t.accent);
     }
 
     // ─── 文字区域起始 X ───
@@ -119,15 +123,14 @@ void ProfileItemDelegate::paint(QPainter *painter,
     nameFont.setPixelSize(14);
     nameFont.setBold(true);
     painter->setFont(nameFont);
-    painter->setPen(QColor(QStringLiteral("#ffffff")));
+    painter->setPen(t.text);
     painter->drawText(textX, firstLineY, profile.value(kKeyName).toString());
 
     // ─── 第一行右侧:运行状态 ───
     const bool isRunning = isGatewayRunning(profile);
     const QString statusText = isRunning ? QStringLiteral("running")
                                          : QStringLiteral("stopped");
-    const QColor statusColor(isRunning ? QStringLiteral("#4caf50")
-                                       : QStringLiteral("#888888"));
+    const QColor statusColor = isRunning ? t.success : t.muted;
 
     QFont statusFont;
     statusFont.setPixelSize(11);
@@ -153,12 +156,12 @@ void ProfileItemDelegate::paint(QPainter *painter,
     QFont modelFont;
     modelFont.setPixelSize(12);
     painter->setFont(modelFont);
-    painter->setPen(QColor(QStringLiteral("#888888")));
+    painter->setPen(t.muted);
     painter->drawText(textX, firstLineY + 18,
                       profile.value(kKeyModel).toString());
 
     // ─── 底部分隔线 ───
-    painter->setPen(QPen(QColor(QStringLiteral("#333333")), 0.5));
+    painter->setPen(QPen(t.border, 0.5));
     painter->drawLine(rect.left() + 8, rect.bottom(),
                       rect.right() - 8, rect.bottom());
 
@@ -202,7 +205,7 @@ void ProfileConfigDialog::buildUi()
     root->setSpacing(8);
 
     auto *pathLabel = new QLabel(m_configPath, this);
-    pathLabel->setStyleSheet(QStringLiteral("color: #888888;"));
+    theme::setTone(pathLabel, theme::Tone::Muted);
     pathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     root->addWidget(pathLabel);
 
@@ -228,7 +231,7 @@ void ProfileConfigDialog::buildUi()
     root->addWidget(m_tabs);
 
     m_statusLabel = new QLabel(tr("加载中..."), this);
-    m_statusLabel->setStyleSheet(QStringLiteral("color: #888888;"));
+    theme::setTone(m_statusLabel, theme::Tone::Muted);
     root->addWidget(m_statusLabel);
 
     // 按钮:保存 / 重新加载 / 关闭
@@ -502,16 +505,19 @@ void HermesAgentWidget::buildUi()
     m_profileList = new QListWidget(leftWidget);
     m_profileList->setMouseTracking(true); // 委托需要 State_MouseOver
     m_profileList->setItemDelegate(new ProfileItemDelegate(m_profileList));
-    m_profileList->setStyleSheet(QStringLiteral(
-        "QListWidget {"
-        "    background-color: #1e1e1e;"
-        "    border: 1px solid #333333;"
-        "    outline: none;"
-        "}"
-        "QListWidget::item {"
-        "    border: none;"
-        "    padding: 0px;"
-        "}"));
+    // 底色与委托绘制的行底色(surface)一致;bindStyle 在切主题时自动重算
+    theme::bindStyle(m_profileList, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QListWidget {"
+            "    background-color: %1;"
+            "    border: 1px solid %2;"
+            "    outline: none;"
+            "}"
+            "QListWidget::item {"
+            "    border: none;"
+            "    padding: 0px;"
+            "}").arg(theme::css(t.surface), theme::css(t.border));
+    });
     connect(m_profileList, &QListWidget::currentItemChanged,
             this, &HermesAgentWidget::onCurrentItemChanged);
     leftLayout->addWidget(m_profileList);

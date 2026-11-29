@@ -156,7 +156,8 @@ public:
 
 signals:
     // 对应Python: upload_started = Signal(str, str, int)
-    void uploadStarted(const QString &fileId, const QString &filename, qint64 totalSize);
+    void uploadStarted(const QString &fileId, const QString &filename, qint64 totalSize,
+                       qint64 resumedBytes = 0);
     // 对应Python: progress_updated = Signal(str, int, str)（百分比）
     void progressUpdated(const QString &fileId, int progress, const QString &filename);
     // 字节级进度（任务要求的 progressChanged(file, done, total)）。

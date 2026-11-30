@@ -46,6 +46,7 @@ class QTimer;
 class QWheelEvent;
 
 namespace cubeshell {
+namespace i18n { class MessageLabel; }
 
 class RdpPanel : public QWidget {
     Q_OBJECT
@@ -181,7 +182,7 @@ private:
     QPushButton *m_fetchFilesButton = nullptr;
     QPushButton *m_connectButton = nullptr;
     QPushButton *m_disconnectButton = nullptr;
-    QLabel *m_statusLabel = nullptr;
+    i18n::MessageLabel *m_statusLabel = nullptr;
     QWidget *m_formPanel = nullptr;    // 凭据表单，连接后隐藏
     QWidget *m_controlBar = nullptr;   // 分辨率/连接控制 + 状态，始终可见
     QLabel *m_canvas = nullptr;        // FreeRDP 后端的画面显示区

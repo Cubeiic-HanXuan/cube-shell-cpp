@@ -1,5 +1,7 @@
 #pragma once
 
+#include "util/UiMessage.h"
+
 // SftpBrowserWidget.h — remote file browser panel (SFTP).
 //
 // A lazy-loading tree of the remote file system backed by SftpClient over an
@@ -172,6 +174,7 @@ private:
     // 清空列表并显示「代理端不提供 SFTP 文件浏览」的说明行 + 状态栏文案。
     // 对应Python: cube-shell.py::_on_file_tree_unavailable（清空树 + 提示）
     void showUnavailableNotice();
+    static void setUnavailableText(QTreeWidgetItem *item);
     // 写操作闸门：处于不可用态时给出统一说明并返回 true（调用方应直接 return），
     // 免得用户点上传/新建各撞一次 libssh2 原始错误。
     bool blockedByUnavailable(const QString &title);
@@ -190,7 +193,7 @@ private:
                            const SftpFileInfoList &entries);
     // 写底部状态栏：按 label 当前宽度做省略号截断，完整文本放 tooltip，
     // 避免长错误信息把面板撑宽。所有状态输出统一走这里，不要直接 setText。
-    void setStatusText(const QString &text);
+    void setStatusText(i18n::Message message);
     QString selectedRemotePath() const;
     // 全部选中项的远端路径（已剔除 ".." 条目），供删除等批量操作使用。
     QStringList selectedRemotePaths() const;
@@ -228,7 +231,8 @@ private:
     QTreeWidget *m_tree = nullptr;
     QLabel *m_status = nullptr;
     // 状态栏完整文本（未截断），resize 后据此重新截断。
-    QString m_statusFullText;
+    i18n::Message m_statusMessage;
+    void refreshStatusText();
 
     // 空表示尚未确定初始目录，不能把未知路径当成服务器根目录展示。
     QString m_cwd;
@@ -240,6 +244,7 @@ private:
     // 该会话经跳板机代理（见 setBastionProxied）。
     bool m_bastionProxied = false;
     // 已判定「代理端不提供文件浏览」，列表里现在是说明行而非目录内容。
+    bool m_homeLookupFailed = false;
     bool m_sftpUnavailable = false;
     // 根目录加载请求序号：回调仅接受最新请求的结果，防止乱序返回的
     // 陈旧目录数据覆盖新目录（快速连续切换根目录时）。

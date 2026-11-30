@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "sftp_browser_widget.h"
 
 #include <QCoreApplication>
@@ -165,12 +166,16 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     m_paneBadge = createPaneBadge(this);
     m_pathEdit = new QLineEdit(this);
     m_pathEdit->setText(m_cwd);
-    m_pathEdit->setPlaceholderText(tr("正在加载用户目录…"));
+    i18n::bind(m_pathEdit, [this] {
+        m_pathEdit->setPlaceholderText(m_homeLookupFailed ? tr("请输入远程目录路径") : tr("正在加载用户目录…"));
+    });
 
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
     m_filterBtn->setIcon(fileFilterIcon(palette()));
-    m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
+    i18n::bind(m_filterBtn, [this] {
+        m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
+    });
     m_filterBtn->setCheckable(true);
     m_filterBtn->setAutoRaise(true);
 
@@ -188,7 +193,9 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     filterLayout->setContentsMargins(0, 2, 0, 2);
     filterLayout->setSpacing(4);
     m_filterEdit = new QLineEdit(m_filterBar);
-    m_filterEdit->setPlaceholderText(tr("筛选已加载的文件和目录，Enter 定位，Esc 关闭"));
+    i18n::bind(m_filterEdit, [this] {
+        m_filterEdit->setPlaceholderText(tr("筛选已加载的文件和目录，Enter 定位，Esc 关闭"));
+    });
     m_filterEdit->setClearButtonEnabled(true);
     filterLayout->addWidget(m_filterEdit, 1);
     m_filterBar->setVisible(false);
@@ -200,8 +207,21 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     m_tree->setEnabled(false);
     m_filterBtn->setEnabled(false);
     m_tree->setColumnCount(5);
-    m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
                              tr("权限"), tr("所有者/组")});
+        if (m_sftpUnavailable && m_tree->topLevelItemCount())
+            setUnavailableText(m_tree->topLevelItem(0));
+        // Reuse the cached metadata; switching languages must not issue a directory listing.
+        for (QTreeWidgetItemIterator it(m_tree); *it; ++it) {
+            auto *item = *it;
+            const auto size = item->data(0, kSizeRole);
+            if (size.isValid())
+                item->setText(1, formatFileSize(size.toLongLong()));
+            else if (item->data(0, kIsPlaceholderRole).toBool())
+                item->setText(0, tr("正在加载…"));
+        }
+    });
     m_tree->setRootIsDecorated(true);
     m_tree->setIndentation(16);
     m_tree->setExpandsOnDoubleClick(false);
@@ -234,6 +254,7 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     connect(m_transfers, &SftpTransferPanel::cancelRequested, this, &SftpBrowserWidget::cancelTransfers);
     connect(m_transfers, &SftpTransferPanel::retryRequested, this, &SftpBrowserWidget::retryTransfers);
     m_status = new QLabel(this);
+    i18n::bind(m_status, [this] { refreshStatusText(); });
     theme::setTone(m_status, theme::Tone::Muted);
     // 长文本（如一整段 SFTP 错误信息）会把 label 的 sizeHint 撑得很宽，
     // 进而撑宽左侧文件面板、挤压右侧终端。水平方向改用 Ignored 策略，
@@ -367,7 +388,7 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
     m_sftpUnavailable = false;
     setEnabled(bool(m_client));
     if (!m_client) {
-        setStatusText(tr("连接已断开"));
+        setStatusText({QT_TR_NOOP("连接已断开")});
         return;
     }
     const auto connection = m_shuttingDown;
@@ -400,7 +421,7 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
         connect(m_sftp, &SftpClient::operationFailed, this, [this, connection](const QString &op, const QString &, const QString &msg) {
             if (connection->load())
                 return;
-            setStatusText(tr("%1 失败：%2").arg(op, msg));
+            setStatusText({QT_TR_NOOP("%1 失败：%2"), op, msg});
         });
     }
     if (!m_uploader) {
@@ -507,9 +528,15 @@ void SftpBrowserWidget::setPaneIndicator(int paneNumber, int totalPanes,
     updatePaneBadge(m_paneBadge, paneNumber, totalPanes, tabTitle);
 }
 
-void SftpBrowserWidget::setStatusText(const QString &text)
+void SftpBrowserWidget::setStatusText(i18n::Message message)
 {
-    m_statusFullText = text;
+    m_statusMessage = std::move(message);
+    refreshStatusText();
+}
+
+void SftpBrowserWidget::refreshStatusText()
+{
+    const QString text = m_statusMessage.render(staticMetaObject);
     // 按当前可用宽度做省略号截断；完整文本放 tooltip，鼠标悬停可看全。
     // 布局尚未给出宽度（构造初期）时先放全文，随后 resizeEvent 会按实际宽度截断。
     const int w = m_status->width();
@@ -522,8 +549,8 @@ void SftpBrowserWidget::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     // 面板宽度变化（拖动分栏等）后按新宽度重新截断状态栏文本。
-    if (!m_statusFullText.isEmpty())
-        setStatusText(m_statusFullText);
+    if (m_status)
+        refreshStatusText();
 }
 
 void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool preserveTree)
@@ -535,7 +562,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
     // 数据就绪后由 populate() 在挂起重绘的状态下一次性原子替换，消除“先空后满”的闪烁。
     // 对应Python: refreshDirs/handle_file_tree_updated（新数据就绪前不动旧树）
     const bool resolveHome = path.isEmpty();
-    setStatusText(resolveHome ? tr("正在加载用户目录…") : tr("正在加载 %1 …").arg(path));
+    setStatusText(resolveHome ? i18n::Message{QT_TR_NOOP("正在加载用户目录…")} : i18n::Message{QT_TR_NOOP("正在加载 %1 …"), path});
 
     // 陈旧响应防护：每次加载递增序号，回调只接受最新一次请求的结果，
     // 防止快速连续切换根目录时乱序返回的旧数据覆盖新目录。
@@ -563,8 +590,9 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
             if (entries.isEmpty() && !errMsg.isEmpty()) {
                 if (resolveHome) {
                     // 初始目录失败时允许刷新/手动输入路径，不隐式加载并展示 "/"。
-                    setStatusText(tr("无法加载用户目录：%1").arg(errMsg));
+                    setStatusText({QT_TR_NOOP("无法加载用户目录：%1"), errMsg});
                     m_pathEdit->setText(m_cwd);
+                    m_homeLookupFailed = true;
                     m_pathEdit->setPlaceholderText(tr("请输入远程目录路径"));
                     return;
                 }
@@ -573,7 +601,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                     // 回退到 m_cwd（手输无效路径时残留的错误文本会破坏
                     // “路径栏 == m_cwd == 树内容”不变量），状态栏给出目标路径
                     // 与失败原因，避免误认旧内容为目标目录。
-                    setStatusText(tr("加载 %1 失败：%2").arg(path, errMsg));
+                    setStatusText({QT_TR_NOOP("加载 %1 失败：%2"), path, errMsg});
                     m_pathEdit->setText(m_cwd);
                     return;
                 }
@@ -597,7 +625,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                     m_pathEdit->setText(m_cwd);
                     showUnavailableNotice();
                 } else
-                    setStatusText(tr("无法列出目录：%1").arg(errMsg));
+                    setStatusText({QT_TR_NOOP("无法列出目录：%1"), errMsg});
                 return;
             }
             // 代理端连根目录都是空的 ⇒ 它不提供资产文件系统，给出准确说明，
@@ -618,7 +646,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
             m_cwd = path;
             m_pathEdit->setText(m_cwd);
             populate(path, entries, preserveLoadedTree);
-            setStatusText(tr("%1 · %2 项").arg(path).arg(entries.size()));
+            setStatusText({QT_TR_NOOP("%1 · %2 项"), path, QString::number(entries.size())});
         }, Qt::QueuedConnection);
     });
     startWorker(worker);
@@ -632,6 +660,12 @@ bool SftpBrowserWidget::sftpLooksUnavailable(bool bastionProxied, const QString 
 }
 
 // 对应Python: cube-shell.py::_on_file_tree_unavailable
+void SftpBrowserWidget::setUnavailableText(QTreeWidgetItem *item)
+{
+    item->setText(0, tr("此连接经 JumpServer 代理，代理端未提供 SFTP 文件浏览。"
+                        "文件传输请在 JumpServer 网页端进行。"));
+}
+
 void SftpBrowserWidget::showUnavailableNotice()
 {
     m_sftpUnavailable = true;
@@ -645,11 +679,10 @@ void SftpBrowserWidget::showUnavailableNotice()
     // 一行不可选中的说明，占位在原本列目录的地方（Python 侧是 add_line_edit）。
     auto *item = new QTreeWidgetItem(m_tree);
     item->setFirstColumnSpanned(true);
-    item->setText(0, tr("此连接经 JumpServer 代理，代理端未提供 SFTP 文件浏览。"
-                        "文件传输请在 JumpServer 网页端进行。"));
+    setUnavailableText(item);
     item->setFlags(Qt::NoItemFlags);   // 不可选中/不可双击，避免当成目录点进去
     m_tree->setUpdatesEnabled(true);
-    setStatusText(tr("已连接 · SFTP 不可用"));
+    setStatusText({QT_TR_NOOP("已连接 · SFTP 不可用")});
 }
 
 // 写操作闸门：不可用态下统一给说明，别让用户逐个撞 libssh2 原始错误。
@@ -807,7 +840,7 @@ void SftpBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
     const quint64 seq = ++m_dirLoadSeq;
     item->setData(0, kDirLoadSeqRole, seq);
     item->setData(0, kChildrenStateRole, ChildrenLoading);
-    setStatusText(tr("正在加载 %1 …").arg(path));
+    setStatusText({QT_TR_NOOP("正在加载 %1 …"), path});
 
     SftpClient *sftp = m_sftp;
     const auto connection = m_shuttingDown;
@@ -834,7 +867,7 @@ void SftpBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
                                 hadLoadedChildren ? ChildrenLoaded : ChildrenNotLoaded);
                 if (!hadLoadedChildren)
                     target->setExpanded(false); // 保留占位子项，下次展开可重试
-                setStatusText(tr("加载 %1 失败：%2").arg(path, errMsg));
+                setStatusText({QT_TR_NOOP("加载 %1 失败：%2"), path, errMsg});
                 return;
             }
             populateDirectory(target, path, entries);
@@ -842,7 +875,7 @@ void SftpBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
             sortFileTree(m_tree, m_sortColumn, m_sortOrder);
             if (!m_filterEdit->text().trimmed().isEmpty())
                 applyFileFilter(m_tree, m_filterEdit->text());
-            setStatusText(tr("%1 · %2 项").arg(path).arg(entries.size()));
+            setStatusText({QT_TR_NOOP("%1 · %2 项"), path, QString::number(entries.size())});
         }, Qt::QueuedConnection);
     });
     startWorker(worker);
@@ -945,9 +978,9 @@ void SftpBrowserWidget::applyFilter()
     const int visible = applyFileFilter(m_tree, m_filterEdit->text());
     // 有筛选词时状态栏报匹配数；清空后还原成目录条目计数。
     if (!needle.isEmpty())
-        setStatusText(tr("%1 · 匹配 %2 项").arg(m_cwd).arg(visible));
+        setStatusText({QT_TR_NOOP("%1 · 匹配 %2 项"), m_cwd, QString::number(visible)});
     else
-        setStatusText(tr("%1 · %2 项").arg(m_cwd).arg(m_entryCount));
+        setStatusText({QT_TR_NOOP("%1 · %2 项"), m_cwd, QString::number(m_entryCount)});
 }
 
 // 回车定位：在所有已加载层级中选中第一个可见匹配项，展开其祖先并滚动到
@@ -1250,7 +1283,7 @@ void SftpBrowserWidget::handleDropEvent(QDropEvent *event)
 
     const QList<QPair<QString, QString>> tasks = collectUploadTasks(targetDir, localPaths);
     if (tasks.isEmpty()) {
-        setStatusText(tr("没有可上传的文件"));
+        setStatusText({QT_TR_NOOP("没有可上传的文件")});
         return;
     }
     for (const auto &task : tasks)
@@ -1542,7 +1575,7 @@ void SftpBrowserWidget::decompressSelected()
         return;
     }
 
-    setStatusText(tr("正在解压..."));
+    setStatusText({QT_TR_NOOP("正在解压...")});
     SshClient *client = m_client.get();
     // 关停标志以共享指针捕获：析构置位后 runCommand 在下一轮读循环退出，
     // 且超时泄漏的线程读到的标志仍有效。
@@ -1558,7 +1591,7 @@ void SftpBrowserWidget::decompressSelected()
         QMetaObject::invokeMethod(self, [this, ok, msg, shuttingDown]() {
             if (shuttingDown->load())
                 return;
-            setStatusText(ok ? tr("解压任务已完成") : tr("解压失败：%1").arg(msg));
+            setStatusText(ok ? i18n::Message{QT_TR_NOOP("解压任务已完成")} : i18n::Message{QT_TR_NOOP("解压失败：%1"), msg});
             if (ok)
                 refresh();
         }, Qt::QueuedConnection);
@@ -1585,7 +1618,7 @@ void SftpBrowserWidget::runScriptSelected()
     const bool isSymlink = item->text(3).startsWith(QLatin1Char('l'));
     const QString cmd = scriptRunCommand(path, item->data(0, kModeRole).toUInt(), isSymlink);
     emit terminalCommandRequested(cmd);
-    setStatusText(tr("已在终端执行：%1").arg(cmd));
+    setStatusText({QT_TR_NOOP("已在终端执行：%1"), cmd});
 }
 
 // 对应Python: cube-shell.py::rename_file
@@ -1625,7 +1658,7 @@ void SftpBrowserWidget::editSelected()
     if (item && item->data(0, kIsDirRole).toBool())
         return;
 
-    setStatusText(tr("正在打开 %1 …").arg(remote));
+    setStatusText({QT_TR_NOOP("正在打开 %1 …"), remote});
     SftpClient *sftp = m_sftp;
     const auto connection = m_shuttingDown;
     QPointer<SftpBrowserWidget> self(this);
@@ -1640,7 +1673,7 @@ void SftpBrowserWidget::editSelected()
             if (connection->load())
                 return;
             if (!errMsg.isEmpty()) {
-                setStatusText(tr("打开失败：%1").arg(errMsg));
+                setStatusText({QT_TR_NOOP("打开失败：%1"), errMsg});
                 return;
             }
             setStatusText(m_cwd);
@@ -1672,8 +1705,8 @@ void SftpBrowserWidget::editSelected()
                                     [this, editorGuard, remote, content, ok, msg, connection]() {
                                         if (connection->load())
                                             return;
-                                        setStatusText(ok ? tr("已保存：%1").arg(remote)
-                                                         : tr("保存失败：%1").arg(msg));
+                                        setStatusText(ok ? i18n::Message{QT_TR_NOOP("已保存：%1"), remote}
+                                                         : i18n::Message{QT_TR_NOOP("保存失败：%1"), msg});
                                         // 编辑器可能在后台 I/O 期间被销毁，QPointer 防止悬空回调。
                                         // content 用于识别写回期间是否又产生了新修改。
                                         if (editorGuard) {
@@ -1713,7 +1746,7 @@ void SftpBrowserWidget::compressSelected()
         cmd = QStringLiteral("tar -czf '%1' -C '%2' '%3'")
                   .arg(joinPath(dir, dlg.fileName()), dir, baseName);
 
-    setStatusText(tr("正在压缩 %1 …").arg(baseName));
+    setStatusText({QT_TR_NOOP("正在压缩 %1 …"), baseName});
     SshClient *client = m_client.get();
     // 阻塞执行（无信号，线程安全的静态入口）；关停标志接线同 decompressSelected。
     auto shuttingDown = m_shuttingDown;
@@ -1728,7 +1761,7 @@ void SftpBrowserWidget::compressSelected()
         QMetaObject::invokeMethod(self, [this, ok, msg, shuttingDown]() {
             if (shuttingDown->load())
                 return;
-            setStatusText(ok ? tr("压缩完成") : tr("压缩失败：%1").arg(msg));
+            setStatusText(ok ? i18n::Message{QT_TR_NOOP("压缩完成")} : i18n::Message{QT_TR_NOOP("压缩失败：%1"), msg});
             if (ok)
                 refresh();
         }, Qt::QueuedConnection);

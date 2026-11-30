@@ -4,6 +4,7 @@
 //           + cube-shell.py:4693-4804 refreshDokerInfo / update_docker_ui
 //           + cube-shell.py:5221-5362 Docker 操作流程（标记/局部刷新/删除行）
 
+#include "widgets/LiveUiText.h"
 #include "DockerManagerDialog.h"
 
 #include <QCoreApplication>
@@ -74,7 +75,7 @@ DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent
     , m_manager(manager)
 {
     // 对应Python: cube-shell.py:1012-1016 窗口参数（非模态 900x500）
-    setWindowTitle(tr("Docker 容器管理"));
+    i18n::bind(this, [this] { setWindowTitle(tr("Docker 容器管理")); });
     setMinimumSize(900, 500);
     setModal(false);
 
@@ -84,8 +85,10 @@ DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent
     m_tree = new QTreeWidget(this);
     m_tree->setObjectName(QStringLiteral("treeWidgetDocker"));
     m_tree->setColumnCount(ColCount);
-    m_tree->setHeaderLabels({tr("#"), tr("容器ID"), tr("容器"), tr("镜像"),
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("#"), tr("容器ID"), tr("容器"), tr("镜像"),
                              tr("状态"), tr("创建时间"), tr("端口")});
+    });
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tree, &QTreeWidget::customContextMenuRequested,
             this, &DockerManagerDialog::onTreeContextMenu);
@@ -93,7 +96,7 @@ DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent
 
     // 对应Python: cube-shell.py:1027-1032 底部右对齐"刷新"按钮
     auto *btnLayout = new QHBoxLayout();
-    auto *refreshBtn = new QPushButton(tr("刷新"), this);
+    auto *refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
     connect(refreshBtn, &QPushButton::clicked, this, &DockerManagerDialog::refreshInfo);
     btnLayout->addStretch();
     btnLayout->addWidget(refreshBtn);

@@ -1,6 +1,7 @@
 // McpPanel.cpp — see McpPanel.h for the port map.
 // 对应Python: core/claude_code/mcp_widget.py::McpWidget
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/McpPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
@@ -45,36 +46,42 @@ void McpPanel::buildUi()
     auto *toolbar = new QHBoxLayout;
 
     // 作用域选择：用户全局 / 当前项目
-    toolbar->addWidget(new QLabel(tr("作用域:"), this));
+    toolbar->addWidget(i18n::text(new QLabel(this), [] { return tr("作用域:"); }));
     m_scopeCombo = new QComboBox(this);
-    m_scopeCombo->addItem(tr("用户全局"), QStringLiteral("user"));
-    m_scopeCombo->addItem(tr("项目"), QStringLiteral("project"));
+    m_scopeCombo->addItem(QString(), QStringLiteral("user"));
+    m_scopeCombo->addItem(QString(), QStringLiteral("project"));
+    i18n::bind(m_scopeCombo, [this] {
+        m_scopeCombo->setItemText(0, tr("用户全局"));
+        m_scopeCombo->setItemText(1, tr("项目"));
+    });
     connect(m_scopeCombo, &QComboBox::currentIndexChanged,
             this, &McpPanel::onScopeChanged);
     toolbar->addWidget(m_scopeCombo);
 
     // 项目路径（仅项目作用域可见）
     m_projectEdit = new QLineEdit(this);
-    m_projectEdit->setPlaceholderText(tr("项目路径，写入 <路径>/.mcp.json"));
+    i18n::bind(m_projectEdit, [this] {
+        m_projectEdit->setPlaceholderText(tr("项目路径，写入 <路径>/.mcp.json"));
+    });
     m_projectEdit->setMinimumWidth(220);
     connect(m_projectEdit, &QLineEdit::editingFinished,
             this, &McpPanel::onRefresh);
     m_projectEdit->setVisible(false);
     toolbar->addWidget(m_projectEdit);
 
-    m_refreshBtn = new QPushButton(tr("刷新"), this);
+    m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
     connect(m_refreshBtn, &QPushButton::clicked, this, &McpPanel::onRefresh);
     toolbar->addWidget(m_refreshBtn);
 
-    m_addBtn = new QPushButton(tr("添加"), this);
+    m_addBtn = i18n::text(new QPushButton(this), [] { return tr("添加"); });
     connect(m_addBtn, &QPushButton::clicked, this, &McpPanel::onAdd);
     toolbar->addWidget(m_addBtn);
 
-    m_editBtn = new QPushButton(tr("编辑"), this);
+    m_editBtn = i18n::text(new QPushButton(this), [] { return tr("编辑"); });
     connect(m_editBtn, &QPushButton::clicked, this, &McpPanel::onEdit);
     toolbar->addWidget(m_editBtn);
 
-    m_deleteBtn = new QPushButton(tr("删除"), this);
+    m_deleteBtn = i18n::text(new QPushButton(this), [] { return tr("删除"); });
     connect(m_deleteBtn, &QPushButton::clicked, this, &McpPanel::onDelete);
     toolbar->addWidget(m_deleteBtn);
 
@@ -84,9 +91,10 @@ void McpPanel::buildUi()
     // --- MCP Server 表格 ---
     m_table = new QTableWidget(this);
     m_table->setColumnCount(4);
-    m_table->setHorizontalHeaderLabels(
-        {tr("名称"), tr("Command"), tr("Args"),
+    i18n::bind(m_table, [this] {
+        m_table->setHorizontalHeaderLabels({tr("名称"), tr("Command"), tr("Args"),
          tr("状态")});
+    });
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(
         1, QHeaderView::ResizeToContents);

@@ -100,6 +100,7 @@ Q_SIGNALS:
     void closed();
 
 protected:
+    void changeEvent(QEvent *event) override;
     // 对应C++: void keyReleaseEvent(QKeyEvent *keyEvent) override;
     void keyReleaseEvent(QKeyEvent *keyEvent) override;
     // Enter / Shift+Enter / Esc / F3 必须在 QLineEdit 处理之前拦下来：靠事件
@@ -112,6 +113,9 @@ private Q_SLOTS:
 
 private:
     void setupUi();
+    void retranslate();
+    int m_matchIndex = 0;
+    int m_matchTotal = -1;
     void connectSignals();
     void setupOptionsMenu();
 

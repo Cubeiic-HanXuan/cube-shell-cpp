@@ -37,6 +37,7 @@ private:
     void renderPending(bool force);
     void scheduleRestore(); // 等本轮布局完成后再恢复滚动条，避免使用旧范围
     bool nearViewport(const QWidget *widget) const; // 上下各预留一屏，降低临界滚动时的延迟
+    void retranslateNavigation();
     void updateJumpButton();
     QPointer<AiConversationModel> m_model;
     QWidget *m_content;
@@ -49,7 +50,7 @@ private:
     QTimer m_renderTimer; // 合并短时间内的 changed 通知
     QTimer m_clockTimer; // 只更新活动轮次的耗时标签，不重新解析正文
     QTimer m_followTimer; // 布局范围变化后延迟跟随到底部
-    QTimer m_rebuildTimer; // 合并字体/主题变化，统一重建当前页
+    QTimer m_rebuildTimer; // 合并字体、主题、语言变化，只重建当前加载的对话页
     QTimer m_historyTimer; // 滚轮到顶后延迟加载，避免在滚轮事件中直接改布局
     QHash<quint64, AiTurnWidget *> m_turnWidgets;
 

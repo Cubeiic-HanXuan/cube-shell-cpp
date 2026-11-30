@@ -1,6 +1,7 @@
 // HermesStatusWidget.cpp — see HermesStatusWidget.h for the port map.
 // 对应Python: core/hermes/status_widget.py
 
+#include "widgets/LiveUiText.h"
 #include "hermes/HermesStatusWidget.h"
 
 #include "hermes/HermesBackend.h"
@@ -113,13 +114,13 @@ void HermesStatusWidget::buildUi()
     auto *btnLayout = new QHBoxLayout();
     btnLayout->setSpacing(8);
 
-    m_refreshBtn = new QPushButton(tr("刷新状态"), this);
-    m_startGwBtn = new QPushButton(tr("启动网关"), this);
-    m_stopGwBtn = new QPushButton(tr("停止网关"), this);
-    m_doctorBtn = new QPushButton(tr("检查修复"), this);
-    m_updateBtn = new QPushButton(tr("更新 Hermes"), this);
+    m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新状态"); });
+    m_startGwBtn = i18n::text(new QPushButton(this), [] { return tr("启动网关"); });
+    m_stopGwBtn = i18n::text(new QPushButton(this), [] { return tr("停止网关"); });
+    m_doctorBtn = i18n::text(new QPushButton(this), [] { return tr("检查修复"); });
+    m_updateBtn = i18n::text(new QPushButton(this), [] { return tr("更新 Hermes"); });
     // 安装按钮：仅在检测到未安装 Hermes 时显示
-    m_installBtn = new QPushButton(tr("安装 Hermes"), this);
+    m_installBtn = i18n::text(new QPushButton(this), [] { return tr("安装 Hermes"); });
     m_installBtn->setVisible(false);
 
     connect(m_refreshBtn, &QPushButton::clicked,
@@ -145,14 +146,16 @@ void HermesStatusWidget::buildUi()
     mainLayout->addLayout(btnLayout);
 
     // --- 日志输出区域 ---
-    auto *logLabel = new QLabel(tr("操作日志"), this);
+    auto *logLabel = i18n::text(new QLabel(this), [] { return tr("操作日志"); });
     logLabel->setFont(boldFont());
     mainLayout->addWidget(logLabel);
 
     m_logOutput = new QTextEdit(this);
     m_logOutput->setReadOnly(true);
     m_logOutput->setMaximumHeight(200);
-    m_logOutput->setPlaceholderText(tr("命令输出将显示在此处..."));
+    i18n::bind(m_logOutput, [this] {
+        m_logOutput->setPlaceholderText(tr("命令输出将显示在此处..."));
+    });
     mainLayout->addWidget(m_logOutput);
 
     mainLayout->addStretch();

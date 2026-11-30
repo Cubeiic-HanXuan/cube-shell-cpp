@@ -223,16 +223,13 @@ void SettingsDialog::buildAppearancePage()
 
     QFormLayout *langForm = addSection(page, tr("语言"));
     m_language = new QComboBox(host);
+    m_language->setObjectName(QStringLiteral("applicationLanguage"));
     const auto langs = LanguageManager::supportedLanguages();
     for (const LanguageInfo &info : langs)
         m_language->addItem(QStringLiteral("%1 (%2)").arg(info.nativeName, info.code), info.code);
     unifyFieldWidth(m_language);
     addFullTextToolTip(m_language);
     langForm->addRow(tr("选择应用程序语言"), m_language);
-    auto *hint = new QLabel(tr("更改语言后需要重启应用程序才能生效"), host);
-    hint->setWordWrap(true);
-    theme::setTone(hint, theme::Tone::Muted);
-    langForm->addRow(hint);
 
     QFormLayout *listForm = addSection(page, tr("列表"));
     // 设备列表（左侧分组/设备树）字号，与终端字号相互独立。
@@ -495,8 +492,7 @@ void SettingsDialog::loadCurrentSettings()
         modeIdx = m_appearanceMode->findData(m_originalAppearance);
     m_appearanceMode->setCurrentIndex(qMax(0, modeIdx));
 
-    const int langIdx = m_language->findData(
-        qs.value(settings_keys::kLanguage, state.language()).toString());
+    const int langIdx = m_language->findData(LanguageManager::instance().currentLanguage());
     if (langIdx >= 0)
         m_language->setCurrentIndex(langIdx);
 
@@ -597,6 +593,16 @@ void SettingsDialog::accept()
         emit aiSettingsSaved();
     }
 
+    const QString langCode = m_language->currentData().toString();
+    auto &language = LanguageManager::instance();
+    if (langCode != language.currentLanguage() && !language.setLanguage(langCode)) {
+        setCurrentPage(Page::Appearance);
+        QMessageBox::warning(this, tr("语言设置"),
+                             QCoreApplication::translate("cubeshell::MainWindow", "加载失败")
+                                 + QStringLiteral(": ") + LanguageManager::displayName(langCode));
+        return;
+    }
+
     // 外观：实时预览已应用，这里确认并落盘。
     // theme.json 的 appearance 写解析后的 dark/light（Python 版只认这两个值），
     // "跟随系统"这个意图另存在 appearance_mode。
@@ -648,7 +654,7 @@ void SettingsDialog::accept()
 
     // QSettings 持久化（本对话框全部设置项）。
     qs.setValue(settings_keys::kTheme, appearance);
-    qs.setValue(settings_keys::kLanguage, m_language->currentData().toString());
+    qs.setValue(settings_keys::kLanguage, langCode);
     qs.setValue(settings_keys::kFontFamily, family);
     qs.setValue(settings_keys::kFontSize, size);
     qs.setValue(settings_keys::kDeviceListFontSize, deviceListSize);
@@ -682,15 +688,6 @@ void SettingsDialog::accept()
         emit scrollbackLinesChanged(scrollback);
     if (completionDirty)
         emit commandCompletionEnabledChanged(completion);
-
-    // 语言切换（LanguageManager 内部会写回 GlobalState 并持久化）。
-    const QString langCode = m_language->currentData().toString();
-    if (langCode != LanguageManager::instance().currentLanguage()) {
-        LanguageManager::instance().setLanguage(langCode);
-        // 对应Python: show_language_settings 里的重启提示
-        QMessageBox::information(this, tr("语言设置"),
-                                 tr("语言设置已更改，请重启应用程序以生效。"));
-    }
 
     QDialog::accept();
 }

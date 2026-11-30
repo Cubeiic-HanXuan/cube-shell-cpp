@@ -13,6 +13,7 @@ class QLineEdit;
 class QPushButton;
 
 namespace cubeshell {
+namespace i18n { class MessageLabel; }
 
 class CodeEditor;
 
@@ -79,7 +80,7 @@ private:
     QPushButton *m_replaceButton = nullptr;
     QPushButton *m_replaceAllButton = nullptr;
     QLabel *m_matchStatus = nullptr;
-    QLabel *m_message = nullptr;
+    i18n::MessageLabel *m_message = nullptr;
     QLabel *m_cursorStatus = nullptr;
     QLabel *m_documentStatus = nullptr;
     QString m_fileLabel;

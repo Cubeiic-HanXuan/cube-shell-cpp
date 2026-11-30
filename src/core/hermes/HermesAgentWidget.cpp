@@ -1,6 +1,7 @@
 // HermesAgentWidget.cpp — see HermesAgentWidget.h for the port map.
 // 对应Python: core/hermes/agent_widget.py + core/hermes/config_highlighter.py
 
+#include "widgets/LiveUiText.h"
 #include "hermes/HermesAgentWidget.h"
 
 #include "hermes/HermesBackend.h"
@@ -236,7 +237,7 @@ void ProfileConfigDialog::buildUi()
 
     // 按钮:保存 / 重新加载 / 关闭
     auto *buttonBox = new QDialogButtonBox(this);
-    m_saveBtn = buttonBox->addButton(tr("保存"), QDialogButtonBox::AcceptRole);
+    m_saveBtn = i18n::text(buttonBox->addButton(QString(), QDialogButtonBox::AcceptRole), [] { return tr("保存"); });
     m_reloadBtn = buttonBox->addButton(tr("重新加载"),
                                        QDialogButtonBox::ResetRole);
     m_closeBtn = buttonBox->addButton(tr("关闭"),
@@ -464,21 +465,21 @@ void HermesAgentWidget::buildUi()
     auto *toolbarLayout = new QHBoxLayout();
     toolbarLayout->setSpacing(6);
 
-    m_btnRefresh = new QPushButton(tr("刷新"), this);
+    m_btnRefresh = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
     connect(m_btnRefresh, &QPushButton::clicked, this, &HermesAgentWidget::refresh);
     toolbarLayout->addWidget(m_btnRefresh);
 
-    m_btnCreate = new QPushButton(tr("新建 Profile"), this);
+    m_btnCreate = i18n::text(new QPushButton(this), [] { return tr("新建 Profile"); });
     connect(m_btnCreate, &QPushButton::clicked,
             this, &HermesAgentWidget::onCreateClicked);
     toolbarLayout->addWidget(m_btnCreate);
 
-    m_btnRename = new QPushButton(tr("重命名"), this);
+    m_btnRename = i18n::text(new QPushButton(this), [] { return tr("重命名"); });
     connect(m_btnRename, &QPushButton::clicked,
             this, &HermesAgentWidget::onRenameClicked);
     toolbarLayout->addWidget(m_btnRename);
 
-    m_btnDelete = new QPushButton(tr("删除"), this);
+    m_btnDelete = i18n::text(new QPushButton(this), [] { return tr("删除"); });
     connect(m_btnDelete, &QPushButton::clicked,
             this, &HermesAgentWidget::onDeleteClicked);
     toolbarLayout->addWidget(m_btnDelete);
@@ -497,7 +498,9 @@ void HermesAgentWidget::buildUi()
     leftLayout->setSpacing(4);
 
     m_searchInput = new QLineEdit(leftWidget);
-    m_searchInput->setPlaceholderText(tr("搜索 Profile..."));
+    i18n::bind(m_searchInput, [this] {
+        m_searchInput->setPlaceholderText(tr("搜索 Profile..."));
+    });
     connect(m_searchInput, &QLineEdit::textChanged,
             this, &HermesAgentWidget::onFilterTextChanged);
     leftLayout->addWidget(m_searchInput);
@@ -537,30 +540,30 @@ void HermesAgentWidget::buildUi()
     infoLayout->setContentsMargins(12, 12, 12, 12);
     infoLayout->setSpacing(8);
 
-    infoLayout->addWidget(new QLabel(tr("名称："), infoFrame), 0, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("名称："); }), 0, 0);
     m_lblName = new QLabel(kEmptyMark, infoFrame);
     QFont nameFont = m_lblName->font();
     nameFont.setBold(true);
     m_lblName->setFont(nameFont);
     infoLayout->addWidget(m_lblName, 0, 1);
 
-    infoLayout->addWidget(new QLabel(tr("模型："), infoFrame), 1, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("模型："); }), 1, 0);
     m_lblModel = new QLabel(kEmptyMark, infoFrame);
     infoLayout->addWidget(m_lblModel, 1, 1);
 
-    infoLayout->addWidget(new QLabel(tr("网关状态："), infoFrame), 2, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("网关状态："); }), 2, 0);
     m_lblGateway = new QLabel(kEmptyMark, infoFrame);
     infoLayout->addWidget(m_lblGateway, 2, 1);
 
-    infoLayout->addWidget(new QLabel(tr("Alias："), infoFrame), 3, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("Alias："); }), 3, 0);
     m_lblAlias = new QLabel(kEmptyMark, infoFrame);
     infoLayout->addWidget(m_lblAlias, 3, 1);
 
-    infoLayout->addWidget(new QLabel(tr("Distribution："), infoFrame), 4, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("Distribution："); }), 4, 0);
     m_lblDistribution = new QLabel(kEmptyMark, infoFrame);
     infoLayout->addWidget(m_lblDistribution, 4, 1);
 
-    infoLayout->addWidget(new QLabel(tr("状态："), infoFrame), 5, 0);
+    infoLayout->addWidget(i18n::text(new QLabel(infoFrame), [] { return tr("状态："); }), 5, 0);
     m_lblActive = new QLabel(kEmptyMark, infoFrame);
     infoLayout->addWidget(m_lblActive, 5, 1);
 
@@ -570,7 +573,7 @@ void HermesAgentWidget::buildUi()
     auto *actionsLayout = new QVBoxLayout();
     actionsLayout->setSpacing(8);
 
-    m_btnOpenTerminal = new QPushButton(tr("在终端中打开"), rightWidget);
+    m_btnOpenTerminal = i18n::text(new QPushButton(rightWidget), [] { return tr("在终端中打开"); });
     m_btnOpenTerminal->setMinimumHeight(36);
     QFont openFont = m_btnOpenTerminal->font();
     openFont.setBold(true);
@@ -580,24 +583,24 @@ void HermesAgentWidget::buildUi()
     actionsLayout->addWidget(m_btnOpenTerminal);
 
     auto *btnRow1 = new QHBoxLayout();
-    m_btnSetDefault = new QPushButton(tr("设为默认"), rightWidget);
+    m_btnSetDefault = i18n::text(new QPushButton(rightWidget), [] { return tr("设为默认"); });
     connect(m_btnSetDefault, &QPushButton::clicked,
             this, &HermesAgentWidget::onSetDefaultClicked);
     btnRow1->addWidget(m_btnSetDefault);
 
-    m_btnEditConfig = new QPushButton(tr("编辑配置"), rightWidget);
+    m_btnEditConfig = i18n::text(new QPushButton(rightWidget), [] { return tr("编辑配置"); });
     connect(m_btnEditConfig, &QPushButton::clicked,
             this, &HermesAgentWidget::onEditConfigClicked);
     btnRow1->addWidget(m_btnEditConfig);
     actionsLayout->addLayout(btnRow1);
 
     auto *btnRow2 = new QHBoxLayout();
-    m_btnStartGateway = new QPushButton(tr("启动网关"), rightWidget);
+    m_btnStartGateway = i18n::text(new QPushButton(rightWidget), [] { return tr("启动网关"); });
     connect(m_btnStartGateway, &QPushButton::clicked,
             this, &HermesAgentWidget::onStartGatewayClicked);
     btnRow2->addWidget(m_btnStartGateway);
 
-    m_btnStopGateway = new QPushButton(tr("停止网关"), rightWidget);
+    m_btnStopGateway = i18n::text(new QPushButton(rightWidget), [] { return tr("停止网关"); });
     connect(m_btnStopGateway, &QPushButton::clicked,
             this, &HermesAgentWidget::onStopGatewayClicked);
     btnRow2->addWidget(m_btnStopGateway);

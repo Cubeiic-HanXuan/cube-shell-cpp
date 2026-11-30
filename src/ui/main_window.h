@@ -1,5 +1,7 @@
 #pragma once
 
+#include "util/UiMessage.h"
+
 // main_window.h — 主窗口：设备列表 + 多标签终端 + 分屏 + 菜单/工具/状态栏。
 // 对应Python: cube-shell.py::MainWindow（主窗组装 + menuBarController）
 
@@ -30,6 +32,7 @@ class QVBoxLayout;
 class QToolButton;
 
 namespace cubeshell {
+namespace i18n { class MessageLabel; }
 
 class AiChatWorker;
 class DeviceListWidget;
@@ -127,6 +130,7 @@ private:
     // 扫不到的，快照会是空的，于是测试连接必报"跳板机 xxx 已不存在"。
     void publishJumpHostCatalog(const QStringList &extraHopIds = QStringList());
     void refreshDeviceList();
+    void updateDeviceListStatus();
     bool saveDevices();
 
 #ifdef CUBESHELL_WITH_LOCALPTY
@@ -144,13 +148,13 @@ private:
     // 在新 SSH 标签页首次连接成功后发送命令；用于恢复远程会话，不复用来源终端的输入流。
     // initialCommand 非空时沿用来源会话的设备配置，避免按同名设备重新解析到不同主机。
     void openSshSessionWithCommand(const DeviceEntry &device, const QString &initialCommand);
-    void setStatus(const QString &text);
+    void setStatus(i18n::Message message);
 
     // 首页标签内容：居中的快捷键提示清单。
     // 对应Python: ui/main.py 的 self.index（label_7/9/11/12/13/14/15）
     QWidget *createHomePage();
     // 按菜单项的真实快捷键填充首页提示（setupMenus 末尾调用）。
-    void populateHomeHints(const QList<QPair<QString, QAction *>> &hints);
+    void populateHomeHints(const QList<QPair<const char *, QAction *>> &hints);
     // 给会话标签装上左侧状态圆点 + 右侧 ✕ 关闭按钮。
     // 对应Python: cube-shell.py 里 setTabButton(TabStatusDot / TabCloseButton)
     void decorateSessionTab(QTabWidget *tabs, int index);
@@ -177,6 +181,7 @@ private:
     // 去掉广播标记后的标签标题。
     QString plainTabTitle(QTabWidget *tabs, int index) const;
     // 给标签改名并同步窗口标题（代替直接 setTabText）。
+    void markTabDisconnected(QWidget *page);
     void renameTab(QTabWidget *tabs, int index, const QString &text);
     // 窗口标题 = 当前会话名 — cubeShell。
     void updateWindowTitle();
@@ -409,7 +414,7 @@ private:
     QPointer<TerminalTabWidget> m_activePane; // 最后获得焦点的 pane
     QWidget *m_homePage = nullptr;         // 首页标签（index 0，不可关闭/移动）
     QVBoxLayout *m_homeHintLayout = nullptr; // 首页快捷键提示的容器布局
-    QLabel *m_statusBar = nullptr;
+    i18n::MessageLabel *m_statusBar = nullptr;
     QLabel *m_termSizeLabel = nullptr;
     QLabel *m_encodingLabel = nullptr;
 
@@ -493,6 +498,7 @@ private:
     QHash<QWidget *, QWidget *> m_tabBrowsers;
     bool m_leftBrowserSized = false;   // 首次展开时才设左栏上下比例
 
+    bool m_hasDeviceList = false;
     DeviceConfigStore m_store;
     QString m_configPath;   // where the pickle was loaded from (informational)
     QString m_jsonPath;     // where devices are saved (JSON, forward format)

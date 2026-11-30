@@ -1,6 +1,7 @@
 // NginxManagerDialog.cpp — see NginxManagerDialog.h.
 // 对应 docs/Nginx可视化管理实现方案.md §5.1；结构对齐 dialogs/KubeManagerDialog.cpp。
 
+#include "widgets/LiveUiText.h"
 #include "NginxManagerDialog.h"
 #include "util/DesignTokens.h"
 
@@ -54,7 +55,7 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
     : QDialog(parent)
     , m_manager(manager)
 {
-    setWindowTitle(tr("Nginx 站点管理"));
+    i18n::bind(this, [this] { setWindowTitle(tr("Nginx 站点管理")); });
     setWindowIcon(QIcon(QStringLiteral(":/nginx.png")));
     resize(960, 620);
 
@@ -62,17 +63,20 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
 
     // 第一行：后端 / 配置目录 / 状态。
     auto *bar = new QHBoxLayout();
-    bar->addWidget(new QLabel(tr("后端:"), this));
+    bar->addWidget(i18n::text(new QLabel(this), [] { return tr("后端:"); }));
     m_backendCombo = new QComboBox(this);
-    m_backendCombo->addItem(tr("本机"), false);
+    m_backendCombo->addItem(QString(), false);
     m_backendCombo->addItem(tr("SSH 会话"), true);
+    i18n::bind(m_backendCombo, [this] {
+        m_backendCombo->setItemText(0, tr("本机"));
+    });
     bar->addWidget(m_backendCombo);
-    m_confDirBtn = new QPushButton(tr("配置目录…"), this);
+    m_confDirBtn = i18n::text(new QPushButton(this), [] { return tr("配置目录…"); });
     bar->addWidget(m_confDirBtn);
     m_confDirLabel = new QLabel(this);
     m_confDirLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     bar->addWidget(m_confDirLabel);
-    m_binBtn = new QPushButton(tr("nginx 路径…"), this);
+    m_binBtn = i18n::text(new QPushButton(this), [] { return tr("nginx 路径…"); });
     bar->addWidget(m_binBtn);
     bar->addStretch(1);
     m_statusLabel = new QLabel(this);
@@ -81,14 +85,14 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
 
     // 第二行：操作按钮。
     auto *bar2 = new QHBoxLayout();
-    auto *refreshBtn = new QPushButton(tr("刷新"), this);
-    auto *newBtn = new QPushButton(tr("新建站点…"), this);
-    m_testBtn = new QPushButton(tr("校验配置"), this);
-    m_reloadBtn = new QPushButton(tr("重载 Nginx"), this);
-    auto *startBtn = new QPushButton(tr("启动"), this);
-    auto *stopBtn = new QPushButton(tr("停止"), this);
-    auto *restartBtn = new QPushButton(tr("重启"), this);
-    auto *logBtn = new QPushButton(tr("查看日志"), this);
+    auto *refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
+    auto *newBtn = i18n::text(new QPushButton(this), [] { return tr("新建站点…"); });
+    m_testBtn = i18n::text(new QPushButton(this), [] { return tr("校验配置"); });
+    m_reloadBtn = i18n::text(new QPushButton(this), [] { return tr("重载 Nginx"); });
+    auto *startBtn = i18n::text(new QPushButton(this), [] { return tr("启动"); });
+    auto *stopBtn = i18n::text(new QPushButton(this), [] { return tr("停止"); });
+    auto *restartBtn = i18n::text(new QPushButton(this), [] { return tr("重启"); });
+    auto *logBtn = i18n::text(new QPushButton(this), [] { return tr("查看日志"); });
     bar2->addWidget(refreshBtn);
     bar2->addWidget(newBtn);
     bar2->addWidget(m_testBtn);
@@ -104,8 +108,10 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
     m_tree = new QTreeWidget(this);
     m_tree->setObjectName(QStringLiteral("treeWidgetNginx"));
     m_tree->setColumnCount(ColCount);
-    m_tree->setHeaderLabels({tr("配置文件"), tr("域名"), tr("端口"), tr("类型"), tr("目标"),
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("配置文件"), tr("域名"), tr("端口"), tr("类型"), tr("目标"),
                              tr("状态")});
+    });
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     m_tree->setRootIsDecorated(true);
     m_tree->setSelectionBehavior(QAbstractItemView::SelectRows);

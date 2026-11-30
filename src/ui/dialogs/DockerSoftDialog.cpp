@@ -1,6 +1,7 @@
 // DockerSoftDialog.cpp — see DockerSoftDialog.h.
 // 对应Python: cube-shell.py:1047-1077 + 4807-4908 + 6396-6458
 
+#include "widgets/LiveUiText.h"
 #include "DockerSoftDialog.h"
 #include "util/DesignTokens.h"
 
@@ -46,7 +47,7 @@ DockerSoftDialog::DockerSoftDialog(DockerManager *manager, QWidget *parent)
     , m_manager(manager)
 {
     // 对应Python: cube-shell.py:1052-1055
-    setWindowTitle(tr("常用容器安装"));
+    i18n::bind(this, [this] { setWindowTitle(tr("常用容器安装")); });
     setMinimumSize(800, 550);
     setModal(false);
 

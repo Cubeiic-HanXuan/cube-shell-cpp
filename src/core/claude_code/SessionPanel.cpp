@@ -1,6 +1,7 @@
 // SessionPanel.cpp — 会话列表的搜索 / 分组 / 紧凑双行绘制及详情导航。
 // 历史数据由后端异步加载；列表重建时保持分组展开状态与文件身份。
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/SessionPanel.h"
 
 #include <QCoreApplication>
@@ -154,7 +155,7 @@ void SessionPanel::buildUi()
     listLayout->setSpacing(12);
     auto *heading = new QHBoxLayout;
     heading->setSpacing(10);
-    auto *title = new QLabel(tr("会话记录"), m_listPage);
+    auto *title = i18n::text(new QLabel(m_listPage), [] { return tr("会话记录"); });
     title->setObjectName(QStringLiteral("sessionListTitle"));
     auto titleFont = title->font(); titleFont.setWeight(QFont::DemiBold); title->setFont(titleFont);
     heading->addWidget(title);
@@ -167,10 +168,14 @@ void SessionPanel::buildUi()
     m_search = new QLineEdit(m_listPage);
     m_search->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
     m_search->setObjectName(QStringLiteral("sessionSearch"));
-    m_search->setPlaceholderText(tr("搜索标题、目录、首条消息或会话 ID"));
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索标题、目录、首条消息或会话 ID"));
+    });
     m_search->setClearButtonEnabled(true);
     m_searchIcon = m_search->addAction(QIcon(), QLineEdit::LeadingPosition);
-    m_searchIcon->setToolTip(tr("搜索会话"));
+    i18n::bind(m_search, [this] {
+        m_searchIcon->setToolTip(tr("搜索会话"));
+    });
     connect(m_searchIcon, &QAction::triggered, m_search, [this] { m_search->setFocus(); });
     toolbar->addWidget(m_search, 1);
     // 搜索去抖，避免每输入一个字符就立即清空并重建整棵树。
@@ -181,22 +186,32 @@ void SessionPanel::buildUi()
     connect(debounce, &QTimer::timeout, this, &SessionPanel::renderTree);
     m_grouping = new GroupingCombo(m_listPage);
     m_grouping->setObjectName(QStringLiteral("sessionGrouping"));
-    m_grouping->addItems({tr("按项目"), tr("按时间")});
-    m_grouping->setToolTip(tr("会话分组方式"));
-    m_grouping->setAccessibleName(tr("会话分组方式"));
+    m_grouping->addItems({QString(), QString()});
+    i18n::bind(m_grouping, [this] {
+        m_grouping->setItemText(0, tr("按项目"));
+        m_grouping->setItemText(1, tr("按时间"));
+    });
+    i18n::bind(m_grouping, [this] {
+        m_grouping->setToolTip(tr("会话分组方式"));
+    });
+    i18n::bind(m_grouping, [this] {
+        m_grouping->setAccessibleName(tr("会话分组方式"));
+    });
     m_grouping->setCursor(Qt::PointingHandCursor);
     connect(m_grouping, &QComboBox::currentIndexChanged, this, &SessionPanel::renderTree);
     toolbar->addWidget(m_grouping);
-    m_btnRefresh = new QPushButton(tr("刷新"), m_listPage);
+    m_btnRefresh = i18n::text(new QPushButton(m_listPage), [] { return tr("刷新"); });
     m_btnRefresh->setObjectName(QStringLiteral("sessionListRefresh"));
     m_btnRefresh->setCursor(Qt::PointingHandCursor);
     connect(m_btnRefresh, &QPushButton::clicked, this, &SessionPanel::refresh);
     toolbar->addWidget(m_btnRefresh);
-    auto *resume = m_resume = new QPushButton(tr("恢复所选"), m_listPage);
+    auto *resume = m_resume = i18n::text(new QPushButton(m_listPage), [] { return tr("恢复所选"); });
     resume->setObjectName(QStringLiteral("sessionListResume"));
     resume->setCursor(Qt::PointingHandCursor);
     resume->setEnabled(false);
-    resume->setToolTip(tr("Ctrl+Enter：在所属本地/远程终端恢复所选会话"));
+    i18n::bind(resume, [resume] {
+        resume->setToolTip(tr("Ctrl+Enter：在所属本地/远程终端恢复所选会话"));
+    });
     toolbar->addWidget(resume);
     connect(resume, &QPushButton::clicked, this, [this] {
         const int index = selectedIndex();

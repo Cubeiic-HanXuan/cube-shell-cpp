@@ -3,6 +3,7 @@
 // 对应Python: cube-shell.py::_ensure_nat_dialog / on_NAT_traversal /
 //             _on_frp_connect_finished / nat_lod / nat_traversal
 
+#include "widgets/LiveUiText.h"
 #include "NatDialog.h"
 
 #include <QApplication>
@@ -43,7 +44,7 @@ NatDialog::NatDialog(FrpManager *manager, const DeviceConfigStore *store, QWidge
     , m_manager(manager)
     , m_store(store)
 {
-    setWindowTitle(tr("内网穿透"));       // 对应Python: dlg.setWindowTitle
+    i18n::bind(this, [this] { setWindowTitle(tr("内网穿透")); });       // 对应Python: dlg.setWindowTitle
     setMinimumSize(500, 300);             // 对应Python: dlg.setMinimumSize(500, 300)
     setModal(false);                      // 对应Python: dlg.setModal(False)
 
@@ -61,13 +62,13 @@ NatDialog::NatDialog(FrpManager *manager, const DeviceConfigStore *store, QWidge
                          QStringLiteral("XTCP")});
     m_antType->setMinimumWidth(160);
     m_antType->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    m_button = new QPushButton(tr("连接 / 停止"), this); // 对应Python: btn
+    m_button = i18n::text(new QPushButton(this), [] { return tr("连接 / 停止"); }); // 对应Python: btn
 
-    form->addRow(tr("设备："), m_device);
-    form->addRow(tr("Token："), m_token);
-    form->addRow(tr("本地端口："), m_localPort);
-    form->addRow(tr("服务端口："), m_serverPort);
-    form->addRow(tr("协议类型："), m_antType);
+    i18n::addRow(form, [] { return tr("设备："); }, m_device);
+    i18n::addRow(form, [] { return tr("Token："); }, m_token);
+    i18n::addRow(form, [] { return tr("本地端口："); }, m_localPort);
+    i18n::addRow(form, [] { return tr("服务端口："); }, m_serverPort);
+    i18n::addRow(form, [] { return tr("协议类型："); }, m_antType);
     layout->addLayout(form);
     layout->addWidget(m_button);
 

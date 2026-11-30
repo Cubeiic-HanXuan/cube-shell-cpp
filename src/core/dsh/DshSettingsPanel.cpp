@@ -1,5 +1,6 @@
 // DshSettingsPanel.cpp — 设置管理 Tab。见 DshSettingsPanel.h 的说明。
 
+#include "widgets/LiveUiText.h"
 #include "dsh/DshSettingsPanel.h"
 
 #include <QFont>
@@ -37,7 +38,8 @@ void DshSettingsPanel::buildUi()
     root->addWidget(m_pathLabel);
 
     // --- 关键项摘要 ---
-    auto *sumBox = new QGroupBox(tr("关键设置"), this);
+    auto *sumBox = new QGroupBox(this);
+    i18n::bind(sumBox, [sumBox] { sumBox->setTitle(tr("关键设置")); });
     auto *sumLay = new QVBoxLayout(sumBox);
     m_summaryLabel = new QLabel(this);
     m_summaryLabel->setWordWrap(true);
@@ -46,7 +48,8 @@ void DshSettingsPanel::buildUi()
     root->addWidget(sumBox);
 
     // --- 全文编辑器 ---
-    auto *editBox = new QGroupBox(tr("settings.yaml"), this);
+    auto *editBox = new QGroupBox(this);
+    i18n::bind(editBox, [editBox] { editBox->setTitle(tr("settings.yaml")); });
     auto *editLay = new QVBoxLayout(editBox);
     m_editor = new QPlainTextEdit(this);
     // 等宽字体：YAML 靠缩进表达层级，等宽才看得准。
@@ -64,8 +67,8 @@ void DshSettingsPanel::buildUi()
     // --- 操作行 ---
     auto *opRow = new QHBoxLayout();
     opRow->addStretch();
-    m_reloadBtn = new QPushButton(tr("重新载入"), this);
-    m_saveBtn = new QPushButton(tr("保存"), this);
+    m_reloadBtn = i18n::text(new QPushButton(this), [] { return tr("重新载入"); });
+    m_saveBtn = i18n::text(new QPushButton(this), [] { return tr("保存"); });
     opRow->addWidget(m_reloadBtn);
     opRow->addWidget(m_saveBtn);
     root->addLayout(opRow);

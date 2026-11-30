@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "local_file_browser_widget.h"
 
 #include <QCoreApplication>
@@ -122,7 +123,9 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
     m_filterBtn->setIcon(fileFilterIcon(palette()));
-    m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
+    i18n::bind(m_filterBtn, [this] {
+        m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
+    });
     m_filterBtn->setCheckable(true);
     m_filterBtn->setAutoRaise(true);
 
@@ -140,7 +143,9 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     filterLayout->setContentsMargins(0, 2, 0, 2);
     filterLayout->setSpacing(4);
     m_filterEdit = new QLineEdit(m_filterBar);
-    m_filterEdit->setPlaceholderText(tr("筛选已加载的文件和目录，Enter 定位，Esc 关闭"));
+    i18n::bind(m_filterEdit, [this] {
+        m_filterEdit->setPlaceholderText(tr("筛选已加载的文件和目录，Enter 定位，Esc 关闭"));
+    });
     m_filterEdit->setClearButtonEnabled(true);
     filterLayout->addWidget(m_filterEdit, 1);
     m_filterBar->setVisible(false);
@@ -149,8 +154,19 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     // 自己切换展开态，避免 Qt 默认行为重复切换。
     m_tree = new QTreeWidget(this);
     m_tree->setColumnCount(5);
-    m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
                              tr("权限"), tr("所有者/组")});
+        // Reuse the cached metadata; switching languages must not issue a directory listing.
+        for (QTreeWidgetItemIterator it(m_tree); *it; ++it) {
+            auto *item = *it;
+            const auto size = item->data(0, kSizeRole);
+            if (size.isValid())
+                item->setText(1, formatFileSize(size.toLongLong()));
+            else if (item->data(0, kIsPlaceholderRole).toBool())
+                item->setText(0, tr("正在加载…"));
+        }
+    });
     m_tree->setRootIsDecorated(true);
     m_tree->setIndentation(16);
     m_tree->setExpandsOnDoubleClick(false);

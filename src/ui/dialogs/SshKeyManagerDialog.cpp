@@ -1,5 +1,6 @@
 // SshKeyManagerDialog.cpp — 见 SshKeyManagerDialog.h。
 
+#include "widgets/LiveUiText.h"
 #include "SshKeyManagerDialog.h"
 
 #include <QCloseEvent>
@@ -43,7 +44,7 @@ SshKeyManagerDialog::SshKeyManagerDialog(DeviceConfigStore *deviceStore, QWidget
     : QDialog(parent)
     , m_deviceStore(deviceStore)
 {
-    setWindowTitle(tr("SSH 密钥管理"));
+    i18n::bind(this, [this] { setWindowTitle(tr("SSH 密钥管理")); });
     resize(760, 460);
     setModal(false);
 
@@ -51,7 +52,9 @@ SshKeyManagerDialog::SshKeyManagerDialog(DeviceConfigStore *deviceStore, QWidget
 
     m_tree = new QTreeWidget(this);
     m_tree->setColumnCount(5);
-    m_tree->setHeaderLabels({tr("名称"), tr("类型"), tr("指纹"), tr("备注"), tr("创建时间")});
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("名称"), tr("类型"), tr("指纹"), tr("备注"), tr("创建时间")});
+    });
     m_tree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -68,11 +71,11 @@ SshKeyManagerDialog::SshKeyManagerDialog(DeviceConfigStore *deviceStore, QWidget
     layout->addWidget(m_status);
 
     auto *buttons = new QDialogButtonBox(this);
-    QPushButton *genBtn = buttons->addButton(tr("生成密钥"), QDialogButtonBox::ActionRole);
-    QPushButton *copyBtn = buttons->addButton(tr("复制公钥"), QDialogButtonBox::ActionRole);
-    m_deployBtn = buttons->addButton(tr("部署到设备"), QDialogButtonBox::ActionRole);
-    QPushButton *detailBtn = buttons->addButton(tr("查看详情"), QDialogButtonBox::ActionRole);
-    QPushButton *delBtn = buttons->addButton(tr("删除"), QDialogButtonBox::ActionRole);
+    QPushButton *genBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("生成密钥"); });
+    QPushButton *copyBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("复制公钥"); });
+    m_deployBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("部署到设备"); });
+    QPushButton *detailBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("查看详情"); });
+    QPushButton *delBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("删除"); });
     buttons->addButton(QDialogButtonBox::Close);
     connect(genBtn, &QPushButton::clicked, this, &SshKeyManagerDialog::generateKey);
     connect(copyBtn, &QPushButton::clicked, this, &SshKeyManagerDialog::copyPublicKey);

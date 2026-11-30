@@ -1,6 +1,7 @@
 // ClaudeCodePanel.cpp — 连接模式、功能 Tab 与本地 / 远程恢复请求的路由。
 // 对应Python: core/claude_code/claude_code_panel.py
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/ClaudeCodePanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
@@ -42,11 +43,16 @@ void ClaudeCodePanel::buildUi()
 
     // 顶部：连接模式选择
     auto *topLayout = new QHBoxLayout;
-    topLayout->addWidget(new QLabel(tr("连接模式："), this));
+    topLayout->addWidget(i18n::text(new QLabel(this), [] { return tr("连接模式："); }));
     m_modeCombo = new QComboBox(this);
     m_modeCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_modeCombo->setMinimumWidth(200);
-    m_modeCombo->addItem(tr("本地"), -1); // itemData=-1 表示本地
+    m_modeCombo->addItem(QString(), -1); // itemData=-1 表示本地
+    i18n::bind(m_modeCombo, [this] {
+        m_modeCombo->setItemText(0, tr("本地"));
+        for (int i = 1; i < m_modeCombo->count(); ++i)
+            m_modeCombo->setItemText(i, tr("远程: %1").arg(m_modeCombo->itemData(i, Qt::UserRole + 1).toString()));
+    });
     // 远程连接项由 MainWindow 通过 addRemoteConnection 动态添加
     topLayout->addWidget(m_modeCombo);
     topLayout->addStretch();
@@ -60,7 +66,7 @@ void ClaudeCodePanel::buildUi()
     m_statusPanel = new StatusPanel(m_backend, this);
     connect(m_statusPanel, &StatusPanel::openTerminalRequested,
             this, &ClaudeCodePanel::openTerminalRequested);
-    m_tabWidget->addTab(m_statusPanel, tr("状态"));
+    i18n::addTab(m_tabWidget, m_statusPanel, [] { return tr("状态"); });
 
     // 以历史存储的来源路由恢复请求，不能因远程 executor 已失效就误发到本地终端。
     m_sessionPanel = new SessionPanel(m_backend, this);
@@ -70,16 +76,16 @@ void ClaudeCodePanel::buildUi()
         else
             emit openTerminalRequested(command);
     });
-    m_tabWidget->addTab(m_sessionPanel, tr("会话"));
+    i18n::addTab(m_tabWidget, m_sessionPanel, [] { return tr("会话"); });
 
     m_settingsPanel = new SettingsPanel(m_backend, this);
-    m_tabWidget->addTab(m_settingsPanel, tr("设置"));
+    i18n::addTab(m_tabWidget, m_settingsPanel, [] { return tr("设置"); });
 
     m_mcpPanel = new McpPanel(m_backend, this);
-    m_tabWidget->addTab(m_mcpPanel, tr("MCP"));
+    i18n::addTab(m_tabWidget, m_mcpPanel, [] { return tr("MCP"); });
 
     m_skillsPanel = new SkillsPanel(m_backend, this);
-    m_tabWidget->addTab(m_skillsPanel, tr("Skills"));
+    i18n::addTab(m_tabWidget, m_skillsPanel, [] { return tr("Skills"); });
 
     // 连接 Tab 切换信号 — 切换时懒加载当前 Tab 数据
     connect(m_tabWidget, &QTabWidget::currentChanged,
@@ -103,6 +109,7 @@ void ClaudeCodePanel::addRemoteConnection(const QString &hostname,
     m_clients.append(std::move(client));
     const int executorIndex = m_executors.size() - 1;
     m_modeCombo->addItem(tr("远程: %1").arg(hostname), executorIndex);
+    m_modeCombo->setItemData(m_modeCombo->count() - 1, hostname, Qt::UserRole + 1);
     // SSH 会话关闭时移除残留下拉条目；若移除的是当前选中项，
     // currentIndexChanged 会自动触发 onModeChanged 回退（此时 QPointer
     // 已置空，backend 安全切回本地）。m_executors 条目保留占位，

@@ -1,6 +1,7 @@
 // SessionDetailPanel.cpp — 会话详情的分页状态机与时间线 / 目录联动。
 // 读取、导出在后端执行；此处仅更新界面状态，并在切换会话后忽略过期回调。
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/SessionDetailPanel.h"
 
 #include <QCoreApplication>
@@ -90,9 +91,11 @@ void SessionDetailPanel::buildUi()
     top->addWidget(m_previous); top->addWidget(m_next); top->addSpacing(6);
     connect(m_previous, &QToolButton::clicked, this, [this] { emit navigateRequested(-1); });
     connect(m_next, &QToolButton::clicked, this, [this] { emit navigateRequested(1); });
-    m_resume = new QPushButton(tr("恢复会话"), m_header); m_resume->setObjectName(QStringLiteral("sessionResume"));
+    m_resume = i18n::text(new QPushButton(m_header), [] { return tr("恢复会话"); }); m_resume->setObjectName(QStringLiteral("sessionResume"));
     m_resume->setMinimumHeight(36); // 图标颜色随主题，在 applyTheme 里设置
-    m_resume->setToolTip(tr("在所属本地 / SSH 终端中恢复会话"));
+    i18n::bind(m_resume, [this] {
+        m_resume->setToolTip(tr("在所属本地 / SSH 终端中恢复会话"));
+    });
     m_resume->setCursor(Qt::PointingHandCursor);
     connect(m_resume, &QPushButton::clicked, this, [this] { emit resumeRequested(m_session); }); top->addWidget(m_resume);
     auto *more = iconButton(Glyph::More, tr("更多操作"), c, m_header);
@@ -148,7 +151,9 @@ void SessionDetailPanel::buildUi()
     m_searchBar = new QFrame(m_header); m_searchBar->setObjectName(QStringLiteral("sessionSearchBar"));
     auto *searchLayout = new QHBoxLayout(m_searchBar); searchLayout->setContentsMargins(4, 4, 4, 0); searchLayout->setSpacing(6);
     m_search = new QLineEdit(m_searchBar); m_search->setObjectName(QStringLiteral("sessionDetailSearch"));
-    m_search->setPlaceholderText(tr("搜索消息、命令、参数与输出…")); m_search->setClearButtonEnabled(true); searchLayout->addWidget(m_search, 1);
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索消息、命令、参数与输出…"));
+    }); m_search->setClearButtonEnabled(true); searchLayout->addWidget(m_search, 1);
     m_matchLabel = new QLabel(m_searchBar); searchLayout->addWidget(m_matchLabel);
     auto *prevMatch = iconButton(Glyph::Previous, tr("上个匹配（Shift+Enter）"), c, m_searchBar);
     auto *nextMatch = iconButton(Glyph::Next, tr("下个匹配（Enter）"), c, m_searchBar);
@@ -167,7 +172,7 @@ void SessionDetailPanel::buildUi()
     m_directoryPanel->setMinimumWidth(225); m_directoryPanel->setMaximumWidth(320);
     auto *directoryLayout = new QVBoxLayout(m_directoryPanel); directoryLayout->setContentsMargins(12, 18, 12, 8); directoryLayout->setSpacing(10);
     auto *directoryHeader = new QHBoxLayout;
-    auto *directoryTitle = new QLabel(tr("对话目录"), m_directoryPanel); directoryTitle->setFont(bold);
+    auto *directoryTitle = i18n::text(new QLabel(m_directoryPanel), [] { return tr("对话目录"); }); directoryTitle->setFont(bold);
     directoryHeader->addWidget(directoryTitle); directoryHeader->addStretch();
     m_directoryCount = new QLabel(QStringLiteral("0"), m_directoryPanel); m_directoryCount->setObjectName(QStringLiteral("sessionDirectoryCount"));
     directoryHeader->addWidget(m_directoryCount); directoryLayout->addLayout(directoryHeader);
@@ -210,11 +215,11 @@ void SessionDetailPanel::buildUi()
     auto *bottom = new QHBoxLayout(footer); bottom->setContentsMargins(18, 8, 14, 8); bottom->setSpacing(12);
     m_status = new QLabel(footer); m_status->setObjectName(QStringLiteral("sessionStatus")); m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true); m_status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); bottom->addWidget(m_status, 1);
-    m_loadMore = new QPushButton(tr("继续读取"), footer); m_loadMore->setObjectName(QStringLiteral("sessionLoadMore"));
+    m_loadMore = i18n::text(new QPushButton(footer), [] { return tr("继续读取"); }); m_loadMore->setObjectName(QStringLiteral("sessionLoadMore"));
     connect(m_loadMore, &QPushButton::clicked, this, &SessionDetailPanel::loadMore); bottom->addWidget(m_loadMore);
     m_readAll = new QToolButton(footer); m_readAll->setText(tr("读取全部"));
     connect(m_readAll, &QToolButton::clicked, this, &SessionDetailPanel::readAllOrPause); bottom->addWidget(m_readAll);
-    auto *latest = new QPushButton(tr("最新"), footer); latest->setObjectName(QStringLiteral("sessionLatest"));
+    auto *latest = i18n::text(new QPushButton(footer), [] { return tr("最新"); }); latest->setObjectName(QStringLiteral("sessionLatest"));
     latest->setIcon(icon(Glyph::Down, c.text)); latest->setMinimumHeight(32); latest->setCursor(Qt::PointingHandCursor);
     connect(latest, &QPushButton::clicked, this, [this] {
         if (!m_eof) { m_jumpToEnd = m_loadAll = true; loadMore(); }

@@ -1,6 +1,7 @@
 // StatusPanel.cpp — see StatusPanel.h for the port map.
 // 对应Python: core/claude_code/status_widget.py
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/StatusPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
@@ -68,12 +69,12 @@ void StatusPanel::buildUi()
     auto *btnLayout = new QHBoxLayout;
     btnLayout->setSpacing(8);
 
-    m_btnRefresh = new QPushButton(tr("刷新状态"), this);
-    m_btnOpenTerminal = new QPushButton(tr("打开终端"), this);
-    m_btnAgentView = new QPushButton(tr("Agent View"), this);
-    m_btnUpdate = new QPushButton(tr("更新 Claude"), this);
+    m_btnRefresh = i18n::text(new QPushButton(this), [] { return tr("刷新状态"); });
+    m_btnOpenTerminal = i18n::text(new QPushButton(this), [] { return tr("打开终端"); });
+    m_btnAgentView = i18n::text(new QPushButton(this), [] { return tr("Agent View"); });
+    m_btnUpdate = i18n::text(new QPushButton(this), [] { return tr("更新 Claude"); });
     // 安装按钮：仅在检测到未安装时显示（见 updateInstallButtonVisibility）
-    m_btnInstall = new QPushButton(tr("安装 Claude Code"), this);
+    m_btnInstall = i18n::text(new QPushButton(this), [] { return tr("安装 Claude Code"); });
     m_btnInstall->setVisible(false);
 
     connect(m_btnRefresh, &QPushButton::clicked, this, &StatusPanel::refresh);
@@ -94,14 +95,16 @@ void StatusPanel::buildUi()
     mainLayout->addLayout(btnLayout);
 
     // ─── 日志输出区域 ───
-    auto *logLabel = new QLabel(tr("操作日志"), this);
+    auto *logLabel = i18n::text(new QLabel(this), [] { return tr("操作日志"); });
     logLabel->setFont(boldFont());
     mainLayout->addWidget(logLabel);
 
     m_logOutput = new QTextEdit(this);
     m_logOutput->setReadOnly(true);
     m_logOutput->setMaximumHeight(200);
-    m_logOutput->setPlaceholderText(tr("状态信息将显示在此处..."));
+    i18n::bind(m_logOutput, [this] {
+        m_logOutput->setPlaceholderText(tr("状态信息将显示在此处..."));
+    });
     mainLayout->addWidget(m_logOutput);
 
     mainLayout->addStretch();

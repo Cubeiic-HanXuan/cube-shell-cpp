@@ -1,6 +1,7 @@
 // SettingsPanel.cpp — see SettingsPanel.h for the port map.
 // 对应Python: core/claude_code/settings_widget.py
 
+#include "widgets/LiveUiText.h"
 #include "claude_code/SettingsPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
@@ -51,26 +52,28 @@ void SettingsPanel::buildUi()
     layout->setSpacing(12);
 
     // --- 模型配置 ---
-    auto *modelGroup = new QGroupBox(tr("模型配置"), this);
+    auto *modelGroup = new QGroupBox(this);
+    i18n::bind(modelGroup, [modelGroup] { modelGroup->setTitle(tr("模型配置")); });
     auto *modelLayout = new QFormLayout(modelGroup);
 
     m_modelCombo = new QComboBox(modelGroup);
     m_modelCombo->setEditable(true);
     m_modelCombo->addItems({QStringLiteral("sonnet"), QStringLiteral("opus"),
                             QStringLiteral("haiku")});
-    modelLayout->addRow(tr("模型选择:"), m_modelCombo);
+    i18n::addRow(modelLayout, [] { return tr("模型选择:"); }, m_modelCombo);
 
     m_effortCombo = new QComboBox(modelGroup);
     m_effortCombo->addItems({QStringLiteral("low"), QStringLiteral("medium"),
                              QStringLiteral("high"), QStringLiteral("xhigh"),
                              QStringLiteral("max")});
     m_effortCombo->setCurrentText(QStringLiteral("high"));
-    modelLayout->addRow(tr("Effort 级别:"), m_effortCombo);
+    i18n::addRow(modelLayout, [] { return tr("Effort 级别:"); }, m_effortCombo);
 
     layout->addWidget(modelGroup);
 
     // --- 模型提供商 ---
-    auto *providerGroup = new QGroupBox(tr("模型提供商"), this);
+    auto *providerGroup = new QGroupBox(this);
+    i18n::bind(providerGroup, [providerGroup] { providerGroup->setTitle(tr("模型提供商")); });
     auto *providerLayout = new QFormLayout(providerGroup);
 
     m_providerCombo = new QComboBox(providerGroup);
@@ -78,28 +81,33 @@ void SettingsPanel::buildUi()
         m_providerCombo->addItem(preset.name);
     connect(m_providerCombo, &QComboBox::currentIndexChanged,
             this, &SettingsPanel::onProviderChanged);
-    providerLayout->addRow(tr("提供商预设:"), m_providerCombo);
+    i18n::addRow(providerLayout, [] { return tr("提供商预设:"); }, m_providerCombo);
 
     m_baseUrlEdit = new QLineEdit(providerGroup);
-    m_baseUrlEdit->setPlaceholderText(tr("API 地址"));
+    i18n::bind(m_baseUrlEdit, [this] {
+        m_baseUrlEdit->setPlaceholderText(tr("API 地址"));
+    });
     m_baseUrlEdit->setEnabled(false);
-    providerLayout->addRow(tr("API 地址:"), m_baseUrlEdit);
+    i18n::addRow(providerLayout, [] { return tr("API 地址:"); }, m_baseUrlEdit);
 
     m_apiKeyEdit = new QLineEdit(providerGroup);
     m_apiKeyEdit->setEchoMode(QLineEdit::Password);
-    m_apiKeyEdit->setPlaceholderText(tr("输入 API Key"));
+    i18n::bind(m_apiKeyEdit, [this] {
+        m_apiKeyEdit->setPlaceholderText(tr("输入 API Key"));
+    });
     m_apiKeyEdit->setEnabled(false);
-    providerLayout->addRow(tr("API 密钥:"), m_apiKeyEdit);
+    i18n::addRow(providerLayout, [] { return tr("API 密钥:"); }, m_apiKeyEdit);
 
     m_providerModelCombo = new QComboBox(providerGroup);
     m_providerModelCombo->setEditable(true);
     m_providerModelCombo->setEnabled(false);
-    providerLayout->addRow(tr("模型名称:"), m_providerModelCombo);
+    i18n::addRow(providerLayout, [] { return tr("模型名称:"); }, m_providerModelCombo);
 
     layout->addWidget(providerGroup);
 
     // --- 权限配置 ---
-    auto *permGroup = new QGroupBox(tr("权限配置"), this);
+    auto *permGroup = new QGroupBox(this);
+    i18n::bind(permGroup, [permGroup] { permGroup->setTitle(tr("权限配置")); });
     auto *permLayout = new QFormLayout(permGroup);
 
     m_modeCombo = new QComboBox(permGroup);
@@ -108,23 +116,25 @@ void SettingsPanel::buildUi()
                            QStringLiteral("plan"), QStringLiteral("auto"),
                            QStringLiteral("dontAsk"),
                            QStringLiteral("bypassPermissions")});
-    permLayout->addRow(tr("权限模式:"), m_modeCombo);
+    i18n::addRow(permLayout, [] { return tr("权限模式:"); }, m_modeCombo);
 
     m_allowedToolsEdit = new QLineEdit(permGroup);
     m_allowedToolsEdit->setPlaceholderText(QStringLiteral("Read,Edit,Bash"));
-    permLayout->addRow(tr("Allowed Tools:"), m_allowedToolsEdit);
+    i18n::addRow(permLayout, [] { return tr("Allowed Tools:"); }, m_allowedToolsEdit);
 
     layout->addWidget(permGroup);
 
     // --- 提示词配置 ---
-    auto *promptGroup = new QGroupBox(tr("提示词配置"), this);
+    auto *promptGroup = new QGroupBox(this);
+    i18n::bind(promptGroup, [promptGroup] { promptGroup->setTitle(tr("提示词配置")); });
     auto *promptLayout = new QVBoxLayout(promptGroup);
 
-    promptLayout->addWidget(new QLabel(tr("自定义系统提示词:"), promptGroup));
+    promptLayout->addWidget(i18n::text(new QLabel(promptGroup), [] { return tr("自定义系统提示词:"); }));
 
     m_promptEdit = new QTextEdit(promptGroup);
-    m_promptEdit->setPlaceholderText(
-        tr("在此输入追加到系统提示词末尾的自定义内容..."));
+    i18n::bind(m_promptEdit, [this] {
+        m_promptEdit->setPlaceholderText(tr("在此输入追加到系统提示词末尾的自定义内容..."));
+    });
     m_promptEdit->setMinimumHeight(100);
     promptLayout->addWidget(m_promptEdit);
 
@@ -134,12 +144,12 @@ void SettingsPanel::buildUi()
     auto *btnLayout = new QHBoxLayout;
     btnLayout->addStretch();
 
-    m_refreshBtn = new QPushButton(tr("加载设置"), this);
+    m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("加载设置"); });
     connect(m_refreshBtn, &QPushButton::clicked,
             this, &SettingsPanel::refresh);
     btnLayout->addWidget(m_refreshBtn);
 
-    m_saveBtn = new QPushButton(tr("保存设置"), this);
+    m_saveBtn = i18n::text(new QPushButton(this), [] { return tr("保存设置"); });
     connect(m_saveBtn, &QPushButton::clicked, this, &SettingsPanel::onSave);
     btnLayout->addWidget(m_saveBtn);
 

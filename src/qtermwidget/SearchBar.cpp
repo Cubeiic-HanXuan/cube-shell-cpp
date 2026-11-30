@@ -40,6 +40,7 @@ SearchBar::SearchBar(QWidget *parent)
     setupUi();
     connectSignals();
     setupOptionsMenu();
+    retranslate();
     m_searchTextEdit->installEventFilter(this);
 }
 
@@ -62,13 +63,12 @@ void SearchBar::setupUi()
     // 一排字母按钮。这里统一改用 Unicode 三角/齿轮字形，三平台表现一致。
 
     // 对应C++: widget.findLabel
-    m_findLabel = new QLabel(tr("查找:"), this);
+    m_findLabel = new QLabel(this);
     m_layout->addWidget(m_findLabel);
 
     // 对应C++: widget.searchTextEdit
     m_searchTextEdit = new QLineEdit(this);
     m_searchTextEdit->setClearButtonEnabled(true);
-    m_searchTextEdit->setPlaceholderText(tr("输入关键字，Enter 下一个，Shift+Enter 上一个"));
     m_searchTextEdit->setMinimumWidth(180);
     m_layout->addWidget(m_searchTextEdit, 1);
 
@@ -83,21 +83,18 @@ void SearchBar::setupUi()
     // 对应C++: widget.findPreviousButton
     m_findPreviousButton = new QToolButton(this);
     m_findPreviousButton->setText(QStringLiteral("▲"));
-    m_findPreviousButton->setToolTip(tr("上一个匹配 (Shift+Enter)"));
     m_findPreviousButton->setAutoRaise(true);
     m_layout->addWidget(m_findPreviousButton);
 
     // 对应C++: widget.findNextButton
     m_findNextButton = new QToolButton(this);
     m_findNextButton->setText(QStringLiteral("▼"));
-    m_findNextButton->setToolTip(tr("下一个匹配 (Enter)"));
     m_findNextButton->setAutoRaise(true);
     m_layout->addWidget(m_findNextButton);
 
     // 对应C++: widget.optionsButton
     m_optionsButton = new QToolButton(this);
     m_optionsButton->setText(QStringLiteral("⚙"));
-    m_optionsButton->setToolTip(tr("搜索选项"));
     m_optionsButton->setAutoRaise(true);
     m_optionsButton->setPopupMode(QToolButton::InstantPopup);
     m_layout->addWidget(m_optionsButton);
@@ -105,11 +102,9 @@ void SearchBar::setupUi()
     // 对应C++: widget.closeButton（移到行尾，与应用其余关闭按钮位置一致）
     m_closeButton = new QToolButton(this);
     m_closeButton->setText(QStringLiteral("✕"));
-    m_closeButton->setToolTip(tr("关闭搜索栏 (Esc)"));
     m_closeButton->setAutoRaise(true);
     m_layout->addWidget(m_closeButton);
 
-    setWindowTitle(tr("搜索"));
 }
 
 // 对应C++构造函数中的connect语句
@@ -147,21 +142,44 @@ void SearchBar::setupOptionsMenu()
 
     // 对应C++: m_matchCaseMenuEntry = optionsMenu->addAction(tr("Match case"));
     // 默认关闭：查日志时大小写不敏感更常用（error / ERROR / Error 一次捞全）。
-    m_matchCaseMenuEntry = optionsMenu->addAction(tr("区分大小写"));
+    m_matchCaseMenuEntry = optionsMenu->addAction(QString());
     m_matchCaseMenuEntry->setCheckable(true);
     m_matchCaseMenuEntry->setChecked(false);
     connect(m_matchCaseMenuEntry, &QAction::toggled, this, &SearchBar::searchCriteriaChanged);
 
     // 对应C++: m_useRegularExpressionMenuEntry = optionsMenu->addAction(tr("Regular expression"));
-    m_useRegularExpressionMenuEntry = optionsMenu->addAction(tr("正则表达式"));
+    m_useRegularExpressionMenuEntry = optionsMenu->addAction(QString());
     m_useRegularExpressionMenuEntry->setCheckable(true);
     connect(m_useRegularExpressionMenuEntry, &QAction::toggled, this, &SearchBar::searchCriteriaChanged);
 
     // 对应C++: m_highlightMatchesMenuEntry = optionsMenu->addAction(tr("Highlight all matches"));
-    m_highlightMatchesMenuEntry = optionsMenu->addAction(tr("高亮所有匹配"));
+    m_highlightMatchesMenuEntry = optionsMenu->addAction(QString());
     m_highlightMatchesMenuEntry->setCheckable(true);
     m_highlightMatchesMenuEntry->setChecked(true);
     connect(m_highlightMatchesMenuEntry, &QAction::toggled, this, &SearchBar::highlightMatchesChanged);
+}
+
+void SearchBar::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange)
+        retranslate();
+}
+
+void SearchBar::retranslate()
+{
+    m_findLabel->setText(tr("查找:"));
+    m_searchTextEdit->setPlaceholderText(tr("输入关键字，Enter 下一个，Shift+Enter 上一个"));
+    m_findPreviousButton->setToolTip(tr("上一个匹配 (Shift+Enter)"));
+    m_findNextButton->setToolTip(tr("下一个匹配 (Enter)"));
+    m_optionsButton->setToolTip(tr("搜索选项"));
+    m_closeButton->setToolTip(tr("关闭搜索栏 (Esc)"));
+    setWindowTitle(tr("搜索"));
+    m_matchCaseMenuEntry->setText(tr("区分大小写"));
+    m_useRegularExpressionMenuEntry->setText(tr("正则表达式"));
+    m_highlightMatchesMenuEntry->setText(tr("高亮所有匹配"));
+    if (m_matchTotal >= 0)
+        setMatchCount(m_matchIndex, m_matchTotal);
 }
 
 void SearchBar::setSearchText(const QString &text)
@@ -171,6 +189,8 @@ void SearchBar::setSearchText(const QString &text)
 
 void SearchBar::setMatchCount(int index, int total)
 {
+    m_matchIndex = index;
+    m_matchTotal = total;
     if (total <= 0) {
         // 有搜索词但一个都没命中。
         m_matchCountLabel->setText(tr("无匹配"));
@@ -183,6 +203,7 @@ void SearchBar::setMatchCount(int index, int total)
 
 void SearchBar::clearMatchCount()
 {
+    m_matchTotal = -1;
     m_matchCountLabel->clear();
     m_matchCountLabel->setToolTip(QString());
 }

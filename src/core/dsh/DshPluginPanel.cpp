@@ -1,5 +1,6 @@
 // DshPluginPanel.cpp — 插件管理 Tab。见 DshPluginPanel.h 的说明。
 
+#include "widgets/LiveUiText.h"
 #include "dsh/DshPluginPanel.h"
 
 #include <QComboBox>
@@ -35,7 +36,7 @@ void DshPluginPanel::buildUi()
 
     // --- 顶部：profile 选择 + bundles 摘要 ---
     auto *topRow = new QHBoxLayout();
-    topRow->addWidget(new QLabel(tr("Profile:"), this));
+    topRow->addWidget(i18n::text(new QLabel(this), [] { return tr("Profile:"); }));
     m_profileCombo = new QComboBox(this);
     m_profileCombo->setMinimumWidth(160);
     topRow->addWidget(m_profileCombo);
@@ -44,7 +45,7 @@ void DshPluginPanel::buildUi()
     m_bundlesLabel->setWordWrap(true);
     m_bundlesLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     topRow->addWidget(m_bundlesLabel, 1);
-    m_refreshBtn = new QPushButton(tr("刷新"), this);
+    m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
     topRow->addWidget(m_refreshBtn);
     root->addLayout(topRow);
 
@@ -55,7 +56,9 @@ void DshPluginPanel::buildUi()
     // --- 已装插件表 ---
     m_table = new QTableWidget(this);
     m_table->setColumnCount(2);
-    m_table->setHorizontalHeaderLabels({tr("插件包"), tr("版本")});
+    i18n::bind(m_table, [this] {
+        m_table->setHorizontalHeaderLabels({tr("插件包"), tr("版本")});
+    });
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -68,14 +71,16 @@ void DshPluginPanel::buildUi()
             this, &DshPluginPanel::onSelectionChanged);
 
     // --- 安装 / 卸载 ---
-    auto *opBox = new QGroupBox(tr("安装 / 卸载"), this);
+    auto *opBox = new QGroupBox(this);
+    i18n::bind(opBox, [opBox] { opBox->setTitle(tr("安装 / 卸载")); });
     auto *opLay = new QHBoxLayout(opBox);
     m_packageEdit = new QLineEdit(this);
-    m_packageEdit->setPlaceholderText(
-        tr("npm 包名，例如 deepseek-harness-tui / dsh-mcp-adapter"));
+    i18n::bind(m_packageEdit, [this] {
+        m_packageEdit->setPlaceholderText(tr("npm 包名，例如 deepseek-harness-tui / dsh-mcp-adapter"));
+    });
     opLay->addWidget(m_packageEdit, 1);
-    m_installBtn = new QPushButton(tr("安装插件"), this);
-    m_removeBtn = new QPushButton(tr("卸载所选"), this);
+    m_installBtn = i18n::text(new QPushButton(this), [] { return tr("安装插件"); });
+    m_removeBtn = i18n::text(new QPushButton(this), [] { return tr("卸载所选"); });
     opLay->addWidget(m_installBtn);
     opLay->addWidget(m_removeBtn);
     root->addWidget(opBox);
@@ -84,7 +89,8 @@ void DshPluginPanel::buildUi()
     connect(m_removeBtn, &QPushButton::clicked, this, &DshPluginPanel::onRemoveClicked);
 
     // --- 操作日志 ---
-    auto *logBox = new QGroupBox(tr("操作日志"), this);
+    auto *logBox = new QGroupBox(this);
+    i18n::bind(logBox, [logBox] { logBox->setTitle(tr("操作日志")); });
     auto *logLay = new QVBoxLayout(logBox);
     m_logView = new QPlainTextEdit(this);
     m_logView->setReadOnly(true);

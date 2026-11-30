@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "device_list_widget.h"
 #include "util/DesignTokens.h"
 
@@ -94,7 +95,9 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     // 对应Python: ui/main.py::treeWidget + refreshConf
     m_tree = new QTreeWidget(this);
     m_tree->setColumnCount(1);
-    m_tree->setHeaderLabels({tr("设备列表")});
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("设备列表")});
+    });
     m_tree->setRootIsDecorated(true);   // 分组节点带展开箭头
     m_tree->setIndentation(20);
     m_tree->setUniformRowHeights(true);
@@ -115,7 +118,9 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     // 搜索框：按名称 / 用户名 / 地址过滤，设备多了不用滚动找。
     m_search = new QLineEdit(this);
     m_search->setObjectName(QStringLiteral("deviceSearch"));
-    m_search->setPlaceholderText(tr("搜索设备（名称 / 地址）"));
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索设备（名称 / 地址）"));
+    });
     m_search->setClearButtonEnabled(true);
     m_search->installEventFilter(this);
     connect(m_search, &QLineEdit::textChanged, this, &DeviceListWidget::applyFilter);
@@ -143,10 +148,14 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
     m_status->setVisible(false);   // 只有确有提示时才占位
 
     // 对应Python: ui.follow_folder / ui.remote_monitoring（左侧面板底部复选框）
-    m_followFolder = new QCheckBox(tr("跟随终端目录"), this);
-    m_followFolder->setToolTip(tr("文件浏览器跟随 Shell 当前工作目录"));
-    m_remoteMonitoring = new QCheckBox(tr("远程监控"), this);
-    m_remoteMonitoring->setToolTip(tr("采集远程主机的 CPU / 内存 / 网络指标"));
+    m_followFolder = i18n::text(new QCheckBox(this), [] { return tr("跟随终端目录"); });
+    i18n::bind(m_followFolder, [this] {
+        m_followFolder->setToolTip(tr("文件浏览器跟随 Shell 当前工作目录"));
+    });
+    m_remoteMonitoring = i18n::text(new QCheckBox(this), [] { return tr("远程监控"); });
+    i18n::bind(m_remoteMonitoring, [this] {
+        m_remoteMonitoring->setToolTip(tr("采集远程主机的 CPU / 内存 / 网络指标"));
+    });
     m_remoteMonitoring->setChecked(false);
 
     // 复选框水平排列，间距 15px。对应Python: checkbox_row_layout
@@ -183,6 +192,14 @@ DeviceListWidget::DeviceListWidget(QWidget *parent)
 
     // 初始化防抖计时器（对应Python: _last_connect_attempt_ts = 0）
     m_activateTimer.start();
+    i18n::bind(this, [this] {
+        for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+            auto *group = m_tree->topLevelItem(i);
+            if (group->data(0, kNameRole).toString() == GroupManager::kUngrouped)
+                group->setText(0, tr("未分组"));
+        }
+        updateEmptyHint();
+    });
 }
 
 void DeviceListWidget::setStatus(const QString &text)

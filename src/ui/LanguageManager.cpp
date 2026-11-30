@@ -98,18 +98,8 @@ bool LanguageManager::setLanguage(const QString &langCode)
     if (!m_app)
         return false;
 
-    // 切换语言时先卸载旧译文，不能让中文标准按钮残留到英文界面。
-    m_app->removeTranslator(&m_translator);
-    m_app->removeTranslator(&m_qtTranslator);
-
-    // Qt 自带翻译可能在部署目录，也可能由系统安装在 TranslationsPath。
-    const QString qtCatalog = QStringLiteral("qtbase_%1").arg(langCode);
-    if (m_qtTranslator.load(qtCatalog, QCoreApplication::applicationDirPath()) ||
-        m_qtTranslator.load(qtCatalog, QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-        m_app->installTranslator(&m_qtTranslator);
-
-    // 主词库最后安装，内含标准按钮和自定义弹窗译文，不依赖系统 qtbase 词库。
-    bool success = false;
+    // 先验证新词库。加载失败时保留当前界面、译文和持久化语言。
+    auto next = std::make_unique<QTranslator>();
     // 查找顺序: app_{lang_code}.qm -> app_{short_code}.qm
     const QString shortCode = langCode.section(QLatin1Char('_'), 0, 0);
     const QStringList candidates = {
@@ -118,13 +108,24 @@ bool LanguageManager::setLanguage(const QString &langCode)
         QStringLiteral(":/i18n/app/app_%1.qm").arg(langCode),
     };
     for (const QString &qmPath : candidates) {
-        if (QFileInfo::exists(qmPath) && m_translator.load(qmPath)) {
-            m_app->installTranslator(&m_translator);
-            success = true;
+        if (QFileInfo::exists(qmPath) && next->load(qmPath))
             break;
-        }
     }
+    if (next->isEmpty())
+        return false;
 
+    if (m_translator)
+        m_app->removeTranslator(m_translator.get());
+    m_app->removeTranslator(&m_qtTranslator);
+    // Qt 自带翻译可能在部署目录，也可能由系统安装在 TranslationsPath。
+    const QString qtCatalog = QStringLiteral("qtbase_%1").arg(langCode);
+    if (m_qtTranslator.load(qtCatalog, QCoreApplication::applicationDirPath()) ||
+        m_qtTranslator.load(qtCatalog, QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        m_app->installTranslator(&m_qtTranslator);
+
+    // 主词库最后安装，标准按钮不依赖系统 qtbase 词库。
+    m_translator = std::move(next);
+    m_app->installTranslator(m_translator.get());
     m_app->setLayoutDirection(QLocale(langCode).textDirection());
     m_currentLanguage = langCode;
 
@@ -134,7 +135,7 @@ bool LanguageManager::setLanguage(const QString &langCode)
     GlobalState::instance().saveTheme();
 
     emit languageChanged(langCode);
-    return success;
+    return true;
 }
 
 // 对应Python: LanguageManager.load_from_config

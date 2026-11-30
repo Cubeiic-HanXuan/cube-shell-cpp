@@ -1,3 +1,5 @@
+#include "widgets/LiveUiText.h"
+#include "widgets/MessageLabel.h"
 #include "TextEditor.h"
 #include "util/DesignTokens.h"
 
@@ -26,7 +28,6 @@ TextEditor::TextEditor(QWidget *parent)
     : QWidget(parent)
 {
     setObjectName(QStringLiteral("textEditor"));
-    setWindowTitle(tr("文本编辑"));
     setMinimumSize(720, 480);
     resize(1100, 720);
 
@@ -35,28 +36,26 @@ TextEditor::TextEditor(QWidget *parent)
 
     // --- 顶部工具栏 ---------------------------------------------------------
     // 高频命令全部保留标准快捷键；图标只使用平台标准图标，避免各平台风格割裂。
-    auto *toolBar = new QToolBar(tr("编辑工具栏"), this);
+    auto *toolBar = new QToolBar(QString(), this);
     toolBar->setObjectName(QStringLiteral("editorToolBar"));
     toolBar->setMovable(false);
     toolBar->setFloatable(false);
     toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
     m_saveAction = toolBar->addAction(
-        style()->standardIcon(QStyle::SP_DialogSaveButton), tr("保存"),
+        style()->standardIcon(QStyle::SP_DialogSaveButton), QString(),
         this, &TextEditor::onSave);
     m_saveAction->setObjectName(QStringLiteral("saveAction"));
     m_saveAction->setShortcut(QKeySequence::Save);
-    m_saveAction->setToolTip(tr("保存 (%1)").arg(QKeySequence(QKeySequence::Save)
-                                                        .toString(QKeySequence::NativeText)));
     toolBar->addSeparator();
 
     m_undoAction = toolBar->addAction(
-        style()->standardIcon(QStyle::SP_ArrowBack), tr("撤销"),
+        style()->standardIcon(QStyle::SP_ArrowBack), QString(),
         m_editor, &QPlainTextEdit::undo);
     m_undoAction->setObjectName(QStringLiteral("undoAction"));
     m_undoAction->setShortcut(QKeySequence::Undo);
     m_redoAction = toolBar->addAction(
-        style()->standardIcon(QStyle::SP_ArrowForward), tr("重做"),
+        style()->standardIcon(QStyle::SP_ArrowForward), QString(),
         m_editor, &QPlainTextEdit::redo);
     m_redoAction->setObjectName(QStringLiteral("redoAction"));
     m_redoAction->setShortcut(QKeySequence::Redo);
@@ -64,38 +63,35 @@ TextEditor::TextEditor(QWidget *parent)
     m_redoAction->setEnabled(false);
     toolBar->addSeparator();
 
-    QAction *findAction = toolBar->addAction(tr("查找"));
+    QAction *findAction = toolBar->addAction(QString());
     findAction->setObjectName(QStringLiteral("findAction"));
     findAction->setShortcut(QKeySequence::Find);
-    findAction->setToolTip(tr("查找 (%1)").arg(QKeySequence(QKeySequence::Find)
-                                                       .toString(QKeySequence::NativeText)));
     connect(findAction, &QAction::triggered, this, [this] { showSearchBar(false); });
 
-    QAction *replaceAction = toolBar->addAction(tr("替换"));
+    QAction *replaceAction = toolBar->addAction(QString());
     replaceAction->setObjectName(QStringLiteral("replaceAction"));
     replaceAction->setShortcut(QKeySequence::Replace);
     connect(replaceAction, &QAction::triggered, this, [this] { showSearchBar(true); });
 
-    QAction *goToLineAction = toolBar->addAction(tr("跳转到行"));
+    QAction *goToLineAction = toolBar->addAction(QString());
     goToLineAction->setObjectName(QStringLiteral("goToLineAction"));
     goToLineAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
-    goToLineAction->setToolTip(tr("跳转到指定行 (Ctrl+G)"));
     connect(goToLineAction, &QAction::triggered, this, &TextEditor::showGoToLineDialog);
 
-    m_wordWrapAction = toolBar->addAction(tr("自动换行"));
+    m_wordWrapAction = toolBar->addAction(QString());
     m_wordWrapAction->setObjectName(QStringLiteral("wordWrapAction"));
     m_wordWrapAction->setCheckable(true);
-    m_wordWrapAction->setToolTip(tr("在窗口宽度处折行，不改变文件内容"));
     connect(m_wordWrapAction, &QAction::toggled, this, [this](bool enabled) {
         m_editor->setLineWrapMode(enabled ? QPlainTextEdit::WidgetWidth
                                           : QPlainTextEdit::NoWrap);
-        m_message->setText(enabled ? tr("已开启自动换行") : tr("已关闭自动换行"));
+        m_message->setMessage(enabled ? QT_TR_NOOP("已开启自动换行")
+                                     : QT_TR_NOOP("已关闭自动换行"));
     });
 
     auto *spacer = new QWidget(toolBar);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     toolBar->addWidget(spacer);
-    auto *shortcutHint = new QLabel(tr("F3 下一个 · Shift+F3 上一个"), toolBar);
+    auto *shortcutHint = i18n::text(new QLabel(toolBar), [] { return tr("F3 下一个 · Shift+F3 上一个"); });
     shortcutHint->setObjectName(QStringLiteral("shortcutHint"));
     toolBar->addWidget(shortcutHint);
 
@@ -111,7 +107,9 @@ TextEditor::TextEditor(QWidget *parent)
     findRow->setSpacing(5);
     m_findEdit = new QLineEdit(m_searchBar);
     m_findEdit->setObjectName(QStringLiteral("findEdit"));
-    m_findEdit->setPlaceholderText(tr("查找"));
+    i18n::bind(m_findEdit, [this] {
+        m_findEdit->setPlaceholderText(tr("查找"));
+    });
     m_findEdit->setClearButtonEnabled(true);
     m_findEdit->setMinimumWidth(220);
     findRow->addWidget(m_findEdit, 1);
@@ -124,12 +122,16 @@ TextEditor::TextEditor(QWidget *parent)
 
     m_findPrevButton = new QPushButton(QStringLiteral("↑"), m_searchBar);
     m_findPrevButton->setObjectName(QStringLiteral("findPreviousButton"));
-    m_findPrevButton->setToolTip(tr("上一个 (Shift+F3)"));
+    i18n::bind(m_findPrevButton, [this] {
+        m_findPrevButton->setToolTip(tr("上一个 (Shift+F3)"));
+    });
     m_findPrevButton->setFixedWidth(30);
     findRow->addWidget(m_findPrevButton);
     m_findNextButton = new QPushButton(QStringLiteral("↓"), m_searchBar);
     m_findNextButton->setObjectName(QStringLiteral("findNextButton"));
-    m_findNextButton->setToolTip(tr("下一个 (F3)"));
+    i18n::bind(m_findNextButton, [this] {
+        m_findNextButton->setToolTip(tr("下一个 (F3)"));
+    });
     m_findNextButton->setFixedWidth(30);
     findRow->addWidget(m_findNextButton);
 
@@ -138,15 +140,17 @@ TextEditor::TextEditor(QWidget *parent)
     searchOptionsLayout->setContentsMargins(0, 0, 0, 0);
     searchOptionsLayout->setSpacing(20);
     searchOptionsLayout->setSizeConstraint(QLayout::SetMinimumSize);
-    m_caseCheck = new QCheckBox(tr("区分大小写"), m_searchBar);
+    m_caseCheck = i18n::text(new QCheckBox(m_searchBar), [] { return tr("区分大小写"); });
     m_caseCheck->setObjectName(QStringLiteral("caseSensitiveCheck"));
     searchOptionsLayout->addWidget(m_caseCheck);
-    m_wordCheck = new QCheckBox(tr("全词匹配"), m_searchBar);
+    m_wordCheck = i18n::text(new QCheckBox(m_searchBar), [] { return tr("全词匹配"); });
     m_wordCheck->setObjectName(QStringLiteral("wholeWordCheck"));
     searchOptionsLayout->addWidget(m_wordCheck);
-    m_regexCheck = new QCheckBox(tr("正则"), m_searchBar);
+    m_regexCheck = i18n::text(new QCheckBox(m_searchBar), [] { return tr("正则"); });
     m_regexCheck->setObjectName(QStringLiteral("regexCheck"));
-    m_regexCheck->setToolTip(tr("使用正则表达式；替换时可用 \\1、\\2 引用捕获组"));
+    i18n::bind(m_regexCheck, [this] {
+        m_regexCheck->setToolTip(tr("使用正则表达式；替换时可用 \\1、\\2 引用捕获组"));
+    });
     searchOptionsLayout->addWidget(m_regexCheck);
     // macOS 原生样式下复选框的"布局矩形"比控件矩形小一圈，布局按前者排，
     // 实际可见间距会从 20px 缩到 9px 左右；统一按控件矩形排，各样式下间距一致。
@@ -156,7 +160,9 @@ TextEditor::TextEditor(QWidget *parent)
 
     auto *closeSearchButton = new QPushButton(QStringLiteral("×"), m_searchBar);
     closeSearchButton->setObjectName(QStringLiteral("closeSearchButton"));
-    closeSearchButton->setToolTip(tr("关闭查找 (Esc)"));
+    i18n::bind(closeSearchButton, [closeSearchButton] {
+        closeSearchButton->setToolTip(tr("关闭查找 (Esc)"));
+    });
     closeSearchButton->setFixedWidth(28);
     findRow->addWidget(closeSearchButton);
     searchLayout->addLayout(findRow);
@@ -168,14 +174,18 @@ TextEditor::TextEditor(QWidget *parent)
     replaceLayout->setSpacing(5);
     m_replaceEdit = new QLineEdit(m_replaceRow);
     m_replaceEdit->setObjectName(QStringLiteral("replaceEdit"));
-    m_replaceEdit->setPlaceholderText(tr("替换为"));
+    i18n::bind(m_replaceEdit, [this] {
+        m_replaceEdit->setPlaceholderText(tr("替换为"));
+    });
     m_replaceEdit->setClearButtonEnabled(true);
     replaceLayout->addWidget(m_replaceEdit, 1);
-    m_replaceButton = new QPushButton(tr("替换"), m_replaceRow);
+    m_replaceButton = i18n::text(new QPushButton(m_replaceRow), [] { return tr("替换"); });
     m_replaceButton->setObjectName(QStringLiteral("replaceButton"));
-    m_replaceButton->setToolTip(tr("替换当前匹配项并定位下一项"));
+    i18n::bind(m_replaceButton, [this] {
+        m_replaceButton->setToolTip(tr("替换当前匹配项并定位下一项"));
+    });
     replaceLayout->addWidget(m_replaceButton);
-    m_replaceAllButton = new QPushButton(tr("全部替换"), m_replaceRow);
+    m_replaceAllButton = i18n::text(new QPushButton(m_replaceRow), [] { return tr("全部替换"); });
     m_replaceAllButton->setObjectName(QStringLiteral("replaceAllButton"));
     replaceLayout->addWidget(m_replaceAllButton);
     replaceLayout->addStretch(1);
@@ -185,7 +195,8 @@ TextEditor::TextEditor(QWidget *parent)
     auto *statusRow = new QHBoxLayout;
     statusRow->setContentsMargins(8, 3, 8, 4);
     statusRow->setSpacing(14);
-    m_message = new QLabel(tr("就绪"), this);
+    m_message = new i18n::MessageLabel(staticMetaObject, this);
+    m_message->setMessage(QT_TR_NOOP("就绪"));
     m_message->setObjectName(QStringLiteral("editorMessage"));
     statusRow->addWidget(m_message, 1);
     m_cursorStatus = new QLabel(this);
@@ -194,8 +205,8 @@ TextEditor::TextEditor(QWidget *parent)
     m_documentStatus = new QLabel(this);
     m_documentStatus->setObjectName(QStringLiteral("documentStatus"));
     statusRow->addWidget(m_documentStatus);
-    statusRow->addWidget(new QLabel(tr("空格：4"), this));
-    statusRow->addWidget(new QLabel(tr("UTF-8"), this));
+    statusRow->addWidget(i18n::text(new QLabel(this), [] { return tr("空格：4"); }));
+    statusRow->addWidget(i18n::text(new QLabel(this), [] { return tr("UTF-8"); }));
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -253,9 +264,24 @@ TextEditor::TextEditor(QWidget *parent)
     escapeShortcut->setContext(Qt::WidgetWithChildrenShortcut);
     connect(escapeShortcut, &QShortcut::activated, this, &TextEditor::hideSearchBar);
 
-    updateWindowTitle();
-    updateSaveAction();
-    updateStatusBar();
+    i18n::bind(this, [this, toolBar, findAction, replaceAction, goToLineAction] {
+        toolBar->setWindowTitle(tr("编辑工具栏"));
+        m_undoAction->setText(tr("撤销"));
+        m_redoAction->setText(tr("重做"));
+        findAction->setText(tr("查找"));
+        replaceAction->setText(tr("替换"));
+        goToLineAction->setText(tr("跳转到行"));
+        m_wordWrapAction->setText(tr("自动换行"));
+        m_saveAction->setToolTip(tr("保存 (%1)").arg(QKeySequence(QKeySequence::Save).toString(QKeySequence::NativeText)));
+        findAction->setToolTip(tr("查找 (%1)").arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)));
+        goToLineAction->setToolTip(tr("跳转到指定行 (Ctrl+G)"));
+        m_wordWrapAction->setToolTip(tr("在窗口宽度处折行，不改变文件内容"));
+        updateWindowTitle();
+        updateSaveAction();
+        updateStatusBar();
+        if (!m_searchBar->isHidden())
+            updateSearchPosition();
+    });
 }
 
 void TextEditor::setPlainText(const QString &text)
@@ -268,7 +294,7 @@ void TextEditor::setPlainText(const QString &text)
     QTextCursor cursor = m_editor->textCursor();
     cursor.movePosition(QTextCursor::Start);
     m_editor->setTextCursor(cursor);
-    m_message->setText(tr("就绪"));
+    m_message->setMessage({QT_TR_NOOP("就绪")});
     updateWindowTitle();
     updateSaveAction();
     updateStatusBar();
@@ -322,13 +348,13 @@ void TextEditor::onSave()
     if (m_saveInProgress)
         return;
     if (!isModified()) {
-        m_message->setText(tr("没有需要保存的修改"));
+        m_message->setMessage({QT_TR_NOOP("没有需要保存的修改")});
         return;
     }
 
     // 不在信号发出后立即清除 modified：真正的写回可能失败，也可能仍在后台进行。
     m_saveInProgress = true;
-    m_message->setText(tr("正在保存…"));
+    m_message->setMessage({QT_TR_NOOP("正在保存…")});
     updateSaveAction();
     emit saveRequested(m_editor->toPlainText());
 }
@@ -339,9 +365,8 @@ void TextEditor::notifySaveSucceeded(const QString &savedContent)
     const bool currentContentSaved = toPlainText() == savedContent;
     if (currentContentSaved)
         m_editor->document()->setModified(false);
-    m_message->setText(currentContentSaved
-                           ? tr("已保存")
-                           : tr("上一版本已保存，当前仍有未保存修改"));
+    m_message->setMessage(currentContentSaved ? QT_TR_NOOP("已保存")
+                                     : QT_TR_NOOP("上一版本已保存，当前仍有未保存修改"));
     updateWindowTitle();
     updateSaveAction();
 
@@ -357,7 +382,7 @@ void TextEditor::notifySaveFailed(const QString &message)
 {
     m_saveInProgress = false;
     m_closeAfterSave = false;
-    m_message->setText(tr("保存失败：%1").arg(message));
+    m_message->setMessage({QT_TR_NOOP("保存失败：%1"), message});
     updateWindowTitle();
     updateSaveAction();
 }
@@ -486,7 +511,7 @@ void TextEditor::onReplaceAll()
     const int count = m_editor->replaceAll(
         m_findEdit->text(), m_replaceEdit->text(), m_regexCheck->isChecked(),
         m_caseCheck->isChecked(), m_wordCheck->isChecked());
-    m_message->setText(tr("已替换 %1 处").arg(count));
+    m_message->setMessage({QT_TR_NOOP("已替换 %1 处"), QString::number(count)});
     updateSearchResults(false);
 }
 
@@ -526,7 +551,7 @@ void TextEditor::closeEvent(QCloseEvent *event)
             m_closeAfterSave = false;
             event->accept();
         } else {
-            m_message->setText(tr("正在保存，请稍候…"));
+            m_message->setMessage({QT_TR_NOOP("正在保存，请稍候…")});
             event->ignore();
         }
         return;

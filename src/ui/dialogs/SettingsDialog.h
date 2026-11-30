@@ -61,7 +61,7 @@ public:
     bool proxyPasswordEdited() const;
     QString proxyPassword() const;
 
-    // OK：保存并应用（外观即时应用；语言重启后全量生效）。
+    // OK：保存并应用（外观实时预览；语言在确认后立即切换）。
     void accept() override;
     // Cancel/Esc：撤销主题实时预览，恢复进入对话框时的外观。
     void reject() override;

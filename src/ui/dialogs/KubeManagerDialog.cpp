@@ -1,6 +1,7 @@
 // KubeManagerDialog.cpp — see KubeManagerDialog.h.
 // 对应 docs/Kubernetes功能实现方案.md §5；结构对齐 dialogs/DockerManagerDialog.cpp。
 
+#include "widgets/LiveUiText.h"
 #include "KubeManagerDialog.h"
 
 #include <QCoreApplication>
@@ -301,7 +302,7 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     : QDialog(parent)
     , m_manager(manager)
 {
-    setWindowTitle(tr("Kubernetes 集群管理"));
+    i18n::bind(this, [this] { setWindowTitle(tr("Kubernetes 集群管理")); });
     setMinimumSize(960, 560);
     setModal(false);
 
@@ -310,7 +311,10 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     // --- 顶部工具条：后端 / 上下文 / 命名空间 / 刷新 ---
     auto *topBar = new QHBoxLayout();
     m_backendCombo = new QComboBox(this);
-    m_backendCombo->addItem(tr("本机 kubectl"));
+    m_backendCombo->addItem(QString());
+    i18n::bind(m_backendCombo, [this] {
+        m_backendCombo->setItemText(0, tr("本机 kubectl"));
+    });
     // 远程项文本较长（"当前 SSH 会话 (user@host)"）：按内容自适应 + 最小宽度
     // 兜底，否则被同排下拉挤压、当前值显示成省略号。
     m_backendCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
@@ -320,13 +324,13 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     m_namespaceCombo = new QComboBox(this);
     m_namespaceCombo->setMinimumWidth(140);
     m_namespaceCombo->setEditable(true);
-    auto *refreshBtn = new QPushButton(tr("刷新"), this);
-    m_kubeconfigBtn = new QPushButton(tr("kubeconfig…"), this);
-    topBar->addWidget(new QLabel(tr("后端:"), this));
+    auto *refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
+    m_kubeconfigBtn = i18n::text(new QPushButton(this), [] { return tr("kubeconfig…"); });
+    topBar->addWidget(i18n::text(new QLabel(this), [] { return tr("后端:"); }));
     topBar->addWidget(m_backendCombo);
-    topBar->addWidget(new QLabel(tr("上下文:"), this));
+    topBar->addWidget(i18n::text(new QLabel(this), [] { return tr("上下文:"); }));
     topBar->addWidget(m_contextCombo);
-    topBar->addWidget(new QLabel(tr("命名空间:"), this));
+    topBar->addWidget(i18n::text(new QLabel(this), [] { return tr("命名空间:"); }));
     topBar->addWidget(m_namespaceCombo);
     topBar->addWidget(refreshBtn);
     topBar->addWidget(m_kubeconfigBtn);
@@ -337,7 +341,9 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     m_tree = new QTreeWidget(this);
     m_tree->setObjectName(QStringLiteral("treeWidgetKube"));
     m_tree->setColumnCount(ColCount);
-    m_tree->setHeaderLabels({tr("名称"), tr("状态"), tr("AGE"), tr("详情")});
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("名称"), tr("状态"), tr("AGE"), tr("详情")});
+    });
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     QHeaderView *header = m_tree->header();
     header->setSectionResizeMode(ColName, QHeaderView::Interactive);
@@ -353,10 +359,10 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     // --- 底部：状态信息 + 快捷操作 ---
     auto *bottomBar = new QHBoxLayout();
     m_statusLabel = new QLabel(this);
-    auto *logsBtn = new QPushButton(tr("日志"), this);
-    auto *yamlBtn = new QPushButton(tr("YAML"), this);
-    auto *terminalBtn = new QPushButton(tr("终端"), this);
-    auto *forwardBtn = new QPushButton(tr("端口转发"), this);
+    auto *logsBtn = i18n::text(new QPushButton(this), [] { return tr("日志"); });
+    auto *yamlBtn = i18n::text(new QPushButton(this), [] { return tr("YAML"); });
+    auto *terminalBtn = i18n::text(new QPushButton(this), [] { return tr("终端"); });
+    auto *forwardBtn = i18n::text(new QPushButton(this), [] { return tr("端口转发"); });
     bottomBar->addWidget(m_statusLabel);
     bottomBar->addStretch();
     bottomBar->addWidget(logsBtn);

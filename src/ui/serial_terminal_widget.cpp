@@ -1,5 +1,6 @@
 // serial_terminal_widget.cpp — 串口终端面板。见 serial_terminal_widget.h。
 
+#include "widgets/LiveUiText.h"
 #include "serial_terminal_widget.h"
 
 #include <QApplication>
@@ -56,23 +57,26 @@ SerialTerminalWidget::SerialTerminalWidget(QWidget *parent)
     m_newline->setObjectName(QStringLiteral("serialNewlineMode"));
     serialcombo::fillNewlineMode(m_newline);
 
-    m_localEcho = new QCheckBox(tr("本地回显"), this);
-    m_rxImplicitCr = new QCheckBox(tr("接收补 CR"), this);
+    m_localEcho = i18n::text(new QCheckBox(this), [] { return tr("本地回显"); });
+    m_rxImplicitCr = i18n::text(new QCheckBox(this), [] { return tr("接收补 CR"); });
     m_rxImplicitCr->setChecked(true);
-    m_rxImplicitCr->setToolTip(
-        tr("接收到孤立的 LF(\\n) 时补一个 CR(\\r)，让光标回到行首。\n"
+    i18n::bind(m_rxImplicitCr, [this] {
+        m_rxImplicitCr->setToolTip(tr("接收到孤立的 LF(\\n) 时补一个 CR(\\r)，让光标回到行首。\n"
            "关闭后对端发裸 LF 会出现阶梯状输出——这是 VT 规范的正确行为\n"
            "（LF 只下移一行，回行首是 CR 的职责），但多数串口设备并不发 CR。\n"
            "等价于 PuTTY 的 Implicit CR in every LF。"));
-    m_logging = new QCheckBox(tr("录制日志"), this);
+    });
+    m_logging = i18n::text(new QCheckBox(this), [] { return tr("录制日志"); });
 
-    m_connectButton = new QPushButton(tr("连接"), this);
-    m_disconnectButton = new QPushButton(tr("断开"), this);
+    m_connectButton = i18n::text(new QPushButton(this), [] { return tr("连接"); });
+    m_disconnectButton = i18n::text(new QPushButton(this), [] { return tr("断开"); });
     m_disconnectButton->setEnabled(false);
-    m_clearButton = new QPushButton(tr("清屏"), this);
-    auto *sendButton = new QPushButton(tr("多行发送…"), this);
+    m_clearButton = i18n::text(new QPushButton(this), [] { return tr("清屏"); });
+    auto *sendButton = i18n::text(new QPushButton(this), [] { return tr("多行发送…"); });
     sendButton->setObjectName(QStringLiteral("serialSendOpen"));
-    sendButton->setToolTip(tr("预览并逐行发送命令，不改变普通粘贴行为"));
+    i18n::bind(sendButton, [sendButton] {
+        sendButton->setToolTip(tr("预览并逐行发送命令，不改变普通粘贴行为"));
+    });
     connect(sendButton, &QPushButton::clicked, this, [this]() { showSendDialog(); });
 
     // 两行工具栏：挤在一行会在窄窗口下被裁掉。
@@ -81,26 +85,26 @@ SerialTerminalWidget::SerialTerminalWidget(QWidget *parent)
     // 被压到最小宽度而显示不全。
     auto *row1 = new QHBoxLayout;
     row1->setContentsMargins(0, 0, 0, 0);
-    row1->addWidget(new QLabel(tr("串口："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("串口："); }));
     row1->addWidget(m_port, 1);
-    row1->addWidget(new QLabel(tr("波特率："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("波特率："); }));
     row1->addWidget(m_baud);
-    row1->addWidget(new QLabel(tr("数据位："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("数据位："); }));
     row1->addWidget(m_dataBits);
-    row1->addWidget(new QLabel(tr("校验："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("校验："); }));
     row1->addWidget(m_parity);
-    row1->addWidget(new QLabel(tr("停止位："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("停止位："); }));
     row1->addWidget(m_stopBits);
 
     auto *row2 = new QHBoxLayout;
     row2->setContentsMargins(0, 0, 0, 0);
-    row2->addWidget(new QLabel(tr("流控："), this));
+    row2->addWidget(i18n::text(new QLabel(this), [] { return tr("流控："); }));
     row2->addWidget(m_flow);
     // 标签写明"发送"：这个下拉框只作用于发出去的字节（见 SerialBridge::
     // applyNewlineMode 的调用点），管不到接收方向。早先只写"换行"，用户切换
     // 它去观察对端发来的内容却毫无变化，很自然会误判成功能失效。
     // 接收方向由旁边的"接收补 CR"负责，两个开关各管一个方向。
-    row2->addWidget(new QLabel(tr("发送换行："), this));
+    row2->addWidget(i18n::text(new QLabel(this), [] { return tr("发送换行："); }));
     row2->addWidget(m_newline);
     row2->addWidget(m_localEcho);
     row2->addWidget(m_rxImplicitCr);
@@ -133,7 +137,8 @@ SerialTerminalWidget::SerialTerminalWidget(QWidget *parent)
     // 可能是没有 shell 的裸机固件，弹 Linux 命令候选只会干扰。
 
     // --- 状态栏 ---
-    m_statusLabel = new QLabel(tr("未连接"), this);
+    m_statusLabel = new QLabel(this);
+    i18n::bind(m_statusLabel, [this] { updateStatus(); });
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 4, 4, 4);
@@ -392,7 +397,7 @@ void SerialTerminalWidget::setFormEnabled(bool enabled)
 void SerialTerminalWidget::updateStatus()
 {
     if (!m_client->isOpen()) {
-        m_statusLabel->setText(tr("未连接"));
+        m_statusLabel->setText(m_lastError.isEmpty() ? tr("未连接") : m_lastError);
         return;
     }
     const SerialSettings s = m_client->settings();

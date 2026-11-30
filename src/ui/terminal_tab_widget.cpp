@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "terminal_tab_widget.h"
 
 #include "util/DesignTokens.h"
@@ -91,8 +92,12 @@ TerminalTabWidget::TerminalTabWidget(QWidget *parent)
     m_newButton = new QToolButton(this);
     m_newButton->setObjectName(QStringLiteral("newLocalTerminalButton"));
     m_newButton->setText(QStringLiteral("+"));
-    m_newButton->setToolTip(tr("新建本机终端"));
-    m_newButton->setAccessibleName(tr("新建本机终端"));
+    i18n::bind(m_newButton, [this] {
+        m_newButton->setToolTip(tr("新建本机终端"));
+    });
+    i18n::bind(m_newButton, [this] {
+        m_newButton->setAccessibleName(tr("新建本机终端"));
+    });
     m_newButton->setCursor(Qt::PointingHandCursor);
     m_newButton->setFocusPolicy(Qt::StrongFocus);
     m_newButton->setAutoRaise(true);

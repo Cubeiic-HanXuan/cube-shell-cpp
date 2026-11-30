@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "sftp_transfer_panel.h"
 
 #include <QDialog>
@@ -27,11 +28,13 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
     m_bar->setRange(0, 100);
     row->addWidget(m_bar, 1);
     auto *details = new QToolButton(this);
-    details->setText(tr("传输详情"));
+    i18n::bind(details, [details] { details->setText(tr("传输详情")); });
     row->addWidget(details);
     m_cancel = new QToolButton(this);
-    m_cancel->setText(tr("取消"));
-    m_cancel->setToolTip(tr("取消本会话的在传及排队任务，已传部分保留"));
+    i18n::bind(m_cancel, [this] {
+        m_cancel->setText(tr("取消"));
+        m_cancel->setToolTip(tr("取消本会话的在传及排队任务，已传部分保留"));
+    });
     row->addWidget(m_cancel);
     layout->addLayout(row);
     m_summary = new QLabel(this);
@@ -39,11 +42,13 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
     layout->addWidget(m_summary);
 
     m_dialog = new QDialog(this);
-    m_dialog->setWindowTitle(tr("SFTP 传输详情"));
+    i18n::bind(m_dialog, [this] { m_dialog->setWindowTitle(tr("SFTP 传输详情")); });
     m_dialog->resize(760, 360);
     auto *body = new QVBoxLayout(m_dialog);
     m_list = new QTreeWidget(m_dialog);
-    m_list->setHeaderLabels({tr("文件"), tr("方向"), tr("状态"), tr("已传 / 总量"), tr("错误原因")});
+    i18n::bind(m_list, [this] {
+        m_list->setHeaderLabels({tr("文件"), tr("方向"), tr("状态"), tr("已传 / 总量"), tr("错误原因")});
+    });
     m_list->setRootIsDecorated(false);
     m_list->setUniformRowHeights(true);
     m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -51,9 +56,9 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
     m_list->setColumnWidth(3, 160);
     body->addWidget(m_list);
     auto *actions = new QHBoxLayout;
-    m_retrySelected = new QPushButton(tr("重试选中项"), m_dialog);
-    m_retryAll = new QPushButton(tr("重试全部失败项"), m_dialog);
-    m_clear = new QPushButton(tr("清除记录"), m_dialog);
+    m_retrySelected = i18n::text(new QPushButton(m_dialog), [] { return tr("重试选中项"); });
+    m_retryAll = i18n::text(new QPushButton(m_dialog), [] { return tr("重试全部失败项"); });
+    m_clear = i18n::text(new QPushButton(m_dialog), [] { return tr("清除记录"); });
     actions->addWidget(m_retrySelected);
     actions->addWidget(m_retryAll);
     actions->addStretch();
@@ -85,6 +90,12 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
             available |= id >= 0 && id < m_tasks.size() && m_tasks[id].retryable();
         }
         m_retrySelected->setEnabled(available && !m_cancelling);
+    });
+    i18n::bind(this, [this] {
+        for (int i = 0; i < m_tasks.size(); ++i)
+            m_dirty.insert(i);
+        if (!m_batchIds.isEmpty())
+            render();
     });
     hide();
 }

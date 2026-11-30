@@ -1,5 +1,6 @@
 // DshPanel.cpp — DeepSeek Harness 管理面板。见 DshPanel.h 的布局说明。
 
+#include "widgets/LiveUiText.h"
 #include "dsh/DshPanel.h"
 
 #include <QComboBox>
@@ -67,19 +68,19 @@ void DshPanel::buildUi()
     outer->setContentsMargins(0, 0, 0, 0);
 
     m_tabWidget = new QTabWidget(this);
-    m_tabWidget->addTab(buildStatusTab(), tr("状态"));
+    i18n::addTab(m_tabWidget, buildStatusTab(), [] { return tr("状态"); });
 
     m_pluginPanel = new DshPluginPanel(m_manager, this);
-    m_tabWidget->addTab(m_pluginPanel, tr("插件"));
+    i18n::addTab(m_tabWidget, m_pluginPanel, [] { return tr("插件"); });
 
     m_sessionPanel = new DshSessionPanel(m_manager, this);
-    m_tabWidget->addTab(m_sessionPanel, tr("会话"));
+    i18n::addTab(m_tabWidget, m_sessionPanel, [] { return tr("会话"); });
     // 会话页的「在终端恢复」与状态页共用同一个出口。
     connect(m_sessionPanel, &DshSessionPanel::openCliRequested,
             this, &DshPanel::openCliRequested);
 
     m_settingsPanel = new DshSettingsPanel(m_manager, this);
-    m_tabWidget->addTab(m_settingsPanel, tr("设置"));
+    i18n::addTab(m_tabWidget, m_settingsPanel, [] { return tr("设置"); });
 
     outer->addWidget(m_tabWidget);
 
@@ -126,7 +127,8 @@ QWidget *DshPanel::buildStatusTab()
     root->setSpacing(10);
 
     // --- 运行状态区 ---
-    auto *statusBox = new QGroupBox(tr("运行状态"), page);
+    auto *statusBox = new QGroupBox(page);
+    i18n::bind(statusBox, [statusBox] { statusBox->setTitle(tr("运行状态")); });
     auto *statusLay = new QFormLayout(statusBox);
 
     auto *statusRow = new QHBoxLayout();
@@ -136,49 +138,54 @@ QWidget *DshPanel::buildStatusTab()
     statusRow->addWidget(m_statusDot);
     statusRow->addWidget(m_statusText);
     statusRow->addStretch();
-    statusLay->addRow(tr("状态:"), statusRow);
+    i18n::addRow(statusLay, [] { return tr("状态:"); }, statusRow);
 
     m_pidLabel = new QLabel(QStringLiteral("-"), this);
-    statusLay->addRow(tr("进程 PID:"), m_pidLabel);
+    i18n::addRow(statusLay, [] { return tr("进程 PID:"); }, m_pidLabel);
 
     m_urlLabel = new QLabel(QStringLiteral("-"), this);
     m_urlLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    statusLay->addRow(tr("Web 地址:"), m_urlLabel);
+    i18n::addRow(statusLay, [] { return tr("Web 地址:"); }, m_urlLabel);
 
     m_envLabel = new QLabel(this);
     m_envLabel->setWordWrap(true);
     m_envLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    statusLay->addRow(tr("Node 环境:"), m_envLabel);
+    i18n::addRow(statusLay, [] { return tr("Node 环境:"); }, m_envLabel);
 
     m_versionLabel = new QLabel(this);
     m_versionLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    statusLay->addRow(tr("dsh 版本:"), m_versionLabel);
+    i18n::addRow(statusLay, [] { return tr("dsh 版本:"); }, m_versionLabel);
 
     // --- 运行配置区（与运行状态同行并排；含 web 监听 + CLI） ---
-    auto *confBox = new QGroupBox(tr("运行配置"), page);
+    auto *confBox = new QGroupBox(page);
+    i18n::bind(confBox, [confBox] { confBox->setTitle(tr("运行配置")); });
     auto *confLay = new QFormLayout(confBox);
     m_hostEdit = new QLineEdit(this);
     m_hostEdit->setPlaceholderText(QStringLiteral("127.0.0.1"));
     m_hostEdit->setMaximumWidth(220);
-    confLay->addRow(tr("监听地址:"), m_hostEdit);
+    i18n::addRow(confLay, [] { return tr("监听地址:"); }, m_hostEdit);
     m_portSpin = new QSpinBox(this);
     m_portSpin->setRange(0, 65535);
     m_portSpin->setSpecialValueText(tr("自动")); // 0 = 让 OS 选空闲端口
     m_portSpin->setValue(DshManager::kDefaultPort);
     m_portSpin->setMaximumWidth(220);
-    confLay->addRow(tr("监听端口:"), m_portSpin);
+    i18n::addRow(confLay, [] { return tr("监听端口:"); }, m_portSpin);
 
     // CLI 模式：headless（一次性问答，内置）/ tui（交互式，需先装插件包）。
     m_cliModeCombo = new QComboBox(this);
-    m_cliModeCombo->addItem(tr("一次性问答 (headless)"), QStringLiteral("headless"));
-    m_cliModeCombo->addItem(tr("交互式界面 (tui)"), QStringLiteral("tui"));
+    m_cliModeCombo->addItem(QString(), QStringLiteral("headless"));
+    m_cliModeCombo->addItem(QString(), QStringLiteral("tui"));
+    i18n::bind(m_cliModeCombo, [this] {
+        m_cliModeCombo->setItemText(0, tr("一次性问答 (headless)"));
+        m_cliModeCombo->setItemText(1, tr("交互式界面 (tui)"));
+    });
     m_cliModeCombo->setMaximumWidth(220);
-    confLay->addRow(tr("CLI 模式:"), m_cliModeCombo);
+    i18n::addRow(confLay, [] { return tr("CLI 模式:"); }, m_cliModeCombo);
 
     m_cliTaskEdit = new QLineEdit(this);
     m_cliTaskEdit->setPlaceholderText(tr("交给 dsh 的任务（仅 headless 需要）"));
     m_cliTaskEdit->setMaximumWidth(220);
-    confLay->addRow(tr("CLI 任务:"), m_cliTaskEdit);
+    i18n::addRow(confLay, [] { return tr("CLI 任务:"); }, m_cliTaskEdit);
 
     connect(m_cliModeCombo, &QComboBox::currentIndexChanged,
             this, &DshPanel::onCliModeChanged);
@@ -191,16 +198,18 @@ QWidget *DshPanel::buildStatusTab()
 
     // --- 操作按钮行 ---
     auto *btnRow = new QHBoxLayout();
-    m_startBtn = new QPushButton(tr("启动"), this);
-    m_stopBtn = new QPushButton(tr("停止"), this);
-    m_restartBtn = new QPushButton(tr("重启"), this);
-    m_openWebBtn = new QPushButton(tr("打开 Web 界面"), this);
-    m_openCliBtn = new QPushButton(tr("终端运行 CLI"), this);
-    m_openCliBtn->setToolTip(tr("先选择项目文件夹，再在该目录下新开终端运行 dsh CLI"));
+    m_startBtn = i18n::text(new QPushButton(this), [] { return tr("启动"); });
+    m_stopBtn = i18n::text(new QPushButton(this), [] { return tr("停止"); });
+    m_restartBtn = i18n::text(new QPushButton(this), [] { return tr("重启"); });
+    m_openWebBtn = i18n::text(new QPushButton(this), [] { return tr("打开 Web 界面"); });
+    m_openCliBtn = i18n::text(new QPushButton(this), [] { return tr("终端运行 CLI"); });
+    i18n::bind(m_openCliBtn, [this] {
+        m_openCliBtn->setToolTip(tr("先选择项目文件夹，再在该目录下新开终端运行 dsh CLI"));
+    });
     m_installBtn = new QPushButton(tr("全局安装 dsh"), this);
-    m_updateBtn = new QPushButton(tr("更新 dsh"), this);
-    m_checkUpdateBtn = new QPushButton(tr("检查更新"), this);
-    m_refreshEnvBtn = new QPushButton(tr("刷新环境"), this);
+    m_updateBtn = i18n::text(new QPushButton(this), [] { return tr("更新 dsh"); });
+    m_checkUpdateBtn = i18n::text(new QPushButton(this), [] { return tr("检查更新"); });
+    m_refreshEnvBtn = i18n::text(new QPushButton(this), [] { return tr("刷新环境"); });
     btnRow->addWidget(m_startBtn);
     btnRow->addWidget(m_stopBtn);
     btnRow->addWidget(m_restartBtn);
@@ -225,7 +234,8 @@ QWidget *DshPanel::buildStatusTab()
     connect(m_refreshEnvBtn, &QPushButton::clicked, this, &DshPanel::onRefreshEnvClicked);
 
     // --- 日志区 ---
-    auto *logBox = new QGroupBox(tr("运行日志"), page);
+    auto *logBox = new QGroupBox(page);
+    i18n::bind(logBox, [logBox] { logBox->setTitle(tr("运行日志")); });
     auto *logLay = new QVBoxLayout(logBox);
     m_logView = new QPlainTextEdit(this);
     m_logView->setReadOnly(true);
@@ -233,7 +243,7 @@ QWidget *DshPanel::buildStatusTab()
     logLay->addWidget(m_logView);
     auto *logBtnRow = new QHBoxLayout();
     logBtnRow->addStretch();
-    m_clearLogBtn = new QPushButton(tr("清空日志"), this);
+    m_clearLogBtn = i18n::text(new QPushButton(this), [] { return tr("清空日志"); });
     logBtnRow->addWidget(m_clearLogBtn);
     logLay->addLayout(logBtnRow);
     root->addWidget(logBox, 1); // 日志区吃剩余空间

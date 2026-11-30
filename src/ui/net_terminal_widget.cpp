@@ -1,5 +1,6 @@
 // net_terminal_widget.cpp — TCP/Telnet 终端面板。见 net_terminal_widget.h。
 
+#include "widgets/LiveUiText.h"
 #include "net_terminal_widget.h"
 
 #include <QCheckBox>
@@ -36,7 +37,9 @@ NetTerminalWidget::NetTerminalWidget(const QString &mode, QWidget *parent)
 
     // --- 顶部工具栏 ---
     m_host = new QLineEdit(this);
-    m_host->setPlaceholderText(tr("主机名或IP地址"));
+    i18n::bind(m_host, [this] {
+        m_host->setPlaceholderText(tr("主机名或IP地址"));
+    });
     m_host->setClearButtonEnabled(true);
 
     m_port = new QSpinBox(this);
@@ -50,26 +53,29 @@ NetTerminalWidget::NetTerminalWidget(const QString &mode, QWidget *parent)
                                                     : TcpSettings::NewlineMode::Lf);
     m_pending.newlineMode = netcombo::newlineModeOf(m_newline);
 
-    m_localEcho = new QCheckBox(tr("本地回显"), this);
+    m_localEcho = i18n::text(new QCheckBox(this), [] { return tr("本地回显"); });
     // 裸 TCP 对端一般不回显（nc 就不回），默认打开才看得见自己输入。
     // Telnet 服务端通常 WILL ECHO 接管回显，默认关闭避免双回显；真遇到不回显
     // 的设备，勾上即可（服务端若随后 WILL ECHO，桥会自动把这项关掉）。
     m_localEcho->setChecked(!isTelnet());
-    m_rxImplicitCr = new QCheckBox(tr("接收补 CR"), this);
+    m_rxImplicitCr = i18n::text(new QCheckBox(this), [] { return tr("接收补 CR"); });
     m_rxImplicitCr->setChecked(true);
-    m_rxImplicitCr->setToolTip(
-        tr("接收到孤立的 LF(\\n) 时补一个 CR(\\r)，让光标回到行首。\n"
+    i18n::bind(m_rxImplicitCr, [this] {
+        m_rxImplicitCr->setToolTip(tr("接收到孤立的 LF(\\n) 时补一个 CR(\\r)，让光标回到行首。\n"
            "关闭后对端发裸 LF 会出现阶梯状输出——这是 VT 规范的正确行为\n"
            "（LF 只下移一行，回行首是 CR 的职责），但不少嵌入式实现并不发 CR。\n"
            "等价于 PuTTY 的 Implicit CR in every LF。"));
-    m_logging = new QCheckBox(tr("录制日志"), this);
-    m_logging->setToolTip(tr("把收到的原始字节（含 Telnet 协商序列）追加写入文件。"));
+    });
+    m_logging = i18n::text(new QCheckBox(this), [] { return tr("录制日志"); });
+    i18n::bind(m_logging, [this] {
+        m_logging->setToolTip(tr("把收到的原始字节（含 Telnet 协商序列）追加写入文件。"));
+    });
 
-    m_connectButton = new QPushButton(tr("连接"), this);
+    m_connectButton = i18n::text(new QPushButton(this), [] { return tr("连接"); });
     m_connectButton->setDefault(true);
-    m_disconnectButton = new QPushButton(tr("断开"), this);
+    m_disconnectButton = i18n::text(new QPushButton(this), [] { return tr("断开"); });
     m_disconnectButton->setEnabled(false);
-    m_clearButton = new QPushButton(tr("清屏"), this);
+    m_clearButton = i18n::text(new QPushButton(this), [] { return tr("清屏"); });
 
     // 两行工具栏，与串口面板同一分行原则：第一行是链路参数（改这些要重连），
     // 第二行是纯终端行为（连接中也能改）。
@@ -78,9 +84,9 @@ NetTerminalWidget::NetTerminalWidget(const QString &mode, QWidget *parent)
     // 协议名是专有名词，不翻译。
     row1->addWidget(new QLabel(isTelnet() ? QStringLiteral("Telnet") : QStringLiteral("TCP"),
                                this));
-    row1->addWidget(new QLabel(tr("主机："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("主机："); }));
     row1->addWidget(m_host, 1);
-    row1->addWidget(new QLabel(tr("端口："), this));
+    row1->addWidget(i18n::text(new QLabel(this), [] { return tr("端口："); }));
     row1->addWidget(m_port);
     row1->addWidget(m_connectButton);
     row1->addWidget(m_disconnectButton);
@@ -89,7 +95,7 @@ NetTerminalWidget::NetTerminalWidget(const QString &mode, QWidget *parent)
     row2->setContentsMargins(0, 0, 0, 0);
     // 标签写明"发送"：这个下拉框只作用于发出去的字节，管不到接收方向；
     // 接收方向由旁边的"接收补 CR"负责。措辞与串口面板保持一致。
-    row2->addWidget(new QLabel(tr("发送换行："), this));
+    row2->addWidget(i18n::text(new QLabel(this), [] { return tr("发送换行："); }));
     row2->addWidget(m_newline);
     row2->addWidget(m_localEcho);
     row2->addWidget(m_rxImplicitCr);
@@ -119,7 +125,8 @@ NetTerminalWidget::NetTerminalWidget(const QString &mode, QWidget *parent)
     // 的命令行或一个根本没有 shell 的裸 TCP 服务，弹 Linux 命令候选只会干扰。
 
     // --- 状态栏 ---
-    m_statusLabel = new QLabel(tr("未连接"), this);
+    m_statusLabel = new QLabel(this);
+    i18n::bind(m_statusLabel, [this] { updateStatus(); });
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 4, 4, 4);

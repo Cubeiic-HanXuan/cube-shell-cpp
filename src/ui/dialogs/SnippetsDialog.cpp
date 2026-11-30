@@ -1,5 +1,6 @@
 // SnippetsDialog.cpp — see SnippetsDialog.h.
 
+#include "widgets/LiveUiText.h"
 #include "SnippetsDialog.h"
 
 #include <QCheckBox>
@@ -20,20 +21,24 @@ namespace cubeshell {
 SnippetsDialog::SnippetsDialog(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("片段（Snippets）"));
+    i18n::bind(this, [this] { setWindowTitle(tr("片段（Snippets）")); });
     resize(680, 460);
     setModal(false);
 
     auto *layout = new QVBoxLayout(this);
 
     m_search = new QLineEdit(this);
-    m_search->setPlaceholderText(tr("搜索片段…"));
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索片段…"));
+    });
     connect(m_search, &QLineEdit::textChanged, this, [this]() { rebuildTree(); });
     layout->addWidget(m_search);
 
     m_tree = new QTreeWidget(this);
     m_tree->setColumnCount(3);
-    m_tree->setHeaderLabels({tr("名称"), tr("快捷键"), tr("内容")});
+    i18n::bind(m_tree, [this] {
+        m_tree->setHeaderLabels({tr("名称"), tr("快捷键"), tr("内容")});
+    });
     m_tree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_tree->header()->setStretchLastSection(true);
@@ -49,10 +54,10 @@ SnippetsDialog::SnippetsDialog(QWidget *parent)
     layout->addWidget(m_status);
 
     auto *buttons = new QDialogButtonBox(this);
-    QPushButton *addBtn = buttons->addButton(tr("新建"), QDialogButtonBox::ActionRole);
-    QPushButton *editBtn = buttons->addButton(tr("编辑"), QDialogButtonBox::ActionRole);
-    QPushButton *delBtn = buttons->addButton(tr("删除"), QDialogButtonBox::ActionRole);
-    QPushButton *runBtn = buttons->addButton(tr("下发到当前会话"), QDialogButtonBox::AcceptRole);
+    QPushButton *addBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("新建"); });
+    QPushButton *editBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("编辑"); });
+    QPushButton *delBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::ActionRole), [] { return tr("删除"); });
+    QPushButton *runBtn = i18n::text(buttons->addButton(QString(), QDialogButtonBox::AcceptRole), [] { return tr("下发到当前会话"); });
     buttons->addButton(QDialogButtonBox::Close);
     connect(addBtn, &QPushButton::clicked, this, &SnippetsDialog::addSnippet);
     connect(editBtn, &QPushButton::clicked, this, &SnippetsDialog::editSelected);

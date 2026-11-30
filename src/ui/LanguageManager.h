@@ -7,6 +7,7 @@
 // 应用、终端与弹窗共用 i18n/app_<locale>.ts；发布的 .qm 默认从内嵌资源加载。
 // 词库更新与校验见 i18n/README.md。
 
+#include <memory>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -64,14 +65,14 @@ public:
     static bool isRtlLanguage(const QString &langCode);
 
 signals:
-    // 语言切换完成（UI 可据此 retranslate；本期重启后全量生效）。
+    // 语言切换完成；Qt 同时向已有窗口分发 LanguageChange。
     void languageChanged(const QString &langCode);
 
 private:
     LanguageManager() = default;
 
     QApplication *m_app = nullptr;
-    QTranslator m_translator;        // 应用翻译（app_*.qm）
+    std::unique_ptr<QTranslator> m_translator;        // 应用翻译（app_*.qm）
     QTranslator m_qtTranslator;      // Qt 基础翻译（qtbase_*.qm）
     QString m_currentLanguage = QStringLiteral("zh_CN");   // 默认简体中文
     QString m_translationsDir;

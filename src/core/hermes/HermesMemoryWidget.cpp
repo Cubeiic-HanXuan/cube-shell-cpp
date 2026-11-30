@@ -1,6 +1,7 @@
 // HermesMemoryWidget.cpp — see HermesMemoryWidget.h for the port map.
 // 对应Python: core/hermes/memory_widget.py
 
+#include "widgets/LiveUiText.h"
 #include "hermes/HermesMemoryWidget.h"
 
 #include "util/DesignTokens.h"
@@ -82,19 +83,26 @@ void HermesMemoryWidget::buildUi()
 
     auto *searchLayout = new QHBoxLayout;
     m_searchInput = new QLineEdit(leftPanel);
-    m_searchInput->setPlaceholderText(tr("搜索对话内容..."));
+    i18n::bind(m_searchInput, [this] {
+        m_searchInput->setPlaceholderText(tr("搜索对话内容..."));
+    });
     connect(m_searchInput, &QLineEdit::returnPressed,
             this, &HermesMemoryWidget::onSearchClicked);
     searchLayout->addWidget(m_searchInput);
 
     m_searchScopeCombo = new QComboBox(leftPanel);
-    m_searchScopeCombo->addItem(tr("全部"), QStringLiteral("all"));
-    m_searchScopeCombo->addItem(tr("按会话"), QStringLiteral("session"));
-    m_searchScopeCombo->addItem(tr("按角色"), QStringLiteral("role"));
+    m_searchScopeCombo->addItem(QString(), QStringLiteral("all"));
+    m_searchScopeCombo->addItem(QString(), QStringLiteral("session"));
+    m_searchScopeCombo->addItem(QString(), QStringLiteral("role"));
+    i18n::bind(m_searchScopeCombo, [this] {
+        m_searchScopeCombo->setItemText(0, tr("全部"));
+        m_searchScopeCombo->setItemText(1, tr("按会话"));
+        m_searchScopeCombo->setItemText(2, tr("按角色"));
+    });
     m_searchScopeCombo->setFixedWidth(80);
     searchLayout->addWidget(m_searchScopeCombo);
 
-    auto *searchBtn = new QPushButton(tr("搜索"), leftPanel);
+    auto *searchBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("搜索"); });
     connect(searchBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onSearchClicked);
     searchLayout->addWidget(searchBtn);
@@ -102,9 +110,10 @@ void HermesMemoryWidget::buildUi()
 
     m_sessionTable = new QTableWidget(leftPanel);
     m_sessionTable->setColumnCount(6);
-    m_sessionTable->setHorizontalHeaderLabels(
-        {QStringLiteral("ID"), tr("标题"), tr("时间"), tr("来源"),
+    i18n::bind(m_sessionTable, [this] {
+        m_sessionTable->setHorizontalHeaderLabels({QStringLiteral("ID"), tr("标题"), tr("时间"), tr("来源"),
          tr("模型"), tr("Token数")});
+    });
     m_sessionTable->horizontalHeader()->setSectionResizeMode(
         1, QHeaderView::Stretch);
     m_sessionTable->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -119,17 +128,17 @@ void HermesMemoryWidget::buildUi()
     leftLayout->addWidget(m_sessionTable);
 
     auto *btnLayout = new QHBoxLayout;
-    auto *refreshBtn = new QPushButton(tr("刷新"), leftPanel);
+    auto *refreshBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("刷新"); });
     connect(refreshBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onRefreshClicked);
     btnLayout->addWidget(refreshBtn);
 
-    auto *exportBtn = new QPushButton(tr("导出"), leftPanel);
+    auto *exportBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("导出"); });
     connect(exportBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onExportClicked);
     btnLayout->addWidget(exportBtn);
 
-    auto *deleteBtn = new QPushButton(tr("删除"), leftPanel);
+    auto *deleteBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("删除"); });
     connect(deleteBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onDeleteClicked);
     btnLayout->addWidget(deleteBtn);
@@ -144,8 +153,10 @@ void HermesMemoryWidget::buildUi()
 
     m_detailBrowser = new QTextBrowser(m_rightTab);
     m_detailBrowser->setOpenExternalLinks(false);
-    m_detailBrowser->setPlaceholderText(tr("选择左侧会话查看详情..."));
-    m_rightTab->addTab(m_detailBrowser, tr("对话详情"));
+    i18n::bind(m_detailBrowser, [this] {
+        m_detailBrowser->setPlaceholderText(tr("选择左侧会话查看详情..."));
+    });
+    i18n::addTab(m_rightTab, m_detailBrowser, [] { return tr("对话详情"); });
 
     m_memoryTab = new QTabWidget(m_rightTab);
     for (const char *name : kMemoryFiles) {
@@ -158,7 +169,7 @@ void HermesMemoryWidget::buildUi()
         editor->setPlaceholderText(tr("文件内容: %1").arg(filename));
         editorLayout->addWidget(editor);
 
-        auto *saveBtn = new QPushButton(tr("保存"), editorWidget);
+        auto *saveBtn = i18n::text(new QPushButton(editorWidget), [] { return tr("保存"); });
         connect(saveBtn, &QPushButton::clicked, this,
                 [this, filename, editor]() {
                     saveMemoryFile(filename, editor->toPlainText());
@@ -171,7 +182,7 @@ void HermesMemoryWidget::buildUi()
         m_memoryEditors.insert(filename, editor);
         m_memoryTab->addTab(editorWidget, filename);
     }
-    m_rightTab->addTab(m_memoryTab, tr("Memory 文件"));
+    i18n::addTab(m_rightTab, m_memoryTab, [] { return tr("Memory 文件"); });
 
     splitter->addWidget(m_rightTab);
 

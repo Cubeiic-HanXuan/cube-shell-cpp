@@ -1,6 +1,7 @@
 // HermesConfigWidget.cpp — see HermesConfigWidget.h for the port map.
 // 对应Python: core/hermes/config_widget.py
 
+#include "widgets/LiveUiText.h"
 #include "hermes/HermesConfigWidget.h"
 
 #include "hermes/HermesBackend.h"
@@ -106,8 +107,8 @@ void HermesConfigWidget::buildUi()
     layout->setSpacing(8);
 
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(buildFormTab(), tr("常用设置"));
-    m_tabs->addTab(buildRawTab(), tr("原始配置"));
+    i18n::addTab(m_tabs, buildFormTab(), [] { return tr("常用设置"); });
+    i18n::addTab(m_tabs, buildRawTab(), [] { return tr("原始配置"); });
     layout->addWidget(m_tabs);
 }
 
@@ -126,7 +127,8 @@ QWidget *HermesConfigWidget::buildFormTab()
     // --- 三个紧凑表单分两列并排：左列 模型配置+Terminal，右列 Agent 行为 ---
 
     // 模型配置
-    auto *modelGroup = new QGroupBox(tr("模型配置"), container);
+    auto *modelGroup = new QGroupBox(container);
+    i18n::bind(modelGroup, [modelGroup] { modelGroup->setTitle(tr("模型配置")); });
     auto *modelForm = new QFormLayout(modelGroup);
     modelForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     addLineField(modelForm, QStringLiteral("model.default"),
@@ -137,7 +139,8 @@ QWidget *HermesConfigWidget::buildFormTab()
                  tr("Base URL:"));
 
     // Agent 行为
-    auto *agentGroup = new QGroupBox(tr("Agent 行为"), container);
+    auto *agentGroup = new QGroupBox(container);
+    i18n::bind(agentGroup, [agentGroup] { agentGroup->setTitle(tr("Agent 行为")); });
     auto *agentForm = new QFormLayout(agentGroup);
     agentForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     addSpinField(agentForm, QStringLiteral("agent.max_turns"),
@@ -154,7 +157,8 @@ QWidget *HermesConfigWidget::buildFormTab()
                   tr("任务完成引导:"));
 
     // Terminal
-    auto *termGroup = new QGroupBox(tr("Terminal"), container);
+    auto *termGroup = new QGroupBox(container);
+    i18n::bind(termGroup, [termGroup] { termGroup->setTitle(tr("Terminal")); });
     auto *termForm = new QFormLayout(termGroup);
     termForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     addComboField(termForm, QStringLiteral("terminal.backend"),
@@ -178,13 +182,15 @@ QWidget *HermesConfigWidget::buildFormTab()
     v->addLayout(grid);
 
     // --- API Keys (.env) ---
-    auto *keyGroup = new QGroupBox(tr("API Keys (.env)"), container);
+    auto *keyGroup = new QGroupBox(container);
+    i18n::bind(keyGroup, [keyGroup] { keyGroup->setTitle(tr("API Keys (.env)")); });
     auto *keyLayout = new QVBoxLayout(keyGroup);
     m_providerTable = new QTableWidget(keyGroup);
     m_providerTable->setColumnCount(3);
     m_providerTable->setMinimumHeight(180);
-    m_providerTable->setHorizontalHeaderLabels(
-        {tr("环境变量"), tr("值"), tr("操作")});
+    i18n::bind(m_providerTable, [this] {
+        m_providerTable->setHorizontalHeaderLabels({tr("环境变量"), tr("值"), tr("操作")});
+    });
     m_providerTable->horizontalHeader()->setSectionResizeMode(
         0, QHeaderView::Stretch);
     m_providerTable->horizontalHeader()->setSectionResizeMode(
@@ -195,7 +201,7 @@ QWidget *HermesConfigWidget::buildFormTab()
     m_providerTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_providerTable->verticalHeader()->setVisible(false);
     keyLayout->addWidget(m_providerTable);
-    auto *addKeyBtn = new QPushButton(tr("新增环境变量"), keyGroup);
+    auto *addKeyBtn = i18n::text(new QPushButton(keyGroup), [] { return tr("新增环境变量"); });
     connect(addKeyBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onAddEnvKey);
     auto *keyRow = new QHBoxLayout();
@@ -207,16 +213,16 @@ QWidget *HermesConfigWidget::buildFormTab()
 
     // --- 底部操作按钮 ---
     auto *btnRow = new QHBoxLayout();
-    m_checkBtn = new QPushButton(tr("配置检查"), container);
+    m_checkBtn = i18n::text(new QPushButton(container), [] { return tr("配置检查"); });
     connect(m_checkBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onCheck);
     btnRow->addWidget(m_checkBtn);
     btnRow->addStretch();
-    m_refreshBtn = new QPushButton(tr("刷新配置"), container);
+    m_refreshBtn = i18n::text(new QPushButton(container), [] { return tr("刷新配置"); });
     connect(m_refreshBtn, &QPushButton::clicked,
             this, [this]() { loadConfig(); });
     btnRow->addWidget(m_refreshBtn);
-    m_saveBtn = new QPushButton(tr("保存配置"), container);
+    m_saveBtn = i18n::text(new QPushButton(container), [] { return tr("保存配置"); });
     connect(m_saveBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onSaveForm);
     btnRow->addWidget(m_saveBtn);
@@ -239,7 +245,9 @@ QWidget *HermesConfigWidget::buildRawTab()
     // config.yaml
     v->addWidget(new QLabel(QStringLiteral("config.yaml"), w));
     m_rawConfigEdit = new QPlainTextEdit(w);
-    m_rawConfigEdit->setPlaceholderText(tr("config.yaml 内容..."));
+    i18n::bind(m_rawConfigEdit, [this] {
+        m_rawConfigEdit->setPlaceholderText(tr("config.yaml 内容..."));
+    });
     m_rawConfigEdit->setFont(mono);
     m_rawConfigEdit->setTabStopDistance(
         m_rawConfigEdit->fontMetrics().horizontalAdvance(QLatin1Char(' '))
@@ -249,7 +257,7 @@ QWidget *HermesConfigWidget::buildRawTab()
     v->addWidget(m_rawConfigEdit, 3);
     auto *yamlRow = new QHBoxLayout();
     yamlRow->addStretch();
-    auto *saveYamlBtn = new QPushButton(tr("保存 config.yaml"), w);
+    auto *saveYamlBtn = i18n::text(new QPushButton(w), [] { return tr("保存 config.yaml"); });
     connect(saveYamlBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onSaveRawYaml);
     yamlRow->addWidget(saveYamlBtn);
@@ -258,13 +266,15 @@ QWidget *HermesConfigWidget::buildRawTab()
     // .env
     v->addWidget(new QLabel(QStringLiteral(".env"), w));
     m_rawEnvEdit = new QPlainTextEdit(w);
-    m_rawEnvEdit->setPlaceholderText(tr(".env 内容..."));
+    i18n::bind(m_rawEnvEdit, [this] {
+        m_rawEnvEdit->setPlaceholderText(tr(".env 内容..."));
+    });
     m_rawEnvEdit->setFont(mono);
     m_envHighlighter = new DotenvHighlighter(m_rawEnvEdit->document());
     v->addWidget(m_rawEnvEdit, 2);
     auto *envRow = new QHBoxLayout();
     envRow->addStretch();
-    auto *saveEnvBtn = new QPushButton(tr("保存 .env"), w);
+    auto *saveEnvBtn = i18n::text(new QPushButton(w), [] { return tr("保存 .env"); });
     connect(saveEnvBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onSaveRawEnv);
     envRow->addWidget(saveEnvBtn);

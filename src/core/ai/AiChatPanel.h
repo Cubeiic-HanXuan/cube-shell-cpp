@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <QTimer>
 #include <QWidget>
+#include <functional>
 
 class QFrame;
 class QComboBox;
@@ -37,7 +38,7 @@ public:
     AiConversationModel *conversationModel() const { return m_model; }
     // 运行时切换发送/停止按钮并禁用清空，但允许编辑下一条问题。
     void setBusy(bool busy);
-    void appendAiMessage(const QString &message); // 显示轮次之外的错误/提示，不写入会话记录
+    void showNotice(std::function<QString()> text); // 展示轮次之外的提示；不改对话记录
     void setStatus(bool connected, const QString &host = {}, const QString &osInfo = {});
     void refreshModelLabel(); // 重新读取配置，刷新模型名称与对话模式标签
 signals:
@@ -52,6 +53,11 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 private:
     void onSend();
+    void retranslate();
+    void updateInputPlaceholder();
+    bool m_connected = false;
+    std::function<QString()> m_noticeText;
+    QString m_host;
     void applyTheme();
     // 根据字体、实际折行数和面板高度测量输入区，超出上限后由输入框内部滚动。
     void updateComposerMetrics();

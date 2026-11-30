@@ -474,7 +474,7 @@ AiConversationView::AiConversationView(QWidget *parent) : QScrollArea(parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_content = new QWidget(this);
     m_layout = new QVBoxLayout(m_content); m_layout->setContentsMargins(14, 12, 14, 28); m_layout->setSpacing(6);
-    m_empty = new QLabel(tr("AI 运维助手\n\n描述你想完成的任务\n执行过程可随时展开，结果会单独呈现"), m_content);
+    m_empty = new QLabel(m_content);
     m_empty->setAlignment(Qt::AlignCenter); m_empty->setWordWrap(true);
     m_layout->addWidget(m_empty);
     m_loadEarlier = new QToolButton(m_content);
@@ -484,7 +484,8 @@ AiConversationView::AiConversationView(QWidget *parent) : QScrollArea(parent)
     connect(m_loadEarlier, &QToolButton::clicked, this, &AiConversationView::loadEarlier);
     m_layout->addWidget(m_loadEarlier, 0, Qt::AlignHCenter);
     m_layout->addStretch(); setWidget(m_content);
-    m_jump = new QToolButton(viewport()); m_jump->setText(tr("↓ 回到底部"));
+    m_jump = new QToolButton(viewport());
+    retranslateNavigation();
     m_jump->setObjectName(QStringLiteral("aiJumpToLatest")); m_jump->setAutoRaise(false);
     m_jump->setFocusPolicy(Qt::StrongFocus); m_jump->hide();
     connect(m_jump, &QToolButton::clicked, this, &AiConversationView::scrollToLatest);
@@ -499,7 +500,9 @@ AiConversationView::AiConversationView(QWidget *parent) : QScrollArea(parent)
     });
     connect(&m_historyTimer, &QTimer::timeout, this, &AiConversationView::loadEarlier);
     connect(&m_rebuildTimer, &QTimer::timeout, this, [this] {
-        m_pendingPosition = m_following ? -1 : verticalScrollBar()->value();
+        // A hidden tab may already have a saved position waiting for showEvent.
+        if (m_pendingPosition == -2)
+            m_pendingPosition = m_following ? -1 : verticalScrollBar()->value();
         clearWidgets();
         if (m_model) for (int i = m_firstLoaded; i < m_model->turns().size(); ++i) m_dirty.insert(m_model->turns().at(i).id);
         if (isVisible()) { flush(); scheduleRestore(); }
@@ -698,10 +701,20 @@ void AiConversationView::updateJumpButton()
     }
 }
 
+void AiConversationView::retranslateNavigation()
+{
+    m_empty->setText(tr("AI 运维助手\n\n描述你想完成的任务\n执行过程可随时展开，结果会单独呈现"));
+    m_jump->setText(tr("↓ 回到底部"));
+}
+
 void AiConversationView::changeEvent(QEvent *event)
 {
     QScrollArea::changeEvent(event);
-    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange
+    if (event->type() == QEvent::LanguageChange)
+        retranslateNavigation();
+    // Cards cache translated labels, including Markdown actions and expanded
+    // output headers. Rebuild only the loaded page from the existing model.
+    if (event->type() == QEvent::LanguageChange || event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange
         || event->type() == QEvent::FontChange || event->type() == QEvent::ApplicationFontChange)
         m_rebuildTimer.start();
 }

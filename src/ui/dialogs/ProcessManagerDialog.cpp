@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "ProcessManagerDialog.h"
 #include "ProcessTableModel.h"
 
@@ -31,7 +32,7 @@ namespace cubeshell {
 
 ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
 {
-    setWindowTitle(tr("远程进程管理"));
+    i18n::bind(this, [this] { setWindowTitle(tr("远程进程管理")); });
     setMinimumSize(800, 500);
     resize(1240, 720);
     setModal(false);
@@ -39,10 +40,12 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     auto *searchRow = new QHBoxLayout;
     m_search = new QLineEdit(this);
     m_search->setObjectName(QStringLiteral("processSearch"));
-    m_search->setPlaceholderText(tr("搜索 PID、用户、端口、路径或命令行…"));
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索 PID、用户、端口、路径或命令行…"));
+    });
     m_search->setClearButtonEnabled(true);
     searchRow->addWidget(m_search, 2);
-    searchRow->addWidget(new sessionui::ElidedLabel(tr("点击表头排序 · 选择行查看完整详情"), this), 1);
+    searchRow->addWidget(i18n::text(new sessionui::ElidedLabel({}, this), [] { return tr("点击表头排序 · 选择行查看完整详情"); }), 1);
     layout->addLayout(searchRow);
     auto *findShortcut = new QShortcut(QKeySequence::Find, this);
     connect(findShortcut, &QShortcut::activated, this, [this]() { m_search->setFocus(); m_search->selectAll(); });
@@ -101,18 +104,18 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     m_detailsSummary->setObjectName(QStringLiteral("processDetailsSummary"));
     detailsHeader->addWidget(m_detailsSummary, 1);
     m_copyCommandButton = new QToolButton(details);
-    m_copyCommandButton->setText(tr("复制命令行"));
+    i18n::bind(m_copyCommandButton, [this] { m_copyCommandButton->setText(tr("复制命令行")); });
     m_copyCommandButton->setObjectName(QStringLiteral("copyProcessCommand"));
     connect(m_copyCommandButton, &QToolButton::clicked, this, &ProcessManagerDialog::copyCommand);
     detailsHeader->addWidget(m_copyCommandButton);
     m_copyPathButton = new QToolButton(details);
-    m_copyPathButton->setText(tr("复制路径"));
+    i18n::bind(m_copyPathButton, [this] { m_copyPathButton->setText(tr("复制路径")); });
     m_copyPathButton->setObjectName(QStringLiteral("copyProcessPath"));
     connect(m_copyPathButton, &QToolButton::clicked, this, &ProcessManagerDialog::copyPath);
     detailsHeader->addWidget(m_copyPathButton);
     detailsLayout->addLayout(detailsHeader);
     auto *pathRow = new QHBoxLayout;
-    auto *pathLabel = new QLabel(tr("可执行文件"), details);
+    auto *pathLabel = i18n::text(new QLabel(details), [] { return tr("可执行文件"); });
     m_pathDetails = new QLineEdit(details);
     m_pathDetails->setObjectName(QStringLiteral("processExecutablePath"));
     m_pathDetails->setReadOnly(true);
@@ -123,15 +126,18 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     detailsLayout->addLayout(pathRow);
     m_commandDetails = new QPlainTextEdit(details);
     m_commandDetails->setObjectName(QStringLiteral("processCommandDetails"));
-    m_commandDetails->setAccessibleName(tr("完整命令行"));
+    i18n::bind(m_commandDetails, [this] {
+        m_commandDetails->setAccessibleName(tr("完整命令行"));
+    });
     m_commandDetails->setReadOnly(true);
-    m_commandDetails->setPlaceholderText(tr("此处显示完整命令行，可选择文本复制；双击进程行定位到这里。"));
+    i18n::bind(m_commandDetails, [this] {
+        m_commandDetails->setPlaceholderText(tr("此处显示完整命令行，可选择文本复制；双击进程行定位到这里。"));
+    });
     m_commandDetails->setLineWrapMode(QPlainTextEdit::WidgetWidth);
     m_commandDetails->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     m_commandDetails->setMinimumHeight(60);
     detailsLayout->addWidget(m_commandDetails, 1);
-    detailsLayout->addWidget(new sessionui::ElidedLabel(
-        tr("路径来自 /proc/PID/exe；脚本进程显示解释器。无权限、内核线程或已退出进程可能无法读取。"), details));
+    detailsLayout->addWidget(i18n::text(new sessionui::ElidedLabel({}, details), [] { return tr("路径来自 /proc/PID/exe；脚本进程显示解释器。无权限、内核线程或已退出进程可能无法读取。"); }));
     splitter->setChildrenCollapsible(false);
     splitter->setStretchFactor(0, 1);
     splitter->setStretchFactor(1, 0);
@@ -144,12 +150,15 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     m_status->setWordWrap(false);
     m_status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     buttons->addWidget(m_status, 1);
-    m_killButton = new QPushButton(tr("终止进程"), this);
+    m_killButton = i18n::text(new QPushButton(this), [] { return tr("终止进程"); });
     connect(m_killButton, &QPushButton::clicked, this, &ProcessManagerDialog::onKillClicked);
     buttons->addWidget(m_killButton);
-    m_refreshButton = new QPushButton(tr("刷新进程列表"), this);
-    m_refreshButton->setShortcut(QKeySequence(Qt::Key_F5));
-    m_refreshButton->setToolTip(tr("重新获取进程快照（F5），保留筛选、排序和仍存在的选中进程。"));
+    m_refreshButton = new QPushButton(this);
+    i18n::bind(m_refreshButton, [this] {
+        m_refreshButton->setText(tr("刷新进程列表"));
+        m_refreshButton->setShortcut(QKeySequence(Qt::Key_F5));
+        m_refreshButton->setToolTip(tr("重新获取进程快照（F5），保留筛选、排序和仍存在的选中进程。"));
+    });
     connect(m_refreshButton, &QPushButton::clicked, this, &ProcessManagerDialog::refresh);
     buttons->addWidget(m_refreshButton);
     layout->addLayout(buttons);
@@ -166,6 +175,11 @@ ProcessManagerDialog::~ProcessManagerDialog() { releaseExecutor(); }
 void ProcessManagerDialog::changeEvent(QEvent *event)
 {
     QDialog::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) {
+        updateDetails();
+        updateStatus();
+        emit m_model->headerDataChanged(Qt::Horizontal, 0, ProcessTableModel::ColumnCount - 1);
+    }
     if (event->type() == QEvent::FontChange && m_table)
         m_table->verticalHeader()->setDefaultSectionSize(qMax(26, fontMetrics().height() + 10));
 }

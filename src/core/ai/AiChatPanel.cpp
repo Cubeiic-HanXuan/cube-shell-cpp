@@ -10,6 +10,7 @@
 #endif
 
 #include <QAbstractTextDocumentLayout>
+#include <utility>
 #include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -67,7 +68,7 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     auto *layout = new QVBoxLayout(this); layout->setContentsMargins(0, 0, 0, 0); layout->setSpacing(0);
     auto *header = new QWidget(this);
     auto *headerLayout = new QVBoxLayout(header); headerLayout->setContentsMargins(14, 10, 14, 10); headerLayout->setSpacing(3);
-    m_statusLabel = new QLabel(tr("未连接 SSH"), header); m_statusLabel->setTextFormat(Qt::PlainText);
+    m_statusLabel = new QLabel(header); m_statusLabel->setTextFormat(Qt::PlainText);
     auto headingFont = m_statusLabel->font(); headingFont.setBold(true); m_statusLabel->setFont(headingFont);
     headerLayout->addWidget(m_statusLabel);
     m_modelLabel = new sessionui::ElidedLabel({}, header); headerLayout->addWidget(m_modelLabel);
@@ -87,8 +88,6 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     inputLayout->setContentsMargins(14, 12, 12, 6); inputLayout->setSpacing(4);
     m_inputEdit = new QPlainTextEdit(inputFrame);
     m_inputEdit->setObjectName(QStringLiteral("aiInput"));
-    m_inputEdit->setPlaceholderText(tr("描述你的运维需求…\nEnter 发送，Shift+Enter 换行"));
-    m_inputEdit->setToolTip(tr("Enter 发送 · Shift+Enter 换行"));
     m_inputEdit->setFrameShape(QFrame::NoFrame);
     m_inputEdit->setLineWrapMode(QPlainTextEdit::WidgetWidth);
     m_inputEdit->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -98,12 +97,10 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     m_inputEdit->installEventFilter(this); inputLayout->addWidget(m_inputEdit);
     auto *toolbar = new QHBoxLayout; toolbar->setSpacing(8);
     m_modeCombo = new QComboBox(inputFrame); m_modeCombo->setObjectName(QStringLiteral("aiChatMode"));
-    m_modeCombo->addItem(tr("SSH 代理"), int(ChatMode::SshAgent));
-    m_modeCombo->addItem(tr("普通聊天"), int(ChatMode::PlainChat));
+    m_modeCombo->addItem(QString(), int(ChatMode::SshAgent));
+    m_modeCombo->addItem(QString(), int(ChatMode::PlainChat));
     m_modeCombo->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     m_modeCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    m_modeCombo->setToolTip(tr("对话模式"));
-    m_modeCombo->setAccessibleName(tr("对话模式"));
     m_modeCombo->setCursor(Qt::PointingHandCursor);
     auto *modeView = new QListView;
     modeView->setObjectName(QStringLiteral("aiChatModePopup"));
@@ -114,13 +111,13 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     m_modeCombo->setItemDelegate(new ChatModeDelegate(m_modeCombo));
     connect(m_modeCombo, &QComboBox::currentIndexChanged, this, [this] { refreshModelLabel(); emit chatModeChanged(chatMode()); });
     const auto colors = sessionui::colors(palette());
-    m_clearBtn = sessionui::iconButton(sessionui::Glyph::Refresh, tr("清空当前对话"), colors, inputFrame);
+    m_clearBtn = sessionui::iconButton(sessionui::Glyph::Refresh, QString(), colors, inputFrame);
     m_clearBtn->setObjectName(QStringLiteral("aiClear")); toolbar->addWidget(m_clearBtn);
     connect(m_clearBtn, &QToolButton::clicked, this, &AiChatPanel::clearRequested);
     toolbar->addStretch(1);
     toolbar->addWidget(m_modeCombo);
 #ifdef CUBESHELL_WITH_VOICE
-    m_micBtn = sessionui::iconButton(sessionui::Glyph::Microphone, tr("开始或停止语音输入；配置入口：设置 → AI 设置 → 语音识别"), colors, inputFrame);
+    m_micBtn = sessionui::iconButton(sessionui::Glyph::Microphone, QString(), colors, inputFrame);
     m_micBtn->setObjectName(QStringLiteral("aiMic")); m_micBtn->setCheckable(true);
     toolbar->addWidget(m_micBtn);
     m_voiceInput = new VoiceInput(this);
@@ -128,12 +125,7 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     connect(m_voiceInput, &VoiceInput::stateChanged, this, [this](VoiceInput::State state) {
         m_micBtn->setChecked(state == VoiceInput::State::Recording);
         m_micBtn->setEnabled(state == VoiceInput::State::Idle || state == VoiceInput::State::Recording);
-        switch (state) {
-        case VoiceInput::State::RequestingPermission: m_inputEdit->setPlaceholderText(tr("正在请求麦克风权限…")); break;
-        case VoiceInput::State::Recording: m_inputEdit->setPlaceholderText(tr("正在听…")); break;
-        case VoiceInput::State::Processing: m_inputEdit->setPlaceholderText(tr("正在识别语音…")); break;
-        case VoiceInput::State::Idle: m_inputEdit->setPlaceholderText(tr("描述你的运维需求…\nEnter 发送，Shift+Enter 换行")); break;
-        }
+        updateInputPlaceholder();
     });
     const auto insertVoice = [this](const QString &text) {
         if (text.trimmed().isEmpty()) return;
@@ -146,16 +138,14 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     connect(m_voiceInput, &VoiceInput::errorOccurred, this, [this](const QString &message) {
         // 权限/配置预检可能在 Idle 状态直接失败，不一定触发 stateChanged，需主动复位按钮。
         m_micBtn->setChecked(false);
-        appendAiMessage(message);
+        showNotice([message] { return message; });
     });
 #endif
     m_sendBtn = new QPushButton(inputFrame); m_sendBtn->setObjectName(QStringLiteral("aiSend"));
-    m_sendBtn->setToolTip(tr("发送 (Enter)")); m_sendBtn->setAccessibleName(tr("发送"));
     m_sendBtn->setCursor(Qt::PointingHandCursor); m_sendBtn->setAutoDefault(false);
     toolbar->addWidget(m_sendBtn);
     connect(m_sendBtn, &QPushButton::clicked, this, &AiChatPanel::onSend);
     m_stopBtn = new QPushButton(inputFrame); m_stopBtn->setObjectName(QStringLiteral("aiStop"));
-    m_stopBtn->setToolTip(tr("停止当前任务")); m_stopBtn->setAccessibleName(tr("停止当前任务"));
     m_stopBtn->setCursor(Qt::PointingHandCursor); m_stopBtn->setAutoDefault(false);
     m_stopBtn->hide(); toolbar->addWidget(m_stopBtn);
     connect(m_stopBtn, &QPushButton::clicked, this, &AiChatPanel::stopRequested);
@@ -172,7 +162,7 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
 #ifdef CUBESHELL_WITH_VOICE
     connect(m_micBtn, &QToolButton::toggled, this, &AiChatPanel::applyTheme);
 #endif
-    refreshModelLabel(); applyTheme(); updateSendButton();
+    retranslate(); applyTheme(); updateSendButton();
     m_composerTimer.start(0);
 }
 
@@ -202,13 +192,17 @@ void AiChatPanel::setBusy(bool busy)
     // 忙碌期间仍可编辑下一条问题；实际提交由 onSend 的忙碌检查阻止。
 }
 
-void AiChatPanel::appendAiMessage(const QString &message)
+void AiChatPanel::showNotice(std::function<QString()> text)
 {
-    m_notice->setText(message); m_notice->setVisible(!message.isEmpty());
+    m_noticeText = std::move(text);
+    m_notice->setText(m_noticeText());
+    m_notice->setVisible(!m_notice->text().isEmpty());
 }
 
 void AiChatPanel::setStatus(bool connected, const QString &host, const QString &osInfo)
 {
+    m_connected = connected;
+    m_host = host;
     m_statusLabel->setText(chatMode() == ChatMode::PlainChat ? tr("普通聊天")
         : connected ? tr("已连接 · %1").arg(host) : tr("未连接 SSH"));
     m_statusLabel->setToolTip(osInfo);
@@ -349,9 +343,49 @@ void AiChatPanel::updateComposerMetrics()
     if (m_inputEdit->height() != desired) m_inputEdit->setFixedHeight(desired);
 }
 
+void AiChatPanel::updateInputPlaceholder()
+{
+#ifdef CUBESHELL_WITH_VOICE
+    switch (m_voiceInput->state()) {
+    case VoiceInput::State::RequestingPermission: m_inputEdit->setPlaceholderText(tr("正在请求麦克风权限…")); break;
+    case VoiceInput::State::Recording: m_inputEdit->setPlaceholderText(tr("正在听…")); break;
+    case VoiceInput::State::Processing: m_inputEdit->setPlaceholderText(tr("正在识别语音…")); break;
+    case VoiceInput::State::Idle: m_inputEdit->setPlaceholderText(tr("描述你的运维需求…\nEnter 发送，Shift+Enter 换行")); break;
+    }
+#else
+    m_inputEdit->setPlaceholderText(tr("描述你的运维需求…\nEnter 发送，Shift+Enter 换行"));
+#endif
+}
+
+void AiChatPanel::retranslate()
+{
+    if (m_noticeText && !m_notice->isHidden())
+        m_notice->setText(m_noticeText());
+    m_modeCombo->setItemText(0, tr("SSH 代理"));
+    m_modeCombo->setItemText(1, tr("普通聊天"));
+    m_inputEdit->setToolTip(tr("Enter 发送 · Shift+Enter 换行"));
+    m_modeCombo->setToolTip(tr("对话模式"));
+    m_modeCombo->setAccessibleName(tr("对话模式"));
+    m_sendBtn->setToolTip(tr("发送 (Enter)"));
+    m_sendBtn->setAccessibleName(tr("发送"));
+    m_stopBtn->setToolTip(tr("停止当前任务"));
+    m_stopBtn->setAccessibleName(tr("停止当前任务"));
+    m_clearBtn->setToolTip(tr("清空当前对话"));
+    m_clearBtn->setAccessibleName(m_clearBtn->toolTip());
+#ifdef CUBESHELL_WITH_VOICE
+    m_micBtn->setToolTip(tr("开始或停止语音输入；配置入口：设置 → AI 设置 → 语音识别"));
+    m_micBtn->setAccessibleName(m_micBtn->toolTip());
+#endif
+    updateInputPlaceholder();
+    setStatus(m_connected, m_host, m_statusLabel->toolTip());
+    refreshModelLabel();
+    m_composerTimer.start(0);
+}
+
 void AiChatPanel::changeEvent(QEvent *event)
 {
     QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) retranslate();
     if (event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange) applyTheme();
     if (event->type() == QEvent::FontChange || event->type() == QEvent::ApplicationFontChange)
         m_composerTimer.start(0);

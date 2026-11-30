@@ -1,5 +1,6 @@
 // DshSessionPanel.cpp — 会话管理 Tab。见 DshSessionPanel.h 的说明。
 
+#include "widgets/LiveUiText.h"
 #include "dsh/DshSessionPanel.h"
 
 #include "util/DesignTokens.h"
@@ -48,7 +49,7 @@ void DshSessionPanel::buildUi()
     m_summaryLabel = new QLabel(this);
     m_summaryLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     topRow->addWidget(m_summaryLabel, 1);
-    m_refreshBtn = new QPushButton(tr("刷新"), this);
+    m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
     topRow->addWidget(m_refreshBtn);
     root->addLayout(topRow);
 
@@ -57,8 +58,9 @@ void DshSessionPanel::buildUi()
     // --- 会话表 ---
     m_table = new QTableWidget(this);
     m_table->setColumnCount(6);
-    m_table->setHorizontalHeaderLabels(
-        {tr("会话 ID"), tr("标题"), tr("工作目录"), tr("轮次"), tr("最后修改"), tr("大小")});
+    i18n::bind(m_table, [this] {
+        m_table->setHorizontalHeaderLabels({tr("会话 ID"), tr("标题"), tr("工作目录"), tr("轮次"), tr("最后修改"), tr("大小")});
+    });
     QHeaderView *hh = m_table->horizontalHeader();
     hh->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     hh->setSectionResizeMode(1, QHeaderView::Stretch);          // 标题
@@ -77,13 +79,13 @@ void DshSessionPanel::buildUi()
 
     // --- 操作行 ---
     auto *opRow = new QHBoxLayout();
-    opRow->addWidget(new QLabel(tr("恢复用 profile:"), this));
+    opRow->addWidget(i18n::text(new QLabel(this), [] { return tr("恢复用 profile:"); }));
     m_profileCombo = new QComboBox(this);
     m_profileCombo->setMinimumWidth(140);
     opRow->addWidget(m_profileCombo);
     opRow->addStretch();
-    m_resumeBtn = new QPushButton(tr("在终端恢复"), this);
-    m_deleteBtn = new QPushButton(tr("删除会话"), this);
+    m_resumeBtn = i18n::text(new QPushButton(this), [] { return tr("在终端恢复"); });
+    m_deleteBtn = i18n::text(new QPushButton(this), [] { return tr("删除会话"); });
     opRow->addWidget(m_resumeBtn);
     opRow->addWidget(m_deleteBtn);
     root->addLayout(opRow);

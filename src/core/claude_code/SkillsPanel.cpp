@@ -1,3 +1,4 @@
+#include "widgets/LiveUiText.h"
 #include "claude_code/SkillsPanel.h"
 #include "claude_code/ClaudeCodeBackend.h"
 #include "claude_code/SkillEditDialog.h"
@@ -33,11 +34,15 @@ SkillsPanel::SkillsPanel(ClaudeCodeBackend *backend, QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(8, 8, 8, 8);
     auto *location = new QHBoxLayout;
-    location->addWidget(new QLabel(tr("作用域："), this));
+    location->addWidget(i18n::text(new QLabel(this), [] { return tr("作用域："); }));
     m_scope = new QComboBox(this);
     m_scope->setObjectName(QStringLiteral("skillScope"));
-    m_scope->addItem(tr("用户全局"), QStringLiteral("user"));
-    m_scope->addItem(tr("项目"), QStringLiteral("project"));
+    m_scope->addItem(QString(), QStringLiteral("user"));
+    m_scope->addItem(QString(), QStringLiteral("project"));
+    i18n::bind(m_scope, [this] {
+        m_scope->setItemText(0, tr("用户全局"));
+        m_scope->setItemText(1, tr("项目"));
+    });
     m_scope->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     // 按字体预留文字与箭头空间，项目路径显示时也不压缩作用域。
     m_scope->setMinimumContentsLength(10);
@@ -45,13 +50,17 @@ SkillsPanel::SkillsPanel(ClaudeCodeBackend *backend, QWidget *parent)
     location->addWidget(m_scope);
     m_project = new QLineEdit(this);
     m_project->setObjectName(QStringLiteral("skillProject"));
-    m_project->setPlaceholderText(tr("项目绝对路径，例如 ~/workspace/my-project"));
+    i18n::bind(m_project, [this] {
+        m_project->setPlaceholderText(tr("项目绝对路径，例如 ~/workspace/my-project"));
+    });
     location->addWidget(m_project, 2);
-    m_browse = new QPushButton(tr("选择目录…"), this);
+    m_browse = i18n::text(new QPushButton(this), [] { return tr("选择目录…"); });
     location->addWidget(m_browse);
     m_search = new QLineEdit(this);
     m_search->setObjectName(QStringLiteral("skillSearch"));
-    m_search->setPlaceholderText(tr("搜索名称、目录或描述"));
+    i18n::bind(m_search, [this] {
+        m_search->setPlaceholderText(tr("搜索名称、目录或描述"));
+    });
     m_search->setClearButtonEnabled(true);
     location->addWidget(m_search, 1);
     layout->addLayout(location);
@@ -82,7 +91,9 @@ SkillsPanel::SkillsPanel(ClaudeCodeBackend *backend, QWidget *parent)
     auto *splitter = new QSplitter(this);
     m_list = new QTreeWidget(splitter);
     m_list->setObjectName(QStringLiteral("skillList"));
-    m_list->setHeaderLabels({tr("名称"), tr("描述"), tr("目录状态"), tr("调用方式")});
+    i18n::bind(m_list, [this] {
+        m_list->setHeaderLabels({tr("名称"), tr("描述"), tr("目录状态"), tr("调用方式")});
+    });
     m_list->setRootIsDecorated(false);
     m_list->setUniformRowHeights(true);
     m_list->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -107,14 +118,16 @@ SkillsPanel::SkillsPanel(ClaudeCodeBackend *backend, QWidget *parent)
     m_document = new QPlainTextEdit(tabs);
     m_document->setObjectName(QStringLiteral("skillPreview"));
     m_document->setReadOnly(true);
-    m_document->setPlaceholderText(tr("SKILL.md 原文（点击“编辑”修改）"));
+    i18n::bind(m_document, [this] {
+        m_document->setPlaceholderText(tr("SKILL.md 原文（点击“编辑”修改）"));
+    });
     auto mono = font();
     mono.setFamilies(QFontDatabase::systemFont(QFontDatabase::FixedFont).families());
     m_document->setFont(mono);
     tabs->addTab(m_document, QStringLiteral("SKILL.md"));
     m_files = new QListWidget(tabs);
     m_files->setObjectName(QStringLiteral("skillFiles"));
-    tabs->addTab(m_files, tr("辅助文件"));
+    i18n::addTab(tabs, m_files, [] { return tr("辅助文件"); });
     detailLayout->addWidget(tabs);
     splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 2);
@@ -130,8 +143,8 @@ SkillsPanel::SkillsPanel(ClaudeCodeBackend *backend, QWidget *parent)
     m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true);
     layout->addWidget(m_status);
-    auto *hint = new QLabel(tr("仅管理用户/项目自定义 Skills，插件请使用 /plugin。停用将完整目录移至同级 skills-disabled/。\n"
-        "目录状态不代表会话最终权限。更改未生效时执行 /reload-skills 或重启会话；已进入上下文的指令不会被撤回。"), this);
+    auto *hint = i18n::text(new QLabel(this), [] { return tr("仅管理用户/项目自定义 Skills，插件请使用 /plugin。停用将完整目录移至同级 skills-disabled/。\n"
+        "目录状态不代表会话最终权限。更改未生效时执行 /reload-skills 或重启会话；已进入上下文的指令不会被撤回。"); });
     hint->setWordWrap(true);
     layout->addWidget(hint);
 

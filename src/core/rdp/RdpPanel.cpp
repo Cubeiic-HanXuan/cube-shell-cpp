@@ -1,6 +1,8 @@
 // RdpPanel.cpp — RDP 连接面板实现。
 // 对应Python: core/rdp/rdp_client.py::RDPWidget（UI/画面显示部分，简化版）
 
+#include "widgets/LiveUiText.h"
+#include "widgets/MessageLabel.h"
 #include "RdpPanel.h"
 
 #include <QCheckBox>
@@ -169,22 +171,22 @@ RdpPanel::RdpPanel(QWidget *parent)
     auto *form = new QFormLayout();
     m_hostEdit = new QLineEdit(this);
     m_hostEdit->setPlaceholderText(QStringLiteral("192.168.1.100"));
-    form->addRow(tr("主机"), m_hostEdit);
+    i18n::addRow(form, [] { return tr("主机"); }, m_hostEdit);
 
     m_portSpin = new QSpinBox(this);
     m_portSpin->setRange(1, 65535);
     m_portSpin->setValue(3389);
-    form->addRow(tr("端口"), m_portSpin);
+    i18n::addRow(form, [] { return tr("端口"); }, m_portSpin);
 
     m_userEdit = new QLineEdit(this);
-    form->addRow(tr("用户名"), m_userEdit);
+    i18n::addRow(form, [] { return tr("用户名"); }, m_userEdit);
 
     m_passwordEdit = new QLineEdit(this);
     m_passwordEdit->setEchoMode(QLineEdit::Password);
-    form->addRow(tr("密码"), m_passwordEdit);
+    i18n::addRow(form, [] { return tr("密码"); }, m_passwordEdit);
 
     m_domainEdit = new QLineEdit(this);
-    form->addRow(tr("域"), m_domainEdit);
+    i18n::addRow(form, [] { return tr("域"); }, m_domainEdit);
 
     // ---------------- 会话控制条（连接后不隐藏） ----------------
     // 分辨率必须能在会话中改——"连上之后没有调整分辨率的位置" 是用户反馈的问题。
@@ -193,26 +195,33 @@ RdpPanel::RdpPanel(QWidget *parent)
     m_resolutionCombo->setInsertPolicy(QComboBox::NoInsert);
     for (const char *preset : kResolutionPresets)
         m_resolutionCombo->addItem(QString::fromLatin1(preset));
-    m_resolutionCombo->setToolTip(tr("远程桌面分辨率，可直接输入 宽x高"));
+    i18n::bind(m_resolutionCombo, [this] {
+        m_resolutionCombo->setToolTip(tr("远程桌面分辨率，可直接输入 宽x高"));
+    });
 
-    m_fitCheck = new QCheckBox(tr("适应窗口"), this);
-    m_fitCheck->setToolTip(tr("分辨率跟随面板尺寸：远端 1 像素对本地 1 像素，"
+    m_fitCheck = i18n::text(new QCheckBox(this), [] { return tr("适应窗口"); });
+    i18n::bind(m_fitCheck, [this] {
+        m_fitCheck->setToolTip(tr("分辨率跟随面板尺寸：远端 1 像素对本地 1 像素，"
                               "画面不经缩放最清晰"));
+    });
 
-    m_applyButton = new QPushButton(tr("应用"), this);
-    m_applyButton->setToolTip(tr("按新分辨率重连当前会话（RDP 无法在会话中直接改分辨率）"));
+    m_applyButton = i18n::text(new QPushButton(this), [] { return tr("应用"); });
+    i18n::bind(m_applyButton, [this] {
+        m_applyButton->setToolTip(tr("按新分辨率重连当前会话（RDP 无法在会话中直接改分辨率）"));
+    });
     m_applyButton->setEnabled(false);
-    m_connectButton = new QPushButton(tr("连接"), this);
-    m_disconnectButton = new QPushButton(tr("断开"), this);
+    m_connectButton = i18n::text(new QPushButton(this), [] { return tr("连接"); });
+    m_disconnectButton = i18n::text(new QPushButton(this), [] { return tr("断开"); });
     m_disconnectButton->setEnabled(false);
 
     // 剪贴板同步（cliprdr 通道）。默认开，照 mstsc 的习惯；开关改了要重连才生效，
     // 因为通道插件是建连期按 FreeRDP_RedirectClipboard 加载的（见 RdpClient.cpp）。
-    m_clipboardSyncCheck = new QCheckBox(tr("剪贴板同步"), this);
+    m_clipboardSyncCheck = i18n::text(new QCheckBox(this), [] { return tr("剪贴板同步"); });
     m_clipboardSyncCheck->setChecked(true);
-    m_clipboardSyncCheck->setToolTip(
-        tr("本机与远端共享剪贴板（文本与文件）。\n"
+    i18n::bind(m_clipboardSyncCheck, [this] {
+        m_clipboardSyncCheck->setToolTip(tr("本机与远端共享剪贴板（文本与文件）。\n"
            "会把本机复制的内容送到远端主机；改动需重连生效。"));
+    });
 
     // 远端复制文件后自动传回本机（见 shouldAutoFetch）。这个按钮只在体积超限、
     // 需要用户确认时才出现，所以初始隐藏。
@@ -229,7 +238,8 @@ RdpPanel::RdpPanel(QWidget *parent)
     m_fitCheck->setFocusPolicy(Qt::NoFocus);
     m_clipboardSyncCheck->setFocusPolicy(Qt::NoFocus);
 
-    m_statusLabel = new QLabel(tr("未连接"), this);
+    m_statusLabel = new i18n::MessageLabel(staticMetaObject, this);
+    m_statusLabel->setMessage(QT_TR_NOOP("未连接"));
     // 状态文字与控件同排：sizeHint 交给布局忽略，否则一条长状态
     //（"…服务端未采用 1920x1080"）会把面板最小宽度顶起来，连带撑大主窗口。
     m_statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
@@ -237,7 +247,7 @@ RdpPanel::RdpPanel(QWidget *parent)
     m_controlBar = new QWidget(this);
     auto *controlLayout = new QHBoxLayout(m_controlBar);
     controlLayout->setContentsMargins(6, 3, 6, 3);
-    controlLayout->addWidget(new QLabel(tr("分辨率"), m_controlBar));
+    controlLayout->addWidget(i18n::text(new QLabel(m_controlBar), [] { return tr("分辨率"); }));
     controlLayout->addWidget(m_resolutionCombo);
     controlLayout->addWidget(m_fitCheck);
     controlLayout->addWidget(m_applyButton);
@@ -323,8 +333,8 @@ RdpPanel::RdpPanel(QWidget *parent)
             m_fetchFilesButton->setVisible(false);
         }
         if (m_client->state() == RdpClient::State::Connected)
-            m_statusLabel->setText(on ? tr("剪贴板同步已开启（如不生效请重连）")
-                                      : tr("剪贴板同步已关闭，重连后完全断开通道"));
+            m_statusLabel->setMessage(on ? QT_TR_NOOP("剪贴板同步已开启（如不生效请重连）")
+                                     : QT_TR_NOOP("剪贴板同步已关闭，重连后完全断开通道"));
     });
     // 本机复制的那一刻就把快照推给 worker：远端按 Ctrl+V 时 worker 才能就地应答，
     // 不用回主线程取数据（见 RdpClipboard.h 的线程模型）。
@@ -486,7 +496,7 @@ void RdpPanel::setSettings(const RdpSettings &settings)
 
 void RdpPanel::promptForPassword()
 {
-    m_statusLabel->setText(tr("请输入密码后点击「连接」"));
+    m_statusLabel->setMessage({QT_TR_NOOP("请输入密码后点击「连接」")});
     // setFocus 而不只是提示：面板本身是 StrongFocus 的（要收键鼠转发给远端），
     // 打开标签页时焦点在面板上，用户看到光标才知道该往哪儿打字。
     m_passwordEdit->setFocus();
@@ -496,7 +506,7 @@ void RdpPanel::beginConnect()
 {
     const RdpSettings settings = currentSettings();
     if (settings.host.isEmpty()) {
-        m_statusLabel->setText(tr("请填写主机地址"));
+        m_statusLabel->setMessage({QT_TR_NOOP("请填写主机地址")});
         return;
     }
     // 先把真正要用的分辨率回填到下拉框，再拿同一份 settings 去连——
@@ -556,15 +566,10 @@ void RdpPanel::updateConnectedStatus()
     const QSize requested(settings.width, settings.height);
     if (m_videoWidth > 0
         && (m_videoWidth != settings.width || m_videoHeight != settings.height)) {
-        m_statusLabel->setText(
-            tr("已连接 %1（画面 %2 ≠ 请求 %3，服务端未采用）")
-                .arg(settings.host,
-                     formatResolution(QSize(m_videoWidth, m_videoHeight)),
-                     formatResolution(requested)));
+        m_statusLabel->setMessage({QT_TR_NOOP("已连接 %1（画面 %2 ≠ 请求 %3，服务端未采用）"), settings.host, formatResolution(QSize(m_videoWidth, m_videoHeight)), formatResolution(requested)});
         return;
     }
-    m_statusLabel->setText(
-        tr("已连接 %1（%2）").arg(settings.host, formatResolution(requested)));
+    m_statusLabel->setMessage({QT_TR_NOOP("已连接 %1（%2）"), settings.host, formatResolution(requested)});
 }
 
 void RdpPanel::onStateChanged(RdpClient::State state)
@@ -573,12 +578,9 @@ void RdpPanel::onStateChanged(RdpClient::State state)
     case RdpClient::State::Connecting: {
         const RdpSettings settings = m_client->settings();
         if (m_reconnecting)
-            m_statusLabel->setText(
-                tr("正在以 %1 重连 %2…")
-                    .arg(formatResolution(QSize(settings.width, settings.height)),
-                         settings.host));
+            m_statusLabel->setMessage({QT_TR_NOOP("正在以 %1 重连 %2…"), formatResolution(QSize(settings.width, settings.height)), settings.host});
         else
-            m_statusLabel->setText(tr("正在连接 %1…").arg(settings.host));
+            m_statusLabel->setMessage({QT_TR_NOOP("正在连接 %1…"), settings.host});
         break;
     }
     case RdpClient::State::Connected:
@@ -599,7 +601,7 @@ void RdpPanel::onStateChanged(RdpClient::State state)
         break;
     case RdpClient::State::Disconnected:
         if (!m_reconnecting) {
-            m_statusLabel->setText(tr("未连接"));
+            m_statusLabel->setMessage({QT_TR_NOOP("未连接")});
             m_formPanel->setVisible(true);   // 断开/失败后恢复表单以便重连
             m_repaintTimer->stop();
             // 定时器已停：等布局稳定后按恢复后的画布尺寸重缩最后一帧
@@ -633,7 +635,7 @@ void RdpPanel::onStateChanged(RdpClient::State state)
 void RdpPanel::onError(const QString &message)
 {
     // 对应Python: _on_connection_error（未连上时把错误展示在画面区域）
-    m_statusLabel->setText(tr("连接错误"));
+    m_statusLabel->setMessage({QT_TR_NOOP("连接错误")});
     if (!m_hasFrame)
         m_canvas->setText(tr("RDP 连接失败：\n")
                           + (message.isEmpty() ? tr("未知错误") : message));
@@ -726,8 +728,7 @@ void RdpPanel::resizeEvent(QResizeEvent *event)
     const QSize current(m_client->settings().width, m_client->settings().height);
     if (qAbs(fit.width() - current.width()) > 16
         || qAbs(fit.height() - current.height()) > 16)
-        m_statusLabel->setText(tr("窗口已变为 %1，点「应用」重连以匹配")
-                                   .arg(formatResolution(fit)));
+        m_statusLabel->setMessage({QT_TR_NOOP("窗口已变为 %1，点「应用」重连以匹配"), formatResolution(fit)});
     else
         updateConnectedStatus();
 }
@@ -1092,11 +1093,7 @@ void RdpPanel::onRemoteClipboardFilesAvailable(int count)
     m_fetchFilesButton->setText(tr("取回 %1 个文件（%2）")
                                     .arg(count)
                                     .arg(QLocale().formattedDataSize(total)));
-    m_statusLabel->setText(
-        tr("远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认")
-            .arg(count)
-            .arg(QLocale().formattedDataSize(total))
-            .arg(QLocale().formattedDataSize(kAutoFetchLimitBytes)));
+    m_statusLabel->setMessage({QT_TR_NOOP("远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认"), QString::number(count), QLocale().formattedDataSize(total), QLocale().formattedDataSize(kAutoFetchLimitBytes)});
 }
 
 void RdpPanel::onFetchRemoteFilesClicked()
@@ -1113,7 +1110,7 @@ void RdpPanel::startFetch(bool isAuto)
 
     const QString base = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     if (base.isEmpty()) {
-        m_statusLabel->setText(tr("取回失败：拿不到临时目录"));
+        m_statusLabel->setMessage({QT_TR_NOOP("取回失败：拿不到临时目录")});
         return;
     }
     // 每次取回落到独立子目录：远端可能连续复制同名文件，共用一个目录会互相覆盖，
@@ -1125,16 +1122,16 @@ void RdpPanel::startFetch(bool isAuto)
             .arg(QCoreApplication::applicationPid())
             .arg(++m_fetchSeq));
     if (!QDir().mkpath(dir)) {
-        m_statusLabel->setText(tr("取回失败：无法创建 %1").arg(dir));
+        m_statusLabel->setMessage({QT_TR_NOOP("取回失败：无法创建 %1"), dir});
         return;
     }
 
     m_fetchInProgress = true;
     m_fetchIsAuto = isAuto;
     m_fetchFilesButton->setEnabled(false);
-    m_statusLabel->setText(isAuto
-                               ? tr("正在同步远端复制的 %1 个文件…").arg(m_remoteFileCount)
-                               : tr("正在取回 %1 个文件…").arg(m_remoteFileCount));
+    m_statusLabel->setMessage(isAuto
+        ? i18n::Message{QT_TR_NOOP("正在同步远端复制的 %1 个文件…"), QString::number(m_remoteFileCount)}
+        : i18n::Message{QT_TR_NOOP("正在取回 %1 个文件…"), QString::number(m_remoteFileCount)});
     m_client->fetchRemoteClipboardFiles(dir);
 }
 
@@ -1145,7 +1142,7 @@ void RdpPanel::onRemoteClipboardFilesFetched(const QStringList &localPaths)
     m_fetchIsAuto = false;
     m_fetchFilesButton->setEnabled(m_remoteFileCount > 0);
     if (localPaths.isEmpty()) {
-        m_statusLabel->setText(tr("取回结束，没有文件落地"));
+        m_statusLabel->setMessage({QT_TR_NOOP("取回结束，没有文件落地")});
         return;
     }
 
@@ -1163,9 +1160,9 @@ void RdpPanel::onRemoteClipboardFilesFetched(const QStringList &localPaths)
     QGuiApplication::clipboard()->setMimeData(mime);   // 剪贴板接管所有权
     // 自动取回成功后按钮没有存在意义了（文件已经在剪贴板里，再点就是重传一份）。
     m_fetchFilesButton->setVisible(false);
-    m_statusLabel->setText(
-        wasAuto ? tr("远端复制的 %1 个文件已同步，可直接粘贴").arg(localPaths.size())
-                : tr("已取回 %1 个文件，可在文件管理器里直接粘贴").arg(localPaths.size()));
+    m_statusLabel->setMessage(wasAuto
+        ? i18n::Message{QT_TR_NOOP("远端复制的 %1 个文件已同步，可直接粘贴"), QString::number(localPaths.size())}
+        : i18n::Message{QT_TR_NOOP("已取回 %1 个文件，可在文件管理器里直接粘贴"), QString::number(localPaths.size())});
 }
 
 void RdpPanel::onRemoteClipboardFetchProgress(qint64 received, qint64 total)
@@ -1182,18 +1179,14 @@ void RdpPanel::onRemoteClipboardFetchProgress(qint64 received, qint64 total)
         m_fetchFilesButton->setVisible(m_remoteFileCount > 0);
         m_fetchFilesButton->setEnabled(m_remoteFileCount > 0);
         m_fetchFilesButton->setText(tr("取回 %1 个文件").arg(m_remoteFileCount));
-        m_statusLabel->setText(
-            tr("远端文件超过 %1，已停止自动同步——点「取回」手动传回")
-                .arg(QLocale().formattedDataSize(kAutoFetchLimitBytes)));
+        m_statusLabel->setMessage({QT_TR_NOOP("远端文件超过 %1，已停止自动同步——点「取回」手动传回"), QLocale().formattedDataSize(kAutoFetchLimitBytes)});
         return;
     }
     if (total > 0)
-        m_statusLabel->setText(
-            tr("正在取回文件… %1%").arg(qMin<qint64>(100, received * 100 / total)));
+        m_statusLabel->setMessage({QT_TR_NOOP("正在取回文件… %1%"), QString::number(qMin<qint64>(100, received * 100 / total))});
     else
         // 远端描述符没带 FD_FILESIZE 时总量未知，只能报已收字节。
-        m_statusLabel->setText(
-            tr("正在取回文件… 已收 %1").arg(QLocale().formattedDataSize(received)));
+        m_statusLabel->setMessage({QT_TR_NOOP("正在取回文件… 已收 %1"), QLocale().formattedDataSize(received)});
 }
 
 void RdpPanel::onClipboardError(const QString &message)
@@ -1201,7 +1194,7 @@ void RdpPanel::onClipboardError(const QString &message)
     // 会话还活着，只是这次剪贴板动作没成——不要走 onError 那条路（它会报
     // "连接错误"并把提示画到画面区，指错方向）。
     const bool wasAuto = m_fetchIsAuto;
-    m_statusLabel->setText(message.isEmpty() ? tr("剪贴板同步出错") : message);
+    m_statusLabel->setMessage(message.isEmpty() ? i18n::Message{QT_TR_NOOP("剪贴板同步出错")} : i18n::Message(message));
     // 取回失败必须解锁按钮，否则一次失败之后它永远是禁用的。
     m_fetchInProgress = false;
     m_fetchIsAuto = false;
@@ -1244,7 +1237,7 @@ void RdpPanel::dropEvent(QDropEvent *event)
         m_client->clipboardSendFiles(files);
     // 同步关掉时通道压根没加载，拖进来也送不出去——明说，别让用户以为在传。
     if (!files.isEmpty() && !m_clipboardSyncCheck->isChecked())
-        m_statusLabel->setText(tr("剪贴板同步已关闭，文件未发送（勾选后重连生效）"));
+        m_statusLabel->setMessage({QT_TR_NOOP("剪贴板同步已关闭，文件未发送（勾选后重连生效）")});
 }
 
 } // namespace cubeshell

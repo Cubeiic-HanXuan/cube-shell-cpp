@@ -12490,6 +12490,26 @@ Modifica una volta e tutti i dispositivi che lo utilizzano saranno aggiornati. d
         <source>压缩失败：%1</source>
         <translation>Compressione fallita: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Elementi già presenti nella destinazione ignorati: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>File pronti. Trascinali di nuovo per copiarli.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Impossibile trascinare: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Nessun file esportato. Controlla i dettagli del trasferimento.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Preparazione dei file da trascinare. Puoi annullare dal pannello dei trasferimenti…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12610,6 +12630,10 @@ Distanza: %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Crea cartella</translation>
     </message>
 </context>
 <context>
@@ -13891,6 +13915,13 @@ La chiave pubblica:
     <message>
         <source>&amp;Save</source>
         <translation>&amp;Salva</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Per copiare tra sessioni, tieni i file sulla scheda di destinazione, poi rilasciali in una cartella a sinistra.</translation>
     </message>
 </context>
 </TS>

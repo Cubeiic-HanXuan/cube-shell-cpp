@@ -197,6 +197,17 @@ void setFileTreeFontSize(QTreeWidget *tree, int pointSize)
 
 // ---- 本地文件复制 / 删除的规划与执行 ---------------------------------------
 
+bool isRecursiveCopy(const QString &source, const QString &targetDirectory)
+{
+    const QFileInfo src(source);
+    if (!src.isDir()) return false;
+    QDir ancestor(QFileInfo(targetDirectory).canonicalFilePath());
+    do {
+        if (QFileInfo(ancestor.absolutePath()) == src) return true;
+    } while (ancestor.cdUp());
+    return false;
+}
+
 LocalCopyPlan planLocalCopy(const QList<LocalCopyJob> &requested)
 {
     LocalCopyPlan plan;
@@ -244,6 +255,34 @@ bool copyReplacing(const QString &src, const QString &dst)
     return !error;
 }
 
+// Merge only real directories. In particular, never follow an existing destination
+// symlink when recursively writing a dropped directory.
+bool copyTree(const QFileInfo &src, const QString &dst, bool overwrite,
+              const std::function<bool()> &cancel)
+{
+    const QFileInfo target(dst);
+    if (src.isSymLink()) {
+        if (target.exists() || target.isSymLink()) return !overwrite;
+        std::error_code ec;
+        std::filesystem::copy_symlink(src.filesystemFilePath(), target.filesystemFilePath(), ec);
+        return !ec;
+    }
+    if (src.isDir()) {
+        if (!src.isReadable() || target.isSymLink() || !QDir().mkpath(dst)) return false;
+        bool ok = true;
+        for (const auto &child : QDir(src.absoluteFilePath()).entryInfoList(
+                 QDir::AllEntries | QDir::System | QDir::Hidden | QDir::NoDotAndDotDot)) {
+            if (cancel && cancel()) break;
+            ok &= copyTree(child, QDir(dst).filePath(child.fileName()), overwrite, cancel);
+        }
+        return ok;
+    }
+    if (!src.isFile()) return false;
+    if (target.exists() || target.isSymLink())
+        return !overwrite || copyReplacing(src.absoluteFilePath(), dst);
+    return QFile::copy(src.absoluteFilePath(), dst);
+}
+
 } // namespace
 
 QStringList runLocalCopy(const QList<LocalCopyJob> &jobs, bool overwrite,
@@ -262,7 +301,11 @@ QStringList runLocalCopy(const QList<LocalCopyJob> &jobs, bool overwrite,
         const QString name = QFileInfo(job.src).fileName();
         if (progress)
             progress(i, name);
-        bool ok = false;
+        if (isRecursiveCopy(job.src, QFileInfo(job.dst).absolutePath())
+            || (QFileInfo(job.src).isDir() && isRecursiveCopy(job.dst, job.src))) {
+            failed << name;
+            continue;
+        }
         if (QFileInfo::exists(job.dst)) {
             if (written.contains(QFileInfo(job.dst).canonicalFilePath())) {
                 failed << name;
@@ -270,11 +313,8 @@ QStringList runLocalCopy(const QList<LocalCopyJob> &jobs, bool overwrite,
             }
             if (!overwrite)
                 continue;
-            ok = copyReplacing(job.src, job.dst);
-        } else {
-            ok = QFile::copy(job.src, job.dst);
         }
-        if (ok)
+        if (copyTree(QFileInfo(job.src), job.dst, overwrite, shouldCancel))
             written.insert(QFileInfo(job.dst).canonicalFilePath());
         else
             failed << name;

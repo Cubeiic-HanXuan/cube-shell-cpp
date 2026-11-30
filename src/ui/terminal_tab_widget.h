@@ -5,10 +5,12 @@
 //            cube-shell.py::TabStatusDot / TabCloseButton
 
 #include <QLabel>
+#include <QPointer>
 #include <QTabWidget>
 #include <QWidget>
 
 class QToolButton;
+class QTimer;
 
 namespace cubeshell {
 
@@ -60,6 +62,7 @@ public:
 
 signals:
     void newLocalTerminalRequested();
+    void fileDragHovered(QWidget *page);
 
 protected:
     void tabInserted(int index) override;
@@ -84,6 +87,8 @@ private:
 
     QToolButton *m_newButton = nullptr;
     bool m_positionPending = false;
+    QTimer *m_dragHoverTimer;
+    QPointer<QWidget> m_dragHoverPage;
 };
 
 } // namespace cubeshell

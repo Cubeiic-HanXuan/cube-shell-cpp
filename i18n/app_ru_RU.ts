@@ -12493,6 +12493,26 @@ ID: %3
         <source>压缩失败：%1</source>
         <translation>Компрессия не удалась: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Пропущены элементы, уже существующие в папке назначения: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Файлы готовы. Перетащите их ещё раз для копирования.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Не удалось перетащить: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Файлы не экспортированы. См. сведения о передаче.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Подготовка файлов к перетаскиванию. Отменить можно на панели передачи…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12613,6 +12633,10 @@ ID: %3
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Создать папку</translation>
     </message>
 </context>
 <context>
@@ -13894,6 +13918,13 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>&amp;Save</source>
         <translation>&amp;Сохранить</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Чтобы скопировать файлы между сеансами, задержите их над нужной вкладкой и перетащите в папку слева.</translation>
     </message>
 </context>
 </TS>

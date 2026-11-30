@@ -98,6 +98,7 @@ struct LocalCopyPlan {
 //  - 源与目标是同一个文件（往所在目录"上传"它自己）直接丢弃，既不复制也不算冲突
 //    ——否则"覆盖"会先删目标，也就是删掉源；
 //  - 同一批里两个源落到同一个目标时只保留先到的，后到的记入 duplicates。
+bool isRecursiveCopy(const QString &source, const QString &targetDirectory);
 LocalCopyPlan planLocalCopy(const QList<LocalCopyJob> &requested);
 
 // 按计划逐个复制，返回失败的源文件名。

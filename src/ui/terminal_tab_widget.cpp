@@ -3,6 +3,9 @@
 
 #include "util/DesignTokens.h"
 
+#include "browser_file_tree.h"
+
+#include <QDragMoveEvent>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QTabBar>
@@ -122,6 +125,13 @@ TerminalTabWidget::TerminalTabWidget(QWidget *parent)
 #endif
 
     QTabBar *bar = tabBar();
+    bar->setAcceptDrops(true);
+    m_dragHoverTimer = new QTimer(this);
+    m_dragHoverTimer->setSingleShot(true);
+    m_dragHoverTimer->setInterval(450);
+    connect(m_dragHoverTimer, &QTimer::timeout, this, [this] {
+        if (m_dragHoverPage && indexOf(m_dragHoverPage) >= 0) emit fileDragHovered(m_dragHoverPage);
+    });
     connect(bar, &QTabBar::tabMoved, this, [this](int, int) { schedulePosition(); });
     bar->installEventFilter(this);
     schedulePosition();
@@ -169,6 +179,27 @@ bool TerminalTabWidget::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == tabBar()) {
         switch (event->type()) {
+        case QEvent::DragEnter:
+        case QEvent::DragMove: {
+            auto *drag = static_cast<QDragMoveEvent *>(event);
+            if (BrowserFileTree::localFiles(drag->mimeData()).isEmpty()) break;
+            QWidget *page = widget(tabBar()->tabAt(drag->position().toPoint()));
+            if (page != m_dragHoverPage) {
+                m_dragHoverPage = page;
+                m_dragHoverTimer->stop();
+                if (page) m_dragHoverTimer->start();
+            }
+            // Navigation only. Releasing over the tab must never claim a file was copied.
+            drag->setDropAction(Qt::IgnoreAction);
+            drag->accept();
+            return true;
+        }
+        case QEvent::DragLeave:
+        case QEvent::Drop:
+            m_dragHoverPage.clear();
+            m_dragHoverTimer->stop();
+            event->ignore();
+            return true;
         case QEvent::Resize:
         case QEvent::Move:
         case QEvent::Show:

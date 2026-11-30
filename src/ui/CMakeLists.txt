@@ -7,6 +7,7 @@ set(UI_SOURCES
     terminal_tab_widget.cpp
     ssh_terminal_widget.cpp
     ssh_session_tab.cpp
+    browser_file_tree.cpp
     sftp_browser_widget.cpp
     sftp_transfer_panel.cpp
     local_file_browser_widget.cpp

@@ -1,7 +1,11 @@
 #include "widgets/LiveUiText.h"
 #include "sftp_browser_widget.h"
 
-#include <QCoreApplication>
+#include <QApplication>
+#include <QTemporaryDir>
+#include <QStandardPaths>
+#include <QTimer>
+#include "browser_file_tree.h"
 #include "sftp_transfer_panel.h"
 #include "util/DesignTokens.h"
 
@@ -31,6 +35,7 @@
 #include <QMimeData>
 #include <QPointer>
 #include <QResizeEvent>
+#include <QRegularExpression>
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QStyle>
@@ -202,7 +207,16 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
 
     // 多层级目录树：目录节点首次展开时才请求子项，其他已展开分支保持可见。
     // 双击由 onItemDoubleClicked 自己切换展开态，避免 Qt 默认行为重复切换。
-    m_tree = new QTreeWidget(this);
+    auto *tree = new BrowserFileTree(this);
+    m_tree = tree;
+    tree->rootDirectory = [this] { return m_cwd; };
+    tree->exportSelection = [this](const QStringList &paths) { prepareDrag(paths); };
+    tree->canReceive = [this](const QStringList &, const QString &) {
+        return m_uploader && !m_sftpUnavailable && !m_transfers->cancelling();
+    };
+    tree->receiveFiles = [this](const QStringList &paths, const QString &dir, DragFilesLease lease) {
+        return receiveDrop(paths, dir, std::move(lease));
+    };
     // 目录确定前禁止右键写操作和拖放，路径栏仍可用于手动导航/重试。
     m_tree->setEnabled(false);
     m_filterBtn->setEnabled(false);
@@ -251,6 +265,7 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     m_tree->header()->setSortIndicator(m_sortColumn, m_sortOrder);
 
     m_transfers = new SftpTransferPanel(this);
+    connect(m_transfers, &SftpTransferPanel::taskFinished, this, &SftpBrowserWidget::dragTaskFinished);
     connect(m_transfers, &SftpTransferPanel::cancelRequested, this, &SftpBrowserWidget::cancelTransfers);
     connect(m_transfers, &SftpTransferPanel::retryRequested, this, &SftpBrowserWidget::retryTransfers);
     m_status = new QLabel(this);
@@ -293,12 +308,6 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     connect(m_tree, &QTreeWidget::customContextMenuRequested,
             this, &SftpBrowserWidget::showContextMenu);
 
-    // 拖拽上传：本树不提供内部拖拽（避免误触发内部移动），外部文件拖放
-    // 由 viewport 上的 eventFilter 接管（DragEnter/DragMove/Drop）。
-    // 对应Python: cube-shell.py::MainWindow setAcceptDrops + dropEvent
-    m_tree->setDragDropMode(QAbstractItemView::NoDragDrop);
-    m_tree->viewport()->setAcceptDrops(true);
-    m_tree->viewport()->installEventFilter(this);
     // 检索框里的 Esc 走 eventFilter（QLineEdit 自身不消化 Esc）。
     m_filterEdit->installEventFilter(this);
     // 树上的键盘操作（F2 / Delete / 回车 / 退格 / F5），见 eventFilter。
@@ -365,6 +374,8 @@ void SftpBrowserWidget::releaseClient()
     m_downloadQueue.clear();
     m_currentDownload = -1;
     m_scanCancel.reset();
+    m_dragBatch.reset();
+    m_uploadedDirectories.clear();
     m_transfers->reset();
 }
 
@@ -414,7 +425,12 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
             const bool cancelled = m_transfers->cancelling() || error == QLatin1String("cancelled");
             const auto state = ok ? SftpTransferPanel::Succeeded
                 : cancelled ? SftpTransferPanel::Cancelled : SftpTransferPanel::Failed;
-            m_transfers->finish(m_currentDownload, state, state == SftpTransferPanel::Failed ? error : QString());
+            if (ok && m_transfers->task(m_currentDownload).temporaryExport
+                && !QFile::rename(m_dragBatch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)), m_transfers->task(m_currentDownload).local)) {
+                m_transfers->finish(m_currentDownload, SftpTransferPanel::Failed, tr("无法拖出：%1").arg(path));
+            } else {
+                m_transfers->finish(m_currentDownload, state, state == SftpTransferPanel::Failed ? error : QString());
+            }
             m_currentDownload = -1;
             dispatchNextDownload();
         });
@@ -443,8 +459,8 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
             if (connection->load()) return;
             if (m_activeUploads.contains(key))
                 m_transfers->finish(m_activeUploads.take(key), SftpTransferPanel::Succeeded);
-            if (m_activeUploads.isEmpty()) refresh();
-            else m_uploadNeedsRefresh = true;
+            m_uploadedDirectories.insert(key.section('/', 0, -2));
+            if (m_activeUploads.isEmpty()) refreshUploadedDirectories();
         }, Qt::QueuedConnection);
         connect(m_uploader, &SftpUploaderCore::uploadFailed, this,
                 [this, connection](const QString &key, const QString &, const QString &error, bool wasCancelled) {
@@ -452,7 +468,7 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
                 const bool cancelled = m_transfers->cancelling() || wasCancelled;
                 m_transfers->finish(m_activeUploads.take(key), cancelled ? SftpTransferPanel::Cancelled
                     : SftpTransferPanel::Failed, cancelled ? QString() : error);
-                if (m_activeUploads.isEmpty() && m_uploadNeedsRefresh) refresh();
+                if (m_activeUploads.isEmpty()) refreshUploadedDirectories();
             }
         }, Qt::QueuedConnection);
     }
@@ -1130,10 +1146,10 @@ void SftpBrowserWidget::uploadFiles()
 // 分片上传（断点续传）；fileId 用远端路径。多文件会被线程池并行分发到不同
 // 传输连接，单个大文件还会再拆成多条流并行 —— 见 SftpTransferPool.h。
 // 对应Python: sftp_uploader_core.py::upload_file
-void SftpBrowserWidget::enqueueUpload(const QString &local, const QString &remote)
+void SftpBrowserWidget::enqueueUpload(const QString &local, const QString &remote, DragFilesLease lease)
 {
     if (!m_uploader || m_transfers->cancelling()) return;
-    submitUpload(m_transfers->add(SftpTransferPanel::Upload, local, remote, QFileInfo(local).size()));
+    submitUpload(m_transfers->add(SftpTransferPanel::Upload, local, remote, QFileInfo(local).size(), false, std::move(lease)));
 }
 
 void SftpBrowserWidget::submitUpload(int id)
@@ -1143,15 +1159,10 @@ void SftpBrowserWidget::submitUpload(int id)
         m_transfers->finish(id, SftpTransferPanel::Failed, tr("同一远端目标已有上传任务，请在其结束后重试"));
         return;
     }
-    if (m_activeUploads.isEmpty()) m_uploadNeedsRefresh = false;
     m_activeUploads.insert(t.remote, id);
     m_uploader->uploadFile(t.remote, t.local, t.remote);
 }
 
-// ---- 拖拽上传 ---------------------------------------------------------------
-
-// 视图自己的 DragEnter/Drop 默认处理只对内部拖放有意义；外部 URL 拖放在
-// eventFilter 里 preempt 掉，统一走 handleDropEvent。
 bool SftpBrowserWidget::eventFilter(QObject *obj, QEvent *event)
 {
     if (obj == m_filterEdit && event->type() == QEvent::KeyPress) {
@@ -1159,18 +1170,6 @@ bool SftpBrowserWidget::eventFilter(QObject *obj, QEvent *event)
         // Esc：收起检索框并还原列表（清空由 setFilterBarVisible 负责）。
         if (ke->key() == Qt::Key_Escape) {
             m_filterBtn->setChecked(false);
-            return true;
-        }
-    }
-    if (obj == m_tree->viewport()) {
-        if (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove) {
-            auto *de = static_cast<QDragMoveEvent *>(event);
-            if (de->mimeData()->hasUrls()) {
-                de->acceptProposedAction();
-                return true;
-            }
-        } else if (event->type() == QEvent::Drop) {
-            handleDropEvent(static_cast<QDropEvent *>(event));
             return true;
         }
     }
@@ -1219,7 +1218,8 @@ QString SftpBrowserWidget::dropTargetDir(const QString &itemPath, bool itemIsDir
 }
 
 QList<QPair<QString, QString>>
-SftpBrowserWidget::collectUploadTasks(const QString &targetDir, const QStringList &localPaths)
+SftpBrowserWidget::collectUploadTasks(const QString &targetDir, const QStringList &localPaths,
+                                      QStringList *emptyDirs)
 {
     // 目标目录去掉尾斜杠（根 "/" 除外），免得 joinPath 拼出 "//name"。
     QString base = targetDir;
@@ -1235,14 +1235,19 @@ SftpBrowserWidget::collectUploadTasks(const QString &targetDir, const QStringLis
             // 保留目录结构；远端父目录由 SftpUploaderCore 上传时自动补建。
             const QString topName = info.fileName();
             const QString basePath = info.absoluteFilePath();
-            QDirIterator it(basePath, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot,
-                            QDirIterator::Subdirectories);
+            const QString remoteRoot = joinPath(base, topName);
+            QSet<QString> leaves{remoteRoot};
+            QDirIterator it(basePath, QDir::Dirs | QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot
+                                | QDir::NoSymLinks, QDirIterator::Subdirectories);
             while (it.hasNext()) {
                 const QString filePath = it.next();
-                QString rel = filePath.mid(basePath.size() + 1);
-                rel.replace(QLatin1Char('\\'), QLatin1Char('/'));
-                tasks.append({filePath, joinPath(joinPath(base, topName), rel)});
+                const QString rel = QDir(basePath).relativeFilePath(filePath);
+                const QString remote = joinPath(remoteRoot, rel);
+                leaves.remove(remote.section('/', 0, -2));
+                if (it.fileInfo().isDir()) leaves.insert(remote);
+                else tasks.append({filePath, remote});
             }
+            if (emptyDirs) *emptyDirs += leaves.values();
         } else if (info.isFile()) {
             tasks.append({info.absoluteFilePath(), joinPath(base, info.fileName())});
         }
@@ -1250,45 +1255,158 @@ SftpBrowserWidget::collectUploadTasks(const QString &targetDir, const QStringLis
     return tasks;
 }
 
-void SftpBrowserWidget::handleDropEvent(QDropEvent *event)
+// Refresh the directory actually written to, not whichever row happens to be selected.
+void SftpBrowserWidget::refreshUploadedDirectories()
 {
-    if (!m_uploader)
-        return;
-    if (blockedByUnavailable(tr("上传文件")))
-        return;
-
-    QStringList localPaths;
-    const QList<QUrl> urls = event->mimeData()->urls();
-    localPaths.reserve(urls.size());
-    for (const QUrl &url : urls) {
-        const QString local = url.toLocalFile();
-        if (!local.isEmpty())
-            localPaths.append(local);
+    const auto directories = std::exchange(m_uploadedDirectories, {});
+    for (const auto &dir : directories) {
+        if ((dir.isEmpty() ? QStringLiteral("/") : dir) == m_cwd)
+            loadPath(m_cwd, LoadReason::UserRequested, true);
+        else if (auto *row = findDirectoryItem(dir)) loadChildren(row, true);
     }
+}
 
-    const QTreeWidgetItem *item = m_tree->itemAt(event->position().toPoint());
-    if (item && item->data(0, kIsPlaceholderRole).toBool())
-        item = item->parent(); // 加载提示行代表其父目录，不能误落到根目录
-    // 落到深层文件上时上传到它所在的目录，而不是路径栏所示的树根。
-    QString fallbackDir = m_cwd;
-    if (item && !item->data(0, kIsDirRole).toBool()) {
-        fallbackDir = item->data(0, kPathRole).toString().section(QLatin1Char('/'), 0, -2);
-        if (fallbackDir.isEmpty())
-            fallbackDir = QStringLiteral("/");
-    }
-    const QString targetDir = item
-        ? dropTargetDir(item->data(0, kPathRole).toString(),
-                        item->data(0, kIsDirRole).toBool(), fallbackDir)
-        : m_cwd;
+bool SftpBrowserWidget::receiveDrop(const QStringList &paths, const QString &target, DragFilesLease lease)
+{
+    if (!m_uploader || m_sftpUnavailable || m_transfers->cancelling()) return false;
+    // Snapshot the destination and the session before doing filesystem I/O. A user
+    // can change tabs, navigate or reconnect while a large dropped directory is scanned.
+    const auto connection = m_shuttingDown;
+    SftpClient *sftp = m_sftp;
+    startWorker(QThread::create([this, paths, target, lease, connection, sftp] {
+        QStringList empty, conflicts;
+        SshError error;
+        QSet<QString> names;
+        for (const auto &entry : sftp->listdirAttr(target, error)) names.insert(entry.filename);
+        QStringList sources;
+        for (const auto &path : pruneNestedPaths(paths)) {
+            const QString name = QFileInfo(path).fileName();
+            if (names.contains(name)) conflicts << name;
+            else if (!name.isEmpty()) sources << path;
+            names.insert(name);
+        }
+        const auto tasks = error.message.isEmpty() ? collectUploadTasks(target, sources, &empty)
+                                                   : QList<QPair<QString, QString>>{};
+        if (connection->load()) return;
+        QMetaObject::invokeMethod(this, [this, target, lease, connection, tasks, empty, conflicts, error] {
+            if (connection->load() || m_transfers->cancelling()) return;
+            if (!error.message.isEmpty()) {
+                setStatusText({QT_TR_NOOP("%1 失败：%2"), tr("上传文件"), error.message});
+                return;
+            }
+            if (!conflicts.isEmpty()) {
+                // Dragging is always a copy. Do not silently truncate an existing remote
+                // file or merge into an existing directory (which might be a symlink).
+                auto *notice = new QMessageBox(QMessageBox::Information, tr("上传文件"),
+                    tr("已跳过目标位置的同名项：%1").arg(summarizeFileNames(conflicts)), QMessageBox::Ok, this);
+                notice->setTextFormat(Qt::PlainText);
+                notice->setAttribute(Qt::WA_DeleteOnClose);
+                notice->open();
+            }
+            if (tasks.isEmpty() && empty.isEmpty()) {
+                if (conflicts.isEmpty()) setStatusText({QT_TR_NOOP("没有可上传的文件")});
+                return;
+            }
+            m_uploadedDirectories.insert(target);
+            for (const auto &task : tasks) enqueueUpload(task.first, task.second, lease);
+            for (const auto &dir : empty)
+                m_downloadQueue.enqueue(m_transfers->add(SftpTransferPanel::UploadDirectory, {}, dir, 0));
+            dispatchNextDownload();
+        }, Qt::QueuedConnection);
+    }));
+    return true;
+}
 
-    const QList<QPair<QString, QString>> tasks = collectUploadTasks(targetDir, localPaths);
-    if (tasks.isEmpty()) {
-        setStatusText({QT_TR_NOOP("没有可上传的文件")});
+// Never project a remote filename containing path components onto the local filesystem.
+static bool safeLocalName(const QString &name)
+{
+    if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains(QChar::Null)) return false;
+#ifdef Q_OS_WIN
+    if (name.contains('\\') || name.contains(':') || name.endsWith('.') || name.endsWith(' ')) return false;
+    static const QRegularExpression device(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\.|$)"),
+                                            QRegularExpression::CaseInsensitiveOption);
+    if (device.match(name).hasMatch()) return false;
+#endif
+    return true;
+}
+
+void SftpBrowserWidget::prepareDrag(const QStringList &paths)
+{
+    if (!m_sftp || m_sftpUnavailable || m_transfers->cancelling() || paths.isEmpty()) return;
+    auto *tree = static_cast<BrowserFileTree *>(m_tree);
+    if (m_dragBatch && !m_dragBatch->pending.isEmpty()) return;
+    if (m_dragBatch && m_dragBatch->remote == paths && !m_dragBatch->failed) {
+        sendPreparedDrag();
         return;
     }
-    for (const auto &task : tasks)
-        enqueueUpload(task.first, task.second);
-    event->acceptProposedAction();
+    auto batch = std::make_shared<DragBatch>();
+    batch->remote = paths;
+    batch->gesture = tree->gesture();
+    batch->storage = BrowserFileTree::newExportDirectory();
+    if (!batch->storage || !batch->storage->isValid()) {
+        setStatusText({QT_TR_NOOP("无法拖出：%1"), QStandardPaths::writableLocation(QStandardPaths::CacheLocation)});
+        return;
+    }
+    QHash<QString, QTreeWidgetItem *> selection;
+    for (auto *item : tree->selectedItems()) selection.insert(item->data(0, kPathRole).toString(), item);
+    for (const auto &path : paths) {
+        auto *item = selection.value(path);
+        // Trust the entry name, not a basename sliced off an untrusted server path.
+        const QString name = item ? item->text(0) : QString();
+        const QString dir = batch->storage->filePath(QString::number(batch->local.size()));
+        if (!safeLocalName(name) || !QDir().mkdir(dir)) {
+            setStatusText({QT_TR_NOOP("无法拖出：%1"), path});
+            return;
+        }
+        batch->local << QDir(dir).filePath(name);
+    }
+    m_dragBatch = batch;
+    for (int i = 0; i < paths.size(); ++i) {
+        auto *row = selection.value(paths[i]);
+        enqueueDownload(paths[i], batch->local[i], row->data(0, kSizeRole).toLongLong(),
+                        row->data(0, kIsDirRole).toBool(), true);
+    }
+    setStatusText({QT_TR_NOOP("正在准备拖出文件，可在传输面板取消…")});
+    dispatchNextDownload();
+}
+
+void SftpBrowserWidget::dragTaskFinished(int id)
+{
+    auto batch = m_dragBatch;
+    if (!batch || !batch->pending.remove(id)) return;
+    if (m_transfers->task(id).state != SftpTransferPanel::Succeeded) batch->failed = true;
+    if (!batch->pending.isEmpty()) return;
+    if (batch->failed) {
+        setStatusText({QT_TR_NOOP("未拖出文件，请查看传输详情")});
+        m_dragBatch.reset();
+        return;
+    }
+    // Do not enter the native drag loop inside a transfer-finished signal; let the
+    // queue advance first. If the user released the button, the next drag reuses the batch.
+    QTimer::singleShot(0, this, [this, batch] {
+        if (m_dragBatch != batch) return;
+        auto *tree = static_cast<BrowserFileTree *>(m_tree);
+        if (isVisible() && tree->gesture() == batch->gesture && QApplication::mouseButtons().testFlag(Qt::LeftButton))
+            sendPreparedDrag();
+        else {
+            setStatusText({QT_TR_NOOP("文件已就绪，再次拖动即可复制")});
+            // Only reuse the snapshot for the immediate retry, not a drag hours later.
+            std::weak_ptr<DragBatch> ready = batch;
+            QTimer::singleShot(std::chrono::minutes(2), this, [this, ready] {
+                if (m_dragBatch && ready.lock() == m_dragBatch) {
+                    m_dragBatch.reset();
+                    applyFilter();
+                }
+            });
+        }
+    });
+}
+
+void SftpBrowserWidget::sendPreparedDrag()
+{
+    const auto batch = std::exchange(m_dragBatch, {});
+    setStatusText({QT_TR_NOOP("%1 · %2 项"), m_cwd, QString::number(m_entryCount)});
+    static_cast<BrowserFileTree *>(m_tree)->dragFiles(batch->local, batch->storage);
 }
 
 // 下载：支持批量。单选文件保持"另存为"行为不变；多选时选目标文件夹，
@@ -1323,10 +1441,12 @@ void SftpBrowserWidget::downloadSelected()
     dispatchNextDownload();
 }
 
-void SftpBrowserWidget::enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory)
+void SftpBrowserWidget::enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory, bool dragExport)
 {
-    m_downloadQueue.enqueue(m_transfers->add(directory ? SftpTransferPanel::Scan : SftpTransferPanel::Download,
-                                           local, remote, size));
+    const int id = m_transfers->add(directory ? SftpTransferPanel::Scan : SftpTransferPanel::Download,
+                                    local, remote, size, dragExport);
+    if (dragExport) m_dragBatch->pending.insert(id);
+    m_downloadQueue.enqueue(id);
 }
 
 void SftpBrowserWidget::dispatchNextDownload()
@@ -1335,8 +1455,12 @@ void SftpBrowserWidget::dispatchNextDownload()
     m_currentDownload = m_downloadQueue.dequeue();
     const auto &t = m_transfers->task(m_currentDownload);
     m_transfers->started(m_currentDownload, 0, t.total);
-    if (t.kind == SftpTransferPanel::Scan) scanDirectory(m_currentDownload);
-    else m_sftp->download(t.remote, t.local);
+    if (t.kind == SftpTransferPanel::Scan || t.kind == SftpTransferPanel::UploadDirectory) scanDirectory(m_currentDownload);
+    else if (t.temporaryExport) {
+        // Keep resumable .part/.meta sidecars outside the exported directory; legal
+        // sibling names like report.part must not collide with transfer bookkeeping.
+        m_sftp->download(t.remote, m_dragBatch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)));
+    } else m_sftp->download(t.remote, t.local);
 }
 
 void SftpBrowserWidget::scanDirectory(int id)
@@ -1348,7 +1472,13 @@ void SftpBrowserWidget::scanDirectory(int id)
     QPointer<SftpBrowserWidget> self(this);
     startWorker(QThread::create([self, sftp, task, id, connection, cancel] {
         QList<DownloadTask> files;
-        collectDownloadRecursive(sftp, task.remote, task.local, files, *cancel);
+        if (task.kind == SftpTransferPanel::UploadDirectory) {
+            SshError error;
+            SftpFileInfo info;
+            if (!cancel->load() && (!sftp->mkdirP(task.remote, 0777, &error)
+                    || !sftp->stat(task.remote, info, error) || !info.isDirectory()))
+                files.append({task.remote, {}, 0, error.message.isEmpty() ? task.remote : error.message});
+        } else collectDownloadRecursive(sftp, task.remote, task.local, files, *cancel);
         if (connection->load() || !self) return;
         QMetaObject::invokeMethod(self, [self, id, files = std::move(files), connection, cancel] {
             if (connection->load()) return;
@@ -1357,19 +1487,29 @@ void SftpBrowserWidget::scanDirectory(int id)
             if (!cancel->load()) {
                 for (const auto &file : files) {
                     if (file.scanError.isEmpty()) {
-                        self->m_downloadQueue.enqueue(panel->add(SftpTransferPanel::Download,
-                            file.local, file.remote, file.size));
+                        self->enqueueDownload(file.remote, file.local, file.size, false, panel->task(id).temporaryExport);
                     } else if (file.remote == panel->task(id).remote) {
                         rootError = file.scanError;
                     } else {
                         // 只重试列举失败的子目录，不会重新下载成功的兄弟分支。
-                        int child = panel->add(SftpTransferPanel::Scan, file.local, file.remote, 0);
+                        const bool staged = panel->task(id).temporaryExport;
+                        int child = panel->add(SftpTransferPanel::Scan, file.local, file.remote, 0, staged);
+                        if (staged) self->m_dragBatch->pending.insert(child);
                         panel->finish(child, SftpTransferPanel::Failed, file.scanError);
                     }
                 }
             }
             panel->finish(id, cancel->load() ? SftpTransferPanel::Cancelled :
                 rootError.isEmpty() ? SftpTransferPanel::Succeeded : SftpTransferPanel::Failed, rootError);
+            if (panel->task(id).kind == SftpTransferPanel::UploadDirectory && rootError.isEmpty()) {
+                // A deep empty leaf may have created intermediate directories too.
+                QString path = panel->task(id).remote;
+                while (path.contains('/')) {
+                    path = path.section('/', 0, -2);
+                    self->m_uploadedDirectories.insert(path);
+                }
+                if (self->m_activeUploads.isEmpty()) self->refreshUploadedDirectories();
+            }
             self->m_scanCancel.reset();
             self->m_currentDownload = -1;
             self->dispatchNextDownload();
@@ -1394,6 +1534,10 @@ void SftpBrowserWidget::collectDownloadRecursive(SftpClient *sftp, const QString
     }
     for (const auto &info : entries) {
         if (cancel.load()) return;
+        if (!safeLocalName(info.filename)) {
+            out.append({remoteDir, localDir, 0, tr("无法拖出：%1").arg(info.filename)});
+            continue;
+        }
         if (info.isSymlink()) continue;
         const QString remote = joinPath(remoteDir, info.filename);
         const QString local = localDir + QLatin1Char('/') + info.filename;

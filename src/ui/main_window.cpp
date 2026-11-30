@@ -446,6 +446,18 @@ TerminalTabWidget *MainWindow::createPane()
         if (m_aiDock && m_aiDock->isVisible())
             connectAiToCurrentTab();
     });
+    connect(tabs, &TerminalTabWidget::fileDragHovered, this, [this, tabs](QWidget *page) {
+        if (!m_tabBrowsers.value(page)) return;
+        m_leftShowDevices = false;
+        if (tabs->currentWidget() != page) tabs->setCurrentWidget(page);
+        else {
+            // Even the already-selected tab can belong to an inactive split.
+            setActivePane(tabs);
+            bindMonitorToTab(page);
+            updateTerminalInfo();
+            updateLeftPanel(tabs);
+        }
+    });
     // 标签右键菜单（关闭/分屏等）。
     tabs->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tabs->tabBar(), &QTabBar::customContextMenuRequested, this,

@@ -12534,6 +12534,26 @@ Modify once and all devices using it will be updated. Devices can also configure
         <source>压缩失败：%1</source>
         <translation>Compression failed: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Skipped items already at the destination: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Files are ready. Drag again to copy.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Cannot drag out: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>No files exported. See transfer details.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Preparing files to drag. Cancel in the transfer panel…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12654,6 +12674,10 @@ Remote: %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Create Folder</translation>
     </message>
 </context>
 <context>
@@ -13935,6 +13959,13 @@ Public Key:
     <message>
         <source>&amp;Save</source>
         <translation>&amp;Save</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>To copy between sessions, hold the files over the destination tab, then drop them into a folder on the left.</translation>
     </message>
 </context>
 </TS>

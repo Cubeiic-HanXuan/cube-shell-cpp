@@ -14,6 +14,7 @@
 #include <QHash>
 #include <QPointer>
 #include <QQueue>
+#include <QSet>
 #include <QVector>
 #include <QWidget>
 
@@ -29,7 +30,7 @@ class QLineEdit;
 class QToolButton;
 class QLabel;
 class QResizeEvent;
-class QDropEvent;
+class QTemporaryDir;
 
 namespace cubeshell {
 
@@ -89,7 +90,8 @@ public:
     // 文件夹递归遍历，远端 = 目标目录 + 顶层文件夹名 + 相对路径（远端父目录
     // 由 SftpUploaderCore 上传时自动补建）。抽成静态纯函数便于单测。
     static QList<QPair<QString, QString>> collectUploadTasks(const QString &targetDir,
-                                                             const QStringList &localPaths);
+                                                             const QStringList &localPaths,
+                                                             QStringList *emptyDirs = nullptr);
 
     // 远端条目是否为脚本文件：右键菜单据此决定是否显示「执行脚本」。
     // 判定只看扩展名白名单（见 .cpp 的 scriptInterpreters 表）——这一项点下去
@@ -116,8 +118,7 @@ signals:
 protected:
     // 宽度变化后按新宽度重新截断状态栏文本。
     void resizeEvent(QResizeEvent *event) override;
-    // 文件树 viewport 的拖放事件（拖拽上传）：视图不接受自己的内部拖放，
-    // 外部 URL 拖放经此过滤进 handleDropEvent。
+    // File tree and filter keyboard shortcuts.
     bool eventFilter(QObject *obj, QEvent *event) override;
 
 private slots:
@@ -205,20 +206,32 @@ private:
 
     SftpTransferPanel *m_transfers = nullptr;
     QHash<QString, int> m_activeUploads;  // 远端目标 → 任务行；亦是续传元数据的 fileId
-    bool m_uploadNeedsRefresh = false;
+    QSet<QString> m_uploadedDirectories;
+    void refreshUploadedDirectories();
     QQueue<int> m_downloadQueue;         // 文件下载和目录扫描共用一条串行队列
     int m_currentDownload = -1;
     std::shared_ptr<std::atomic<bool>> m_scanCancel;
     struct DownloadTask { QString remote, local; qint64 size; QString scanError; };
     friend struct SftpTransferFeedbackTest;
-    void enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory = false);
+    void enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory = false, bool dragExport = false);
     void dispatchNextDownload();
     void scanDirectory(int id);
     static void collectDownloadRecursive(SftpClient *sftp, const QString &remoteDir,
                                          const QString &localDir, QList<DownloadTask> &out,
                                          const std::atomic<bool> &cancel);
-    void handleDropEvent(QDropEvent *event);
-    void enqueueUpload(const QString &local, const QString &remote);
+    struct DragBatch {
+        std::shared_ptr<QTemporaryDir> storage;
+        QStringList remote, local;
+        QSet<int> pending;
+        quint64 gesture = 0;
+        bool failed = false;
+    };
+    std::shared_ptr<DragBatch> m_dragBatch;
+    void prepareDrag(const QStringList &paths);
+    void dragTaskFinished(int id);
+    void sendPreparedDrag();
+    bool receiveDrop(const QStringList &paths, const QString &target, std::shared_ptr<QTemporaryDir> lease);
+    void enqueueUpload(const QString &local, const QString &remote, std::shared_ptr<QTemporaryDir> lease = {});
     void submitUpload(int id);
     void retryTransfers(const QList<int> &ids);
     void cancelTransfers();

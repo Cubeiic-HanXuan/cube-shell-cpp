@@ -5,6 +5,9 @@
 #include <QSet>
 #include <QVector>
 #include <QWidget>
+#include <memory>
+
+class QTemporaryDir;
 
 class QDialog;
 class QLabel;
@@ -20,7 +23,7 @@ namespace cubeshell {
 class SftpTransferPanel : public QWidget {
     Q_OBJECT
 public:
-    enum Kind { Upload, Download, Scan };
+    enum Kind { Upload, Download, Scan, UploadDirectory };
     enum State { Queued, Running, Succeeded, Failed, Cancelled };
     struct Task {
         Kind kind;
@@ -29,10 +32,13 @@ public:
         State state = Queued;
         QString error;
         int batch = 0;
-        bool retryable() const { return state == Failed || state == Cancelled; }
+        bool temporaryExport = false;
+        std::shared_ptr<QTemporaryDir> sourceLease; // keep staged upload input through a retry
+        bool retryable() const { return !temporaryExport && (state == Failed || state == Cancelled); }
     };
     explicit SftpTransferPanel(QWidget *parent);
-    int add(Kind kind, const QString &local, const QString &remote, qint64 size);
+    int add(Kind kind, const QString &local, const QString &remote, qint64 size,
+            bool temporaryExport = false, std::shared_ptr<QTemporaryDir> sourceLease = {});
     const Task &task(int id) const { return m_tasks.at(id); }
     bool requeue(int id);
     void started(int id, qint64 offset, qint64 size);
@@ -42,6 +48,7 @@ public:
     bool cancelling() const { return m_cancelling; }
 
 signals:
+    void taskFinished(int id);
     void cancelRequested();
     void retryRequested(const QList<int> &ids);
 

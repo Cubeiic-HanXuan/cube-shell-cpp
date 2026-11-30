@@ -13,6 +13,7 @@
 #include <atomic>
 #include <memory>
 
+class QTemporaryDir;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QLineEdit;
@@ -91,8 +92,9 @@ private:
     enum class CopyKind { Download, Upload };
     // 复制一批文件：规划 → 同名冲突问一次 → 后台线程执行 → 回主线程刷新并报告。
     // preFailed：调用方组装任务时就已判定失败的文件名（如"下载"不支持文件夹）。
-    void startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
-                   const QStringList &preFailed, const QString &refreshDir);
+    bool startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
+                   const QStringList &preFailed, const QString &refreshDir,
+                   std::shared_ptr<QTemporaryDir> lease = {});
     void reportCopyFailures(CopyKind kind, const QStringList &failed);
 
     void populate(bool preserveTree = false);

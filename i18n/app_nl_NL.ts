@@ -12562,6 +12562,26 @@ Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. appara
         <source>压缩失败：%1</source>
         <translation>Compressie mislukt: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Items die al op de bestemming staan, zijn overgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Bestanden gereed. Sleep opnieuw om te kopiëren.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Kan niet slepen: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Geen bestanden geëxporteerd. Bekijk de overdrachtsdetails.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Bestanden worden klaargezet om te slepen. Annuleren kan in het overdrachtspaneel…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12682,6 +12702,10 @@ Afstand: %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Map Maken</translation>
     </message>
 </context>
 <context>
@@ -13963,6 +13987,13 @@ De openbare sleutel:
     <message>
         <source>&amp;Save</source>
         <translation>Op&amp;slaan</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Om bestanden tussen sessies te kopiëren, houdt u ze boven het doeltabblad en sleept u ze naar een map links.</translation>
     </message>
 </context>
 </TS>

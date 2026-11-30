@@ -12518,6 +12518,26 @@ ID: %3
         <source>压缩失败：%1</source>
         <translation>Απαλλαγή της συμπίεσης: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Παραλείφθηκαν στοιχεία που υπάρχουν ήδη στον προορισμό: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Τα αρχεία είναι έτοιμα. Σύρετέ τα ξανά για αντιγραφή.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Αδυναμία μεταφοράς με σύρσιμο: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Δεν εξήχθησαν αρχεία. Δείτε τις λεπτομέρειες μεταφοράς.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Προετοιμασία αρχείων για σύρσιμο. Μπορείτε να ακυρώσετε από τον πίνακα μεταφορών…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12638,6 +12658,10 @@ ID: %3
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Create Folder</translation>
     </message>
 </context>
 <context>
@@ -13919,6 +13943,13 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>&amp;Save</source>
         <translation>&amp; Σωτηρία</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Για αντιγραφή μεταξύ συνεδριών, κρατήστε τα αρχεία πάνω από την καρτέλα προορισμού και αφήστε τα σε έναν φάκελο στα αριστερά.</translation>
     </message>
 </context>
 </TS>

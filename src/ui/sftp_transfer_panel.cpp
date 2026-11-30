@@ -113,10 +113,11 @@ void SftpTransferPanel::reset()
     hide();
 }
 
-int SftpTransferPanel::add(Kind kind, const QString &local, const QString &remote, qint64 size)
+int SftpTransferPanel::add(Kind kind, const QString &local, const QString &remote, qint64 size,
+                           bool temporaryExport, std::shared_ptr<QTemporaryDir> sourceLease)
 {
     const int id = m_tasks.size();
-    m_tasks.append(Task{kind, local, remote, size, 0, Queued, {}, 0});
+    m_tasks.append(Task{kind, local, remote, size, 0, Queued, {}, 0, temporaryExport, std::move(sourceLease)});
     enlist(id);
     return id;
 }
@@ -186,7 +187,9 @@ void SftpTransferPanel::finish(int id, State state, const QString &error)
     if (state == Succeeded) t.done = qMax<qint64>(0, t.total);
     t.error = error;
     m_dirty.insert(id);
+    if (state == Succeeded) t.sourceLease.reset();
     if (--m_pending == 0) m_cancelling = false;
+    emit taskFinished(id);
 }
 
 void SftpTransferPanel::retry(bool selectedOnly)
@@ -200,7 +203,7 @@ void SftpTransferPanel::retry(bool selectedOnly)
         }
     } else {
         for (int i = 0; i < m_tasks.size(); ++i)
-            if (m_tasks[i].state == Failed) ids.append(i);
+            if (m_tasks[i].state == Failed && m_tasks[i].retryable()) ids.append(i);
     }
     if (!ids.isEmpty()) emit retryRequested(ids);
 }
@@ -247,7 +250,7 @@ void SftpTransferPanel::render()
     m_cancel->setEnabled(!m_cancelling);
     m_clear->setEnabled(!m_pending);
     if (m_dialog->isVisible()) {
-        const QStringList kinds{tr("上传"), tr("下载"), tr("扫描目录")};
+        const QStringList kinds{tr("上传"), tr("下载"), tr("扫描目录"), tr("创建文件夹")};
         const QStringList states{tr("排队中"), tr("进行中"), tr("已完成"), tr("失败"), tr("已取消")};
         while (m_list->topLevelItemCount() < m_tasks.size()) {
             int id = m_list->topLevelItemCount();
@@ -271,7 +274,7 @@ void SftpTransferPanel::render()
         bool selected = false;
         for (auto *item : m_list->selectedItems()) selected |= m_tasks[m_list->indexOfTopLevelItem(item)].retryable();
         m_retrySelected->setEnabled(!m_cancelling && selected);
-        m_retryAll->setEnabled(!m_cancelling && std::any_of(m_tasks.cbegin(), m_tasks.cend(), [](const Task &t) { return t.state == Failed; }));
+        m_retryAll->setEnabled(!m_cancelling && std::any_of(m_tasks.cbegin(), m_tasks.cend(), [](const Task &t) { return t.state == Failed && t.retryable(); }));
     }
     if (!m_pending) m_timer->stop();
 }

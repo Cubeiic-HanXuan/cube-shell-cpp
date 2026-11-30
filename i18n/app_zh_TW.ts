@@ -12487,6 +12487,26 @@ ID：%3
         <source>压缩失败：%1</source>
         <translation>壓縮失敗：%1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>已略過目的地的同名項目：%1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>檔案已就緒，再次拖曳即可複製</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>無法拖出：%1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>未拖出檔案，請查看傳輸詳細資料</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>正在準備拖出檔案，可在傳輸面板取消…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12607,6 +12627,10 @@ ID：%3
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>建立資料夾</translation>
     </message>
 </context>
 <context>
@@ -13888,6 +13912,13 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
     <message>
         <source>&amp;Save</source>
         <translation>儲存(&amp;S)</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>跨工作階段複製：按住檔案，在目標分頁上停留，再拖入左側目錄。</translation>
     </message>
 </context>
 </TS>

@@ -12565,6 +12565,26 @@ Modyfikuj raz i wszystkie urządzenia, które używają go, zostaną zaktualizow
         <source>压缩失败：%1</source>
         <translation>Kompresja nie powiodła się: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Pominięto elementy już istniejące w miejscu docelowym: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Pliki są gotowe. Przeciągnij je ponownie, aby skopiować.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Nie można przeciągnąć: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Nie wyeksportowano plików. Sprawdź szczegóły transferu.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Przygotowywanie plików do przeciągnięcia. Możesz anulować w panelu transferu…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12685,6 +12705,10 @@ Odległość: %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Utwórz folder</translation>
     </message>
 </context>
 <context>
@@ -13966,6 +13990,13 @@ Klucz publiczny :
     <message>
         <source>&amp;Save</source>
         <translation>&amp;Zachowaj</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Aby skopiować pliki między sesjami, przytrzymaj je nad kartą docelową, a następnie upuść w folderze po lewej stronie.</translation>
     </message>
 </context>
 </TS>

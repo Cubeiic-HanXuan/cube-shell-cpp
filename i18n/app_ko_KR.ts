@@ -12487,6 +12487,26 @@ ID: %3
         <source>压缩失败：%1</source>
         <translation>압축 실패 : %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>대상 위치에 같은 이름이 있어 건너뛴 항목: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>파일이 준비되었습니다. 다시 드래그하여 복사하세요.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>드래그할 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>파일을 내보내지 못했습니다. 전송 세부 정보를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>드래그할 파일을 준비하는 중입니다. 전송 패널에서 취소할 수 있습니다…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12607,6 +12627,10 @@ ID: %3
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>폴더 만들기</translation>
     </message>
 </context>
 <context>
@@ -13888,6 +13912,13 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>&amp;Save</source>
         <translation>저장(&amp;S)</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>다른 세션으로 복사하려면 파일을 대상 탭 위에 잠시 올려 둔 뒤 왼쪽 폴더에 놓으세요.</translation>
     </message>
 </context>
 </TS>

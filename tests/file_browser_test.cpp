@@ -10,6 +10,17 @@
 
 #include <QApplication>
 #include <QDebug>
+#include <QDragMoveEvent>
+#ifdef Q_OS_MACOS
+#include <QDrag>
+#include <QProcess>
+#include <QTimer>
+#endif
+#include <QMimeData>
+#include <QTabBar>
+#include <QThread>
+#include "browser_file_tree.h"
+#include "terminal_tab_widget.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -528,6 +539,132 @@ static void testLocalCopyIntoRefreshesTree()
     CHECK(browser.findChildren<QProgressDialog *>().isEmpty());
 }
 
+// Exercise the viewport event route (not just a path helper): the indicated folder
+// must also be where a multi-file Copy lands, even with a different row selected.
+static void testBrowserFileDrops()
+{
+    QTemporaryDir tmp;
+    const QString base = QDir(tmp.path()).canonicalPath();
+    const QString root = base + "/panel", folder = root + "/nested";
+    CHECK(QDir().mkpath(folder) && QDir().mkpath(base + "/inputs/source/empty"));
+    CHECK(writeFile(folder + "/hover-me", "existing"));
+    CHECK(writeFile(base + "/inputs/source/.hidden", "nested content"));
+    CHECK(writeFile(base + "/inputs/a b.txt", "hello"));
+    LocalFileBrowserWidget panel;
+    panel.resize(500, 350);
+    panel.setRootPath(root);
+    panel.show();
+    QApplication::processEvents();
+    auto *tree = dynamic_cast<BrowserFileTree *>(panel.findChild<QTreeWidget *>());
+    CHECK(tree && tree->dragEnabled() && tree->viewport()->acceptDrops());
+    if (!tree) return;
+    auto *nested = topLevelByName(tree, "nested");
+    nested->setExpanded(true);
+    tree->setCurrentItem(topLevelByName(tree, ".."));
+    QWidget *vp = tree->viewport();
+    QMimeData mime;
+    mime.setUrls({QUrl::fromLocalFile(base + "/inputs/source"), QUrl::fromLocalFile(base + "/inputs/a b.txt")});
+    const auto actions = Qt::CopyAction | Qt::MoveAction;
+    const QPoint folderPos = tree->visualItemRect(nested).center();
+    const QPoint childPos = tree->visualItemRect(nested->child(0)).center();
+    QDragEnterEvent enter(folderPos, actions, &mime, Qt::LeftButton, Qt::ShiftModifier);
+    QApplication::sendEvent(vp, &enter);
+    CHECK(enter.isAccepted() && tree->highlightedDirectory() == folder);
+    const auto hover = [&](const QPoint &pos, const QString &expected) {
+        QDragMoveEvent move(pos, actions, &mime, Qt::LeftButton, Qt::ShiftModifier);
+        QApplication::sendEvent(vp, &move);
+        CHECK(move.isAccepted() && move.dropAction() == Qt::CopyAction);
+        CHECK(tree->highlightedDirectory() == expected);
+    };
+    hover(vp->rect().bottomLeft() + QPoint(5,-3), root);
+    hover(tree->visualItemRect(tree->currentItem()).center(), base); // ".."
+    hover(childPos, folder);
+    QDragLeaveEvent leave;
+    QApplication::sendEvent(vp, &leave);
+    CHECK(tree->highlightedDirectory().isEmpty());
+    QApplication::sendEvent(vp, &enter);
+    QDropEvent drop(childPos, actions, &mime, Qt::LeftButton, Qt::ShiftModifier);
+    QApplication::sendEvent(vp, &drop);
+    CHECK(drop.isAccepted() && drop.dropAction() == Qt::CopyAction && tree->highlightedDirectory().isEmpty());
+    QElapsedTimer timer;
+    timer.start();
+    while (!QFileInfo::exists(folder + "/a b.txt") && timer.elapsed() < 5000)
+        QApplication::processEvents(QEventLoop::AllEvents, 10);
+    CHECK(readFile(folder + "/a b.txt") == "hello" && readFile(base + "/inputs/a b.txt") == "hello");
+    CHECK(readFile(folder + "/source/.hidden") == "nested content" && QDir(folder + "/source/empty").exists());
+    CHECK(!QFileInfo::exists(root + "/a b.txt"));
+    CHECK(!tree->canReceive({root}, folder));
+    mime.setUrls({QUrl("https://example.invalid/a")});
+    QDragEnterEvent invalid(childPos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(vp, &invalid);
+    CHECK(!invalid.isAccepted() && tree->highlightedDirectory().isEmpty());
+}
+
+#ifdef Q_OS_MACOS
+// Finder reads the offered URLs out of process and may open them after the
+// source has exited. Reproduce the Cocoa IgnoreAction result without driving
+// Finder or requiring Accessibility permission on the machine running tests.
+static int publishStagedDrag(const QString &root)
+{
+    auto lease = std::make_shared<QTemporaryDir>(QDir(root).filePath("drag-XXXXXX"));
+    const QString path = lease->filePath(QStringLiteral("测试 #1%.txt"));
+    if (!lease->isValid() || !writeFile(path, "remote payload")) return 1;
+
+    BrowserFileTree tree(nullptr);
+    QTimer::singleShot(0, &tree, &QDrag::cancel);
+    tree.dragFiles({path}, std::move(lease)); // no in-app receiver; IgnoreAction
+    // QDrag schedules its own deletion; sample the MIME payload before processing events.
+    auto *drag = tree.findChild<QDrag *>();
+    if (!drag || drag->mimeData()->urls().size() != 1) return 1;
+    return writeFile(QDir(root).filePath("url"), drag->mimeData()->urls().first().toEncoded()) ? 0 : 1;
+}
+
+static void testDelayedFinderRead()
+{
+    QTemporaryDir fixture;
+    CHECK(fixture.isValid());
+    if (!fixture.isValid()) return;
+    QProcess publisher;
+    auto env = QProcessEnvironment::systemEnvironment();
+    env.insert("QT_QPA_PLATFORM", "offscreen");
+    publisher.setProcessEnvironment(env);
+    publisher.start(QCoreApplication::applicationFilePath(), {"--publish-staged-drag", fixture.path()});
+    CHECK(publisher.waitForFinished(10000));
+    CHECK(publisher.exitStatus() == QProcess::NormalExit && publisher.exitCode() == 0);
+    const QUrl url = QUrl::fromEncoded(readFile(fixture.filePath("url")));
+    const QString dest = fixture.filePath("received");
+    CHECK(url.isLocalFile() && QFile::copy(url.toLocalFile(), dest));
+    CHECK(readFile(dest) == "remote payload");
+}
+#endif
+
+static void testFileDragTabHover()
+{
+    TerminalTabWidget tabs;
+    tabs.addTab(new QWidget, "one");
+    QWidget *two = new QWidget;
+    tabs.addTab(two, "two");
+    tabs.show();
+    QApplication::processEvents();
+    QWidget *hovered = nullptr;
+    QObject::connect(&tabs, &TerminalTabWidget::fileDragHovered, [&](QWidget *page) { hovered = page; });
+    QMimeData files;
+    files.setUrls({QUrl::fromLocalFile(QDir::tempPath())});
+    const QPoint pos = tabs.tabBar()->tabRect(1).center();
+    QDragEnterEvent enter(pos, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(tabs.tabBar(), &enter);
+    QElapsedTimer timer;
+    timer.start();
+    while (!hovered && timer.elapsed() < 1500) {
+        QApplication::processEvents();
+        QThread::msleep(2);
+    }
+    CHECK(hovered == two);
+    QDropEvent drop(pos, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(tabs.tabBar(), &drop);
+    CHECK(!drop.isAccepted()); // a tab navigates, never silently consumes a file
+}
+
 // 本地与远程面板使用同一个字号入口；无效值不能破坏当前字体。
 static void testFileTreeFontSize()
 {
@@ -572,6 +709,11 @@ int main(int argc, char *argv[])
     // sortFileTree/applyFileFilter 要建 QTreeWidget，需要 QApplication；
     // offscreen 平台保证无头 CI 可跑（与其他 widget 相关单测同款）。
     QApplication app(argc, argv);
+#ifdef Q_OS_MACOS
+    if (app.arguments().size() == 3 && app.arguments().at(1) == "--publish-staged-drag")
+        return publishStagedDrag(app.arguments().at(2));
+    testDelayedFinderRead();
+#endif
     testMatchesFilter();
     testNameSortColumn();
     testDirsFirstOnNameColumn();
@@ -584,6 +726,8 @@ int main(int argc, char *argv[])
     testLocalLazyLoadingTree();
     testLocalCopyPlanning();
     testPruneNestedPaths();
+    testBrowserFileDrops();
+    testFileDragTabHover();
     testLocalCopyIntoRefreshesTree();
     testFileTreeFontSize();
     testSftpFontSettingControl();

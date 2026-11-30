@@ -12559,6 +12559,26 @@ Thay đổi một lần và tất cả các thiết bị sử dụng nó sẽ đ
         <source>压缩失败：%1</source>
         <translation>Độ phân giải thất bại: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Đã bỏ qua các mục trùng tên ở đích: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Tệp đã sẵn sàng. Kéo lại để sao chép.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Không thể kéo ra: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Không có tệp nào được xuất. Hãy xem chi tiết truyền tệp.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Đang chuẩn bị tệp để kéo. Bạn có thể hủy trong bảng truyền tệp…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12679,6 +12699,10 @@ Khoảng cách: %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Tạo thư mục</translation>
     </message>
 </context>
 <context>
@@ -13960,6 +13984,13 @@ Chìa khóa công cộng:
     <message>
         <source>&amp;Save</source>
         <translation>&amp; Bảo Vệ</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Để sao chép giữa các phiên, giữ tệp trên thẻ đích rồi thả vào thư mục bên trái.</translation>
     </message>
 </context>
 </TS>

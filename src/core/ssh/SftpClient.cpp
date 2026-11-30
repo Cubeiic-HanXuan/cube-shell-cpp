@@ -384,8 +384,10 @@ SftpFileInfoList SftpClient::listdirAttr(const QString &path, SshError &error)
             return libssh2_sftp_readdir_ex(dir, nameBuf, sizeof(nameBuf),
                                            longBuf, sizeof(longBuf), &attrs);
         }, &m_teardown);
-        if (n <= 0)
-            break; // 0 == end of directory, <0 == error
+        if (n <= 0) {
+            if (n < 0) fillSftpError(m_sftp, m_client, error, path);
+            break; // a partial listing must not be exported as a complete folder
+        }
         const QString name = QString::fromUtf8(nameBuf, n);
         if (name == QLatin1String(".") || name == QLatin1String(".."))
             continue;
@@ -1050,6 +1052,16 @@ void SftpClient::doDownload(const QString &remotePath, const QString &localPath)
         return;
     }
 
+    // A zero-byte file has no chunks, hence no .part writer. Still create a real
+    // destination (also required by Finder when exporting an empty remote file).
+    if (remoteSize == 0) {
+        QFile empty(localPath);
+        const bool ok = empty.open(QIODevice::WriteOnly | QIODevice::NewOnly);
+        empty.close();
+        emit downloadStarted(remotePath, 0, 0);
+        emit transferFinished(remotePath, ok, ok ? QString() : empty.errorString());
+        return;
+    }
     const QString tempPath = localPath + QStringLiteral(".part");
     const QString metaPath = tempPath + QStringLiteral(".meta");
 

@@ -5,6 +5,7 @@
 
 #include "config/GlobalState.h"
 #include "file_browser_common.h"
+#include "browser_file_tree.h"
 #include "file_icons.h"
 #include "pane_badge.h"
 #include "dialogs/CompressDialog.h"
@@ -152,7 +153,24 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
 
     // 与 SFTP 面板一致的多层级目录树：首次展开时读取子目录，双击由槽函数
     // 自己切换展开态，避免 Qt 默认行为重复切换。
-    m_tree = new QTreeWidget(this);
+    auto *tree = new BrowserFileTree(this);
+    m_tree = tree;
+    tree->rootDirectory = [this] { return m_rootPath; };
+    tree->canReceive = [](const QStringList &paths, const QString &target) {
+        const QFileInfo dst(target);
+        if (!dst.isDir() || !dst.isWritable()) return false;
+        for (const auto &path : paths) {
+            const QFileInfo src(path);
+            if (!src.exists() || src.fileName().isEmpty() || src.dir() == QDir(target)
+                || isRecursiveCopy(path, target)) return false;
+        }
+        return true;
+    };
+    tree->receiveFiles = [this](const QStringList &paths, const QString &dir, DragFilesLease lease) {
+        QList<LocalCopyJob> jobs;
+        for (const auto &src : pruneNestedPaths(paths)) jobs.append({src, QDir(dir).filePath(QFileInfo(src).fileName())});
+        return startCopy(CopyKind::Upload, jobs, {}, dir, std::move(lease));
+    };
     m_tree->setColumnCount(5);
     i18n::bind(m_tree, [this] {
         m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
@@ -270,6 +288,7 @@ void LocalFileBrowserWidget::populate(bool preserveTree)
             upItem->setIcon(0, iconForFile(QString(), true));
             upItem->setData(0, kIsDirRole, true);
             upItem->setData(0, kIsUpRole, true);
+            upItem->setData(0, kPathRole, QDir::cleanPath(dir.absoluteFilePath(QStringLiteral(".."))));
         }
     }
 
@@ -649,8 +668,9 @@ void LocalFileBrowserWidget::reportCopyFailures(CopyKind kind, const QStringList
 
 // 此前"上传 / 下载"复制前直接 QFile::remove(dst)，同名文件被静默覆盖，
 // 而且整个循环跑在 UI 线程，大文件会卡住窗口。
-void LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
-                                       const QStringList &preFailed, const QString &refreshDir)
+bool LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> &requested,
+                                       const QStringList &preFailed, const QString &refreshDir,
+                                       std::shared_ptr<QTemporaryDir> lease)
 {
     const QString title = kind == CopyKind::Download ? tr("下载文件") : tr("上传文件");
     const LocalCopyPlan plan = planLocalCopy(requested);
@@ -669,13 +689,13 @@ void LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> 
         if (box.clickedButton() == overwriteBtn)
             overwrite = true;
         else if (box.clickedButton() != skipBtn)
-            return;
+            return false;
     }
 
     const QStringList earlyFailed = preFailed + plan.duplicates;
     if (plan.jobs.isEmpty()) {
         reportCopyFailures(kind, earlyFailed);
-        return;
+        return false;
     }
 
     // 进度框非模态：复制期间终端和其它面板照常可用。小文件瞬间完成，
@@ -713,7 +733,7 @@ void LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> 
     const std::shared_ptr<std::atomic_bool> abort = m_copyAbort;
     const QList<LocalCopyJob> jobs = plan.jobs;
     watcher->setFuture(QtConcurrent::run(
-        [jobs, overwrite, total, cancelled, abort](QPromise<QStringList> &promise) {
+        [jobs, overwrite, total, cancelled, abort, lease](QPromise<QStringList> &promise) {
             promise.setProgressRange(0, total);
             promise.addResult(runLocalCopy(
                 jobs, overwrite,
@@ -723,6 +743,7 @@ void LocalFileBrowserWidget::startCopy(CopyKind kind, const QList<LocalCopyJob> 
                         index, tr("正在复制 %1/%2：%3").arg(index + 1).arg(total).arg(name));
                 }));
         }));
+    return true;
 }
 
 void LocalFileBrowserWidget::copyFilesInto(const QStringList &sources, const QString &targetDir)

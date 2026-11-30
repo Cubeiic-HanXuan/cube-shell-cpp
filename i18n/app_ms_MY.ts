@@ -12559,6 +12559,26 @@ Mengubah sekali dan semua peranti yang menggunakannya akan dikemas kini. peranti
         <source>压缩失败：%1</source>
         <translation>Kegagalan pemadaman: %1</translation>
     </message>
+    <message>
+        <source>已跳过目标位置的同名项：%1</source>
+        <translation>Item yang sudah wujud di destinasi dilangkau: %1</translation>
+    </message>
+    <message>
+        <source>文件已就绪，再次拖动即可复制</source>
+        <translation>Fail sedia. Seret sekali lagi untuk menyalin.</translation>
+    </message>
+    <message>
+        <source>无法拖出：%1</source>
+        <translation>Tidak dapat menyeret keluar: %1</translation>
+    </message>
+    <message>
+        <source>未拖出文件，请查看传输详情</source>
+        <translation>Tiada fail dieksport. Lihat butiran pemindahan.</translation>
+    </message>
+    <message>
+        <source>正在准备拖出文件，可在传输面板取消…</source>
+        <translation>Menyediakan fail untuk diseret. Anda boleh membatalkan dalam panel pemindahan…</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpTransferPanel</name>
@@ -12679,6 +12699,10 @@ Jarak Jauh : %2</translation>
     <message>
         <source>%1 / %2</source>
         <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>创建文件夹</source>
+        <translation>Cipta Folder</translation>
     </message>
 </context>
 <context>
@@ -13960,6 +13984,13 @@ Kunci Awam :
     <message>
         <source>&amp;Save</source>
         <translation>&amp; Penyimpanan</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserFileTree</name>
+    <message>
+        <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
+        <translation>Untuk menyalin antara sesi, tahan fail di atas tab destinasi, kemudian lepaskan ke dalam folder di sebelah kiri.</translation>
     </message>
 </context>
 </TS>

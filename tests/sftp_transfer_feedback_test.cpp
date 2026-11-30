@@ -1,6 +1,7 @@
 // 默认离屏、不联网。--loopback 另外验证真实传输，只连接显式指定的本机临时 SFTP 服务。
 #include "sftp_browser_widget.h"
 #include "sftp_transfer_panel.h"
+#include "file_browser_common.h"
 #include "ssh/SftpUploaderCore.h"
 #include "ssh/SshClient.h"
 
@@ -173,6 +174,46 @@ struct SftpTransferFeedbackTest {
         w.dispatchNextDownload();
         CHECK(until([&]{return p->task(3).state == P::Succeeded && p->task(4).state == P::Succeeded;}));
         CHECK(QDir(empty).exists() && QFileInfo(local.filePath("again")).size() == payload.size());
+        // Prepare real outbound URLs, including empty files, empty folders and a
+        // legal sibling named "a.part". Copy the entire batch to another session.
+        CHECK(sftp->writeFile(base + "/a.part", "not a sidecar", error));
+        CHECK(sftp->writeFile(base + "/zero", {}, error));
+        w.setCurrentPath(w.currentPath());
+        w.refresh();
+        CHECK(until([&] {return w.findDirectoryItem(base) != nullptr;}));
+        w.m_tree->setCurrentItem(w.findDirectoryItem(base));
+        w.prepareDrag({base});
+        CHECK(until([&] {return w.m_dragBatch && w.m_dragBatch->pending.isEmpty();}));
+        auto batch = w.m_dragBatch;
+        const QString staged = batch->local.first();
+        CHECK(QDir(staged + "/empty").exists() && QFileInfo::exists(staged + "/zero"));
+        QFile sidecar(staged + "/a.part");
+        CHECK(sidecar.open(QIODevice::ReadOnly) && sidecar.readAll() == "not a sidecar");
+        sidecar.close();
+        auto other = std::make_shared<SshClient>();
+        other->setHost("127.0.0.1", quint16(port));
+        other->setUsername("fixture");
+        other->setPassword(qEnvironmentVariable("CUBESHELL_TEST_SFTP_PASSWORD"));
+        other->setHostKeyVerification(HostKeyVerification::Off);
+        CHECK(other->connectToHost(nullptr, error));
+        SftpBrowserWidget receiver;
+        receiver.setClient(other);
+        CHECK(until([&] { return !receiver.currentPath().isEmpty(); }));
+        receiver.m_uploader->setMetadataDir(local.filePath("receiver-meta"));
+        const QString target = base + "-target";
+        CHECK(sftp->mkdir(target, 0700, &error));
+        const QString copy = target + '/' + QFileInfo(base).fileName();
+        CHECK(receiver.receiveDrop(batch->local, target, batch->storage));
+        batch.reset();
+        w.m_dragBatch.reset(); // source no longer owns the temporary URLs
+        CHECK(until([&] { return !QFileInfo::exists(staged); }));
+        CHECK(receiver.m_sftp->readFile(copy + "/a", error) == payload);
+        CHECK(receiver.m_sftp->readFile(copy + "/a.part", error) == "not a sidecar");
+        SftpFileInfo info;
+        CHECK(until([&] { return receiver.m_sftp->stat(copy + "/empty", info, error) && info.isDirectory(); }));
+        CHECK(receiver.m_sftp->stat(copy + "/zero", info, error) && info.size == 0);
+        CHECK(sftp->removeRecursive(target, &error));
+        receiver.setClient(nullptr);
         CHECK(sftp->removeRecursive(base, &error));
         w.setClient(nullptr);
         return true;

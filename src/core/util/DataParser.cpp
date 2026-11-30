@@ -3,6 +3,8 @@
 
 #include "DataParser.h"
 
+#include <QCoreApplication>
+
 #include <QFile>
 #include <QJsonDocument>
 #include <QRegularExpression>
@@ -354,14 +356,14 @@ QJsonObject readJsonFile(const QString &filePath, QString *errorOut)
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
         if (errorOut)
-            *errorOut = QStringLiteral("The file '%1' was not found.").arg(filePath);
+            *errorOut = QCoreApplication::translate("DataParser", "The file '%1' was not found.").arg(filePath);
         return {};
     }
     QJsonParseError parseError;
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         if (errorOut)
-            *errorOut = QStringLiteral("The file '%1' is not a valid JSON file: %2")
+            *errorOut = QCoreApplication::translate("DataParser", "The file '%1' is not a valid JSON file: %2")
                             .arg(filePath, parseError.errorString());
         return {};
     }
@@ -374,13 +376,13 @@ bool writeJsonFile(const QString &filePath, const QJsonObject &data, QString *er
     QSaveFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) {
         if (errorOut)
-            *errorOut = QStringLiteral("cannot open %1 for writing").arg(filePath);
+            *errorOut = QCoreApplication::translate("DataParser", "cannot open %1 for writing").arg(filePath);
         return false;
     }
     file.write(QJsonDocument(data).toJson(QJsonDocument::Indented));
     if (!file.commit()) {
         if (errorOut)
-            *errorOut = QStringLiteral("failed to write %1").arg(filePath);
+            *errorOut = QCoreApplication::translate("DataParser", "failed to write %1").arg(filePath);
         return false;
     }
     return true;

@@ -11,6 +11,7 @@
 // 对应Python: ui/设置页对 core/finder_integration.py 与
 // core/windows_integration.py 的按 platform.system() 调用分发。
 
+#include <QCoreApplication>
 #include <QString>
 
 #include "FinderIntegration.h"
@@ -58,7 +59,7 @@ public:
         return WindowsIntegration::install(errorMessage);
 #else
         if (errorMessage)
-            *errorMessage = QStringLiteral("当前平台不支持右键菜单集成");
+            *errorMessage = QCoreApplication::translate("PlatformIntegration", "当前平台不支持右键菜单集成");
         return false;
 #endif
     }
@@ -73,7 +74,7 @@ public:
         return WindowsIntegration::uninstall(errorMessage);
 #else
         if (errorMessage)
-            *errorMessage = QStringLiteral("当前平台不支持右键菜单集成");
+            *errorMessage = QCoreApplication::translate("PlatformIntegration", "当前平台不支持右键菜单集成");
         return false;
 #endif
     }

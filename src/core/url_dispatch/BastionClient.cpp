@@ -4,6 +4,8 @@
 
 #include "BastionClient.h"
 
+#include <QCoreApplication>
+
 #include <QUrl>
 
 namespace cubeshell {
@@ -38,7 +40,7 @@ UrlConnectionInfo scanArgvForUrl(const QStringList &argv)
     }
 
     UrlConnectionInfo none;
-    none.error = QStringLiteral("no URL found in argv");
+    none.error = QCoreApplication::translate("BastionClient", "no URL found in argv");
     return none;
 }
 
@@ -66,7 +68,7 @@ BastionConnectParams BastionClient::resolveConnectParams(const UrlConnectionInfo
 {
     BastionConnectParams params;
     if (!info.valid) {
-        params.error = QStringLiteral("no connection info");
+        params.error = QCoreApplication::translate("BastionClient", "no connection info");
         return params;
     }
 
@@ -82,7 +84,7 @@ BastionConnectParams BastionClient::resolveConnectParams(const UrlConnectionInfo
         const QUrl serverUrl(info.server, QUrl::TolerantMode);
         host = serverUrl.host();
         if (host.isEmpty()) {
-            params.error = QStringLiteral("Failed to parse JumpServer server URL: ") + info.server;
+            params.error = QCoreApplication::translate("BastionClient", "Failed to parse JumpServer server URL: ") + info.server;
             return params;
         }
         port = 2222; // JumpServer koko SSH 代理默认端口
@@ -91,7 +93,7 @@ BastionConnectParams BastionClient::resolveConnectParams(const UrlConnectionInfo
     }
 
     if (host.isEmpty()) {
-        params.error = QStringLiteral("auto_connect: no host provided, skipping");
+        params.error = QCoreApplication::translate("BastionClient", "auto_connect: no host provided, skipping");
         return params;
     }
 

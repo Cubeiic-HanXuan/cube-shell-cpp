@@ -165,7 +165,8 @@ signals:
     // 对应Python: upload_completed = Signal(str, str)
     void uploadCompleted(const QString &fileId, const QString &filename);
     // 对应Python: upload_failed = Signal(str, str, str)
-    void uploadFailed(const QString &fileId, const QString &filename, const QString &error);
+    void uploadFailed(const QString &fileId, const QString &filename, const QString &error,
+                      bool cancelled = false);
 
 private:
     using CancelFlag = std::shared_ptr<std::atomic<bool>>;

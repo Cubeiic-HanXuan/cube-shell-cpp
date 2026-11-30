@@ -4,8 +4,8 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QLibraryInfo>
 #include <QLocale>
-#include <QTranslator>
 
 #include "config/GlobalState.h"
 
@@ -59,11 +59,13 @@ void LanguageManager::initialize(QApplication *app, const QString &translationsD
         return;
     }
     // 自动探测（不再指向 Python 版 i18n/ 目录）：
+    //   先使用内嵌的完整词库（包括无法探测磁盘资源的 HAP）；开发目标未嵌入时：
     //   1. .app bundle 的 Contents/Resources/translations/app（macOS）
     //   2. 可执行文件旁的 resources/translations/app（Linux / Windows）
     //   3. 编译期宏指向的源码树 cpp/resources/translations/app（开发期兜底）
     const QString appDir = QCoreApplication::applicationDirPath();
     const QStringList candidates = {
+        QStringLiteral(":/i18n/app"),
         appDir + QStringLiteral("/../Resources/translations/app"),
         appDir + QStringLiteral("/resources/translations/app"),
 #ifdef CUBESHELL_RESOURCE_DIR
@@ -72,7 +74,7 @@ void LanguageManager::initialize(QApplication *app, const QString &translationsD
     };
     for (const QString &dir : candidates) {
         if (QFileInfo::exists(dir + QStringLiteral("/app_zh_TW.qm"))) {
-            m_translationsDir = QDir(dir).canonicalPath();
+            m_translationsDir = dir.startsWith(QLatin1Char(':')) ? dir : QDir(dir).canonicalPath();
             return;
         }
     }
@@ -96,41 +98,34 @@ bool LanguageManager::setLanguage(const QString &langCode)
     if (!m_app)
         return false;
 
-    // 移除旧的翻译器
-    if (m_translator) {
-        m_app->removeTranslator(m_translator);
-        delete m_translator;
-        m_translator = nullptr;
-    }
-    if (m_qtTranslator) {
-        m_app->removeTranslator(m_qtTranslator);
-        delete m_qtTranslator;
-        m_qtTranslator = nullptr;
-    }
+    // 切换语言时先卸载旧译文，不能让中文标准按钮残留到英文界面。
+    m_app->removeTranslator(&m_translator);
+    m_app->removeTranslator(&m_qtTranslator);
 
-    m_translator = new QTranslator(this);
-    m_qtTranslator = new QTranslator(this);
+    // Qt 自带翻译可能在部署目录，也可能由系统安装在 TranslationsPath。
+    const QString qtCatalog = QStringLiteral("qtbase_%1").arg(langCode);
+    if (m_qtTranslator.load(qtCatalog, QCoreApplication::applicationDirPath()) ||
+        m_qtTranslator.load(qtCatalog, QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        m_app->installTranslator(&m_qtTranslator);
 
+    // 主词库最后安装，内含标准按钮和自定义弹窗译文，不依赖系统 qtbase 词库。
     bool success = false;
     // 查找顺序: app_{lang_code}.qm -> app_{short_code}.qm
     const QString shortCode = langCode.section(QLatin1Char('_'), 0, 0);
     const QStringList candidates = {
         m_translationsDir + QStringLiteral("/app_%1.qm").arg(langCode),
         m_translationsDir + QStringLiteral("/app_%1.qm").arg(shortCode),
+        QStringLiteral(":/i18n/app/app_%1.qm").arg(langCode),
     };
     for (const QString &qmPath : candidates) {
-        if (QFileInfo::exists(qmPath) && m_translator->load(qmPath)) {
-            m_app->installTranslator(m_translator);
+        if (QFileInfo::exists(qmPath) && m_translator.load(qmPath)) {
+            m_app->installTranslator(&m_translator);
             success = true;
             break;
         }
     }
 
-    // Qt 基础翻译（按钮文案等）
-    if (m_qtTranslator->load(QStringLiteral("qtbase_%1").arg(langCode),
-                             QCoreApplication::applicationDirPath()))
-        m_app->installTranslator(m_qtTranslator);
-
+    m_app->setLayoutDirection(QLocale(langCode).textDirection());
     m_currentLanguage = langCode;
 
     // 持久化到 GlobalState（theme.json 的 "language" 键）。
@@ -145,8 +140,7 @@ bool LanguageManager::setLanguage(const QString &langCode)
 // 对应Python: LanguageManager.load_from_config
 bool LanguageManager::loadFromConfig(const QString &langCode)
 {
-    // 无用户设置（空值）时默认简体中文：C++ 侧 UI 源字符串本身就是中文，
-    // 不需要加载 .qm 即为中文界面，与 Python 版行为一致。
+    // 默认简体中文；仍需加载词库以翻译 Qt 控件与英文源文案。
     const QString code = langCode.isEmpty() ? defaultLanguage() : langCode;
     return setLanguage(code);
 }

@@ -203,7 +203,7 @@ bool writeTextFile(const QString &path, const char *content, QString *errorMessa
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("无法写入 %1: %2").arg(path, file.errorString());
+            *errorMessage = QCoreApplication::translate("FinderIntegration_mac", "无法写入 %1: %2").arg(path, file.errorString());
         return false;
     }
     file.write(content);
@@ -264,13 +264,13 @@ bool installFinderExtension(QString *errorMessage)
     QDir existing(workflowDir);
     if (existing.exists() && !existing.removeRecursively()) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("无法删除旧的 workflow: %1").arg(workflowDir);
+            *errorMessage = QCoreApplication::translate("FinderIntegration_mac", "无法删除旧的 workflow: %1").arg(workflowDir);
         return false;
     }
 
     if (!QDir().mkpath(contentsDir)) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("无法创建目录: %1").arg(contentsDir);
+            *errorMessage = QCoreApplication::translate("FinderIntegration_mac", "无法创建目录: %1").arg(contentsDir);
         return false;
     }
 
@@ -293,7 +293,7 @@ bool uninstallFinderExtension(QString *errorMessage)
         return true;
     if (!dir.removeRecursively()) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("无法删除 workflow: %1").arg(workflowPath());
+            *errorMessage = QCoreApplication::translate("FinderIntegration_mac", "无法删除 workflow: %1").arg(workflowPath());
         return false;
     }
     return true;
@@ -319,7 +319,7 @@ bool createDesktopShortcut(QString *errorMessage)
             if (errorMessage)
                 *errorMessage = error != nil
                     ? QString::fromNSString(error.localizedDescription)
-                    : QStringLiteral("创建快捷方式失败: %1").arg(linkPath);
+                    : QCoreApplication::translate("FinderIntegration_mac", "创建快捷方式失败: %1").arg(linkPath);
             return false;
         }
         return true;

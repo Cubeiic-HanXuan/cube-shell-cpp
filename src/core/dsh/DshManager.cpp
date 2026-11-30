@@ -2,6 +2,8 @@
 
 #include "dsh/DshManager.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -53,8 +55,7 @@ DshManager::DshManager(QObject *parent)
         if (++m_healthAttempts > kHealthMaxAttempts) {
             stopHealthCheck();
             // 超时不算致命：进程仍在跑，可能只是端口非默认。提示看日志。
-            emit errorOccurred(QStringLiteral(
-                "等待 web 服务就绪超时（%1:%2）。dsh 首次启动需下载/compose "
+            emit errorOccurred(QCoreApplication::translate("DshManager", "等待 web 服务就绪超时（%1:%2）。dsh 首次启动需下载/compose "
                 "插件层，可稍候用浏览器直连，或查看下方日志确认实际监听端口。")
                                    .arg(m_host)
                                    .arg(m_port));
@@ -387,20 +388,20 @@ bool DshManager::deleteSession(const QString &workspace, const QString &id,
 {
     if (workspace.isEmpty() || id.isEmpty()) {
         if (errorOut)
-            *errorOut = QStringLiteral("会话标识不完整。");
+            *errorOut = QCoreApplication::translate("DshManager", "会话标识不完整。");
         return false;
     }
     // 防目录穿越：两段都必须是单层名字。
     if (workspace.contains(QLatin1Char('/')) || id.contains(QLatin1Char('/'))) {
         if (errorOut)
-            *errorOut = QStringLiteral("非法的会话路径。");
+            *errorOut = QCoreApplication::translate("DshManager", "非法的会话路径。");
         return false;
     }
     // id 是 SessionInfo::id，本身含 "session-" 前缀（= 目录名），这里不再拼。
     // 校验前缀既是防呆，也把删除范围锁在会话目录上。
     if (!id.startsWith(QStringLiteral("session-"))) {
         if (errorOut)
-            *errorOut = QStringLiteral("不是会话目录名：%1").arg(id);
+            *errorOut = QCoreApplication::translate("DshManager", "不是会话目录名：%1").arg(id);
         return false;
     }
     const QString path = QDir(sessionsDir())
@@ -408,12 +409,12 @@ bool DshManager::deleteSession(const QString &workspace, const QString &id,
     QDir dir(path);
     if (!dir.exists()) {
         if (errorOut)
-            *errorOut = QStringLiteral("会话目录不存在：%1").arg(path);
+            *errorOut = QCoreApplication::translate("DshManager", "会话目录不存在：%1").arg(path);
         return false;
     }
     if (!dir.removeRecursively()) {
         if (errorOut)
-            *errorOut = QStringLiteral("删除失败：%1").arg(path);
+            *errorOut = QCoreApplication::translate("DshManager", "删除失败：%1").arg(path);
         return false;
     }
     return true;
@@ -430,7 +431,7 @@ QString DshManager::readSettings(QString *errorOut)
         return QString(); // 尚未生成，视为空内容
     if (!f.open(QIODevice::ReadOnly)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法读取 %1").arg(settingsPath());
+            *errorOut = QCoreApplication::translate("DshManager", "无法读取 %1").arg(settingsPath());
         return QString();
     }
     return QString::fromUtf8(f.readAll());
@@ -443,7 +444,7 @@ bool DshManager::writeSettings(const QString &content, QString *errorOut)
     QFile f(path);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法写入 %1").arg(path);
+            *errorOut = QCoreApplication::translate("DshManager", "无法写入 %1").arg(path);
         return false;
     }
     const QByteArray utf8 = content.toUtf8();
@@ -451,7 +452,7 @@ bool DshManager::writeSettings(const QString &content, QString *errorOut)
     f.close();
     if (n != utf8.size()) {
         if (errorOut)
-            *errorOut = QStringLiteral("写入不完整：%1").arg(path);
+            *errorOut = QCoreApplication::translate("DshManager", "写入不完整：%1").arg(path);
         return false;
     }
     return true;
@@ -722,8 +723,7 @@ void DshManager::wireProcess(QProcess *proc)
         if (e == QProcess::FailedToStart) {
             stopHealthCheck();
             setStatus(Status::Failed);
-            emit errorOccurred(QStringLiteral(
-                "dsh 启动失败：无法执行 npx。请确认已安装 Node.js（含 npm/npx）。"));
+            emit errorOccurred(QCoreApplication::translate("DshManager", "dsh 启动失败：无法执行 npx。请确认已安装 Node.js（含 npm/npx）。"));
         }
     });
 
@@ -738,7 +738,7 @@ void DshManager::wireProcess(QProcess *proc)
                 const bool abnormal = !m_stopping && (crashed || exitCode != 0);
                 setStatus(abnormal ? Status::Failed : Status::Stopped);
                 if (abnormal) {
-                    emit errorOccurred(QStringLiteral("dsh 异常退出(code=%1)，详见日志。")
+                    emit errorOccurred(QCoreApplication::translate("DshManager", "dsh 异常退出(code=%1)，详见日志。")
                                            .arg(exitCode));
                 }
                 emit stopped(exitCode);
@@ -765,8 +765,7 @@ bool DshManager::start(QString *errorOut)
     const QString npx = findNodeTool(QStringLiteral("npx"));
     if (npx.isEmpty()) {
         setStatus(Status::Failed);
-        const QString msg = QStringLiteral(
-            "未找到 npx。请先安装 Node.js（https://nodejs.org，自带 npm/npx）。");
+        const QString msg = QCoreApplication::translate("DshManager", "未找到 npx。请先安装 Node.js（https://nodejs.org，自带 npm/npx）。");
         if (errorOut)
             *errorOut = msg;
         emit errorOccurred(msg);
@@ -794,7 +793,7 @@ bool DshManager::start(QString *errorOut)
     m_proc->start(npx, args);
     if (!m_proc->waitForStarted(8000)) {
         setStatus(Status::Failed);
-        const QString msg = QStringLiteral("dsh 启动超时（npx 首次解析/下载可能较慢）。");
+        const QString msg = QCoreApplication::translate("DshManager", "dsh 启动超时（npx 首次解析/下载可能较慢）。");
         if (errorOut)
             *errorOut = msg;
         emit errorOccurred(msg);
@@ -837,7 +836,7 @@ void DshManager::runNpmGlobal(const QStringList &args, const QString &startMsg,
 
     const QString npm = findNodeTool(QStringLiteral("npm"));
     if (npm.isEmpty()) {
-        emit installFinished(false, QStringLiteral("未找到 npm，请先安装 Node.js。"));
+        emit installFinished(false, QCoreApplication::translate("DshManager", "未找到 npm，请先安装 Node.js。"));
         return;
     }
 
@@ -856,7 +855,7 @@ void DshManager::runNpmGlobal(const QStringList &args, const QString &startMsg,
             [this, okMsg](int exitCode, QProcess::ExitStatus) {
                 const bool ok = (exitCode == 0);
                 emit installFinished(ok, ok ? okMsg
-                                            : QStringLiteral("npm 操作失败(code=%1)。").arg(exitCode));
+                                            : QCoreApplication::translate("DshManager", "npm 操作失败(code=%1)。").arg(exitCode));
                 m_installer->deleteLater();
                 m_installer = nullptr;
             });
@@ -868,8 +867,8 @@ void DshManager::runNpmGlobal(const QStringList &args, const QString &startMsg,
 void DshManager::installGlobal()
 {
     runNpmGlobal({QStringLiteral("install"), QStringLiteral("-g"), kPackage},
-                 QStringLiteral("执行: npm install -g %1 ...").arg(kPackage),
-                 QStringLiteral("dsh 全局安装完成。"));
+                 QCoreApplication::translate("DshManager", "执行: npm install -g %1 ...").arg(kPackage),
+                 QCoreApplication::translate("DshManager", "dsh 全局安装完成。"));
 }
 
 void DshManager::updateGlobal()
@@ -877,8 +876,8 @@ void DshManager::updateGlobal()
     // @latest 显式追到 latest 标签（dsh 处于预览期，版本迭代快）。
     runNpmGlobal({QStringLiteral("install"), QStringLiteral("-g"),
                   kPackage + QStringLiteral("@latest")},
-                 QStringLiteral("执行: npm install -g %1@latest ...").arg(kPackage),
-                 QStringLiteral("dsh 已更新到最新版本。"));
+                 QCoreApplication::translate("DshManager", "执行: npm install -g %1@latest ...").arg(kPackage),
+                 QCoreApplication::translate("DshManager", "dsh 已更新到最新版本。"));
 }
 
 // ---------------------------------------------------------------------------
@@ -929,7 +928,7 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
         return; // 已有插件操作在进行
 
     if (profile.trimmed().isEmpty() || package.trimmed().isEmpty()) {
-        emit pluginOpFinished(false, QStringLiteral("profile 与包名都不能为空。"));
+        emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "profile 与包名都不能为空。"));
         return;
     }
 
@@ -942,8 +941,7 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
     } else {
         program = findNodeTool(QStringLiteral("npx"));
         if (program.isEmpty()) {
-            emit pluginOpFinished(false, QStringLiteral(
-                "未找到 dsh 或 npx，请先安装 Node.js。"));
+            emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "未找到 dsh 或 npx，请先安装 Node.js。"));
             return;
         }
         args = {QStringLiteral("-y"), kPackage, QStringLiteral("plugin"),
@@ -979,7 +977,7 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
     connect(m_pluginProc, &QProcess::errorOccurred, this,
             [this](QProcess::ProcessError e) {
                 if (e == QProcess::FailedToStart) {
-                    emit pluginOpFinished(false, QStringLiteral("无法执行 dsh plugin 命令。"));
+                    emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "无法执行 dsh plugin 命令。"));
                     m_pluginProc->deleteLater();
                     m_pluginProc = nullptr;
                 }
@@ -989,10 +987,9 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
                 const bool ok = (exitCode == 0);
                 QString msg = okMsg;
                 if (!ok) {
-                    msg = QStringLiteral("插件操作失败(code=%1)。").arg(exitCode);
+                    msg = QCoreApplication::translate("DshManager", "插件操作失败(code=%1)。").arg(exitCode);
                     if (*pnpmMissing) {
-                        msg += QStringLiteral(
-                            "dsh 的插件管理是转发给 pnpm 做的，但 PATH 上找不到 pnpm。"
+                        msg += QCoreApplication::translate("DshManager", "dsh 的插件管理是转发给 pnpm 做的，但 PATH 上找不到 pnpm。"
                             "请先安装：npm install -g pnpm（macOS 也可 brew install pnpm），"
                             "然后点「刷新环境」再重试。");
                     }
@@ -1002,7 +999,7 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
                 m_pluginProc = nullptr;
             });
 
-    emit pluginLog(QStringLiteral("执行: dsh plugin --profile %1 %2 %3 ...")
+    emit pluginLog(QCoreApplication::translate("DshManager", "执行: dsh plugin --profile %1 %2 %3 ...")
                        .arg(profile, verb, package));
     m_pluginProc->start(program, args);
 }
@@ -1010,13 +1007,13 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
 void DshManager::addPlugin(const QString &profile, const QString &package)
 {
     runPluginOp(profile, QStringLiteral("add"), package,
-                QStringLiteral("插件已安装：%1").arg(package.trimmed()));
+                QCoreApplication::translate("DshManager", "插件已安装：%1").arg(package.trimmed()));
 }
 
 void DshManager::removePlugin(const QString &profile, const QString &package)
 {
     runPluginOp(profile, QStringLiteral("remove"), package,
-                QStringLiteral("插件已卸载：%1").arg(package.trimmed()));
+                QCoreApplication::translate("DshManager", "插件已卸载：%1").arg(package.trimmed()));
 }
 
 } // namespace cubeshell

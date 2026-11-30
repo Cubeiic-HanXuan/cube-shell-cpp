@@ -2,6 +2,8 @@
 
 #include "RdpClipboard.h"
 
+#include <QCoreApplication>
+
 #include "RdpClient.h"   // rdpDebugLog（与建连日志同一份文件，便于按时间线对读）
 
 #include <QDir>
@@ -240,17 +242,17 @@ QList<RdpRemoteFile> RdpClipboard::parseFileDescriptors(const QByteArray &data,
     };
 
     if (data.size() < 4)
-        return fail(QStringLiteral("文件清单不足 4 字节（%1）").arg(data.size()));
+        return fail(QCoreApplication::translate("RdpClipboard", "文件清单不足 4 字节（%1）").arg(data.size()));
 
     const quint32 count = readLE32(data, 0);
     if (count == 0)
         return {};   // 合法：远端把剪贴板清空了
     if (count > kMaxDescriptors)
-        return fail(QStringLiteral("文件数 %1 超出上限 %2").arg(count).arg(kMaxDescriptors));
+        return fail(QCoreApplication::translate("RdpClipboard", "文件数 %1 超出上限 %2").arg(count).arg(kMaxDescriptors));
 
     const qint64 needed = qint64(4) + qint64(count) * kDescriptorSize;
     if (qint64(data.size()) < needed)
-        return fail(QStringLiteral("文件清单声明 %1 项需 %2 字节，实际只有 %3")
+        return fail(QCoreApplication::translate("RdpClipboard", "文件清单声明 %1 项需 %2 字节，实际只有 %3")
                         .arg(count)
                         .arg(needed)
                         .arg(data.size()));
@@ -330,7 +332,7 @@ QByteArray RdpClipboard::packFileList(const QByteArray &descriptors, QString *er
     const int size = descriptors.size();
     if (size == 0) {
         if (error)
-            *error = QStringLiteral("描述符为空");
+            *error = QCoreApplication::translate("RdpClipboard", "描述符为空");
         return {};
     }
     if (size % kDescriptorSize == 4) {
@@ -338,7 +340,7 @@ QByteArray RdpClipboard::packFileList(const QByteArray &descriptors, QString *er
         const quint32 count = readLE32(descriptors, 0);
         if (quint64(count) * kDescriptorSize + 4 != quint64(size)) {
             if (error)
-                *error = QStringLiteral("自带 cItems=%1 与 %2 字节不自洽")
+                *error = QCoreApplication::translate("RdpClipboard", "自带 cItems=%1 与 %2 字节不自洽")
                              .arg(count)
                              .arg(size);
             return {};
@@ -347,13 +349,13 @@ QByteArray RdpClipboard::packFileList(const QByteArray &descriptors, QString *er
     }
     if (size % kDescriptorSize != 0) {
         if (error)
-            *error = QStringLiteral("%1 字节不是 %2 的整数倍").arg(size).arg(kDescriptorSize);
+            *error = QCoreApplication::translate("RdpClipboard", "%1 字节不是 %2 的整数倍").arg(size).arg(kDescriptorSize);
         return {};
     }
     const quint32 count = quint32(size / kDescriptorSize);
     if (count > kMaxDescriptors) {
         if (error)
-            *error = QStringLiteral("条目数 %1 超上限 %2").arg(count).arg(kMaxDescriptors);
+            *error = QCoreApplication::translate("RdpClipboard", "条目数 %1 超上限 %2").arg(count).arg(kMaxDescriptors);
         return {};
     }
     QByteArray out;

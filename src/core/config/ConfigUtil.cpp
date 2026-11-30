@@ -2,6 +2,8 @@
 
 #include "ConfigUtil.h"
 
+#include <QCoreApplication>
+
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -18,13 +20,13 @@ QJsonValue readJson(const QString &filePath, QString *errorOut)
 {
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot open %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "cannot open %1").arg(filePath);
         return QJsonValue(QJsonValue::Undefined);
     }
     QJsonParseError perr;
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &perr);
     if (perr.error != QJsonParseError::NoError) {
-        if (errorOut) *errorOut = QStringLiteral("invalid JSON in %1: %2")
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "invalid JSON in %1: %2")
                                       .arg(filePath, perr.errorString());
         return QJsonValue(QJsonValue::Undefined);
     }
@@ -32,7 +34,7 @@ QJsonValue readJson(const QString &filePath, QString *errorOut)
         return doc.object();
     if (doc.isArray())
         return doc.array();
-    if (errorOut) *errorOut = QStringLiteral("unsupported JSON root in %1").arg(filePath);
+    if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "unsupported JSON root in %1").arg(filePath);
     return QJsonValue(QJsonValue::Undefined);
 }
 
@@ -45,7 +47,7 @@ bool writeJson(const QString &filePath, const QJsonValue &value, QString *errorO
     else if (value.isArray())
         doc = QJsonDocument(value.toArray());
     else {
-        if (errorOut) *errorOut = QStringLiteral("JSON root must be object or array");
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "JSON root must be object or array");
         return false;
     }
     return writeSecure(filePath, doc.toJson(QJsonDocument::Indented), errorOut);
@@ -61,7 +63,7 @@ bool restrictPermissions(const QString &filePath, QString *errorOut)
         return true;
     // FAT32 / 网络共享等不支持 POSIX 权限的卷上会走到这里。
     if (errorOut)
-        *errorOut = QStringLiteral("cannot restrict permissions on %1").arg(filePath);
+        *errorOut = QCoreApplication::translate("ConfigUtil", "cannot restrict permissions on %1").arg(filePath);
     return false;
 }
 
@@ -69,16 +71,16 @@ bool writeSecure(const QString &filePath, const QByteArray &data, QString *error
 {
     QSaveFile f(filePath);
     if (!f.open(QIODevice::WriteOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot write %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "cannot write %1").arg(filePath);
         return false;
     }
     if (f.write(data) != data.size()) {
         f.cancelWriting();
-        if (errorOut) *errorOut = QStringLiteral("short write on %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "short write on %1").arg(filePath);
         return false;
     }
     if (!f.commit()) {
-        if (errorOut) *errorOut = QStringLiteral("commit failed for %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "commit failed for %1").arg(filePath);
         return false;
     }
     // 必须在 commit 之后。QSaveFile 走的是「临时文件 + rename」，commit 之前
@@ -370,7 +372,7 @@ QVariantMap parseToml(const QString &tomlText, QString *errorOut)
             else if (c == QLatin1Char('=')) { eq = i; break; }
         }
         if (eq < 0) {
-            if (errorOut) *errorOut = QStringLiteral("TOML parse error at line %1: missing '='")
+            if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "TOML parse error at line %1: missing '='")
                                           .arg(lineNo + 1);
             return QVariantMap();
         }
@@ -386,7 +388,7 @@ QVariantMap readToml(const QString &filePath, QString *errorOut)
 {
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot open %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "cannot open %1").arg(filePath);
         return QVariantMap();
     }
     return parseToml(QString::fromUtf8(f.readAll()), errorOut);
@@ -409,7 +411,7 @@ QVariant loadConfig(const QString &filePath, QString *errorOut)
         }
         return m;
     }
-    if (errorOut) *errorOut = QStringLiteral("unsupported config format: %1").arg(filePath);
+    if (errorOut) *errorOut = QCoreApplication::translate("ConfigUtil", "unsupported config format: %1").arg(filePath);
     return QVariant();
 }
 

@@ -3,6 +3,8 @@
 
 #include "claude_code/ClaudeCodeBackend.h"
 
+#include <QCoreApplication>
+
 #include "ssh/CommandExecutor.h"
 
 #include <QDateTime>
@@ -289,7 +291,7 @@ ClaudeRunResult ClaudeCodeBackend::runCommand(const QStringList &args,
         const ExecResult r = m_executor->exec(cmd, false, timeoutMs);
         if (!r.ok()) {
             result.stderrText = r.errorMessage.isEmpty()
-                ? QStringLiteral("Command timed out") : r.errorMessage;
+                ? QCoreApplication::translate("ClaudeCodeBackend", "Command timed out") : r.errorMessage;
             return result;
         }
         result = parseExitCodeSentinel(r.stdoutText);
@@ -314,13 +316,13 @@ ClaudeRunResult ClaudeCodeBackend::runCommand(const QStringList &args,
     proc.start(findClaudeBin(), args);
     if (!proc.waitForStarted(5000)) {
         result.stderrText =
-            QStringLiteral("claude binary not found: %1").arg(findClaudeBin());
+            QCoreApplication::translate("ClaudeCodeBackend", "claude binary not found: %1").arg(findClaudeBin());
         return result;
     }
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
-        result.stderrText = QStringLiteral("Command timed out");
+        result.stderrText = QCoreApplication::translate("ClaudeCodeBackend", "Command timed out");
         return result;
     }
     result.exitCode = proc.exitCode();
@@ -774,7 +776,7 @@ void ClaudeCodeBackend::exportSession(const ClaudeSessionInfo &session, const QS
 // 对应Python: status_widget.py::StatusWorker.run 行 57-65
 QString ClaudeCodeBackend::binPath()
 {
-    return m_executor ? QStringLiteral("claude (远程)") : findClaudeBin();
+    return m_executor ? QCoreApplication::translate("ClaudeCodeBackend", "claude (远程)") : findClaudeBin();
 }
 
 // 对应Python: status_widget.py::UpdateWorker.run（行 25-32）：

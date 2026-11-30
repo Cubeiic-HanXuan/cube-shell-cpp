@@ -2,6 +2,8 @@
 // 每批工具调用必须先补齐结果再请求模型；达到上限后只总结，结果未知时停止自动执行。
 
 #include "SshAiAgent.h"
+
+#include <QCoreApplication>
 #include "SensitiveDataMasker.h"
 #include "TerminalExecutor.h"
 #include "ServerProfileBuilder.h"
@@ -67,10 +69,10 @@ void AiCommandExecThread::run()
             result.stderrText = value.stderrText;
             if (!value.errorMessage.isEmpty() || value.timedOut) {
                 result.exitCode = -1;
-                result.stderrText += value.timedOut ? QStringLiteral("\n命令执行超时") : value.errorMessage;
+                result.stderrText += value.timedOut ? QCoreApplication::translate("SshAiAgent", "\n命令执行超时") : value.errorMessage;
             }
         } else {
-            result.stderrText = QStringLiteral("未绑定 SSH 连接，无法执行命令");
+            result.stderrText = QCoreApplication::translate("SshAiAgent", "未绑定 SSH 连接，无法执行命令");
         }
         result.cmd = command.cmd;
         result.description = command.description;
@@ -173,7 +175,7 @@ void SshAiAgent::onAiCompleted(const AiRequestResult &result)
             finalizeTask(result.error);
         } else {
             finishLocally(result.outcome == AiRequestOutcome::Cancelled ? AiTurnOutcome::Cancelled : AiTurnOutcome::Failed,
-                          result.error + QStringLiteral("。未取得完整的模型报告。"));
+                          result.error + QCoreApplication::translate("SshAiAgent", "。未取得完整的模型报告。"));
         }
         return;
     }
@@ -385,7 +387,7 @@ void SshAiAgent::onAllExecFinished()
     if (failed) {
         if (++m_diagnoseCount > kMaxDiagnoseRounds) { finalizeTask(tr("自动诊断已达到轮次上限")); return; }
         emit diagnosingStarted();
-        requestFollowup(tr("部分命令失败，结果已回传。请分析原因；如需修复请使用工具。原始任务：%1").arg(m_originalGoal), AiPhase::Diagnosing);
+        requestFollowup(QStringLiteral("部分命令失败，结果已回传。请分析原因；如需修复请使用工具。原始任务：%1").arg(m_originalGoal), AiPhase::Diagnosing);
     } else if (m_goalVerifyCount < kMaxVerifyRounds) {
         ++m_goalVerifyCount;
         verifyGoalCompletion();
@@ -394,7 +396,7 @@ void SshAiAgent::onAllExecFinished()
 
 void SshAiAgent::verifyGoalCompletion()
 {
-    requestFollowup(tr("命令执行结果已回传。请判断原始任务是否真正完成：%1\n"
+    requestFollowup(QStringLiteral("命令执行结果已回传。请判断原始任务是否真正完成：%1\n"
                        "必要时用工具验证；如已有足够证据，请直接给出最终报告，说明结果和未验证项。")
                         .arg(m_originalGoal), AiPhase::Verifying);
 }
@@ -404,7 +406,7 @@ void SshAiAgent::diagnoseError(const QString &command, const QString &out, const
     if (!m_display->isBusy() || m_cancelled || m_aiWorker->isRunning() || m_execThread) return;
     m_conversation.addCommandResult(command, out, err, code);
     if (++m_diagnoseCount > kMaxDiagnoseRounds) finalizeTask(tr("自动诊断已达到轮次上限"));
-    else requestFollowup(tr("请根据刚才的失败结果诊断原始任务：%1").arg(m_originalGoal), AiPhase::Diagnosing);
+    else requestFollowup(QStringLiteral("请根据刚才的失败结果诊断原始任务：%1").arg(m_originalGoal), AiPhase::Diagnosing);
 }
 
 // 达到轮次上限或回复不完整时只追加一次总结请求；再次失败交给本地摘要，不能无限总结。
@@ -414,7 +416,7 @@ void SshAiAgent::finalizeTask(const QString &reason)
     if (m_finalizing) { finishLocally(AiTurnOutcome::Incomplete, reason); return; }
     m_finalizing = true;
     m_display->addNotice(reason);
-    requestFollowup(tr("%1。现在停止执行任何命令，仅根据已有执行记录提供最终报告。\n"
+    requestFollowup(QStringLiteral("%1。现在停止执行任何命令，仅根据已有执行记录提供最终报告。\n"
                        "原始任务：%2\n说明已完成的操作、关键结果、失败/跳过项及尚未验证的事项。"
                        "不要把命令退出成功等同于目标已完成，不要再调用工具。")
                         .arg(reason, m_originalGoal), AiPhase::Finalizing);
@@ -534,7 +536,7 @@ QList<AiCommand> SshAiAgent::extractCommandsFromText(const QString &text)
                 || orderedListRe.match(line).hasMatch() || cjkRe.match(line).hasMatch()) continue;
             AiCommand command;
             command.cmd = line;
-            command.description = QStringLiteral("从 AI 回复中提取的命令");
+            command.description = QCoreApplication::translate("SshAiAgent", "从 AI 回复中提取的命令");
             commands.append(command);
         }
     }

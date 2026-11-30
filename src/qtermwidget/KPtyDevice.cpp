@@ -268,7 +268,7 @@ bool KPtyDevicePrivate::_k_canRead()
                 readNotifier->setEnabled(false);
             return false;
         }
-        q->setErrorString(QStringLiteral("Error reading from PTY"));
+        q->setErrorString(QCoreApplication::translate("KPtyDevice", "Error reading from PTY"));
         return false;
     }
     Q_ASSERT(readBytes <= available);
@@ -300,7 +300,7 @@ bool KPtyDevicePrivate::_k_canWrite()
 
     int wroteBytes = NO_INTR(::write(q->masterFd(), writeBuffer.readPointer(), writeBuffer.readSize()));
     if (wroteBytes < 0) {
-        q->setErrorString(QStringLiteral("Error writing to PTY"));
+        q->setErrorString(QCoreApplication::translate("KPtyDevice", "Error writing to PTY"));
         return false;
     }
     writeBuffer.free(wroteBytes);
@@ -363,7 +363,7 @@ bool KPtyDevicePrivate::doWait(int msecs, bool reading)
                 tv.tv_usec += 1000000;
             }
             if (tv.tv_sec < 0) {
-                q->setErrorString(QStringLiteral("PTY operation timed out"));
+                q->setErrorString(QCoreApplication::translate("KPtyDevice", "PTY operation timed out"));
                 return false;
             }
 #endif
@@ -377,7 +377,7 @@ bool KPtyDevicePrivate::doWait(int msecs, bool reading)
                 continue;
             return false;
         case 0:
-            q->setErrorString(QStringLiteral("PTY operation timed out"));
+            q->setErrorString(QCoreApplication::translate("KPtyDevice", "PTY operation timed out"));
             return false;
         default:
             if (FD_ISSET(q->masterFd(), &rfds)) {
@@ -434,7 +434,7 @@ bool KPtyDevice::open(OpenMode mode)
         return true;
 
     if (!KPty::open()) {
-        setErrorString(QStringLiteral("Error opening PTY"));
+        setErrorString(QCoreApplication::translate("KPtyDevice", "Error opening PTY"));
         return false;
     }
 
@@ -448,7 +448,7 @@ bool KPtyDevice::open(int fd, OpenMode mode)
         return true;
 
     if (!KPty::open(fd)) {
-        setErrorString(QStringLiteral("Error opening PTY"));
+        setErrorString(QCoreApplication::translate("KPtyDevice", "Error opening PTY"));
         return false;
     }
 

@@ -293,12 +293,12 @@ protected:
             runConnection();
         } catch (const std::exception &e) {
             rdpLog(QStringLiteral("EXCEPTION: %1").arg(QString::fromLocal8Bit(e.what())));
-            emit m_client->errorOccurred(QStringLiteral("RDP 内部异常：%1")
+            emit m_client->errorOccurred(QCoreApplication::translate("RdpClient", "RDP 内部异常：%1")
                                              .arg(QString::fromLocal8Bit(e.what())));
             emit m_client->disconnected();
         } catch (...) {
             rdpLog(QStringLiteral("UNKNOWN EXCEPTION"));
-            emit m_client->errorOccurred(QStringLiteral("RDP 未知内部异常"));
+            emit m_client->errorOccurred(QCoreApplication::translate("RdpClient", "RDP 未知内部异常"));
             emit m_client->disconnected();
         }
     }
@@ -322,7 +322,7 @@ private:
         rdpContext *context = freerdp_client_context_new(&entryPoints);
         if (!context) {
             rdpLog(QStringLiteral("runConnection: freerdp_client_context_new FAILED"));
-            emit m_client->errorOccurred(QStringLiteral("freerdp_client_context_new 失败"));
+            emit m_client->errorOccurred(QCoreApplication::translate("RdpClient", "freerdp_client_context_new 失败"));
             return;
         }
         rdpLog(QStringLiteral("runConnection: freerdp_client_context_new OK"));
@@ -332,7 +332,7 @@ private:
         freerdp *instance = freerdp_new();
         if (!instance) {
             rdpLog(QStringLiteral("runConnection: freerdp_new FAILED"));
-            emit m_client->errorOccurred(QStringLiteral("freerdp_new 失败"));
+            emit m_client->errorOccurred(QCoreApplication::translate("RdpClient", "freerdp_new 失败"));
             return;
         }
         rdpLog(QStringLiteral("runConnection: freerdp_new OK"));
@@ -340,7 +340,7 @@ private:
         if (!freerdp_context_new(instance)) {
             rdpLog(QStringLiteral("runConnection: freerdp_context_new FAILED"));
             freerdp_free(instance);
-            emit m_client->errorOccurred(QStringLiteral("freerdp_context_new 失败"));
+            emit m_client->errorOccurred(QCoreApplication::translate("RdpClient", "freerdp_context_new 失败"));
             return;
         }
         rdpLog(QStringLiteral("runConnection: context_new OK"));
@@ -373,7 +373,7 @@ private:
         if (target.host.isEmpty()) {
             rdpLog(QStringLiteral("runConnection: empty host, abort"));
             emit m_client->errorOccurred(
-                QStringLiteral("RDP 主机地址为空（原始值：\"%1\"）").arg(m_settings.host));
+                QCoreApplication::translate("RdpClient", "RDP 主机地址为空（原始值：\"%1\"）").arg(m_settings.host));
             releaseInstance(instance);
             m_instance = nullptr;
             return;
@@ -567,7 +567,7 @@ private:
                        .arg(lastError, 8, 16, QLatin1Char('0'))
                        .arg(QString::fromUtf8(errName ? errName : "UNKNOWN")));
             emit m_client->errorOccurred(
-                QStringLiteral("RDP 连接断开: %1 (0x%2)")
+                QCoreApplication::translate("RdpClient", "RDP 连接断开: %1 (0x%2)")
                     .arg(QString::fromUtf8(errName ? errName : "UNKNOWN"))
                     .arg(lastError, 8, 16, QLatin1Char('0')));
         }
@@ -625,11 +625,11 @@ private:
     static QString connectErrorMessage(freerdp *instance, const RdpHostPort &target)
     {
         const quint32 err = freerdp_get_last_error(instance->context);
-        QString message = QStringLiteral("RDP 连接失败 %1:%2")
+        QString message = QCoreApplication::translate("RdpClient", "RDP 连接失败 %1:%2")
                               .arg(target.host)
                               .arg(target.port);
         if (err == 0)
-            return message + QStringLiteral("（FreeRDP 未报告错误码）");
+            return message + QCoreApplication::translate("RdpClient", "（FreeRDP 未报告错误码）");
 
         const char *name = freerdp_get_last_error_name(err);
         message += QStringLiteral(" (%1 0x%2)")
@@ -639,7 +639,7 @@ private:
         if (text && *text)
             message += QLatin1Char('\n') + QString::fromUtf8(text);
         if (err == FREERDP_ERROR_DNS_NAME_NOT_FOUND || err == FREERDP_ERROR_DNS_ERROR) {
-            message += QStringLiteral("\n主机名解析失败：实际送入解析器的地址为 "
+            message += QCoreApplication::translate("RdpClient", "\n主机名解析失败：实际送入解析器的地址为 "
                                       "\"%1\"，请确认它是纯主机名或 IP。")
                            .arg(target.host);
         }
@@ -1135,11 +1135,10 @@ void RdpClient::connectToHost(const RdpSettings &settings)
     const QString program = resolveCommandLineArgs(&args);
     if (program.isEmpty()) {
         setState(State::Disconnected);
-        QString message = QStringLiteral(
-            "未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/"
+        QString message = QCoreApplication::translate("RdpClient", "未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/"
             "xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库");
 #if defined(Q_OS_MACOS)
-        message += QStringLiteral("\n建议安装：brew install freerdp");
+        message += QCoreApplication::translate("RdpClient", "\n建议安装：brew install freerdp");
 #endif
         emit errorOccurred(message);
         return;
@@ -1152,7 +1151,7 @@ void RdpClient::connectToHost(const RdpSettings &settings)
         QProcess::startDetached(program, args);
         setState(State::Disconnected);
         emit errorOccurred(
-            QStringLiteral("未找到 xfreerdp/sdl-freerdp，已尝试调用系统 RDP "
+            QCoreApplication::translate("RdpClient", "未找到 xfreerdp/sdl-freerdp，已尝试调用系统 RDP "
                            "客户端（密码需手动输入，画面在外部窗口）。\n"
                            "建议安装 FreeRDP 获得完整体验：brew install freerdp"));
         return;
@@ -1168,7 +1167,7 @@ void RdpClient::connectToHost(const RdpSettings &settings)
             [this](QProcess::ProcessError error) {
                 const QString message = m_process
                     ? m_process->errorString()
-                    : QStringLiteral("未知错误");
+                    : QCoreApplication::translate("RdpClient", "未知错误");
                 if (error == QProcess::FailedToStart) {
                     // FailedToStart 不会再发射 finished，在此直接报错收尾
                     emit errorOccurred(message);
@@ -1184,7 +1183,7 @@ void RdpClient::connectToHost(const RdpSettings &settings)
             this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
                 if (exitCode != 0 || exitStatus == QProcess::CrashExit) {
                     QString message =
-                        QStringLiteral("RDP 客户端退出，代码 %1").arg(exitCode);
+                        QCoreApplication::translate("RdpClient", "RDP 客户端退出，代码 %1").arg(exitCode);
                     if (!m_lastProcessError.isEmpty())
                         message += QStringLiteral("（%1）").arg(m_lastProcessError);
                     // 附带 stderr 尾部（截断），便于定位认证/证书类失败原因

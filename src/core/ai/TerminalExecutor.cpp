@@ -75,13 +75,13 @@ QPair<int, QString> TerminalExecutor::runBlocking(const QString &cmd, int timeou
                                                  const std::atomic<bool> *stopFlag)
 {
     if (cmd.trimmed().isEmpty())
-        return {-1, QStringLiteral("(空命令)")};
+        return {-1, QCoreApplication::translate("TerminalExecutor", "(空命令)")};
 
     int id = 0;
     {
         QMutexLocker locker(&m_mutex);
-        if (m_inFlight) return {-1, QStringLiteral("(已有命令正在执行)")};
-        if (stopFlag && stopFlag->load()) return {-1, QStringLiteral("(已取消)")};
+        if (m_inFlight) return {-1, QCoreApplication::translate("TerminalExecutor", "(已有命令正在执行)")};
+        if (stopFlag && stopFlag->load()) return {-1, QCoreApplication::translate("TerminalExecutor", "(已取消)")};
         m_inFlight = true;
         id = m_currentId = m_nextId++;
         m_resultReady = false;
@@ -105,9 +105,9 @@ QPair<int, QString> TerminalExecutor::runBlocking(const QString &cmd, int timeou
         if (!m_condition.wait(&m_mutex, deadline)) {
             m_currentId = 0;
             m_inFlight = false;
-            const QString output = (m_outputTruncated ? QStringLiteral("[较早输出已截断]\n") : QString()) + capturedOutputLocked();
+            const QString output = (m_outputTruncated ? QCoreApplication::translate("TerminalExecutor", "[较早输出已截断]\n") : QString()) + capturedOutputLocked();
             resetOutputLocked();
-            return {-1, output + QStringLiteral("\n(命令执行超时，远端状态未知)")};
+            return {-1, output + QCoreApplication::translate("TerminalExecutor", "\n(命令执行超时，远端状态未知)")};
         }
     }
     return takeResultLocked();
@@ -130,9 +130,9 @@ QPair<int, QString> TerminalExecutor::waitOnOwnThread(int timeoutMs)
     QMutexLocker locker(&m_mutex);
     m_currentId = 0;
     m_inFlight = false;
-    const QString output = (m_outputTruncated ? QStringLiteral("[较早输出已截断]\n") : QString()) + capturedOutputLocked();
+    const QString output = (m_outputTruncated ? QCoreApplication::translate("TerminalExecutor", "[较早输出已截断]\n") : QString()) + capturedOutputLocked();
     resetOutputLocked();
-    return {-1, output + QStringLiteral("\n(命令执行超时，远端状态未知)")};
+    return {-1, output + QCoreApplication::translate("TerminalExecutor", "\n(命令执行超时，远端状态未知)")};
 }
 
 QPair<int, QString> TerminalExecutor::takeResultLocked()
@@ -156,7 +156,7 @@ void TerminalExecutor::dispatch(const QString &cmd, int id)
     if (!m_terminal) {
         QMutexLocker locker(&m_mutex);
         m_resultExitCode = -1;
-        m_resultOutput = QStringLiteral("(终端不可用)");
+        m_resultOutput = QCoreApplication::translate("TerminalExecutor", "(终端不可用)");
         m_resultReady = true;
         m_currentId = 0;
         m_condition.wakeAll();
@@ -235,7 +235,7 @@ void TerminalExecutor::onRawData(const QString &text)
         m_resultExitCode = match.captured(2).toInt();
         m_resultOutput = extractOutput(m_outputBuffer.mid(m_outputStart), int(match.capturedStart(0) - m_outputStart));
         if (m_outputTruncated)
-            m_resultOutput.prepend(QStringLiteral("[输出过长，已截断；仅保留最后 %1 字符]\n").arg(kMaxBufferChars));
+            m_resultOutput.prepend(QCoreApplication::translate("TerminalExecutor", "[输出过长，已截断；仅保留最后 %1 字符]\n").arg(kMaxBufferChars));
         m_resultReady = true;
         m_currentId = 0;
         resetOutputLocked();
@@ -254,8 +254,8 @@ void TerminalExecutor::cancel()
 
     m_cancelled.store(true);
     m_resultExitCode = -1;
-    m_resultOutput = (m_outputTruncated ? QStringLiteral("[较早输出已截断]\n") : QString())
-        + capturedOutputLocked() + QStringLiteral("\n(已停止等待，远端进程可能仍在运行)");
+    m_resultOutput = (m_outputTruncated ? QCoreApplication::translate("TerminalExecutor", "[较早输出已截断]\n") : QString())
+        + capturedOutputLocked() + QCoreApplication::translate("TerminalExecutor", "\n(已停止等待，远端进程可能仍在运行)");
     m_resultReady = true;
     m_currentId = 0;
     resetOutputLocked();

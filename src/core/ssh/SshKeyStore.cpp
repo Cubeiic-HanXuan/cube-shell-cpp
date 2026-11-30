@@ -1,5 +1,7 @@
 #include "SshKeyStore.h"
 
+#include <QCoreApplication>
+
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -126,7 +128,7 @@ bool SshKeyStore::createKey(const QString &name, const SshKeyGenParams &params,
 
     QDir dir;
     if (!dir.mkpath(keyDir())) {
-        if (errorOut) *errorOut = QStringLiteral("无法创建密钥目录：%1").arg(keyDir());
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyStore", "无法创建密钥目录：%1").arg(keyDir());
         return false;
     }
 

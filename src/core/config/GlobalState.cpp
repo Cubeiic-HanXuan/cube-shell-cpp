@@ -2,6 +2,8 @@
 
 #include "GlobalState.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -151,7 +153,7 @@ bool GlobalState::loadTheme(const QString &themeJsonPath, QString *errorOut)
     QJsonParseError perr;
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &perr);
     if (perr.error != QJsonParseError::NoError || !doc.isObject()) {
-        if (errorOut) *errorOut = QStringLiteral("invalid JSON in %1: %2")
+        if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "invalid JSON in %1: %2")
                                       .arg(themeJsonPath, perr.errorString());
         // 路径仍要记下：解析失败也可能随后被 saveTheme 覆盖成一份好的。
         QMutexLocker lock(&m_themeMutex);
@@ -177,19 +179,19 @@ bool GlobalState::saveTheme(QString *errorOut) const
         snapshot = m_theme;
     }
     if (path.isEmpty()) {
-        if (errorOut) *errorOut = QStringLiteral("no theme file loaded");
+        if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "no theme file loaded");
         return false;
     }
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot write %1").arg(path);
+        if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "cannot write %1").arg(path);
         return false;
     }
     // QJsonDocument::Indented ≈ Python json.dump(indent=4); both remain
     // mutually parseable regardless of indentation width.
     f.write(QJsonDocument(snapshot).toJson(QJsonDocument::Indented));
     if (!f.commit()) {
-        if (errorOut) *errorOut = QStringLiteral("commit failed for %1").arg(path);
+        if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "commit failed for %1").arg(path);
         return false;
     }
     return true;

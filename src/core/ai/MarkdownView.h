@@ -3,6 +3,7 @@
 // MarkdownView.h — AI 回复的原生 Markdown 文档视图。
 // 由 Qt 统一解析整个文档，保留列表、表格与引用链接语义；代码复制按钮是可聚焦的原生控件。
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QTextBrowser>
 #include <QTextCursor>
@@ -11,6 +12,7 @@ class QToolButton;
 
 namespace cubeshell {
 class MarkdownView : public QTextBrowser {
+    Q_DECLARE_TR_FUNCTIONS(cubeshell::MarkdownView)
 public:
     explicit MarkdownView(QWidget *parent = nullptr);
     // 流式纯文本尾部可增量追加；结构变化或流式结束时重新完整解析。

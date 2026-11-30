@@ -3,6 +3,8 @@
 
 #include "hermes/HermesTaskModel.h"
 
+#include <QCoreApplication>
+
 #include "hermes/HermesBackend.h"
 
 #include <QJsonArray>
@@ -161,7 +163,7 @@ void HermesTaskModel::createJob(const QString &scheduleExpr, const QString &prom
         if (!deliverTo.isEmpty() && deliverTo != QLatin1String("none"))
             args << QStringLiteral("--deliver") << deliverTo;
         const QString output = m_backend->execCli(args);
-        emit commandDone(QStringLiteral("创建任务"), output);
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "创建任务"), output);
     });
 }
 
@@ -171,7 +173,7 @@ void HermesTaskModel::removeJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("remove") << jobId;
-        emit commandDone(QStringLiteral("删除任务"), m_backend->execCli(args));
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "删除任务"), m_backend->execCli(args));
     });
 }
 
@@ -181,7 +183,7 @@ void HermesTaskModel::pauseJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("pause") << jobId;
-        emit commandDone(QStringLiteral("暂停任务"), m_backend->execCli(args));
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "暂停任务"), m_backend->execCli(args));
     });
 }
 
@@ -191,7 +193,7 @@ void HermesTaskModel::resumeJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("resume") << jobId;
-        emit commandDone(QStringLiteral("恢复任务"), m_backend->execCli(args));
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "恢复任务"), m_backend->execCli(args));
     });
 }
 
@@ -208,7 +210,7 @@ void HermesTaskModel::runJobNow(const QString &jobId, const QString &profile)
         tickArgs << QStringLiteral("cron") << QStringLiteral("tick")
                  << QStringLiteral("--accept-hooks");
         m_backend->execCli(tickArgs, 120 * 1000);
-        emit commandDone(QStringLiteral("立即执行"), output);
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "立即执行"), output);
     });
 }
 
@@ -226,13 +228,13 @@ void HermesTaskModel::loadOutput(const QString &jobId, const QString &profile)
             // fallback: 尝试顶层目录
             outputDir = home + QStringLiteral("/cron/output/") + jobId;
             if (!m_backend->fileExists(outputDir)) {
-                emit outputLoaded(QStringLiteral("暂无执行日志"));
+                emit outputLoaded(QCoreApplication::translate("HermesTaskModel", "暂无执行日志"));
                 return;
             }
         }
         QStringList files = m_backend->listDir(outputDir);
         if (files.isEmpty()) {
-            emit outputLoaded(QStringLiteral("暂无执行日志"));
+            emit outputLoaded(QCoreApplication::translate("HermesTaskModel", "暂无执行日志"));
             return;
         }
         // 按文件名倒序取最近的日志(假设文件名包含时间戳)
@@ -246,7 +248,7 @@ void HermesTaskModel::loadOutput(const QString &jobId, const QString &profile)
             logContent += QStringLiteral("━━━ %1 ━━━\n%2\n\n").arg(fname, content);
         }
         emit outputLoaded(logContent.isEmpty()
-                              ? QStringLiteral("暂无执行日志") : logContent);
+                              ? QCoreApplication::translate("HermesTaskModel", "暂无执行日志") : logContent);
     });
 }
 
@@ -260,7 +262,7 @@ void HermesTaskModel::clearOutput(const QString &jobId, const QString &profile)
             : home + QStringLiteral("/profiles/") + profile
                   + QStringLiteral("/cron/output/") + jobId;
         if (!m_backend->fileExists(outputDir)) {
-            emit commandDone(QStringLiteral("清除日志"), QStringLiteral("无日志可清除"));
+            emit commandDone(QCoreApplication::translate("HermesTaskModel", "清除日志"), QCoreApplication::translate("HermesTaskModel", "无日志可清除"));
             return;
         }
         const QStringList files = m_backend->listDir(outputDir);
@@ -269,8 +271,8 @@ void HermesTaskModel::clearOutput(const QString &jobId, const QString &profile)
             if (m_backend->deleteFile(outputDir + QLatin1Char('/') + fname))
                 ++count;
         }
-        emit commandDone(QStringLiteral("清除日志"),
-                         QStringLiteral("已清除 %1 条日志").arg(count));
+        emit commandDone(QCoreApplication::translate("HermesTaskModel", "清除日志"),
+                         QCoreApplication::translate("HermesTaskModel", "已清除 %1 条日志").arg(count));
     });
 }
 
@@ -311,7 +313,7 @@ bool HermesTaskModel::validateCronExpression(const QString &expr, QString *error
     const QString trimmed = expr.trimmed();
     if (trimmed.isEmpty()) {
         if (errorOut)
-            *errorOut = QStringLiteral("计划表达式不能为空");
+            *errorOut = QCoreApplication::translate("HermesTaskModel", "计划表达式不能为空");
         return false;
     }
     // @ 别名(hermes CLI 常见支持)
@@ -328,19 +330,19 @@ bool HermesTaskModel::validateCronExpression(const QString &expr, QString *error
                       Qt::SkipEmptyParts);
     if (fields.size() != 5) {
         if (errorOut)
-            *errorOut = QStringLiteral("cron 表达式应为 5 个字段(分 时 日 月 周)");
+            *errorOut = QCoreApplication::translate("HermesTaskModel", "cron 表达式应为 5 个字段(分 时 日 月 周)");
         return false;
     }
-    struct { int minVal; int maxVal; const char *label; } limits[5] = {
-        {0, 59, "分钟"}, {0, 23, "小时"}, {1, 31, "日"},
-        {1, 12, "月"}, {0, 7, "星期"},
+    struct { int minVal; int maxVal; QString label; } limits[5] = {
+        {0, 59, tr("分钟")}, {0, 23, tr("小时")}, {1, 31, tr("日")},
+        {1, 12, tr("月")}, {0, 7, tr("星期")},
     };
     for (int i = 0; i < 5; ++i) {
         if (!validateCronField(fields.at(i), limits[i].minVal, limits[i].maxVal)) {
             if (errorOut)
-                *errorOut = QStringLiteral("字段 %1(%2)非法: %3")
+                *errorOut = QCoreApplication::translate("HermesTaskModel", "字段 %1(%2)非法: %3")
                                 .arg(i + 1)
-                                .arg(QString::fromUtf8(limits[i].label),
+                                .arg(limits[i].label,
                                      fields.at(i));
             return false;
         }

@@ -2,6 +2,8 @@
 
 #include "KnownHostsStore.h"
 
+#include <QCoreApplication>
+
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -60,7 +62,7 @@ bool KnownHostsStore::load(const QString &path, QString *errorOut)
     }
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法打开 known_hosts: %1").arg(file.errorString());
+            *errorOut = QCoreApplication::translate("KnownHostsStore", "无法打开 known_hosts: %1").arg(file.errorString());
         return false;
     }
 
@@ -128,14 +130,14 @@ bool KnownHostsStore::save(const QString &path, QString *errorOut) const
     const QDir dir = fi.dir();
     if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法创建目录: %1").arg(dir.absolutePath());
+            *errorOut = QCoreApplication::translate("KnownHostsStore", "无法创建目录: %1").arg(dir.absolutePath());
         return false;
     }
 
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法写入 known_hosts: %1").arg(out.errorString());
+            *errorOut = QCoreApplication::translate("KnownHostsStore", "无法写入 known_hosts: %1").arg(out.errorString());
         return false;
     }
 
@@ -151,7 +153,7 @@ bool KnownHostsStore::save(const QString &path, QString *errorOut) const
 
     if (!out.commit()) {
         if (errorOut)
-            *errorOut = QStringLiteral("保存 known_hosts 失败: %1").arg(out.errorString());
+            *errorOut = QCoreApplication::translate("KnownHostsStore", "保存 known_hosts 失败: %1").arg(out.errorString());
         return false;
     }
     return true;

@@ -9,6 +9,8 @@
 
 #include "PickleReader.h"
 
+#include <QCoreApplication>
+
 namespace cubeshell {
 
 // Opcode bytes (CPython pickletools).
@@ -46,7 +48,7 @@ QString PickleReader::Parser::readUtf8(quint32 len)
 V PickleReader::Parser::pop(QString *err)
 {
     if (stack.isEmpty()) {
-        if (err) *err = QStringLiteral("stack underflow");
+        if (err) *err = QCoreApplication::translate("PickleReader", "stack underflow");
         return V{};
     }
     V v = stack.takeLast();
@@ -65,7 +67,7 @@ bool PickleReader::Parser::run(V &out, QString *err)
             continue;
     }
     if (stack.isEmpty()) {
-        if (err) *err = QStringLiteral("empty pickle");
+        if (err) *err = QCoreApplication::translate("PickleReader", "empty pickle");
         return false;
     }
     out = stack.takeLast();
@@ -75,13 +77,13 @@ bool PickleReader::Parser::run(V &out, QString *err)
 bool PickleReader::Parser::parseOne(QString *err)
 {
     if (pos >= d.size()) {
-        if (err) *err = QStringLiteral("unexpected end of data");
+        if (err) *err = QCoreApplication::translate("PickleReader", "unexpected end of data");
         return false;
     }
     const char op = d.at(pos++);
 
     auto need = [&](int n) -> bool {
-        if (pos + n > d.size()) { if (err) *err = QStringLiteral("truncated"); return false; }
+        if (pos + n > d.size()) { if (err) *err = QCoreApplication::translate("PickleReader", "truncated"); return false; }
         return true;
     };
     auto rdU8 = [&]() { return quint8(d.at(pos++)); };
@@ -125,7 +127,7 @@ bool PickleReader::Parser::parseOne(QString *err)
         if (!need(4)) return false;
         quint32 len = rdU32();
         V v; v.type = V::Str; v.str = readUtf8(len);
-        if (v.str.isNull() && len > 0) { if (err) *err = QStringLiteral("bad unicode"); return false; }
+        if (v.str.isNull() && len > 0) { if (err) *err = QCoreApplication::translate("PickleReader", "bad unicode"); return false; }
         push(v);
         return true;
     }
@@ -137,11 +139,11 @@ bool PickleReader::Parser::parseOne(QString *err)
         return true;
     }
     case OP_BINUNICODE8: {
-        if (!need(8)) { if (err) *err = QStringLiteral("truncated binunicode8"); return false; }
+        if (!need(8)) { if (err) *err = QCoreApplication::translate("PickleReader", "truncated binunicode8"); return false; }
         // 8-byte little-endian length; we only handle lengths that fit in u32.
         quint32 lo = rdU32();
         quint32 hi = rdU32();
-        if (hi != 0) { if (err) *err = QStringLiteral("string too long"); return false; }
+        if (hi != 0) { if (err) *err = QCoreApplication::translate("PickleReader", "string too long"); return false; }
         V v; v.type = V::Str; v.str = readUtf8(lo);
         push(v);
         return true;
@@ -149,7 +151,7 @@ bool PickleReader::Parser::parseOne(QString *err)
     case OP_UNICODE: {
         // Raw-unicode-escape until newline.
         int nl = d.indexOf('\n', pos);
-        if (nl < 0) { if (err) *err = QStringLiteral("unterminated UNICODE"); return false; }
+        if (nl < 0) { if (err) *err = QCoreApplication::translate("PickleReader", "unterminated UNICODE"); return false; }
         V v; v.type = V::Str;
         v.str = QString::fromUtf8(d.constData() + pos, nl - pos);
         pos = nl + 1;
@@ -174,32 +176,32 @@ bool PickleReader::Parser::parseOne(QString *err)
     case OP_BINGET: {
         if (!need(1)) return false;
         int idx = rdU8();
-        if (idx >= memo.size()) { if (err) *err = QStringLiteral("bad memo get"); return false; }
+        if (idx >= memo.size()) { if (err) *err = QCoreApplication::translate("PickleReader", "bad memo get"); return false; }
         push(memo[idx]);
         return true;
     }
     case OP_LONG_BINGET: {
         if (!need(4)) return false;
         quint32 idx = rdU32();
-        if (int(idx) >= memo.size()) { if (err) *err = QStringLiteral("bad memo get"); return false; }
+        if (int(idx) >= memo.size()) { if (err) *err = QCoreApplication::translate("PickleReader", "bad memo get"); return false; }
         push(memo[int(idx)]);
         return true;
     }
 
     case OP_SETITEM: {
         // Single key/value pair, no MARK: pop value then key, append to the dict below.
-        if (stack.size() < 3) { if (err) *err = QStringLiteral("SETITEM stack too small"); return false; }
+        if (stack.size() < 3) { if (err) *err = QCoreApplication::translate("PickleReader", "SETITEM stack too small"); return false; }
         V value = stack.takeLast();
         V key   = stack.takeLast();
-        if (stack.constLast().type != V::Dict) { if (err) *err = QStringLiteral("SETITEM target not a dict"); return false; }
+        if (stack.constLast().type != V::Dict) { if (err) *err = QCoreApplication::translate("PickleReader", "SETITEM target not a dict"); return false; }
         stack.last().dict.append({key, value});
         return true;
     }
     case OP_SETITEMS: {
-        if (markStack.isEmpty()) { if (err) *err = QStringLiteral("SETITEMS without MARK"); return false; }
+        if (markStack.isEmpty()) { if (err) *err = QCoreApplication::translate("PickleReader", "SETITEMS without MARK"); return false; }
         int mark = markStack.takeLast();
         // Find the dict (the item just below the mark).
-        if (mark < 1 || stack[mark - 1].type != V::Dict) { if (err) *err = QStringLiteral("SETITEMS target not a dict"); return false; }
+        if (mark < 1 || stack[mark - 1].type != V::Dict) { if (err) *err = QCoreApplication::translate("PickleReader", "SETITEMS target not a dict"); return false; }
         V dictVal = stack[mark - 1];
         // Everything from mark..top is key,value,key,value...
         for (int i = mark; i + 1 < stack.size(); i += 2)
@@ -209,9 +211,9 @@ bool PickleReader::Parser::parseOne(QString *err)
         return true;
     }
     case OP_APPENDS: {
-        if (markStack.isEmpty()) { if (err) *err = QStringLiteral("APPENDS without MARK"); return false; }
+        if (markStack.isEmpty()) { if (err) *err = QCoreApplication::translate("PickleReader", "APPENDS without MARK"); return false; }
         int mark = markStack.takeLast();
-        if (mark < 1 || stack[mark - 1].type != V::List) { if (err) *err = QStringLiteral("APPENDS target not a list"); return false; }
+        if (mark < 1 || stack[mark - 1].type != V::List) { if (err) *err = QCoreApplication::translate("PickleReader", "APPENDS target not a list"); return false; }
         V listVal = stack[mark - 1];
         for (int i = mark; i < stack.size(); ++i)
             listVal.list.append(stack[i]);
@@ -221,7 +223,7 @@ bool PickleReader::Parser::parseOne(QString *err)
     }
 
     default:
-        if (err) *err = QStringLiteral("unsupported pickle opcode 0x%1").arg(QString::number(quint8(op), 16));
+        if (err) *err = QCoreApplication::translate("PickleReader", "unsupported pickle opcode 0x%1").arg(QString::number(quint8(op), 16));
         return false;
     }
 }
@@ -235,7 +237,7 @@ bool PickleReader::parseRoot(const QByteArray &data, Value &out, QString *errorO
         return false;
     }
     if (out.type != Value::Dict) {
-        if (errorOut) *errorOut = QStringLiteral("root is not a dict");
+        if (errorOut) *errorOut = QCoreApplication::translate("PickleReader", "root is not a dict");
         return false;
     }
     return true;

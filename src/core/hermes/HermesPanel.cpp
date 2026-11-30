@@ -4,6 +4,8 @@
 
 #include "hermes/HermesPanel.h"
 
+#include <QCoreApplication>
+
 #include "hermes/HermesBackend.h"
 #include "ssh/CommandExecutor.h"
 #include "util/DesignTokens.h"
@@ -34,21 +36,6 @@
 
 namespace cubeshell {
 
-namespace {
-
-// Python 的 GatewayWidget / SkillsWidget 各自持有独立的 worker,日志互不干扰。
-// C++ 侧 HermesGateway 一个对象同时服务这两页,commandDone/errorOccurred 是共用
-// 信号,因此往网关页的独立日志里转发前要按描述剔除 Skills 的条目。
-// 对应Python: gateway_widget.py:534-543 只接收 GatewayWorker 自己的信号
-bool isSkillsMessage(const QString &text)
-{
-    return text.startsWith(QStringLiteral("安装 Skill"))
-        || text.startsWith(QStringLiteral("删除 Skill"))
-        || text.contains(QStringLiteral("Skill 名称"));
-}
-
-} // namespace
-
 HermesPanel::HermesPanel(QWidget *parent)
     : QWidget(parent)
 {
@@ -64,9 +51,9 @@ HermesPanel::HermesPanel(QWidget *parent)
     connect(m_tasks, &HermesTaskModel::outputLoaded,
             this, &HermesPanel::onOutputLoaded, Qt::QueuedConnection);
     connect(m_tasks, &HermesTaskModel::commandDone,
-            this, &HermesPanel::onCommandDone, Qt::QueuedConnection);
+            this, [this](const QString &desc, const QString &out) { onCommandDone(desc, out); }, Qt::QueuedConnection);
     connect(m_tasks, &HermesTaskModel::errorOccurred,
-            this, &HermesPanel::onErrorOccurred, Qt::QueuedConnection);
+            this, [this](const QString &message) { onErrorOccurred(message); }, Qt::QueuedConnection);
 
     connect(m_gateway, &HermesGateway::configLoaded,
             this, &HermesPanel::onConfigLoaded, Qt::QueuedConnection);
@@ -110,22 +97,22 @@ void HermesPanel::buildUi()
     // --- Agent 管理 Tab --- 对应Python: agent_widget.AgentWidget
     m_agentWidget = new HermesAgentWidget(tabs);
     m_agentWidget->setBackend(m_backend);
-    tabs->addTab(m_agentWidget, QStringLiteral("Agent 管理"));
+    tabs->addTab(m_agentWidget, QCoreApplication::translate("HermesPanel", "Agent 管理"));
 
     // --- 部署状态 Tab --- 对应Python: status_widget.StatusWidget
     m_statusWidget = new HermesStatusWidget(tabs);
     m_statusWidget->setBackend(m_backend);
-    tabs->addTab(m_statusWidget, QStringLiteral("部署状态"));
+    tabs->addTab(m_statusWidget, QCoreApplication::translate("HermesPanel", "部署状态"));
 
     // --- 配置管理 Tab --- 对应Python: config_widget.ConfigWidget
     m_configWidget = new HermesConfigWidget(tabs);
     m_configWidget->setBackend(m_backend);
-    tabs->addTab(m_configWidget, QStringLiteral("配置管理"));
+    tabs->addTab(m_configWidget, QCoreApplication::translate("HermesPanel", "配置管理"));
 
     // --- Memory 浏览 Tab --- 对应Python: memory_widget.MemoryWidget
     m_memoryWidget = new HermesMemoryWidget(tabs);
     m_memoryWidget->setBackend(m_backend);
-    tabs->addTab(m_memoryWidget, QStringLiteral("Memory 浏览"));
+    tabs->addTab(m_memoryWidget, QCoreApplication::translate("HermesPanel", "Memory 浏览"));
 
     // --- 定时任务 Tab --- 对应Python: cron_widget.CronWidget
     auto *cronTab = new QWidget(tabs);
@@ -134,9 +121,9 @@ void HermesPanel::buildUi()
 
     m_jobTable = new QTableWidget(0, 6, cronTab);
     m_jobTable->setHorizontalHeaderLabels(
-        {QStringLiteral("名称"), QStringLiteral("计划"),
-         QStringLiteral("状态"), QStringLiteral("上次运行"),
-         QStringLiteral("投递"), QStringLiteral("Profile")});
+        {QCoreApplication::translate("HermesPanel", "名称"), QCoreApplication::translate("HermesPanel", "计划"),
+         QCoreApplication::translate("HermesPanel", "状态"), QCoreApplication::translate("HermesPanel", "上次运行"),
+         QCoreApplication::translate("HermesPanel", "投递"), QStringLiteral("Profile")});
     m_jobTable->horizontalHeader()->setStretchLastSection(true);
     m_jobTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_jobTable->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -147,47 +134,47 @@ void HermesPanel::buildUi()
 
     m_jobDetail = new QTextEdit(cronTab);
     m_jobDetail->setReadOnly(true);
-    m_jobDetail->setPlaceholderText(QStringLiteral("选择任务查看详情"));
+    m_jobDetail->setPlaceholderText(QCoreApplication::translate("HermesPanel", "选择任务查看详情"));
     cronLayout->addWidget(m_jobDetail, 1);
 
     // 新建任务表单 对应Python: CronWidget 的创建区域
     auto *formRow1 = new QHBoxLayout();
     m_scheduleEdit = new QLineEdit(cronTab);
     m_scheduleEdit->setPlaceholderText(
-        QStringLiteral("Cron 表达式,如 0 9 * * * 或 @hourly"));
+        QCoreApplication::translate("HermesPanel", "Cron 表达式,如 0 9 * * * 或 @hourly"));
     m_nameEdit = new QLineEdit(cronTab);
-    m_nameEdit->setPlaceholderText(QStringLiteral("任务名称(可选)"));
-    formRow1->addWidget(new QLabel(QStringLiteral("计划:"), cronTab));
+    m_nameEdit->setPlaceholderText(QCoreApplication::translate("HermesPanel", "任务名称(可选)"));
+    formRow1->addWidget(new QLabel(QCoreApplication::translate("HermesPanel", "计划:"), cronTab));
     formRow1->addWidget(m_scheduleEdit, 2);
-    formRow1->addWidget(new QLabel(QStringLiteral("名称:"), cronTab));
+    formRow1->addWidget(new QLabel(QCoreApplication::translate("HermesPanel", "名称:"), cronTab));
     formRow1->addWidget(m_nameEdit, 1);
     cronLayout->addLayout(formRow1);
 
     auto *formRow2 = new QHBoxLayout();
     m_skillsEdit = new QLineEdit(cronTab);
-    m_skillsEdit->setPlaceholderText(QStringLiteral("技能列表,逗号分隔(可选)"));
+    m_skillsEdit->setPlaceholderText(QCoreApplication::translate("HermesPanel", "技能列表,逗号分隔(可选)"));
     m_deliverCombo = new QComboBox(cronTab);
     m_deliverCombo->addItems({QStringLiteral("none"), QStringLiteral("telegram"),
                               QStringLiteral("discord"), QStringLiteral("slack"),
                               QStringLiteral("feishu"), QStringLiteral("wecom"),
                               QStringLiteral("dingtalk")});
-    formRow2->addWidget(new QLabel(QStringLiteral("技能:"), cronTab));
+    formRow2->addWidget(new QLabel(QCoreApplication::translate("HermesPanel", "技能:"), cronTab));
     formRow2->addWidget(m_skillsEdit, 2);
-    formRow2->addWidget(new QLabel(QStringLiteral("投递:"), cronTab));
+    formRow2->addWidget(new QLabel(QCoreApplication::translate("HermesPanel", "投递:"), cronTab));
     formRow2->addWidget(m_deliverCombo, 1);
     cronLayout->addLayout(formRow2);
 
     m_promptEdit = new QPlainTextEdit(cronTab);
-    m_promptEdit->setPlaceholderText(QStringLiteral("任务提示词"));
+    m_promptEdit->setPlaceholderText(QCoreApplication::translate("HermesPanel", "任务提示词"));
     m_promptEdit->setMaximumHeight(72);
     cronLayout->addWidget(m_promptEdit);
 
     auto *cronBtnRow = new QHBoxLayout();
-    auto *refreshJobsBtn = new QPushButton(QStringLiteral("刷新"), cronTab);
-    auto *createJobBtn = new QPushButton(QStringLiteral("创建任务"), cronTab);
-    auto *deleteJobBtn = new QPushButton(QStringLiteral("删除"), cronTab);
-    auto *pauseResumeBtn = new QPushButton(QStringLiteral("暂停/恢复"), cronTab);
-    auto *runNowBtn = new QPushButton(QStringLiteral("立即运行"), cronTab);
+    auto *refreshJobsBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "刷新"), cronTab);
+    auto *createJobBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "创建任务"), cronTab);
+    auto *deleteJobBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "删除"), cronTab);
+    auto *pauseResumeBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "暂停/恢复"), cronTab);
+    auto *runNowBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "立即运行"), cronTab);
     connect(refreshJobsBtn, &QPushButton::clicked,
             m_tasks, &HermesTaskModel::loadJobs);
     connect(createJobBtn, &QPushButton::clicked,
@@ -206,7 +193,7 @@ void HermesPanel::buildUi()
     cronBtnRow->addStretch(1);
     cronLayout->addLayout(cronBtnRow);
 
-    tabs->addTab(cronTab, QStringLiteral("定时任务"));
+    tabs->addTab(cronTab, QCoreApplication::translate("HermesPanel", "定时任务"));
 
     // --- 网关 Tab --- 对应Python: gateway_widget.GatewayWidget
     //(addTab 挪到技能 Tab 之后,保持与 Python 的 Tab 顺序一致)
@@ -277,10 +264,10 @@ void HermesPanel::buildUi()
 
     auto *skillOpRow = new QHBoxLayout();
     m_skillNameEdit = new QLineEdit(skillsTab);
-    m_skillNameEdit->setPlaceholderText(QStringLiteral("技能名称"));
-    auto *installSkillBtn = new QPushButton(QStringLiteral("安装"), skillsTab);
-    auto *removeSkillBtn = new QPushButton(QStringLiteral("删除"), skillsTab);
-    auto *refreshSkillsBtn = new QPushButton(QStringLiteral("刷新"), skillsTab);
+    m_skillNameEdit->setPlaceholderText(QCoreApplication::translate("HermesPanel", "技能名称"));
+    auto *installSkillBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "安装"), skillsTab);
+    auto *removeSkillBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "删除"), skillsTab);
+    auto *refreshSkillsBtn = new QPushButton(QCoreApplication::translate("HermesPanel", "刷新"), skillsTab);
     connect(installSkillBtn, &QPushButton::clicked,
             this, &HermesPanel::onInstallSkillClicked);
     connect(removeSkillBtn, &QPushButton::clicked,
@@ -296,16 +283,16 @@ void HermesPanel::buildUi()
 
     m_skillContent = new QTextEdit(skillsTab);
     m_skillContent->setReadOnly(true);
-    m_skillContent->setPlaceholderText(QStringLiteral("选择技能查看 SKILL.md"));
+    m_skillContent->setPlaceholderText(QCoreApplication::translate("HermesPanel", "选择技能查看 SKILL.md"));
     skillsLayout->addWidget(m_skillContent, 2);
 
-    tabs->addTab(skillsTab, QStringLiteral("Skills 管理"));
-    tabs->addTab(gatewayTab, QStringLiteral("消息网关"));
+    tabs->addTab(skillsTab, QCoreApplication::translate("HermesPanel", "Skills 管理"));
+    tabs->addTab(gatewayTab, QCoreApplication::translate("HermesPanel", "消息网关"));
 
     // --- 下半部:共享日志 ---
     m_logView = new QTextEdit(splitter);
     m_logView->setReadOnly(true);
-    m_logView->setPlaceholderText(QStringLiteral("执行状态与操作日志"));
+    m_logView->setPlaceholderText(QCoreApplication::translate("HermesPanel", "执行状态与操作日志"));
 
     splitter->addWidget(tabs);
     splitter->addWidget(m_logView);
@@ -495,13 +482,13 @@ void HermesPanel::onCreateJobClicked()
     const QString prompt = m_promptEdit->toPlainText().trimmed();
     if (schedule.isEmpty() || prompt.isEmpty()) {
         QMessageBox::warning(this, QStringLiteral("Hermes"),
-                             QStringLiteral("计划表达式与提示词不能为空"));
+                             QCoreApplication::translate("HermesPanel", "计划表达式与提示词不能为空"));
         return;
     }
     QString cronError;
     if (!HermesTaskModel::validateCronExpression(schedule, &cronError)) {
         QMessageBox::warning(this, QStringLiteral("Hermes"),
-                             QStringLiteral("Cron 表达式无效:%1").arg(cronError));
+                             QCoreApplication::translate("HermesPanel", "Cron 表达式无效:%1").arg(cronError));
         return;
     }
     m_tasks->createJob(schedule, prompt, m_nameEdit->text().trimmed(),
@@ -515,7 +502,7 @@ void HermesPanel::onDeleteJobClicked()
     if (!job)
         return;
     if (QMessageBox::question(this, QStringLiteral("Hermes"),
-                              QStringLiteral("确定删除任务 %1 ?")
+                              QCoreApplication::translate("HermesPanel", "确定删除任务 %1 ?")
                                   .arg(job->name.isEmpty() ? job->id : job->name))
         != QMessageBox::Yes)
         return;
@@ -541,7 +528,7 @@ void HermesPanel::onRunNowClicked()
     const HermesCronJob *job = selectedJob();
     if (!job)
         return;
-    m_logView->append(QStringLiteral("[%1] 触发运行:%2 ...")
+    m_logView->append(QCoreApplication::translate("HermesPanel", "[%1] 触发运行:%2 ...")
                           .arg(QDateTime::currentDateTime()
                                    .toString(QStringLiteral("HH:mm:ss")),
                                job->name.isEmpty() ? job->id : job->name));
@@ -579,14 +566,14 @@ void HermesPanel::onJobsLoaded(const QList<HermesCronJob> &jobs)
         m_jobTable->setItem(i, 4, new QTableWidgetItem(job.deliver));
         m_jobTable->setItem(i, 5, new QTableWidgetItem(job.profileSource));
     }
-    m_logView->append(QStringLiteral("已加载 %1 个定时任务").arg(jobs.size()));
+    m_logView->append(QCoreApplication::translate("HermesPanel", "已加载 %1 个定时任务").arg(jobs.size()));
 }
 
 void HermesPanel::onOutputLoaded(const QString &logContent)
 {
     if (logContent.isEmpty())
         return;
-    m_jobDetail->append(QStringLiteral("\n--- 最近输出 ---\n") + logContent);
+    m_jobDetail->append(QCoreApplication::translate("HermesPanel", "\n--- 最近输出 ---\n") + logContent);
 }
 
 // ---------------------------------------------------------------------------
@@ -762,7 +749,7 @@ void HermesPanel::onSkillsLoaded(const QList<HermesSkillInfo> &skills)
             label += QStringLiteral(" (%1)").arg(s.version);
         m_skillList->addItem(label);
     }
-    m_logView->append(QStringLiteral("已加载 %1 个技能").arg(skills.size()));
+    m_logView->append(QCoreApplication::translate("HermesPanel", "已加载 %1 个技能").arg(skills.size()));
 }
 
 void HermesPanel::onSkillRowChanged(int row)
@@ -781,7 +768,7 @@ void HermesPanel::onInstallSkillClicked()
     const QString name = m_skillNameEdit->text().trimmed();
     if (name.isEmpty()) {
         QMessageBox::warning(this, QStringLiteral("Hermes"),
-                             QStringLiteral("请输入技能名称"));
+                             QCoreApplication::translate("HermesPanel", "请输入技能名称"));
         return;
     }
     m_gateway->installSkill(name);
@@ -794,7 +781,7 @@ void HermesPanel::onRemoveSkillClicked()
         return;
     const HermesSkillInfo &s = m_skills.at(row);
     if (QMessageBox::question(this, QStringLiteral("Hermes"),
-                              QStringLiteral("确定删除技能 %1 ?").arg(s.name))
+                              QCoreApplication::translate("HermesPanel", "确定删除技能 %1 ?").arg(s.name))
         != QMessageBox::Yes)
         return;
     m_gateway->removeSkill(s.dirName.isEmpty() ? s.name : s.dirName);
@@ -804,31 +791,31 @@ void HermesPanel::onRemoveSkillClicked()
 // shared slots
 // ---------------------------------------------------------------------------
 
-void HermesPanel::onCommandDone(const QString &description, const QString &output)
+void HermesPanel::onCommandDone(const QString &description, const QString &output, bool skillOperation)
 {
     m_logView->append(QStringLiteral("[%1] %2\n%3")
                           .arg(QDateTime::currentDateTime()
                                    .toString(QStringLiteral("HH:mm:ss")),
                                description, output.trimmed()));
     // 任务操作完成后自动刷新列表
-    if (description.contains(QStringLiteral("任务")))
+    if (sender() == m_tasks)
         m_tasks->loadJobs();
     // 网关自身的输出再进网关页的独立日志
     // 对应Python: core/hermes/gateway_widget.py:534-536 _on_command_done
-    if (sender() == m_gateway && !isSkillsMessage(description)) {
+    if (sender() == m_gateway && !skillOperation) {
         appendGatewayLog(
             QStringLiteral("[%1] %2").arg(description, output.trimmed()));
     }
 }
 
-void HermesPanel::onErrorOccurred(const QString &message)
+void HermesPanel::onErrorOccurred(const QString &message, bool skillOperation)
 {
-    m_logView->append(QStringLiteral("[错误] %1").arg(message));
+    m_logView->append(QCoreApplication::translate("HermesPanel", "[错误] %1").arg(message));
     // 对应Python: core/hermes/gateway_widget.py:538-543 _on_error
     // 出错后按真实状态恢复按钮,避免卡在过渡态或误开两个按钮。只处理网关自身
     // 的错误(Python 每个页面有独立 worker;C++ 这里按 sender + 描述过滤)。
-    if (sender() == m_gateway && !isSkillsMessage(message)) {
-        appendGatewayLog(QStringLiteral("[错误] %1").arg(message));
+    if (sender() == m_gateway && !skillOperation) {
+        appendGatewayLog(QCoreApplication::translate("HermesPanel", "[错误] %1").arg(message));
         m_gateway->checkStatus();
     }
 }

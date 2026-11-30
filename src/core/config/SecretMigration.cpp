@@ -2,6 +2,8 @@
 
 #include "SecretMigration.h"
 
+#include <QCoreApplication>
+
 #include <QFile>
 #include <QFileInfo>
 
@@ -60,7 +62,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
         QFile src(jsonPath);
         if (!src.open(QIODevice::ReadOnly)) {
             r.status = Result::Failed;
-            r.error  = QStringLiteral("无法读取 %1 做备份").arg(jsonPath);
+            r.error  = QCoreApplication::translate("SecretMigration", "无法读取 %1 做备份").arg(jsonPath);
             return r;
         }
         const QByteArray bytes = src.readAll();
@@ -70,7 +72,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
         QString err;
         if (!ConfigUtil::writeSecure(backup, bytes, &err)) {
             r.status = Result::Failed;
-            r.error  = QStringLiteral("备份失败：%1").arg(err);
+            r.error  = QCoreApplication::translate("SecretMigration", "备份失败：%1").arg(err);
             return r;
         }
         r.backupPath = backup;
@@ -83,7 +85,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
         QString err;
         if (!store.saveJson(jsonPath, &err)) {
             r.status = Result::Failed;
-            r.error  = QStringLiteral("写入 id 失败：%1").arg(err);
+            r.error  = QCoreApplication::translate("SecretMigration", "写入 id 失败：%1").arg(err);
             return r;
         }
     }
@@ -93,7 +95,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
         QString err;
         if (!store.flushSecrets(&err)) {
             r.status = Result::Failed;
-            r.error  = QStringLiteral("写入钥匙串失败：%1").arg(err);
+            r.error  = QCoreApplication::translate("SecretMigration", "写入钥匙串失败：%1").arg(err);
             return r;
         }
     }
@@ -111,7 +113,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
             // 密码一条没少；恢复内存表后用户可以照常使用，下次启动会再试一次。
             store.restoreSecrets(snapshot);
             r.status = Result::Failed;
-            r.error  = QStringLiteral("校验失败：设备「%1」的密码无法从钥匙串读回")
+            r.error  = QCoreApplication::translate("SecretMigration", "校验失败：设备「%1」的密码无法从钥匙串读回")
                            .arg(e.name);
             return r;
         }
@@ -125,7 +127,7 @@ Result run(DeviceConfigStore &store, const QString &jsonPath)
             // 写失败 → 翻回去。磁盘上还是 pass-1 的明文版本，可安全重试。
             store.setInlinePasswords(true);
             r.status = Result::Failed;
-            r.error  = QStringLiteral("删除明文失败：%1").arg(err);
+            r.error  = QCoreApplication::translate("SecretMigration", "删除明文失败：%1").arg(err);
             return r;
         }
     }

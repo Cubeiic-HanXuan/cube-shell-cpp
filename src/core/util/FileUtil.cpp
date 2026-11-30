@@ -3,6 +3,8 @@
 
 #include "FileUtil.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -26,7 +28,7 @@ int runProcess(const QString &program, const QStringList &args,
     proc.start(program, args);
     if (!proc.waitForStarted(5000)) {
         if (stdErrOut)
-            *stdErrOut = QStringLiteral("failed to start: %1").arg(program);
+            *stdErrOut = QCoreApplication::translate("FileUtil", "failed to start: %1").arg(program);
         return -1;
     }
     // 大归档可能耗时较长，与 Python 侧"无超时轮询"语义保持宽松一致
@@ -34,7 +36,7 @@ int runProcess(const QString &program, const QStringList &args,
         proc.kill();
         proc.waitForFinished(3000);
         if (stdErrOut)
-            *stdErrOut = QStringLiteral("%1 timed out").arg(program);
+            *stdErrOut = QCoreApplication::translate("FileUtil", "%1 timed out").arg(program);
         return -1;
     }
     if (stdErrOut)
@@ -82,12 +84,12 @@ ArchiveResult compress(const QString &baseDir, const QStringList &files,
 {
     ArchiveResult result;
     if (files.isEmpty()) {
-        result.message = QStringLiteral("No files to compress");
+        result.message = QCoreApplication::translate("FileUtil", "No files to compress");
         return result;
     }
     const QDir base(baseDir);
     if (!base.exists()) {
-        result.message = QStringLiteral("Directory not found: %1").arg(baseDir);
+        result.message = QCoreApplication::translate("FileUtil", "Directory not found: %1").arg(baseDir);
         return result;
     }
 
@@ -101,8 +103,7 @@ ArchiveResult compress(const QString &baseDir, const QStringList &files,
     } else {
         // 对应Python: cmd = f"cd {pwd} && zip -r {output} {files}"
         if (!commandExists(QStringLiteral("zip"))) {
-            result.message = QStringLiteral(
-                "zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').");
+            result.message = QCoreApplication::translate("FileUtil", "zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').");
             return result;
         }
         program = QStringLiteral("zip");
@@ -114,9 +115,9 @@ ArchiveResult compress(const QString &baseDir, const QStringList &files,
     const int code = runProcess(program, args, base.absolutePath(), &errOut);
     if (code == 0) {
         result.success = true;
-        result.message = QStringLiteral("Compression task finished");
+        result.message = QCoreApplication::translate("FileUtil", "Compression task finished");
     } else {
-        result.message = errOut.isEmpty() ? QStringLiteral("Unknown error") : errOut;
+        result.message = errOut.isEmpty() ? QCoreApplication::translate("FileUtil", "Unknown error") : errOut;
     }
     return result;
 }
@@ -152,7 +153,7 @@ ArchiveResult decompress(const QString &archivePath, const QString &destDir)
     ArchiveResult result;
     const QFileInfo fi(archivePath);
     if (!fi.exists()) {
-        result.message = QStringLiteral("Archive not found: %1").arg(archivePath);
+        result.message = QCoreApplication::translate("FileUtil", "Archive not found: %1").arg(archivePath);
         return result;
     }
     const QString name = fi.fileName();
@@ -161,12 +162,12 @@ ArchiveResult decompress(const QString &archivePath, const QString &destDir)
     const bool isTar = !isTarGz && name.endsWith(QStringLiteral(".tar"));
     if (!isZip && !isTarGz && !isTar) {
         // 对应Python: "Unsupported archive format: {filename}"
-        result.message = QStringLiteral("Unsupported archive format: %1").arg(name);
+        result.message = QCoreApplication::translate("FileUtil", "Unsupported archive format: %1").arg(name);
         return result;
     }
     if (isZip && !commandExists(QStringLiteral("unzip"))) {
         // 对应Python: "unzip command not found. Please install unzip on the server."
-        result.message = QStringLiteral("unzip command not found. Please install unzip.");
+        result.message = QCoreApplication::translate("FileUtil", "unzip command not found. Please install unzip.");
         return result;
     }
 
@@ -210,9 +211,9 @@ ArchiveResult decompress(const QString &archivePath, const QString &destDir)
     const int code = runProcess(program, args, QString(), &errOut);
     if (code == 0) {
         result.success = true;
-        result.message = QStringLiteral("Decompression task finished");
+        result.message = QCoreApplication::translate("FileUtil", "Decompression task finished");
     } else {
-        result.message = QStringLiteral("Failed to extract %1: %2").arg(name, errOut);
+        result.message = QCoreApplication::translate("FileUtil", "Failed to extract %1: %2").arg(name, errOut);
     }
     return result;
 }
@@ -227,7 +228,7 @@ ArchiveResult decompressAll(const QStringList &archivePaths, const QString &dest
     }
     ArchiveResult ok;
     ok.success = true;
-    ok.message = QStringLiteral("Decompression task finished");
+    ok.message = QCoreApplication::translate("FileUtil", "Decompression task finished");
     return ok;
 }
 

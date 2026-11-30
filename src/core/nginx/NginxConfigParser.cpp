@@ -3,6 +3,8 @@
 
 #include "nginx/NginxConfigParser.h"
 
+#include <QCoreApplication>
+
 #include <QFileInfo>
 
 namespace cubeshell {
@@ -132,7 +134,7 @@ bool tokenize(const QString &text, QList<Token> *out, QString *error)
             }
             if (!closed) {
                 if (error)
-                    *error = QStringLiteral("第 %1 行: 引号未闭合").arg(line);
+                    *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 引号未闭合").arg(line);
                 return false;
             }
             continue;
@@ -156,7 +158,7 @@ bool parseDirectives(const QList<Token> &toks, int *idx, bool insideBlock,
         if (t.type == Tok::End) {
             if (insideBlock) {
                 if (error)
-                    *error = QStringLiteral("文件结尾: 块未闭合");
+                    *error = QCoreApplication::translate("NginxConfigParser", "文件结尾: 块未闭合");
                 return false;
             }
             return true;
@@ -167,12 +169,12 @@ bool parseDirectives(const QList<Token> &toks, int *idx, bool insideBlock,
                 return true;
             }
             if (error)
-                *error = QStringLiteral("第 %1 行: 多余的 '}'").arg(t.line);
+                *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 多余的 '}'").arg(t.line);
             return false;
         }
         if (t.type == Tok::LBrace || t.type == Tok::Semi) {
             if (error)
-                *error = QStringLiteral("第 %1 行: 意外的 '%2'").arg(t.line).arg(t.text);
+                *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 意外的 '%2'").arg(t.line).arg(t.text);
             return false;
         }
 
@@ -204,28 +206,28 @@ bool parseDirectives(const QList<Token> &toks, int *idx, bool insideBlock,
             }
             if (a.type == Tok::RBrace) {
                 if (error)
-                    *error = QStringLiteral("第 %1 行: 指令 '%2' 缺少 ';' 或 '{'")
+                    *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 指令 '%2' 缺少 ';' 或 '{'")
                                  .arg(a.line)
                                  .arg(d.name);
                 return false;
             }
             // End
             if (error)
-                *error = QStringLiteral("第 %1 行: 指令 '%2' 缺少 ';'")
+                *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 指令 '%2' 缺少 ';'")
                              .arg(d.line)
                              .arg(d.name);
             return false;
         }
         if (!terminated) {
             if (error && error->isEmpty())
-                *error = QStringLiteral("第 %1 行: 指令 '%2' 未结束").arg(d.line).arg(d.name);
+                *error = QCoreApplication::translate("NginxConfigParser", "第 %1 行: 指令 '%2' 未结束").arg(d.line).arg(d.name);
             return false;
         }
         out->append(d);
     }
     if (insideBlock) {
         if (error)
-            *error = QStringLiteral("块未闭合");
+            *error = QCoreApplication::translate("NginxConfigParser", "块未闭合");
         return false;
     }
     return true;
@@ -547,7 +549,7 @@ QString NginxConfigParser::renderSite(const SiteSpec &spec)
 {
     QString out;
     out += QStringLiteral("# %1\n").arg(QString::fromLatin1(kManagedMarker));
-    out += QStringLiteral("# 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。\n\n");
+    out += QCoreApplication::translate("NginxConfigParser", "# 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。\n\n");
 
     const QString names = spec.serverNames.join(QLatin1Char(' '));
     const QString namesOrCatch = names.isEmpty() ? QStringLiteral("_") : names;

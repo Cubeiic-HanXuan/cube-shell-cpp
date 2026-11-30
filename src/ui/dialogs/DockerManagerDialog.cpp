@@ -5,6 +5,8 @@
 //           + cube-shell.py:5221-5362 Docker 操作流程（标记/局部刷新/删除行）
 
 #include "DockerManagerDialog.h"
+
+#include <QCoreApplication>
 #include "util/DesignTokens.h"
 
 #include <QAction>
@@ -45,13 +47,13 @@ constexpr int kPlaceholderRole = Qt::UserRole + 1;
 QString operationDisplayName(const QString &op)
 {
     if (op == QLatin1String("stop"))
-        return QStringLiteral("停止");
+        return QCoreApplication::translate("DockerManagerDialog", "停止");
     if (op == QLatin1String("restart"))
-        return QStringLiteral("重启");
+        return QCoreApplication::translate("DockerManagerDialog", "重启");
     if (op == QLatin1String("rm"))
-        return QStringLiteral("删除");
+        return QCoreApplication::translate("DockerManagerDialog", "删除");
     if (op == QLatin1String("start"))
-        return QStringLiteral("启动");
+        return QCoreApplication::translate("DockerManagerDialog", "启动");
     return op;
 }
 
@@ -130,7 +132,7 @@ void DockerManagerDialog::refreshInfo()
 
     // 对应Python: cube-shell.py:4730-4733 加载状态行
     auto *loadingItem = new QTreeWidgetItem();
-    loadingItem->setText(ColIcon, QStringLiteral("正在加载 Docker 信息..."));
+    loadingItem->setText(ColIcon, QCoreApplication::translate("DockerManagerDialog", "正在加载 Docker 信息..."));
     loadingItem->setData(ColIcon, kPlaceholderRole, true);
     m_tree->addTopLevelItem(loadingItem);
 
@@ -311,7 +313,7 @@ void DockerManagerDialog::startDockerOperation(const QString &op, const QStringL
     // 记录本次操作的容器ID，供失败回调恢复状态列（失败时 map 为空）。
     m_lastOperationIds = ids;
     // 先标记被操作的容器为"操作中"状态
-    markContainersOperating(ids, QStringLiteral("%1中...").arg(opName));
+    markContainersOperating(ids, QCoreApplication::translate("DockerManagerDialog", "%1中...").arg(opName));
 
     m_manager->containerOperation(op, ids);
 }
@@ -430,12 +432,12 @@ void DockerManagerDialog::onContainerOperationFinished(bool success, const QStri
         // 失败时 idToStatePorts 为空 map，改用 m_lastOperationIds 定位行，
         // 避免状态列永久停留在"停止中..."等操作中文案。
         // 对应Python: cube-shell.py:5359-5361 for cid in container_info.keys()
-        markContainersOperating(m_lastOperationIds, QStringLiteral("操作失败"),
+        markContainersOperating(m_lastOperationIds, QCoreApplication::translate("DockerManagerDialog", "操作失败"),
                                 /*highlight=*/false);
         // 对应Python: cube-shell.py:5362 self.alarm(f"容器{op_name}失败")
         QMessageBox alarmBox(this);
         alarmBox.setWindowTitle(tr("操作失败"));
-        alarmBox.setText(QStringLiteral("容器%1失败").arg(opName));
+        alarmBox.setText(QCoreApplication::translate("DockerManagerDialog", "容器%1失败").arg(opName));
         alarmBox.setIcon(QMessageBox::Warning);
         alarmBox.exec();
     }

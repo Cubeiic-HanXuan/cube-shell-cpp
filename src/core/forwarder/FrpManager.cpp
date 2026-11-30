@@ -2,6 +2,8 @@
 
 #include "FrpManager.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -159,7 +161,7 @@ bool FrpManager::writeFrpcConfigFile(const QString &configPath,
     QFile f(configPath);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法写入配置文件: %1").arg(configPath);
+            *errorOut = QCoreApplication::translate("FrpManager", "无法写入配置文件: %1").arg(configPath);
         return false;
     }
     // 显式 UTF-8：不经 QTextStream 的本地编码，直接写 UTF-8 字节。
@@ -168,7 +170,7 @@ bool FrpManager::writeFrpcConfigFile(const QString &configPath,
     f.close();
     if (n != utf8.size()) {
         if (errorOut)
-            *errorOut = QStringLiteral("配置文件写入不完整: %1").arg(configPath);
+            *errorOut = QCoreApplication::translate("FrpManager", "配置文件写入不完整: %1").arg(configPath);
         return false;
     }
     return true;
@@ -234,7 +236,7 @@ void FrpManager::wireProcess(const QString &name, QProcess *proc, const QString 
         // FailedToStart 等价于 Python 侧 "启动失败" 分支。
         if (e == QProcess::FailedToStart) {
             setStatus(name, Status::Failed);
-            emit errorOccurred(name, QStringLiteral("%1 启动失败（可执行文件不存在或无权限）")
+            emit errorOccurred(name, QCoreApplication::translate("FrpManager", "%1 启动失败（可执行文件不存在或无权限）")
                                          .arg(name));
         }
     });
@@ -254,7 +256,7 @@ void FrpManager::wireProcess(const QString &name, QProcess *proc, const QString 
                 const bool abnormal = !stopping && (crashed || exitCode != 0);
                 setStatus(name, abnormal ? Status::Failed : Status::Stopped);
                 if (abnormal) {
-                    emit errorOccurred(name, QStringLiteral("%1 异常退出(code=%2)")
+                    emit errorOccurred(name, QCoreApplication::translate("FrpManager", "%1 异常退出(code=%2)")
                                                  .arg(name).arg(exitCode));
                 }
                 emit processStopped(name, exitCode);
@@ -270,7 +272,7 @@ bool FrpManager::startProcess(const QString &name, QProcess *&slot, const QStrin
 
     if (!QFileInfo::exists(program)) {
         setStatus(name, Status::Failed);
-        const QString msg = QStringLiteral("%1 未安装: %2").arg(name, program);
+        const QString msg = QCoreApplication::translate("FrpManager", "%1 未安装: %2").arg(name, program);
         if (errorOut)
             *errorOut = msg;
         emit errorOccurred(name, msg);
@@ -278,7 +280,7 @@ bool FrpManager::startProcess(const QString &name, QProcess *&slot, const QStrin
     }
     if (!QFileInfo::exists(configPath)) {
         setStatus(name, Status::Failed);
-        const QString msg = QStringLiteral("配置文件不存在: %1").arg(configPath);
+        const QString msg = QCoreApplication::translate("FrpManager", "配置文件不存在: %1").arg(configPath);
         if (errorOut)
             *errorOut = msg;
         emit errorOccurred(name, msg);
@@ -299,7 +301,7 @@ bool FrpManager::startProcess(const QString &name, QProcess *&slot, const QStrin
     slot->start(program, { QStringLiteral("-c"), configPath });
     if (!slot->waitForStarted(5000)) {
         setStatus(name, Status::Failed);
-        const QString msg = QStringLiteral("%1 启动超时").arg(name);
+        const QString msg = QCoreApplication::translate("FrpManager", "%1 启动超时").arg(name);
         if (errorOut)
             *errorOut = msg;
         emit errorOccurred(name, msg);

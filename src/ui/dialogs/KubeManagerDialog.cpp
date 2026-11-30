@@ -2,6 +2,8 @@
 // 对应 docs/Kubernetes功能实现方案.md §5；结构对齐 dialogs/DockerManagerDialog.cpp。
 
 #include "KubeManagerDialog.h"
+
+#include <QCoreApplication>
 #include "util/DesignTokens.h"
 
 #include "KubeLogViewer.h"
@@ -57,11 +59,11 @@ constexpr int kExpandKeyRole = Qt::UserRole + 3;
 QString operationDisplayName(const QString &op)
 {
     if (op == QLatin1String("delete"))
-        return QStringLiteral("删除");
+        return QCoreApplication::translate("KubeManagerDialog", "删除");
     if (op == QLatin1String("scale"))
-        return QStringLiteral("扩缩容");
+        return QCoreApplication::translate("KubeManagerDialog", "扩缩容");
     if (op == QLatin1String("restart"))
-        return QStringLiteral("滚动重启");
+        return QCoreApplication::translate("KubeManagerDialog", "滚动重启");
     return op;
 }
 
@@ -195,6 +197,7 @@ QIcon statusDotIcon(StatusSeverity severity, bool darkTheme)
 // ---------------------------------------------------------------------------
 
 class KubePortForwardDialog : public QDialog {
+    Q_DECLARE_TR_FUNCTIONS(cubeshell::KubePortForwardDialog)
 public:
     KubePortForwardDialog(KubeManager *manager, QWidget *parent = nullptr)
         : QDialog(parent)
@@ -688,7 +691,7 @@ void KubeManagerDialog::rebuildTree()
             groupTotal += m_rowsByKind.value(kind.apiPlural).size();
 
         auto *groupItem = new QTreeWidgetItem();
-        groupItem->setText(ColName, QStringLiteral("%1 (%2)").arg(group).arg(groupTotal));
+        groupItem->setText(ColName, QStringLiteral("%1 (%2)").arg(QCoreApplication::translate("KubeGroups", group.toLatin1().constData())).arg(groupTotal));
         groupItem->setFont(ColName, boldFont);
         groupItem->setData(ColName, kExpandKeyRole, group);
         m_tree->addTopLevelItem(groupItem);

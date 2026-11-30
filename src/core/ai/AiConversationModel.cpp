@@ -3,14 +3,16 @@
 
 #include "AiConversationModel.h"
 
+#include <QCoreApplication>
+
 namespace cubeshell {
 
 QString aiActivityLabel(AiActivityKind kind)
 {
     switch (kind) {
-    case AiActivityKind::Tool: return QStringLiteral("工具");
+    case AiActivityKind::Tool: return QCoreApplication::translate("AiConversationModel", "工具");
     case AiActivityKind::SubAgent: return QStringLiteral("Agent");
-    case AiActivityKind::AgentMessage: return QStringLiteral("通信");
+    case AiActivityKind::AgentMessage: return QCoreApplication::translate("AiConversationModel", "通信");
     case AiActivityKind::Mcp: return QStringLiteral("MCP");
     case AiActivityKind::Skill: return QStringLiteral("Skill");
     }
@@ -20,14 +22,14 @@ QString aiActivityLabel(AiActivityKind kind)
 QString aiPhaseLabel(AiPhase phase)
 {
     switch (phase) {
-    case AiPhase::Waiting: return QStringLiteral("等待模型响应");
-    case AiPhase::Responding: return QStringLiteral("正在生成回复");
-    case AiPhase::AwaitingApproval: return QStringLiteral("等待命令确认");
-    case AiPhase::Executing: return QStringLiteral("正在执行命令");
-    case AiPhase::Verifying: return QStringLiteral("正在验证执行结果");
-    case AiPhase::Diagnosing: return QStringLiteral("正在分析失败原因");
-    case AiPhase::Finalizing: return QStringLiteral("正在生成最终报告");
-    case AiPhase::Finished: return QStringLiteral("本轮已结束");
+    case AiPhase::Waiting: return QCoreApplication::translate("AiConversationModel", "等待模型响应");
+    case AiPhase::Responding: return QCoreApplication::translate("AiConversationModel", "正在生成回复");
+    case AiPhase::AwaitingApproval: return QCoreApplication::translate("AiConversationModel", "等待命令确认");
+    case AiPhase::Executing: return QCoreApplication::translate("AiConversationModel", "正在执行命令");
+    case AiPhase::Verifying: return QCoreApplication::translate("AiConversationModel", "正在验证执行结果");
+    case AiPhase::Diagnosing: return QCoreApplication::translate("AiConversationModel", "正在分析失败原因");
+    case AiPhase::Finalizing: return QCoreApplication::translate("AiConversationModel", "正在生成最终报告");
+    case AiPhase::Finished: return QCoreApplication::translate("AiConversationModel", "本轮已结束");
     }
     return {};
 }
@@ -35,14 +37,14 @@ QString aiPhaseLabel(AiPhase phase)
 QString aiStepLabel(AiStepState state)
 {
     switch (state) {
-    case AiStepState::Pending: return QStringLiteral("待执行");
-    case AiStepState::Running: return QStringLiteral("执行中");
-    case AiStepState::Succeeded: return QStringLiteral("完成");
-    case AiStepState::AllowedFailure: return QStringLiteral("非零退出 · 允许继续");
-    case AiStepState::Failed: return QStringLiteral("失败");
-    case AiStepState::Skipped: return QStringLiteral("已跳过");
-    case AiStepState::Cancelled: return QStringLiteral("已取消");
-    case AiStepState::Unknown: return QStringLiteral("结果未知");
+    case AiStepState::Pending: return QCoreApplication::translate("AiConversationModel", "待执行");
+    case AiStepState::Running: return QCoreApplication::translate("AiConversationModel", "执行中");
+    case AiStepState::Succeeded: return QCoreApplication::translate("AiConversationModel", "完成");
+    case AiStepState::AllowedFailure: return QCoreApplication::translate("AiConversationModel", "非零退出 · 允许继续");
+    case AiStepState::Failed: return QCoreApplication::translate("AiConversationModel", "失败");
+    case AiStepState::Skipped: return QCoreApplication::translate("AiConversationModel", "已跳过");
+    case AiStepState::Cancelled: return QCoreApplication::translate("AiConversationModel", "已取消");
+    case AiStepState::Unknown: return QCoreApplication::translate("AiConversationModel", "结果未知");
     }
     return {};
 }
@@ -312,8 +314,8 @@ QString AiConversationModel::factualSummary(const QString &reason) const
             .arg(label, e.command.description.isEmpty() ? QString() : QStringLiteral(" · ") + e.command.description,
                  e.command.cmd.split(QLatin1Char('\n')).join(QStringLiteral("\n    ")));
     }
-    if (!commands) text += QStringLiteral("本轮没有已执行的命令。\n\n");
-    text += QStringLiteral("以上是本地记录的执行情况，不代表用户目标已通过验证。可根据这些结果继续询问，避免重复执行已有操作。");
+    if (!commands) text += QCoreApplication::translate("AiConversationModel", "本轮没有已执行的命令。\n\n");
+    text += QCoreApplication::translate("AiConversationModel", "以上是本地记录的执行情况，不代表用户目标已通过验证。可根据这些结果继续询问，避免重复执行已有操作。");
     return text;
 }
 

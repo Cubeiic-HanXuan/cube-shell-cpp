@@ -2,6 +2,8 @@
 
 #include "Secrets.h"
 
+#include <QCoreApplication>
+
 #include <QByteArray>
 #include <QHash>
 #include <QStringList>
@@ -224,7 +226,7 @@ QByteArray dpapiProtect(const QByteArray &plain, QString *errorOut)
     if (!CryptProtectData(&in, nullptr, nullptr, nullptr, nullptr,
                           CRYPTPROTECT_UI_FORBIDDEN, &out)) {
         if (errorOut)
-            *errorOut = QStringLiteral("CryptProtectData 失败 (0x%1)")
+            *errorOut = QCoreApplication::translate("Secrets", "CryptProtectData 失败 (0x%1)")
                             .arg(GetLastError(), 0, 16);
         return QByteArray();
     }
@@ -245,7 +247,7 @@ QByteArray dpapiUnprotect(const QByteArray &blob, QString *errorOut)
     if (!CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr,
                             CRYPTPROTECT_UI_FORBIDDEN, &out)) {
         if (errorOut)
-            *errorOut = QStringLiteral("CryptUnprotectData 失败 (0x%1)")
+            *errorOut = QCoreApplication::translate("Secrets", "CryptUnprotectData 失败 (0x%1)")
                             .arg(GetLastError(), 0, 16);
         return QByteArray();
     }
@@ -269,12 +271,12 @@ bool storeSecret(const QString &service, const QString &account,
     QFile f(path);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 无法写入 %1").arg(path);
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 无法写入 %1").arg(path);
         return false;
     }
     if (f.write(blob) != blob.size()) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 写入 %1 不完整").arg(path);
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 写入 %1 不完整").arg(path);
         return false;
     }
     return true;
@@ -288,7 +290,7 @@ QString retrieveSecret(const QString &service, const QString &account,
         return QString();   // 未存过：与 macOS「找不到返回空且不报错」一致
     if (!f.open(QIODevice::ReadOnly)) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 无法读取机密文件");
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 无法读取机密文件");
         return QString();
     }
     const QByteArray blob = f.readAll();
@@ -304,7 +306,7 @@ bool deleteSecret(const QString &service, const QString &account,
         return false;   // 与 keyring.delete_password 找不到条目返回失败一致
     if (!QFile::remove(path)) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 删除 %1 失败").arg(path);
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 删除 %1 失败").arg(path);
         return false;
     }
     return true;
@@ -373,7 +375,7 @@ bool storeSecret(const QString &service, const QString &account,
     store.sync();
     if (store.status() != QSettings::NoError) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 写入 %1 失败").arg(secretsFilePath());
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 写入 %1 失败").arg(secretsFilePath());
         return false;
     }
     return true;
@@ -400,7 +402,7 @@ bool deleteSecret(const QString &service, const QString &account,
     store.sync();
     if (store.status() != QSettings::NoError) {
         if (errorOut)
-            *errorOut = QStringLiteral("Secrets: 删除失败");
+            *errorOut = QCoreApplication::translate("Secrets", "Secrets: 删除失败");
         return false;
     }
     return true;
@@ -532,11 +534,11 @@ const LibsecretApi &libsecret()
 QString gerrorMessage(void *error)
 {
     if (!error)
-        return QStringLiteral("未知 libsecret 错误");
+        return QCoreApplication::translate("Secrets", "未知 libsecret 错误");
     struct GErrorLayout { unsigned int domain; int code; char *message; };
     const auto *e = reinterpret_cast<const GErrorLayout *>(error);
     return e->message ? QString::fromUtf8(e->message)
-                      : QStringLiteral("libsecret 错误码 %1").arg(e->code);
+                      : QCoreApplication::translate("Secrets", "libsecret 错误码 %1").arg(e->code);
 }
 
 } // namespace
@@ -546,7 +548,7 @@ bool storeSecret(const QString &service, const QString &account,
 {
     const LibsecretApi &api = libsecret();
     if (!api.ok) {
-        if (errorOut) *errorOut = QStringLiteral("Secrets: libsecret 不可用");
+        if (errorOut) *errorOut = QCoreApplication::translate("Secrets", "Secrets: libsecret 不可用");
         return false;
     }
     void *error = nullptr;
@@ -572,7 +574,7 @@ QString retrieveSecret(const QString &service, const QString &account,
 {
     const LibsecretApi &api = libsecret();
     if (!api.ok) {
-        if (errorOut) *errorOut = QStringLiteral("Secrets: libsecret 不可用");
+        if (errorOut) *errorOut = QCoreApplication::translate("Secrets", "Secrets: libsecret 不可用");
         return QString();
     }
     void *error = nullptr;
@@ -598,7 +600,7 @@ bool deleteSecret(const QString &service, const QString &account,
 {
     const LibsecretApi &api = libsecret();
     if (!api.ok) {
-        if (errorOut) *errorOut = QStringLiteral("Secrets: libsecret 不可用");
+        if (errorOut) *errorOut = QCoreApplication::translate("Secrets", "Secrets: libsecret 不可用");
         return false;
     }
     void *error = nullptr;

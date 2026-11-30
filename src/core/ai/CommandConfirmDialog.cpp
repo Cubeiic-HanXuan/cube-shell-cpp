@@ -1,6 +1,8 @@
 // CommandConfirmDialog.cpp — 原生命令审批界面，批量与逐条审批复用同一命令卡片。
 // 用途说明、原始 Shell 文本和安全依据分层展示；复制/批准保留原命令，不使用展示摘要。
 #include "CommandConfirmDialog.h"
+
+#include <QCoreApplication>
 #include "widgets/ConversationWidgets.h"
 #include "util/DesignTokens.h"
 
@@ -67,13 +69,13 @@ QColor riskColor(RiskLevel level, const Colors &c)
 QString riskText(RiskLevel level)
 {
     switch (level) {
-    case RiskLevel::Safe: return QStringLiteral("只读查询");
-    case RiskLevel::Low: return QStringLiteral("低风险");
-    case RiskLevel::Medium: return QStringLiteral("需人工确认");
-    case RiskLevel::High: return QStringLiteral("高风险 · 二次确认");
-    case RiskLevel::Critical: return QStringLiteral("禁止执行");
+    case RiskLevel::Safe: return QCoreApplication::translate("CommandConfirmDialog", "只读查询");
+    case RiskLevel::Low: return QCoreApplication::translate("CommandConfirmDialog", "低风险");
+    case RiskLevel::Medium: return QCoreApplication::translate("CommandConfirmDialog", "需人工确认");
+    case RiskLevel::High: return QCoreApplication::translate("CommandConfirmDialog", "高风险 · 二次确认");
+    case RiskLevel::Critical: return QCoreApplication::translate("CommandConfirmDialog", "禁止执行");
     }
-    return QStringLiteral("待审核");
+    return QCoreApplication::translate("CommandConfirmDialog", "待审核");
 }
 
 QLabel *riskBadge(RiskLevel level, const Colors &c, QWidget *parent)
@@ -81,7 +83,7 @@ QLabel *riskBadge(RiskLevel level, const Colors &c, QWidget *parent)
     const QColor tone = riskColor(level, c);
     auto *badge = label(riskText(level), tone, parent, .9, true);
     badge->setObjectName(QStringLiteral("aiRiskBadge"));
-    badge->setToolTip(QStringLiteral("风险等级：%1").arg(riskLevelLabel(level)));
+    badge->setToolTip(QCoreApplication::translate("CommandConfirmDialog", "风险等级：%1").arg(riskLevelLabel(level)));
     badge->setWordWrap(false);
     badge->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     badge->setStyleSheet(QStringLiteral("color:%1; background:%2; border:1px solid %3; border-radius:5px; padding:2px 6px;")
@@ -148,20 +150,20 @@ QFrame *separator(const Colors &c, QWidget *parent)
 // 复制完整原命令，不含用途说明、风险标签等装饰文本；高亮和软换行只影响显示。
 QToolButton *copyButton(const QString &source, const Colors &c, QWidget *parent)
 {
-    auto *copy = iconButton(Glyph::Copy, QStringLiteral("复制原始命令"), c, parent);
+    auto *copy = iconButton(Glyph::Copy, QCoreApplication::translate("CommandConfirmDialog", "复制原始命令"), c, parent);
     copy->setObjectName(QStringLiteral("aiCopyCommand"));
     copy->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    copy->setText(QStringLiteral("复制"));
-    copy->setFixedSize(copy->fontMetrics().horizontalAdvance(QStringLiteral("已复制")) + 36,
+    copy->setText(QCoreApplication::translate("CommandConfirmDialog", "复制"));
+    copy->setFixedSize(copy->fontMetrics().horizontalAdvance(QCoreApplication::translate("CommandConfirmDialog", "已复制")) + 36,
                        qMax(28, copy->fontMetrics().height() + 8));
     auto *reset = new QTimer(copy);
     reset->setSingleShot(true);
     QObject::connect(reset, &QTimer::timeout, copy, [copy, c] {
-        copy->setText(QStringLiteral("复制")); copy->setIcon(icon(Glyph::Copy, c.muted));
+        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "复制")); copy->setIcon(icon(Glyph::Copy, c.muted));
     });
     QObject::connect(copy, &QToolButton::clicked, copy, [copy, source, c, reset] {
         QApplication::clipboard()->setText(source);
-        copy->setText(QStringLiteral("已复制")); copy->setIcon(icon(Glyph::Check, c.success));
+        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "已复制")); copy->setIcon(icon(Glyph::Check, c.success));
         reset->start(1600);
     });
     return copy;
@@ -189,17 +191,17 @@ public:
         number->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
         number->setFixedWidth(24);
         heading->addWidget(number);
-        auto *purpose = new ElidedLabel(command.description.isEmpty() ? QStringLiteral("Shell 命令") : command.description, this);
+        auto *purpose = new ElidedLabel(command.description.isEmpty() ? QCoreApplication::translate("CommandConfirmDialog", "Shell 命令") : command.description, this);
         purpose->setObjectName(QStringLiteral("aiCommandPurpose"));
         purpose->setFont(font());
         purpose->setStyleSheet(QStringLiteral("color:%1; background:transparent; border:none;").arg(css(c.text)));
         purpose->setToolTip(QStringLiteral("<qt>%1</qt>").arg(purpose->text().toHtmlEscaped()));
         heading->addWidget(purpose, 1);
         heading->addWidget(riskBadge(command.safety.riskLevel, c, this));
-        m_toggle = disclosureButton(QStringLiteral("依据"), c, this);
+        m_toggle = disclosureButton(QCoreApplication::translate("CommandConfirmDialog", "依据"), c, this);
         m_toggle->setObjectName(QStringLiteral("aiToggleSafetyDetails"));
-        m_toggle->setToolTip(QStringLiteral("展开完整执行说明与安全判定依据"));
-        m_toggle->setMinimumSize(m_toggle->fontMetrics().horizontalAdvance(QStringLiteral("收起 (99)")) + 20, 26);
+        m_toggle->setToolTip(QCoreApplication::translate("CommandConfirmDialog", "展开完整执行说明与安全判定依据"));
+        m_toggle->setMinimumSize(m_toggle->fontMetrics().horizontalAdvance(QCoreApplication::translate("CommandConfirmDialog", "收起 (99)")) + 20, 26);
         heading->addWidget(m_toggle);
         auto *copy = copyButton(command.cmd, c, this);
         copy->setToolButtonStyle(Qt::ToolButtonIconOnly);
@@ -219,7 +221,7 @@ public:
         code->setFont(mono);
         code->setTabChangesFocus(true);
         code->setObjectName(QStringLiteral("aiSafetyCommand"));
-        code->setAccessibleName(QStringLiteral("命令 %1：原始 Shell 命令，只读预览").arg(index));
+        code->setAccessibleName(QCoreApplication::translate("CommandConfirmDialog", "命令 %1：原始 Shell 命令，只读预览").arg(index));
         code->setLineWrapMode(QPlainTextEdit::WidgetWidth);
         code->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
         code->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -250,7 +252,7 @@ public:
             description->setTextInteractionFlags(Qt::TextSelectableByMouse);
             detailsLayout->addWidget(description);
         }
-        auto *detailsCaption = label(QStringLiteral("判定依据 · %1 项").arg(evidence.size()), c.muted, m_details, .85, true);
+        auto *detailsCaption = label(QCoreApplication::translate("CommandConfirmDialog", "判定依据 · %1 项").arg(evidence.size()), c.muted, m_details, .85, true);
         detailsLayout->addWidget(detailsCaption);
         QStringList lines;
         for (int i = 0; i < evidence.size(); ++i)
@@ -264,7 +266,7 @@ public:
         const int count = evidence.size();
         const auto updateDetails = [this, c, count](bool expanded) {
             m_details->setVisible(expanded);
-            m_toggle->setText(QStringLiteral("%1 (%2)").arg(expanded ? QStringLiteral("收起") : QStringLiteral("依据")).arg(count));
+            m_toggle->setText(QStringLiteral("%1 (%2)").arg(expanded ? QCoreApplication::translate("CommandConfirmDialog", "收起") : QCoreApplication::translate("CommandConfirmDialog", "依据")).arg(count));
             m_toggle->setAccessibleName(m_toggle->text());
             m_toggle->setIcon(icon(expanded ? Glyph::Down : Glyph::Chevron, c.muted));
         };
@@ -305,7 +307,7 @@ QScrollArea *commandArea(const QList<AiCommand> &commands, const Colors &c, QWid
         layout->addWidget(new CommandCard(firstIndex + displayed++, command, c, content));
     }
     if (!displayed)
-        layout->addWidget(label(QStringLiteral("没有需要人工确认的命令"), c.muted, content));
+        layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "没有需要人工确认的命令"), c.muted, content));
     layout->addStretch();
     scroll->setWidget(content);
     return scroll;
@@ -341,12 +343,12 @@ QWidget *confirmationBox(QLineEdit **input, const Colors &c, QWidget *parent)
     auto *layout = new QVBoxLayout(box);
     layout->setContentsMargins(14, 12, 14, 12);
     layout->setSpacing(8);
-    layout->addWidget(label(QStringLiteral("高风险操作需要二次确认"), c.error, box, 1.0, true));
-    layout->addWidget(label(QStringLiteral("请核对命令与判定依据，输入 CONFIRM 后才能执行。"), c.muted, box, .92));
+    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "高风险操作需要二次确认"), c.error, box, 1.0, true));
+    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "请核对命令与判定依据，输入 CONFIRM 后才能执行。"), c.muted, box, .92));
     *input = new QLineEdit(box);
     (*input)->setObjectName(QStringLiteral("aiHighRiskConfirm"));
-    (*input)->setAccessibleName(QStringLiteral("高风险二次确认：输入 CONFIRM"));
-    (*input)->setPlaceholderText(QStringLiteral("输入 CONFIRM"));
+    (*input)->setAccessibleName(QCoreApplication::translate("CommandConfirmDialog", "高风险二次确认：输入 CONFIRM"));
+    (*input)->setPlaceholderText(QCoreApplication::translate("CommandConfirmDialog", "输入 CONFIRM"));
     (*input)->setClearButtonEnabled(true);
     auto *entryRow = new QHBoxLayout;
     entryRow->setObjectName(QStringLiteral("aiConfirmInputRow"));
@@ -368,13 +370,13 @@ CommandConfirmDialog::CommandConfirmDialog(const QList<AiCommand> &commands, QWi
 
 void CommandConfirmDialog::setupUi()
 {
-    setWindowTitle(QStringLiteral("AI 命令确认"));
+    setWindowTitle(QCoreApplication::translate("CommandConfirmDialog", "AI 命令确认"));
     configureDialog(this, QSize(820, 600));
     const Colors c = colors(palette());
     auto *main = new QVBoxLayout(this);
     main->setContentsMargins(18, 16, 18, 14);
     main->setSpacing(10);
-    addHeader(main, QStringLiteral("审核执行计划"), QStringLiteral("仅展示需确认命令；隐藏的查询将在批准后按原顺序执行。"), m_maxRisk, c, this);
+    addHeader(main, QCoreApplication::translate("CommandConfirmDialog", "审核执行计划"), QCoreApplication::translate("CommandConfirmDialog", "仅展示需确认命令；隐藏的查询将在批准后按原顺序执行。"), m_maxRisk, c, this);
 
     int queries = 0, needsApproval = 0, blocked = 0;
     for (const auto &command : m_commands) {
@@ -382,17 +384,17 @@ void CommandConfirmDialog::setupUi()
         else if (command.safety.requiresConfirmation()) ++needsApproval;
         else ++queries;
     }
-    QString summaryText = QStringLiteral("需确认 %1 条").arg(needsApproval);
-    if (queries) summaryText += QStringLiteral("  ·  已隐藏只读/低风险 %1 条").arg(queries);
-    if (blocked) summaryText += QStringLiteral("  ·  已阻止 %1 条").arg(blocked);
+    QString summaryText = QCoreApplication::translate("CommandConfirmDialog", "需确认 %1 条").arg(needsApproval);
+    if (queries) summaryText += QCoreApplication::translate("CommandConfirmDialog", "  ·  已隐藏只读/低风险 %1 条").arg(queries);
+    if (blocked) summaryText += QCoreApplication::translate("CommandConfirmDialog", "  ·  已阻止 %1 条").arg(blocked);
     auto *summary = label(summaryText, c.muted, this, .9);
     summary->setObjectName(QStringLiteral("aiSafetySummary"));
     auto *toolbar = new QHBoxLayout;
     toolbar->addWidget(summary, 1);
-    auto *expand = disclosureButton(QStringLiteral("展开全部依据"), c, this);
+    auto *expand = disclosureButton(QCoreApplication::translate("CommandConfirmDialog", "展开全部依据"), c, this);
     expand->setObjectName(QStringLiteral("aiExpandAllSafety"));
     expand->setIcon(icon(Glyph::Expand, c.muted));
-    expand->setMinimumSize(expand->fontMetrics().horizontalAdvance(QStringLiteral("展开全部依据")) + 28, 28);
+    expand->setMinimumSize(expand->fontMetrics().horizontalAdvance(QCoreApplication::translate("CommandConfirmDialog", "展开全部依据")) + 28, 28);
     toolbar->addWidget(expand);
     main->addLayout(toolbar);
     auto *scroll = commandArea(m_commands, c, this, 1, true);
@@ -410,7 +412,7 @@ void CommandConfirmDialog::setupUi()
         const QSignalBlocker guard(expand);
         expand->setChecked(allExpanded);
         expand->setEnabled(!cards.isEmpty());
-        expand->setText(allExpanded ? QStringLiteral("收起全部依据") : QStringLiteral("展开全部依据"));
+        expand->setText(allExpanded ? QCoreApplication::translate("CommandConfirmDialog", "收起全部依据") : QCoreApplication::translate("CommandConfirmDialog", "展开全部依据"));
         expand->setAccessibleName(expand->text());
         expand->setIcon(icon(allExpanded ? Glyph::Collapse : Glyph::Expand, c.muted));
     };
@@ -419,7 +421,7 @@ void CommandConfirmDialog::setupUi()
     syncDisclosure();
 
     m_confirmWidget = confirmationBox(&m_confirmInput, c, this);
-    auto *confirm = actionButton(QStringLiteral("确认执行"), m_confirmWidget, true);
+    auto *confirm = actionButton(tr("确认执行"), m_confirmWidget, true);
     confirm->setObjectName(QStringLiteral("aiConfirmHighRisk"));
     confirm->setEnabled(false);
     m_confirmWidget->findChild<QHBoxLayout *>(QStringLiteral("aiConfirmInputRow"))->addWidget(confirm);
@@ -434,22 +436,21 @@ void CommandConfirmDialog::setupUi()
 
     auto *footer = new QHBoxLayout;
     footer->setSpacing(10);
-    auto *hint = label(blocked ? QStringLiteral("包含禁止执行的命令\n请取消并调整计划")
-                              : QStringLiteral("尚未执行任何命令\n批准后执行本批 %1 条").arg(m_commands.size()),
+    auto *hint = label(blocked ? QCoreApplication::translate("CommandConfirmDialog", "包含禁止执行的命令\n请取消并调整计划")
+                              : QCoreApplication::translate("CommandConfirmDialog", "尚未执行任何命令\n批准后执行本批 %1 条").arg(m_commands.size()),
                        blocked ? c.error : c.muted, this, .87);
     footer->addWidget(hint, 1);
-    auto *cancel = actionButton(QStringLiteral("取消"), this);
+    auto *cancel = actionButton(tr("取消"), this);
     cancel->setObjectName(QStringLiteral("aiCancelCommands"));
     cancel->setFocus(Qt::OtherFocusReason);
     connect(cancel, &QPushButton::clicked, this, &CommandConfirmDialog::onCancel);
     footer->addWidget(cancel);
-    auto *step = actionButton(QStringLiteral("逐条确认"), this);
+    auto *step = actionButton(tr("逐条确认"), this);
     step->setObjectName(QStringLiteral("aiStepCommands"));
     step->setEnabled(!blocked && !m_commands.isEmpty());
     connect(step, &QPushButton::clicked, this, &CommandConfirmDialog::onStepMode);
     footer->addWidget(step);
-    m_btnExecute = actionButton(m_maxRisk == RiskLevel::High ? QStringLiteral("继续确认")
-                                                            : QStringLiteral("批准并执行"), this, true);
+    m_btnExecute = actionButton(m_maxRisk == RiskLevel::High ? tr("继续确认") : tr("批准并执行"), this, true);
     m_btnExecute->setObjectName(QStringLiteral("aiExecuteAll"));
     m_btnExecute->setEnabled(!blocked && !m_commands.isEmpty());
     connect(m_btnExecute, &QPushButton::clicked, this, &CommandConfirmDialog::onExecuteAll);
@@ -493,7 +494,7 @@ void CommandConfirmDialog::onConfirmInput()
         accept();
     } else {
         m_confirmInput->clear();
-        m_confirmInput->setPlaceholderText(QStringLiteral("输入不匹配，请输入 CONFIRM"));
+        m_confirmInput->setPlaceholderText(QCoreApplication::translate("CommandConfirmDialog", "输入不匹配，请输入 CONFIRM"));
         m_confirmInput->setFocus();
     }
 }
@@ -514,14 +515,14 @@ SingleCommandConfirmDialog::SingleCommandConfirmDialog(const AiCommand &command,
 
 void SingleCommandConfirmDialog::setupUi(int index, int total)
 {
-    setWindowTitle(QStringLiteral("逐条确认 (%1/%2)").arg(index).arg(total));
+    setWindowTitle(QCoreApplication::translate("CommandConfirmDialog", "逐条确认 (%1/%2)").arg(index).arg(total));
     configureDialog(this, QSize(760, 460));
     const Colors c = colors(palette());
     const RiskLevel level = m_cmdInfo.safety.riskLevel;
     auto *main = new QVBoxLayout(this);
     main->setContentsMargins(18, 16, 18, 14);
     main->setSpacing(10);
-    addHeader(main, QStringLiteral("审核当前命令"), QStringLiteral("第 %1 / %2 条 · 批准项将在审核完成后按原顺序执行。")
+    addHeader(main, QCoreApplication::translate("CommandConfirmDialog", "审核当前命令"), QCoreApplication::translate("CommandConfirmDialog", "第 %1 / %2 条 · 批准项将在审核完成后按原顺序执行。")
                   .arg(index).arg(total), level, c, this);
     main->addWidget(separator(c, this));
     main->addWidget(commandArea({m_cmdInfo}, c, this, index), 1);
@@ -530,16 +531,16 @@ void SingleCommandConfirmDialog::setupUi(int index, int total)
     main->addWidget(separator(c, this));
     auto *footer = new QHBoxLayout;
     footer->setSpacing(10);
-    auto *abort = actionButton(QStringLiteral("终止全部"), this);
+    auto *abort = actionButton(tr("终止全部"), this);
     abort->setObjectName(QStringLiteral("aiAbortCommands"));
     connect(abort, &QPushButton::clicked, this, [this] { m_abortAll = true; reject(); });
     footer->addWidget(abort);
     footer->addStretch();
-    auto *skip = actionButton(QStringLiteral("跳过此条"), this);
+    auto *skip = actionButton(tr("跳过此条"), this);
     skip->setObjectName(QStringLiteral("aiSkipCommand"));
     connect(skip, &QPushButton::clicked, this, &QDialog::reject);
     footer->addWidget(skip);
-    auto *execute = actionButton(QStringLiteral("批准此条"), this, true);
+    auto *execute = actionButton(tr("批准此条"), this, true);
     execute->setObjectName(QStringLiteral("aiExecuteSingle"));
     execute->setEnabled(m_cmdInfo.safety.isAllowed && level != RiskLevel::High);
     if (confirm) {

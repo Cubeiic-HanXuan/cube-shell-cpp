@@ -11,12 +11,13 @@
 
 #include "qtermwidget.h"
 
+#include <QCoreApplication>
+
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>
 #include <QFileInfo>
 #include <QKeyEvent>
-#include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
 #include <QResizeEvent>
@@ -26,7 +27,6 @@
 #include <QSizePolicy>
 #include <QStandardPaths>
 #include <QTextStream>
-#include <QTranslator>
 #include <QVBoxLayout>
 
 #include "ColorScheme.h"               // ColorSchemeManager, ColorEntry, TABLE_COLORS
@@ -197,9 +197,6 @@ void QTermWidget::init(int startnow)
     m_layout->setContentsMargins(0, 0, 0, 0);
     setLayout(m_layout);
 
-    // 翻译
-    setupTranslations();
-
     // 内部实现
     m_impl = std::make_unique<TermWidgetImpl>(this);
     m_layout->addWidget(m_impl->m_terminalDisplay);
@@ -244,37 +241,6 @@ void QTermWidget::init(int startnow)
     // 如果需要立即启动 — 放在所有连接建立之后。
     if (startnow && m_impl->m_session) {
         m_impl->m_session->run();
-    }
-}
-
-void QTermWidget::setupTranslations()
-{
-    // 对应 Python _setup_translations()。
-    // 探测顺序与 tools.cpp 一致：bundle Resources → 可执行文件旁 resources/ →
-    // 编译期宏指向的源码树 cpp/resources/，最后才回退 XDG 系统目录。
-    const QString appDir = QCoreApplication::applicationDirPath();
-    QStringList dirs;
-#ifdef Q_OS_MAC
-    dirs << appDir + QLatin1String("/../Resources/translations/qtermwidget");
-#endif
-    dirs << appDir + QLatin1String("/resources/translations/qtermwidget");
-#ifdef TRANSLATIONS_DIR
-    dirs << QStringLiteral(TRANSLATIONS_DIR);
-#endif
-    const QByteArray xdgDataDirs = qgetenv("XDG_DATA_DIRS");
-    if (!xdgDataDirs.isEmpty()) {
-        dirs += QString::fromLocal8Bit(xdgDataDirs).split(QLatin1Char(':'));
-    } else {
-        dirs << QStringLiteral("/usr/local/share") << QStringLiteral("/usr/share");
-    }
-
-    m_translator = new QTranslator(this);
-    for (const QString &dirPath : dirs) {
-        if (m_translator->load(QLocale::system(), QStringLiteral("qtermwidget"),
-                               QStringLiteral("_"), dirPath)) {
-            QApplication::installTranslator(m_translator);
-            break;
-        }
     }
 }
 
@@ -1310,12 +1276,12 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     QMenu menu(this);
 
     QAction *copyAction =
-        menu.addAction(QIcon(QStringLiteral(":/copy.png")), QStringLiteral("复制"));
+        menu.addAction(QIcon(QStringLiteral(":/copy.png")), QCoreApplication::translate("qtermwidget", "复制"));
     copyAction->setIconVisibleInMenu(true);
     connect(copyAction, &QAction::triggered, this, &QTermWidget::copyClipboard);
 
     QAction *pasteAction =
-        menu.addAction(QIcon(QStringLiteral(":/paste.png")), QStringLiteral("粘贴"));
+        menu.addAction(QIcon(QStringLiteral(":/paste.png")), QCoreApplication::translate("qtermwidget", "粘贴"));
     pasteAction->setIconVisibleInMenu(true);
     bool canPaste = !QApplication::clipboard()->text().isEmpty();
 #ifdef CUBESHELL_PLATFORM_OHOS
@@ -1336,17 +1302,17 @@ void QTermWidget::showContextMenu(const QPoint &pos)
         QString shown = selection.left(24);
         if (shown.length() < selection.length())
             shown += QStringLiteral("…");
-        QAction *findSelAction = menu.addAction(QStringLiteral("查找 “%1”").arg(shown));
+        QAction *findSelAction = menu.addAction(QCoreApplication::translate("qtermwidget", "查找 “%1”").arg(shown));
         connect(findSelAction, &QAction::triggered, this, &QTermWidget::searchSelectedText);
     }
-    QAction *findAction = menu.addAction(QStringLiteral("查找…"));
+    QAction *findAction = menu.addAction(QCoreApplication::translate("qtermwidget", "查找…"));
     findAction->setShortcut(QKeySequence::Find);
     connect(findAction, &QAction::triggered, this, &QTermWidget::showSearchBar);
 
     menu.addSeparator();
 
     QAction *clearAction =
-        menu.addAction(QIcon(QStringLiteral(":/clear.png")), QStringLiteral("清屏"));
+        menu.addAction(QIcon(QStringLiteral(":/clear.png")), QCoreApplication::translate("qtermwidget", "清屏"));
     clearAction->setIconVisibleInMenu(true);
     // 发送 Ctrl+L(\x0c)由 shell 自行清屏并重绘提示符,
     // 避免 clear() 擦空整个缓冲区导致提示符也消失。
@@ -1359,7 +1325,7 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     // 切换终端主题 — 子菜单列出所有可用配色方案。
     // 对应 Python show_theme_selector()/apply_theme()。
     QMenu *themeMenu = menu.addMenu(QIcon(QStringLiteral(":/icons8-bg-48.png")),
-                                    QStringLiteral("切换终端主题"));
+                                    QCoreApplication::translate("qtermwidget", "切换终端主题"));
     const QStringList schemes = availableColorSchemes();
     for (const QString &name : schemes) {
         QAction *schemeAction = themeMenu->addAction(name);

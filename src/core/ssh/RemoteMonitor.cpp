@@ -1,5 +1,6 @@
 // RemoteMonitor.cpp — periodic remote metrics collection. See RemoteMonitor.h.
 
+#include <QCoreApplication>
 #include "RemoteMonitor.h"
 
 #include "CommandExecutor.h"
@@ -184,7 +185,7 @@ void RemoteMonitor::monitorLoop()
             // 对应Python: get_datas 的 except 分支 — 报告并延迟重试
             qCWarning(monitorLog) << "monitor cycle failed:" << res.errorMessage;
             emit monitorError(res.errorMessage.isEmpty()
-                                  ? QStringLiteral("monitor command timed out")
+                                  ? QCoreApplication::translate("RemoteMonitor", "monitor command timed out")
                                   : res.errorMessage);
             if (!sleepInterruptible(kErrorRetryMs))
                 break;
@@ -193,7 +194,7 @@ void RemoteMonitor::monitorLoop()
 
         const QStringList sections = res.stdoutText.split(monitorSep());
         if (sections.size() < 7) {
-            emit monitorError(QStringLiteral("unexpected monitor output (%1 sections)")
+            emit monitorError(tr("Unexpected monitor output (%1 sections)")
                                   .arg(sections.size()));
             if (!sleepInterruptible(kErrorRetryMs))
                 break;

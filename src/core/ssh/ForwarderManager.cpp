@@ -2,6 +2,8 @@
 
 #include "ForwarderManager.h"
 
+#include <QCoreApplication>
+
 #include <QLoggingCategory>
 
 #include "PortForwarder.h"
@@ -96,10 +98,10 @@ SshClient *ForwarderManager::connectClient(const TunnelSpec &spec, QString &erro
     SshError err;
     if (!client->connectToHost(/*promptCallback*/ nullptr, err)) {
         if (err.authFailed)
-            errorMessage = QStringLiteral("SSH authentication failed — check username/password/key: %1")
+            errorMessage = QCoreApplication::translate("ForwarderManager", "SSH authentication failed — check username/password/key: %1")
                                .arg(err.message);
         else
-            errorMessage = QStringLiteral("Cannot connect to SSH server %1:%2: %3")
+            errorMessage = QCoreApplication::translate("ForwarderManager", "Cannot connect to SSH server %1:%2: %3")
                                .arg(spec.sshHost).arg(spec.sshPort).arg(err.message);
         client->deleteLater();
         return nullptr;
@@ -113,8 +115,7 @@ PortForwarder *ForwarderManager::startTunnel(const QString &tunnelId, const Tunn
     // Privileged-port check (POSIX only), mirroring start_tunnel().
 #ifndef Q_OS_WIN
     if (spec.localPort < 1024 && ::getuid() != 0) {
-        errorMessage = QStringLiteral(
-            "Binding port %1 requires root privileges.\n"
+        errorMessage = QCoreApplication::translate("ForwarderManager", "Binding port %1 requires root privileges.\n"
             "Please use a port > 1024 (e.g. 1080, 8080), or run with sudo.")
                            .arg(spec.localPort);
         return nullptr;
@@ -147,7 +148,7 @@ PortForwarder *ForwarderManager::startTunnel(const QString &tunnelId, const Tunn
     }
 
     if (!tunnel) {
-        errorMessage = QStringLiteral("Invalid tunnel type.");
+        errorMessage = QCoreApplication::translate("ForwarderManager", "Invalid tunnel type.");
         client->deleteLater();
         return nullptr;
     }

@@ -78,19 +78,19 @@ bool FrequentlyUsedCommands::load(const QString &filePath, QString *errorOut)
 {
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot open %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("FrequentlyUsedCommands", "cannot open %1").arg(filePath);
         return false;
     }
     QJsonParseError perr;
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &perr);
     if (perr.error != QJsonParseError::NoError || !doc.isObject()) {
-        if (errorOut) *errorOut = QStringLiteral("invalid JSON in %1: %2")
+        if (errorOut) *errorOut = QCoreApplication::translate("FrequentlyUsedCommands", "invalid JSON in %1: %2")
                                       .arg(filePath, perr.errorString());
         return false;
     }
     const QJsonValue tree = doc.object().value(QStringLiteral("treeData"));
     if (!tree.isArray()) {
-        if (errorOut) *errorOut = QStringLiteral("missing \"treeData\" in %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("FrequentlyUsedCommands", "missing \"treeData\" in %1").arg(filePath);
         return false;
     }
     m_entries = parseEntries(tree.toArray());
@@ -104,12 +104,12 @@ bool FrequentlyUsedCommands::save(const QString &filePath, QString *errorOut) co
 
     QSaveFile f(filePath);
     if (!f.open(QIODevice::WriteOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot write %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("FrequentlyUsedCommands", "cannot write %1").arg(filePath);
         return false;
     }
     f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
     if (!f.commit()) {
-        if (errorOut) *errorOut = QStringLiteral("commit failed for %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("FrequentlyUsedCommands", "commit failed for %1").arg(filePath);
         return false;
     }
     return true;

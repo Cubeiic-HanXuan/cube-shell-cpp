@@ -2,6 +2,7 @@
 // 对应Python: function/util.py
 
 #include "StringUtil.h"
+#include <QCoreApplication>
 
 #include <QDir>
 #include <QFileInfo>
@@ -27,15 +28,16 @@ QString banner()
         "   ___  _   _ | |__    ___  ______  ___ | |__    ___ | || |\n"
         "  / __|| | | || '_ \\  / _ \\|______|/ __|| '_ \\  / _ \\| || |\n"
         " | (__ | |_| || |_) ||  __/        \\__ \\| | | ||  __/| || |\n"
-        "  \\___| \\__,_||_.__/  \\___|        |___/|_| |_| \\___||_||_|\n \n"
-        "欢迎使用 cube-shell SSH 服务器远程管理工具 如有疑问请在项目主页联系作者\n                                            \n");
+        "  \\___| \\__,_||_.__/  \\___|        |___/|_| |_| \\___||_||_|\n \n")
+        + QCoreApplication::translate("StringUtil", "欢迎使用 cube-shell SSH 服务器远程管理工具 如有疑问请在项目主页联系作者")
+        + QStringLiteral("\n                                            \n");
 }
 
 // 对应Python: function/util.py::format_file_size
 QString formatFileSize(qint64 sizeInBytes)
 {
     if (sizeInBytes < MaxBytesSize)
-        return QStringLiteral("%1 字节").arg(sizeInBytes);
+        return QCoreApplication::translate("StringUtil", "%1 字节").arg(sizeInBytes);
     if (sizeInBytes < MaxKbSize)
         return QStringLiteral("%1 KB").arg(double(sizeInBytes) / 1024.0, 0, 'f', 2);
     if (sizeInBytes < MaxMbSize)

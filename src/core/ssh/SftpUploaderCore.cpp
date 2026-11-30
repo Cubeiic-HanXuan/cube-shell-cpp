@@ -2,6 +2,8 @@
 // 并发模型与元数据兼容性说明。
 
 #include "SftpUploaderCore.h"
+
+#include <QCoreApplication>
 #include "SftpTransferPool.h"
 #include "SshClient.h"
 
@@ -658,7 +660,7 @@ bool SftpUploaderCore::createEmptyRemoteFile(const WorkerContextPtr &ctx,
                                     0644, LIBSSH2_SFTP_OPENFILE);
     });
     if (!handle) {
-        errorOut = QStringLiteral("创建远程文件失败: %1").arg(remotePath);
+        errorOut = QCoreApplication::translate("SftpUploaderCore", "创建远程文件失败: %1").arg(remotePath);
         return false;
     }
     sftpCallInt(lease.lock(), lease.client(),
@@ -690,7 +692,7 @@ bool SftpUploaderCore::writeChunk(LIBSSH2_SFTP_HANDLE *handle, QRecursiveMutex *
                                           size_t(data.size() - written));
             }, cancel);
             if (n < 0) {
-                err = QStringLiteral("sftp write failed (rc=%1) at offset %2")
+                err = QCoreApplication::translate("SftpUploaderCore", "sftp write failed (rc=%1) at offset %2")
                           .arg(qint64(n)).arg(offset);
                 break;
             }
@@ -701,13 +703,13 @@ bool SftpUploaderCore::writeChunk(LIBSSH2_SFTP_HANDLE *handle, QRecursiveMutex *
         // 已取消（关闭标签页/退出程序）就不再重试，更不能睡 1 秒：每条流都
         // 白等一遍会让析构多卡好几秒。
         if (cancel && cancel->load()) {
-            errorOut = QStringLiteral("上传已取消");
+            errorOut = QCoreApplication::translate("SftpUploaderCore", "上传已取消");
             return false;
         }
         if (retry < kMaxRetries - 1)
             QThread::sleep(1); // 对应Python: time.sleep(1) 后重试
         else
-            errorOut = QStringLiteral("上传失败(重试%1次): %2").arg(kMaxRetries).arg(err);
+            errorOut = QCoreApplication::translate("SftpUploaderCore", "上传失败(重试%1次): %2").arg(kMaxRetries).arg(err);
     }
     return false;
 }
@@ -729,14 +731,14 @@ void SftpUploaderCore::runUploadStream(const WorkerContextPtr &ctx, FileTransfer
     if (!lease.isValid()) {
         if (cancel && cancel->load())
             return; // 已取消：保留续传元数据，由 workerUpload 走取消分支
-        state.setFailed(leaseErr.isEmpty() ? QStringLiteral("SFTP客户端未设置") : leaseErr);
+        state.setFailed(leaseErr.isEmpty() ? QCoreApplication::translate("SftpUploaderCore", "SFTP客户端未设置") : leaseErr);
         return;
     }
 
     // 本地文件每条流各开一个只读句柄（QFile 非线程安全，不能共享）。
     QFile local(localPath);
     if (!local.open(QIODevice::ReadOnly)) {
-        state.setFailed(QStringLiteral("本地文件无法读取: %1").arg(localPath));
+        state.setFailed(QCoreApplication::translate("SftpUploaderCore", "本地文件无法读取: %1").arg(localPath));
         return;
     }
 
@@ -762,7 +764,7 @@ void SftpUploaderCore::runUploadStream(const WorkerContextPtr &ctx, FileTransfer
         // 取消导致的打开失败不算错误：由 workerUpload 走取消分支保留续传元数据。
         if (!(cancel && cancel->load())) {
             const QString detail = sessionErrorText(lease.client());
-            state.setFailed(QStringLiteral("open remote file failed: %1%2")
+            state.setFailed(QCoreApplication::translate("SftpUploaderCore", "open remote file failed: %1%2")
                                 .arg(remotePath, detail.isEmpty()
                                          ? QString() : QStringLiteral(" — ") + detail));
         }
@@ -774,12 +776,12 @@ void SftpUploaderCore::runUploadStream(const WorkerContextPtr &ctx, FileTransfer
     qint64 offset = 0, size = 0;
     while (state.takeNext(index, offset, size)) {
         if (!local.seek(offset)) {
-            state.setFailed(QStringLiteral("read local chunk failed at offset %1").arg(offset));
+            state.setFailed(QCoreApplication::translate("SftpUploaderCore", "read local chunk failed at offset %1").arg(offset));
             break;
         }
         const QByteArray data = local.read(size);
         if (data.size() != size) {
-            state.setFailed(QStringLiteral("read local chunk failed at offset %1").arg(offset));
+            state.setFailed(QCoreApplication::translate("SftpUploaderCore", "read local chunk failed at offset %1").arg(offset));
             break;
         }
 
@@ -822,9 +824,9 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
         return ctx->metadataDir;
     }();
 
-    auto emitFailed = [&ctx, fileId, filename](const QString &message) {
-        postToOwner(ctx, [fileId, filename, message](SftpUploaderCore *self) {
-            emit self->uploadFailed(fileId, filename, message);
+    auto emitFailed = [&ctx, fileId, filename](const QString &message, bool cancelled = false) {
+        postToOwner(ctx, [fileId, filename, message, cancelled](SftpUploaderCore *self) {
+            emit self->uploadFailed(fileId, filename, message, cancelled);
         });
     };
 
@@ -836,11 +838,9 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
     // （见函数末尾），再点一次 cancelUpload 直接查不到条目、静默返回。
     // 从用户角度看就是"点取消没反应"。
     //
-    // 走 uploadFailed 而不是新增 uploadCancelled 信号：上层早就按这个约定
-    // 写好了——消息里带"已取消"就当成用户主动取消、不报错（不算失败，
-    // 断点续传元数据保留）。这里补的正是它一直在等的那个信号。
+    // 取消沿用同一终态信号，用布尔标志分类，不依赖错误文案的语言。
     auto emitCancelled = [&emitFailed] {
-        emitFailed(QStringLiteral("上传已取消"));
+        emitFailed(QCoreApplication::translate("SftpUploaderCore", "上传已取消"), true);
     };
 
     do {
@@ -850,7 +850,7 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
         }
 
         if (!QFile::exists(localPath)) {
-            emitFailed(QStringLiteral("本地文件不存在: %1").arg(localPath));
+            emitFailed(QCoreApplication::translate("SftpUploaderCore", "本地文件不存在: %1").arg(localPath));
             break;
         }
 
@@ -858,7 +858,7 @@ void SftpUploaderCore::workerUpload(const WorkerContextPtr &ctx, const QString &
         const QString remoteDir = remoteDirname(remotePath);
         if (!remoteDir.isEmpty() && !remoteExists(ctx, remoteDir)) {
             if (!remoteMkdirP(ctx, remoteDir)) {
-                emitFailed(QStringLiteral("创建远程目录失败: %1").arg(remoteDir));
+                emitFailed(QCoreApplication::translate("SftpUploaderCore", "创建远程目录失败: %1").arg(remoteDir));
                 break;
             }
         }

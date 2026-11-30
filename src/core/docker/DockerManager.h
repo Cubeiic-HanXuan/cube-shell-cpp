@@ -241,7 +241,7 @@ signals:
 
 private:
     // Dispatch a one-shot docker command; emits commandOutput/errorOccurred.
-    void runDocker(const QStringList &args, const char *what);
+    void runDocker(const QStringList &args, const QString &label);
     // Run a raw shell command line, returning stdout (blocking; worker only).
     // executor 由调用方在任务开始时经 executorSnapshot() 取一次快照传入，
     // 保证同一次任务全程使用同一指针（避免中途被 setRemoteExecutor 清空后

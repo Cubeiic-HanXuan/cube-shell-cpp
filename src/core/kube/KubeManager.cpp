@@ -3,6 +3,8 @@
 
 #include "kube/KubeManager.h"
 
+#include <QCoreApplication>
+
 #include "ssh/CommandExecutor.h"
 
 #include <QDir>
@@ -201,7 +203,7 @@ QString KubeManager::runBlocking(CommandExecutor *executor, const QString &cmdLi
         ExecResult res = executor->exec(cmdLine, false, timeoutMs);
         if (!res.ok() && errorOut) {
             *errorOut = res.errorMessage.isEmpty()
-                ? (res.timedOut ? QStringLiteral("命令执行超时") : res.stderrText)
+                ? (res.timedOut ? QCoreApplication::translate("KubeManager", "命令执行超时") : res.stderrText)
                 : res.errorMessage;
         } else if (res.exitCode != 0 && errorOut && !res.stderrText.isEmpty()) {
             // 传输正常但命令本身失败（如 kubectl 报错/找不到）——与本地分支
@@ -225,14 +227,14 @@ QString KubeManager::runBlocking(CommandExecutor *executor, const QString &cmdLi
 #endif
     if (!proc.waitForStarted(5000)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法启动本地进程: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("KubeManager", "无法启动本地进程: %1").arg(cmdLine);
         return QString();
     }
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
         if (errorOut)
-            *errorOut = QStringLiteral("命令执行超时: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("KubeManager", "命令执行超时: %1").arg(cmdLine);
         return QString();
     }
     const QString stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
@@ -275,7 +277,7 @@ void KubeManager::checkAvailability()
         const bool available = !versionText.isEmpty();
         emit availabilityReady(available,
                                available ? versionText
-                                         : (error.isEmpty() ? QStringLiteral("kubectl 不可用")
+                                         : (error.isEmpty() ? QCoreApplication::translate("KubeManager", "kubectl 不可用")
                                                             : error.trimmed()));
     });
 }
@@ -330,7 +332,7 @@ void KubeManager::switchContext(const QString &name)
         // 状态切换 + 连带刷新全部回到 manager 线程，保证顺序。
         QMetaObject::invokeMethod(this, [this, name, error]() {
             if (!error.isEmpty()) {
-                emit errorOccurred(QStringLiteral("切换上下文失败: %1").arg(error.trimmed()));
+                emit errorOccurred(QCoreApplication::translate("KubeManager", "切换上下文失败: %1").arg(error.trimmed()));
                 return;
             }
             m_context = name;
@@ -443,7 +445,7 @@ void KubeManager::fetchYaml(const KubeObjectRef &ref)
         QString error;
         const QString out = runBlocking(executor, cmd, kDefaultTimeoutMs, &error);
         if (!error.isEmpty() && out.trimmed().isEmpty()) {
-            emit errorOccurred(QStringLiteral("获取 YAML 失败: %1").arg(error.trimmed()));
+            emit errorOccurred(QCoreApplication::translate("KubeManager", "获取 YAML 失败: %1").arg(error.trimmed()));
             return;
         }
         emit yamlReady(ref, out);
@@ -492,7 +494,7 @@ QString KubeManager::runLocalWithStdin(const QStringList &args,
     proc.start(QStringLiteral("kubectl"), args);
     if (!proc.waitForStarted(5000)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法启动 kubectl 进程");
+            *errorOut = QCoreApplication::translate("KubeManager", "无法启动 kubectl 进程");
         return QString();
     }
     proc.write(stdinData);
@@ -501,7 +503,7 @@ QString KubeManager::runLocalWithStdin(const QStringList &args,
         proc.kill();
         proc.waitForFinished(1000);
         if (errorOut)
-            *errorOut = QStringLiteral("命令执行超时: kubectl %1").arg(args.join(QLatin1Char(' ')));
+            *errorOut = QCoreApplication::translate("KubeManager", "命令执行超时: kubectl %1").arg(args.join(QLatin1Char(' ')));
         return QString();
     }
     const QString stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
@@ -571,7 +573,7 @@ void KubeManager::rolloutStatus(const KubeObjectRef &ref)
         QString error;
         const QString out = runBlocking(executor, cmd, kLongTimeoutMs, &error);
         emit textReady(title, error.isEmpty() ? out.trimmed()
-                                              : QStringLiteral("失败: %1").arg(error.trimmed()));
+                                              : QCoreApplication::translate("KubeManager", "失败: %1").arg(error.trimmed()));
     });
 }
 
@@ -586,7 +588,7 @@ void KubeManager::fetchDescribe(const KubeObjectRef &ref)
         QString error;
         const QString out = runBlocking(executor, cmd, kDefaultTimeoutMs, &error);
         if (!error.isEmpty() && out.trimmed().isEmpty()) {
-            emit errorOccurred(QStringLiteral("describe 失败: %1").arg(error.trimmed()));
+            emit errorOccurred(QCoreApplication::translate("KubeManager", "describe 失败: %1").arg(error.trimmed()));
             return;
         }
         emit textReady(title, out);
@@ -651,7 +653,7 @@ void KubeManager::startPodLogs(const KubeObjectRef &pod, const QString &containe
                 m_logsExecutor->deleteLater();
                 m_logsExecutor = nullptr;
             }
-            emit errorOccurred(QStringLiteral("已有命令流在运行，无法启动日志查看"));
+            emit errorOccurred(QCoreApplication::translate("KubeManager", "已有命令流在运行，无法启动日志查看"));
             return;
         }
         emit logStarted(QStringLiteral("logs %1/%2").arg(pod.namespace_, pod.name));
@@ -741,7 +743,7 @@ int KubeManager::startPortForward(const KubeObjectRef &target, quint16 localPort
             return -1;
         if (!owned && streamExecutor->isStreaming()) {
             // 共享 executor 单流约束：已有日志流/其他流在跑。
-            emit errorOccurred(QStringLiteral("远程模式已有命令流在运行，无法新建端口转发"));
+            emit errorOccurred(QCoreApplication::translate("KubeManager", "远程模式已有命令流在运行，无法新建端口转发"));
             return -1;
         }
         entry.executor = streamExecutor;
@@ -762,7 +764,7 @@ int KubeManager::startPortForward(const KubeObjectRef &target, quint16 localPort
             disconnect(streamExecutor, nullptr, this, nullptr);
             if (owned)
                 streamExecutor->deleteLater();
-            emit errorOccurred(QStringLiteral("端口转发启动失败：已有命令流在运行"));
+            emit errorOccurred(QCoreApplication::translate("KubeManager", "端口转发启动失败：已有命令流在运行"));
             return -1;
         }
     } else {

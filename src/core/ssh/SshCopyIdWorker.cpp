@@ -2,6 +2,8 @@
 
 #include "SshCopyIdWorker.h"
 
+#include <QCoreApplication>
+
 #include <QStringList>
 
 #include "ssh/CommandExecutor.h"
@@ -30,7 +32,7 @@ SshCopyIdWorker::SshCopyIdWorker(const DeviceEntry &device, const QString &publi
 void SshCopyIdWorker::run()
 {
     if (!m_device.isSsh()) {
-        emit finishedSignal(false, QStringLiteral("目标设备不是 SSH 协议"), false);
+        emit finishedSignal(false, QCoreApplication::translate("SshCopyIdWorker", "目标设备不是 SSH 协议"), false);
         return;
     }
 
@@ -38,7 +40,7 @@ void SshCopyIdWorker::run()
     // 与真实 ssh-copy-id 的行为一致。
     const QStringList parts = m_publicKeyLine.split(QLatin1Char(' '), Qt::SkipEmptyParts);
     if (parts.size() < 2) {
-        emit finishedSignal(false, QStringLiteral("公钥格式无效"), false);
+        emit finishedSignal(false, QCoreApplication::translate("SshCopyIdWorker", "公钥格式无效"), false);
         return;
     }
     const QString b64 = parts.at(1);
@@ -62,7 +64,7 @@ void SshCopyIdWorker::run()
     SshError error;
     if (!ssh.connectToHost(nullptr, error)) {
         emit finishedSignal(false,
-                            error.message.isEmpty() ? QStringLiteral("连接失败") : error.message,
+                            error.message.isEmpty() ? QCoreApplication::translate("SshCopyIdWorker", "连接失败") : error.message,
                             false);
         return;
     }
@@ -78,7 +80,7 @@ void SshCopyIdWorker::run()
     ExecResult r = exec.exec(QStringLiteral("mkdir -p ~/.ssh && chmod 700 ~/.ssh"), false);
     if (!r.ok() || r.exitCode != 0) {
         emit finishedSignal(false,
-                            QStringLiteral("初始化 ~/.ssh 失败：%1")
+                            QCoreApplication::translate("SshCopyIdWorker", "初始化 ~/.ssh 失败：%1")
                                 .arg(r.stderrText.isEmpty() ? r.errorMessage : r.stderrText),
                             false);
         ssh.disconnectFromHost();
@@ -97,13 +99,13 @@ void SshCopyIdWorker::run()
 
     const QString outText = r.stdoutText;
     if (outText.contains(QStringLiteral("__CUBE_PRESENT__"))) {
-        emit finishedSignal(true, QStringLiteral("公钥已存在于 %1，无需重复部署")
+        emit finishedSignal(true, QCoreApplication::translate("SshCopyIdWorker", "公钥已存在于 %1，无需重复部署")
                                 .arg(m_device.name), true);
     } else if (outText.contains(QStringLiteral("__CUBE_ADDED__"))) {
-        emit finishedSignal(true, QStringLiteral("公钥已部署到 %1").arg(m_device.name), false);
+        emit finishedSignal(true, QCoreApplication::translate("SshCopyIdWorker", "公钥已部署到 %1").arg(m_device.name), false);
     } else {
         emit finishedSignal(false,
-                            QStringLiteral("写入 authorized_keys 失败：%1")
+                            QCoreApplication::translate("SshCopyIdWorker", "写入 authorized_keys 失败：%1")
                                 .arg(r.stderrText.isEmpty() ? r.errorMessage : r.stderrText),
                             false);
     }

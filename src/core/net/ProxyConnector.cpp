@@ -2,6 +2,8 @@
 
 #include "ProxyConnector.h"
 
+#include <QCoreApplication>
+
 #include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QLoggingCategory>
@@ -47,15 +49,15 @@ QString socks5ReplyMessage(quint8 rep)
 {
     switch (rep) {
     case 0x00: return QString();
-    case 0x01: return QStringLiteral("SOCKS5 代理返回一般性失败");
-    case 0x02: return QStringLiteral("SOCKS5 代理规则不允许该连接");
-    case 0x03: return QStringLiteral("SOCKS5 代理报告网络不可达");
-    case 0x04: return QStringLiteral("SOCKS5 代理报告主机不可达");
-    case 0x05: return QStringLiteral("目标主机拒绝连接");
-    case 0x06: return QStringLiteral("SOCKS5 连接超时（TTL 过期）");
-    case 0x07: return QStringLiteral("SOCKS5 代理不支持 CONNECT 命令");
-    case 0x08: return QStringLiteral("SOCKS5 代理不支持该地址类型");
-    default:   return QStringLiteral("SOCKS5 代理返回未知错误码 0x%1")
+    case 0x01: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理返回一般性失败");
+    case 0x02: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理规则不允许该连接");
+    case 0x03: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理报告网络不可达");
+    case 0x04: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理报告主机不可达");
+    case 0x05: return QCoreApplication::translate("ProxyConnector", "目标主机拒绝连接");
+    case 0x06: return QCoreApplication::translate("ProxyConnector", "SOCKS5 连接超时（TTL 过期）");
+    case 0x07: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理不支持 CONNECT 命令");
+    case 0x08: return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理不支持该地址类型");
+    default:   return QCoreApplication::translate("ProxyConnector", "SOCKS5 代理返回未知错误码 0x%1")
                           .arg(rep, 2, 16, QLatin1Char('0'));
     }
 }
@@ -104,7 +106,7 @@ bool httpConnectHandshake(qintptr sock, const QString &targetHost, quint16 targe
     QString ioErr;
     if (!sendAll(sock, req.constData(), req.size(), int(budget.remainingTime()),
                  &ioErr, cancelled)) {
-        setErr(errorOut, QStringLiteral("向 HTTP 代理发送 CONNECT 失败：%1").arg(ioErr));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "向 HTTP 代理发送 CONNECT 失败：%1").arg(ioErr));
         return false;
     }
 
@@ -117,14 +119,14 @@ bool httpConnectHandshake(qintptr sock, const QString &targetHost, quint16 targe
     char c = 0;
     while (!header.endsWith("\r\n\r\n")) {
         if (header.size() >= kMaxHttpHeaderBytes) {
-            setErr(errorOut, QStringLiteral("HTTP 代理应答头过大（超过 %1 字节），已放弃")
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "HTTP 代理应答头过大（超过 %1 字节），已放弃")
                                  .arg(kMaxHttpHeaderBytes));
             return false;
         }
         if (!recvExact(sock, &c, 1, int(budget.remainingTime()), &ioErr, cancelled)) {
             setErr(errorOut, header.isEmpty()
-                       ? QStringLiteral("HTTP 代理没有应答 CONNECT：%1").arg(ioErr)
-                       : QStringLiteral("读取 HTTP 代理应答中断：%1").arg(ioErr));
+                       ? QCoreApplication::translate("ProxyConnector", "HTTP 代理没有应答 CONNECT：%1").arg(ioErr)
+                       : QCoreApplication::translate("ProxyConnector", "读取 HTTP 代理应答中断：%1").arg(ioErr));
             return false;
         }
         header.append(c);
@@ -140,14 +142,14 @@ bool httpConnectHandshake(qintptr sock, const QString &targetHost, quint16 targe
         header.left(lineEnd > 0 ? lineEnd : header.indexOf('\n')).trimmed();
     const QList<QByteArray> parts = statusLine.split(' ');
     if (parts.size() < 2 || !parts[0].startsWith("HTTP/")) {
-        setErr(errorOut, QStringLiteral("HTTP 代理应答不是合法的状态行：%1")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "HTTP 代理应答不是合法的状态行：%1")
                              .arg(QString::fromLatin1(statusLine.left(120))));
         return false;
     }
     bool okCode = false;
     const int code = parts[1].toInt(&okCode);
     if (!okCode) {
-        setErr(errorOut, QStringLiteral("HTTP 代理返回无法解析的状态码：%1")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "HTTP 代理返回无法解析的状态码：%1")
                              .arg(QString::fromLatin1(statusLine.left(120))));
         return false;
     }
@@ -156,12 +158,12 @@ bool httpConnectHandshake(qintptr sock, const QString &targetHost, quint16 targe
         // 完全不同的处置，只说"代理拒绝"等于什么都没说。
         QString hint;
         if (code == 407)
-            hint = QStringLiteral("（代理要求认证，请检查用户名/密码）");
+            hint = QCoreApplication::translate("ProxyConnector", "（代理要求认证，请检查用户名/密码）");
         else if (code == 403)
-            hint = QStringLiteral("（代理策略禁止访问该目标）");
+            hint = QCoreApplication::translate("ProxyConnector", "（代理策略禁止访问该目标）");
         else if (code == 405 || code == 501)
-            hint = QStringLiteral("（该代理可能不支持 CONNECT 方法）");
-        setErr(errorOut, QStringLiteral("HTTP 代理拒绝 CONNECT：%1%2")
+            hint = QCoreApplication::translate("ProxyConnector", "（该代理可能不支持 CONNECT 方法）");
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "HTTP 代理拒绝 CONNECT：%1%2")
                              .arg(QString::fromLatin1(statusLine.left(120)), hint));
         return false;
     }
@@ -195,25 +197,25 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
     }
     if (!sendAll(sock, greeting.constData(), greeting.size(),
                  int(budget.remainingTime()), &ioErr, cancelled)) {
-        setErr(errorOut, QStringLiteral("向 SOCKS5 代理发送方法协商失败：%1").arg(ioErr));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "向 SOCKS5 代理发送方法协商失败：%1").arg(ioErr));
         return false;
     }
 
     char methodReply[2] = {0, 0};
     if (!recvExact(sock, methodReply, 2, int(budget.remainingTime()), &ioErr, cancelled)) {
-        setErr(errorOut, QStringLiteral("SOCKS5 代理没有应答方法协商：%1").arg(ioErr));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 代理没有应答方法协商：%1").arg(ioErr));
         return false;
     }
     if (quint8(methodReply[0]) != kSocksVer) {
-        setErr(errorOut, QStringLiteral("对端不是 SOCKS5 代理（版本号 %1，期望 5）")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "对端不是 SOCKS5 代理（版本号 %1，期望 5）")
                              .arg(int(quint8(methodReply[0]))));
         return false;
     }
     const quint8 method = quint8(methodReply[1]);
     if (method == kSocksAuthNone_Unacceptable) {
         setErr(errorOut, username.isEmpty()
-                   ? QStringLiteral("SOCKS5 代理要求认证，但未配置用户名/密码")
-                   : QStringLiteral("SOCKS5 代理不接受用户名/密码认证方式"));
+                   ? QCoreApplication::translate("ProxyConnector", "SOCKS5 代理要求认证，但未配置用户名/密码")
+                   : QCoreApplication::translate("ProxyConnector", "SOCKS5 代理不接受用户名/密码认证方式"));
         return false;
     }
     if (method == kSocksAuthUserPass) {
@@ -221,7 +223,7 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
         const QByteArray u = username.toUtf8();
         const QByteArray p = password.toUtf8();
         if (u.size() > 255 || p.size() > 255) {
-            setErr(errorOut, QStringLiteral("SOCKS5 用户名或密码超过 255 字节，协议不支持"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 用户名或密码超过 255 字节，协议不支持"));
             return false;
         }
         QByteArray auth;
@@ -232,21 +234,21 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
         auth.append(p);
         if (!sendAll(sock, auth.constData(), auth.size(),
                      int(budget.remainingTime()), &ioErr, cancelled)) {
-            setErr(errorOut, QStringLiteral("向 SOCKS5 代理发送凭据失败：%1").arg(ioErr));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "向 SOCKS5 代理发送凭据失败：%1").arg(ioErr));
             return false;
         }
         char authReply[2] = {0, 0};
         if (!recvExact(sock, authReply, 2, int(budget.remainingTime()), &ioErr, cancelled)) {
-            setErr(errorOut, QStringLiteral("SOCKS5 代理没有应答认证：%1").arg(ioErr));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 代理没有应答认证：%1").arg(ioErr));
             return false;
         }
         // RFC 1929 只规定 0 表示成功，非 0 一律失败（且要求关闭连接）。
         if (quint8(authReply[1]) != 0) {
-            setErr(errorOut, QStringLiteral("SOCKS5 代理认证失败：用户名或密码错误"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 代理认证失败：用户名或密码错误"));
             return false;
         }
     } else if (method != kSocksAuthNone) {
-        setErr(errorOut, QStringLiteral("SOCKS5 代理选择了不支持的认证方式 0x%1")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 代理选择了不支持的认证方式 0x%1")
                              .arg(method, 2, 16, QLatin1Char('0')));
         return false;
     }
@@ -277,7 +279,7 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
         // 这是关键：内网域名在本机根本解不出来，本地解析等于代理白做。
         const QByteArray hostBytes = targetHost.toUtf8();
         if (hostBytes.isEmpty() || hostBytes.size() > 255) {
-            setErr(errorOut, QStringLiteral("目标主机名长度不合法（%1 字节），SOCKS5 上限 255")
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "目标主机名长度不合法（%1 字节），SOCKS5 上限 255")
                                  .arg(hostBytes.size()));
             return false;
         }
@@ -290,7 +292,7 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
 
     if (!sendAll(sock, request.constData(), request.size(),
                  int(budget.remainingTime()), &ioErr, cancelled)) {
-        setErr(errorOut, QStringLiteral("向 SOCKS5 代理发送 CONNECT 请求失败：%1").arg(ioErr));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "向 SOCKS5 代理发送 CONNECT 请求失败：%1").arg(ioErr));
         return false;
     }
 
@@ -299,11 +301,11 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
     // 精确读完**：多读会吃掉 SSH banner，少读会把剩余字节当成 banner 的开头。
     char head[4] = {0, 0, 0, 0};
     if (!recvExact(sock, head, 4, int(budget.remainingTime()), &ioErr, cancelled)) {
-        setErr(errorOut, QStringLiteral("SOCKS5 代理没有应答 CONNECT：%1").arg(ioErr));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 代理没有应答 CONNECT：%1").arg(ioErr));
         return false;
     }
     if (quint8(head[0]) != kSocksVer) {
-        setErr(errorOut, QStringLiteral("SOCKS5 应答版本号异常（%1，期望 5）")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 应答版本号异常（%1，期望 5）")
                              .arg(int(quint8(head[0]))));
         return false;
     }
@@ -318,13 +320,13 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
     } else if (atyp == kSocksAtypDomain) {
         char dlen = 0;
         if (!recvExact(sock, &dlen, 1, int(budget.remainingTime()), &ioErr, cancelled)) {
-            setErr(errorOut, QStringLiteral("读取 SOCKS5 应答地址长度失败：%1").arg(ioErr));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "读取 SOCKS5 应答地址长度失败：%1").arg(ioErr));
             return false;
         }
         addrLen = quint8(dlen);
     } else if (rep == 0x00) {
         // 只在"声称成功"时才算致命：失败应答里有些代理会把 ATYP 填 0。
-        setErr(errorOut, QStringLiteral("SOCKS5 应答地址类型未知（0x%1）")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "SOCKS5 应答地址类型未知（0x%1）")
                              .arg(atyp, 2, 16, QLatin1Char('0')));
         return false;
     }
@@ -333,13 +335,13 @@ bool socks5Handshake(qintptr sock, const QString &targetHost, quint16 targetPort
         QByteArray bnd(int(addrLen) + 2, 0);   // BND.ADDR + BND.PORT
         if (!recvExact(sock, bnd.data(), bnd.size(), int(budget.remainingTime()),
                        &ioErr, cancelled)) {
-            setErr(errorOut, QStringLiteral("读取 SOCKS5 应答绑定地址失败：%1").arg(ioErr));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "读取 SOCKS5 应答绑定地址失败：%1").arg(ioErr));
             return false;
         }
     }
 
     if (rep != 0x00) {
-        setErr(errorOut, QStringLiteral("%1（目标 %2:%3）")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "%1（目标 %2:%3）")
                              .arg(socks5ReplyMessage(rep), targetHost).arg(targetPort));
         return false;
     }
@@ -370,7 +372,7 @@ qintptr dialViaHandshakeProxy(const ProxyConfig &cfg, const QString &targetHost,
                               const std::atomic<bool> *cancelled, QString *errorOut)
 {
     if (cfg.host.isEmpty()) {
-        setErr(errorOut, QStringLiteral("代理地址为空，请先在设备或全局设置里填写代理服务器"));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "代理地址为空，请先在设备或全局设置里填写代理服务器"));
         return kInvalidSocket;
     }
     const quint16 proxyPort = cfg.port != 0 ? cfg.port : proxyDefaultPort(cfg.type);
@@ -380,7 +382,7 @@ qintptr dialViaHandshakeProxy(const ProxyConfig &cfg, const QString &targetHost,
     const qintptr sock = connectTcp(cfg.host, proxyPort, int(budget.remainingTime()),
                                     &err, cancelled);
     if (sock < 0) {
-        setErr(errorOut, QStringLiteral("连接代理服务器 %1:%2 失败：%3")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "连接代理服务器 %1:%2 失败：%3")
                              .arg(cfg.host).arg(proxyPort).arg(err));
         return kInvalidSocket;
     }
@@ -430,7 +432,7 @@ qintptr proxyConnect(const ProxyDialRequest &req, ProxyTransportPtr *transportOu
                      QString *errorOut)
 {
     if (req.cancelled && req.cancelled->load()) {
-        setErr(errorOut, QStringLiteral("连接已取消"));
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "连接已取消"));
         return kInvalidSocket;
     }
 
@@ -453,11 +455,11 @@ qintptr proxyConnect(const ProxyDialRequest &req, ProxyTransportPtr *transportOu
 
     case ProxyType::Command: {
         if (!req.commandDialer) {
-            setErr(errorOut, QStringLiteral("当前构建不支持代理命令（未启用本地进程能力）"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "当前构建不支持代理命令（未启用本地进程能力）"));
             return kInvalidSocket;
         }
         if (cfg.command.trimmed().isEmpty()) {
-            setErr(errorOut, QStringLiteral("代理命令为空，请先填写要执行的命令"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "代理命令为空，请先填写要执行的命令"));
             return kInvalidSocket;
         }
         const QString cmd = substituteProxyCommand(cfg.command, req.host, req.port, req.user);
@@ -466,11 +468,11 @@ qintptr proxyConnect(const ProxyDialRequest &req, ProxyTransportPtr *transportOu
 
     case ProxyType::JumpHost: {
         if (!req.jumpDialer) {
-            setErr(errorOut, QStringLiteral("跳转服务器不可用（未注入 SSH 拨号器）"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "跳转服务器不可用（未注入 SSH 拨号器）"));
             return kInvalidSocket;
         }
         if (cfg.hopIds.isEmpty()) {
-            setErr(errorOut, QStringLiteral("未选择跳板机，请至少添加一台"));
+            setErr(errorOut, QCoreApplication::translate("ProxyConnector", "未选择跳板机，请至少添加一台"));
             return kInvalidSocket;
         }
         return req.jumpDialer(req.host, req.port, cfg.hopIds, timeoutMs,
@@ -480,12 +482,12 @@ qintptr proxyConnect(const ProxyDialRequest &req, ProxyTransportPtr *transportOu
     case ProxyType::Global:
     case ProxyType::System:
         // 上面两步已经把这两种解析掉了；能走到这里说明 resolve 的分支漏了一种。
-        setErr(errorOut, QStringLiteral("代理配置无法解析（类型 %1）")
+        setErr(errorOut, QCoreApplication::translate("ProxyConnector", "代理配置无法解析（类型 %1）")
                              .arg(proxyTypeToString(cfg.type)));
         return kInvalidSocket;
     }
 
-    setErr(errorOut, QStringLiteral("未知的代理类型"));
+    setErr(errorOut, QCoreApplication::translate("ProxyConnector", "未知的代理类型"));
     return kInvalidSocket;
 }
 

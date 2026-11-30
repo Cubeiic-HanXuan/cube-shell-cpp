@@ -90,7 +90,6 @@ target_compile_definitions(qtermwidget PRIVATE
     # resources/，见 tools.cpp。
     KB_LAYOUT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/kb-layouts"
     COLORSCHEMES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/color-schemes"
-    TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/resources/translations/qtermwidget"
 )
 
 # 本地终端后端的可用性。PUBLIC：Session.h/qtermwidget.h 的使用者（cube_core 的

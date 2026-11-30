@@ -2,6 +2,8 @@
 // 读取、导出在后端执行；此处仅更新界面状态，并在切换会话后忽略过期回调。
 
 #include "claude_code/SessionDetailPanel.h"
+
+#include <QCoreApplication>
 #include "claude_code/ClaudeCodeBackend.h"
 #include "claude_code/SessionTimelineView.h"
 #include "claude_code/SessionWidgets.h"
@@ -51,7 +53,7 @@ protected:
 };
 QString dateTime(qint64 ms)
 {
-    return ms > 0 ? QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")) : QStringLiteral("未知");
+    return ms > 0 ? QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")) : QCoreApplication::translate("SessionDetailPanel", "未知");
 }
 }
 SessionDetailPanel::SessionDetailPanel(ClaudeCodeBackend *backend, QWidget *parent)

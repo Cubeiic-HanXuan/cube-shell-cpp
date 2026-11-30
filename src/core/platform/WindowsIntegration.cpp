@@ -3,8 +3,8 @@
 
 #include "WindowsIntegration.h"
 
-#ifdef _WIN32
 #include <QCoreApplication>
+#ifdef _WIN32
 #include <QDir>
 #include <QSettings>
 #endif
@@ -17,7 +17,6 @@ namespace WindowsIntegration {
 namespace {
 
 // 对应Python: install() 里的 display_name
-const QString kDisplayName = QStringLiteral("在 CubeShell 中打开终端");
 // 注册表路径。QSettings NativeFormat 下 '/' 为层级分隔符，"Default" 表示默认值。
 const QString kClassesRoot = QStringLiteral("HKEY_CURRENT_USER\\Software\\Classes");
 const QString kMenuKey = QStringLiteral("Directory/shell/OpenInCubeShell");
@@ -49,7 +48,7 @@ QString iconValue()
 void createContextMenuEntry(QSettings &classes, const QString &basePath,
                             const QString &command)
 {
-    classes.setValue(basePath + QStringLiteral("/Default"), kDisplayName);
+    classes.setValue(basePath + QStringLiteral("/Default"), QCoreApplication::translate("WindowsIntegration", "在 CubeShell 中打开终端"));
     classes.setValue(basePath + QStringLiteral("/Icon"), iconValue());
     classes.setValue(basePath + QStringLiteral("/command/Default"), command);
 }
@@ -80,7 +79,7 @@ bool install(QString *errorMessage)
     classes.sync();
     if (classes.status() != QSettings::NoError) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("写入注册表失败（HKCU\\Software\\Classes）");
+            *errorMessage = QCoreApplication::translate("WindowsIntegration", "写入注册表失败（HKCU\\Software\\Classes）");
         return false;
     }
     return true;
@@ -95,7 +94,7 @@ bool uninstall(QString *errorMessage)
     classes.sync();
     if (classes.status() != QSettings::NoError) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("删除注册表键失败（HKCU\\Software\\Classes）");
+            *errorMessage = QCoreApplication::translate("WindowsIntegration", "删除注册表键失败（HKCU\\Software\\Classes）");
         return false;
     }
     return true;
@@ -119,7 +118,7 @@ bool setAutoStart(bool enabled, QString *errorMessage)
     run.sync();
     if (run.status() != QSettings::NoError) {
         if (errorMessage)
-            *errorMessage = QStringLiteral("写入注册表失败（HKCU Run 键）");
+            *errorMessage = QCoreApplication::translate("WindowsIntegration", "写入注册表失败（HKCU Run 键）");
         return false;
     }
     return true;
@@ -133,7 +132,7 @@ bool notSupported(QString *errorMessage)
 {
     // 对应Python: "winreg 模块不可用（仅 Windows 支持）"
     if (errorMessage)
-        *errorMessage = QStringLiteral("Windows 集成仅支持 Windows");
+        *errorMessage = QCoreApplication::translate("WindowsIntegration", "Windows 集成仅支持 Windows");
     return false;
 }
 

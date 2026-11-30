@@ -11,6 +11,8 @@
 
 #include "Filter.h"
 
+#include <QCoreApplication>
+
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
@@ -373,11 +375,11 @@ QList<QAction *> UrlFilter::HotSpot::actions()
         auto *copyAction = new QAction(_urlObject);
 
         if (kind == StandardUrl) {
-            openAction->setText(QStringLiteral("打开链接"));
-            copyAction->setText(QStringLiteral("复制链接地址"));
+            openAction->setText(QCoreApplication::translate("Filter", "打开链接"));
+            copyAction->setText(QCoreApplication::translate("Filter", "复制链接地址"));
         } else {
-            openAction->setText(QStringLiteral("发送邮件到..."));
-            copyAction->setText(QStringLiteral("复制邮件地址"));
+            openAction->setText(QCoreApplication::translate("Filter", "发送邮件到..."));
+            copyAction->setText(QCoreApplication::translate("Filter", "复制邮件地址"));
         }
 
         openAction->setObjectName(QStringLiteral("open-action"));

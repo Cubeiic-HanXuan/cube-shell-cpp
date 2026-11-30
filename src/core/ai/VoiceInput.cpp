@@ -86,7 +86,7 @@ bool VoiceInput::isSilenceMarker(const QString &text)
     static const QStringList markers = {
         QStringLiteral("#"), QStringLiteral("##"), QStringLiteral("###"),
         QStringLiteral("..."), QStringLiteral("。"), QString(),
-        QStringLiteral("谢谢观看"), QStringLiteral("谢谢大家"),
+        QCoreApplication::translate("VoiceInput", "谢谢观看"), QCoreApplication::translate("VoiceInput", "谢谢大家"),
     };
     return markers.contains(text.trimmed());
 }
@@ -100,10 +100,10 @@ QString VoiceInput::mapHttpError(int status, const QString &body,
         || lower.contains(QStringLiteral("unauthorized")))
         return tr("语音 API Key 无效或已过期，请在「设置 → AI 设置 → 语音识别」中更新，并确认密钥属于所配置的语音服务");
     if (lower.contains(QStringLiteral("timeout")))
-        return QStringLiteral("网络请求超时，请检查网络连接");
+        return QCoreApplication::translate("VoiceInput", "网络请求超时，请检查网络连接");
     if (status == 413 || lower.contains(QStringLiteral("too large")))
-        return QStringLiteral("音频文件过大，请录制不超过 30 秒");
-    return QStringLiteral("语音识别失败: %1").arg(fallback);
+        return QCoreApplication::translate("VoiceInput", "音频文件过大，请录制不超过 30 秒");
+    return QCoreApplication::translate("VoiceInput", "语音识别失败: %1").arg(fallback);
 }
 
 // ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ bool VoiceInput::ensureAudioSource(QString &error)
 
     const QAudioDevice device = QMediaDevices::defaultAudioInput();
     if (device.isNull()) {
-        error = QStringLiteral("未检测到麦克风设备");
+        error = QCoreApplication::translate("VoiceInput", "未检测到麦克风设备");
         return false;
     }
 
@@ -171,7 +171,7 @@ bool VoiceInput::ensureAudioSource(QString &error)
     m_audioSource = new QAudioSource(device, m_format, this);
     connect(m_audioSource, &QAudioSource::stateChanged, this, [this](QAudio::State state) {
         if (m_state == State::Recording && state == QAudio::StoppedState && m_audioSource->error() != QAudio::NoError)
-            failRecording(QStringLiteral("录音设备已停止，请检查麦克风后重试 (%1)").arg(int(m_audioSource->error())));
+            failRecording(QCoreApplication::translate("VoiceInput", "录音设备已停止，请检查麦克风后重试 (%1)").arg(int(m_audioSource->error())));
     });
     return true;
 }
@@ -182,7 +182,7 @@ QIODevice *VoiceInput::startAudioCapture(QString &error)
         return nullptr;
     auto *io = m_audioSource->start();
     if (!io || m_audioSource->error() != QAudio::NoError) {
-        error = QStringLiteral("初始化录音设备失败: %1").arg(int(m_audioSource->error()));
+        error = QCoreApplication::translate("VoiceInput", "初始化录音设备失败: %1").arg(int(m_audioSource->error()));
         return nullptr;
     }
     return io;
@@ -277,9 +277,9 @@ void VoiceInput::startRecording()
             return;
         if (!granted) {
 #ifdef Q_OS_MACOS
-            guard->failRecording(QStringLiteral("麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问"));
+            guard->failRecording(QCoreApplication::translate("VoiceInput", "麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问"));
 #else
-            guard->failRecording(QStringLiteral("麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试"));
+            guard->failRecording(QCoreApplication::translate("VoiceInput", "麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试"));
 #endif
             return;
         }
@@ -295,7 +295,7 @@ void VoiceInput::beginRecording()
     QString error;
     m_audioIo = startAudioCapture(error);
     if (!m_audioIo) {
-        failRecording(error.isEmpty() ? QStringLiteral("初始化录音设备失败") : error);
+        failRecording(error.isEmpty() ? QCoreApplication::translate("VoiceInput", "初始化录音设备失败") : error);
         return;
     }
     connect(m_audioIo, &QIODevice::readyRead,

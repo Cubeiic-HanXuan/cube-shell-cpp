@@ -2,6 +2,8 @@
 
 #include "SshClient.h"
 
+#include <QCoreApplication>
+
 #include <QDeadlineTimer>
 #include <QHash>
 #include <QLocalSocket>
@@ -129,7 +131,7 @@ static void fillSessionError(_LIBSSH2_SESSION *session, SshError &error, const Q
 bool SshClient::sendKeepalive(SshError &error)
 {
     if (!m_session || m_socketShutdown.load()) {
-        error.message = QStringLiteral("连接已断开");
+        error.message = QCoreApplication::translate("SshClient", "连接已断开");
         return false;
     }
     QMutexLocker locker(&m_sessionMutex);
@@ -138,7 +140,7 @@ bool SshClient::sendKeepalive(SshError &error)
     if (rc == LIBSSH2_ERROR_EAGAIN)
         return true; // 非阻塞，稍后重试
     if (rc != 0) {
-        fillSessionError(m_session, error, QStringLiteral("发送 keepalive 失败"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "发送 keepalive 失败"));
         return false;
     }
     return true;
@@ -250,7 +252,7 @@ bool SshClient::connectToHost(SshPromptCallback promptCallback, SshError &error)
     }
     if (sock < 0) {
         error.message = connectErr.isEmpty()
-                            ? QStringLiteral("Cannot connect to %1:%2").arg(m_host).arg(m_port)
+                            ? QCoreApplication::translate("SshClient", "Cannot connect to %1:%2").arg(m_host).arg(m_port)
                             : connectErr;
         // 拨号本身失败时载体一般已经自己拆干净了，但「起得来、随即退出」这种
         // 形态会留下 stderr——那正是唯一说清病因的东西。
@@ -277,7 +279,7 @@ bool SshClient::connectOverSocket(qintptr sock, ProxyTransportPtr transport,
     m_dialCancelled = false;
 
     if (sock < 0) {
-        error.message = QStringLiteral("内部错误：跳板链交来的 socket 无效");
+        error.message = QCoreApplication::translate("SshClient", "内部错误：跳板链交来的 socket 无效");
         return false;
     }
 
@@ -368,7 +370,7 @@ bool SshClient::finishHandshake(qintptr sock, QDeadlineTimer budget, SshError &e
     // --- SSH session + handshake ---
     m_session = libssh2_session_init();
     if (!m_session) {
-        error.message = QStringLiteral("libssh2_session_init failed");
+        error.message = QCoreApplication::translate("SshClient", "libssh2_session_init failed");
         return false;
     }
     // agent forwarding 的入站通道回调。必须注册：不注册时 libssh2 1.11.1 对
@@ -390,7 +392,7 @@ bool SshClient::finishHandshake(qintptr sock, QDeadlineTimer budget, SshError &e
     libssh2_session_set_timeout(m_session, long(qMax(qint64(1), budget.remainingTime())));
 
     if (libssh2_session_handshake(m_session, m_sock) != 0) {
-        fillSessionError(m_session, error, QStringLiteral("SSH handshake failed"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "SSH handshake failed"));
         // 走代理时这一步的失败**几乎总是**代理链的问题而不是 SSH 的问题：载体
         // 进程起得来、然后立刻因为 connection refused 之类退出，libssh2 只会说
         // 一句 "Failed getting banner"。诊断要在 disconnectFromHost 之前取——
@@ -437,7 +439,7 @@ bool SshClient::verifyHostKey(SshError &error)
 
     if (!m_knownHostsStore) {
         if (m_hostKeyVerification == HostKeyVerification::Strict) {
-            error.message = QStringLiteral("严格主机密钥校验已开启，但未配置 known_hosts 存储");
+            error.message = QCoreApplication::translate("SshClient", "严格主机密钥校验已开启，但未配置 known_hosts 存储");
             return false;
         }
         return true;
@@ -447,7 +449,7 @@ bool SshClient::verifyHostKey(SshError &error)
     int keyType = LIBSSH2_HOSTKEY_TYPE_UNKNOWN;
     const char *rawKey = libssh2_session_hostkey(m_session, &keyLen, &keyType);
     if (!rawKey || keyLen == 0) {
-        error.message = QStringLiteral("无法获取服务器主机密钥");
+        error.message = QCoreApplication::translate("SshClient", "无法获取服务器主机密钥");
         return false;
     }
     const QByteArray publicKey(rawKey, int(keyLen));
@@ -462,23 +464,23 @@ bool SshClient::verifyHostKey(SshError &error)
 
     if (checkResult == KnownHostsStore::CheckResult::Mismatch) {
         if (m_hostKeyVerification == HostKeyVerification::Strict) {
-            error.message = QStringLiteral("主机密钥与 known_hosts 中记录不一致，连接已被拒绝（%1）")
+            error.message = QCoreApplication::translate("SshClient", "主机密钥与 known_hosts 中记录不一致，连接已被拒绝（%1）")
                                 .arg(fingerprintDisplay);
             return false;
         }
         if (!m_hostKeyPromptCallback) {
-            error.message = QStringLiteral("主机密钥已变更：%1").arg(fingerprintDisplay);
+            error.message = QCoreApplication::translate("SshClient", "主机密钥已变更：%1").arg(fingerprintDisplay);
             return false;
         }
         const auto result = m_hostKeyPromptCallback(m_host, m_port, fingerprintDisplay, keyTypeString, true);
         if (result == HostKeyPromptResult::Reject) {
-            error.message = QStringLiteral("用户拒绝了变更后的主机密钥");
+            error.message = QCoreApplication::translate("SshClient", "用户拒绝了变更后的主机密钥");
             return false;
         }
         if (result == HostKeyPromptResult::AcceptAndSave) {
             QString saveErr;
             if (!m_knownHostsStore->accept(m_host, m_port, publicKey, keyTypeString, &saveErr)) {
-                error.message = QStringLiteral("接受主机密钥但保存失败：%1").arg(saveErr);
+                error.message = QCoreApplication::translate("SshClient", "接受主机密钥但保存失败：%1").arg(saveErr);
                 return false;
             }
         }
@@ -487,31 +489,31 @@ bool SshClient::verifyHostKey(SshError &error)
 
     // NotFound
     if (m_hostKeyVerification == HostKeyVerification::Strict) {
-        error.message = QStringLiteral("主机 %1:%2 未在 known_hosts 中记录，连接已被拒绝")
+        error.message = QCoreApplication::translate("SshClient", "主机 %1:%2 未在 known_hosts 中记录，连接已被拒绝")
                             .arg(m_host).arg(m_port);
         return false;
     }
     if (m_hostKeyVerification == HostKeyVerification::AcceptNew) {
         QString saveErr;
         if (!m_knownHostsStore->accept(m_host, m_port, publicKey, keyTypeString, &saveErr)) {
-            error.message = QStringLiteral("自动接受新主机密钥但保存失败：%1").arg(saveErr);
+            error.message = QCoreApplication::translate("SshClient", "自动接受新主机密钥但保存失败：%1").arg(saveErr);
             return false;
         }
         return true;
     }
     if (!m_hostKeyPromptCallback) {
-        error.message = QStringLiteral("主机密钥未记录，但未配置确认回调");
+        error.message = QCoreApplication::translate("SshClient", "主机密钥未记录，但未配置确认回调");
         return false;
     }
     const auto result = m_hostKeyPromptCallback(m_host, m_port, fingerprintDisplay, keyTypeString, false);
     if (result == HostKeyPromptResult::Reject) {
-        error.message = QStringLiteral("用户拒绝了未记录的主机密钥");
+        error.message = QCoreApplication::translate("SshClient", "用户拒绝了未记录的主机密钥");
         return false;
     }
     if (result == HostKeyPromptResult::AcceptAndSave) {
         QString saveErr;
         if (!m_knownHostsStore->accept(m_host, m_port, publicKey, keyTypeString, &saveErr)) {
-            error.message = QStringLiteral("接受主机密钥但保存失败：%1").arg(saveErr);
+            error.message = QCoreApplication::translate("SshClient", "接受主机密钥但保存失败：%1").arg(saveErr);
             return false;
         }
     }
@@ -537,8 +539,7 @@ bool SshClient::authenticate(SshError &error)
         if (!m_keyFile.isEmpty() && authPublicKey(error))
             return true;
         if (error.message.isEmpty())
-            error.message = QStringLiteral(
-                "ssh-agent 认证失败：请确认 agent 已运行"
+            error.message = QCoreApplication::translate("SshClient", "ssh-agent 认证失败：请确认 agent 已运行"
                 "（检查 SSH_AUTH_SOCK，或用 ssh-add -l 查看已加载密钥）");
         error.authFailed = true;
         return false;
@@ -575,7 +576,7 @@ bool SshClient::authenticate(SshError &error)
 
     error.authFailed = true;
     if (error.message.isEmpty())
-        error.message = QStringLiteral("No supported authentication method");
+        error.message = QCoreApplication::translate("SshClient", "No supported authentication method");
     return false;
 }
 
@@ -587,7 +588,7 @@ bool SshClient::authPassword(SshError &error)
         m_authReplayable = true; // 密码可重放 -> 允许克隆并行传输连接
         return true;
     }
-    fillSessionError(m_session, error, QStringLiteral("Password authentication failed"));
+    fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "Password authentication failed"));
     error.authFailed = true;
     return false;
 }
@@ -598,8 +599,7 @@ bool SshClient::authPublicKey(SshError &error)
     // 让配置成 DSSKey 的老条目得到一句可读提示,而不是一个晦涩的 libssh2 报错。
     if (m_keyType == QLatin1String("DSSKey")) {
         error.authFailed = true;
-        error.message = QStringLiteral(
-            "DSS(ssh-dss)密钥已被淘汰且不再受支持,请改用 Ed25519 / RSA / ECDSA 密钥");
+        error.message = QCoreApplication::translate("SshClient", "DSS(ssh-dss)密钥已被淘汰且不再受支持,请改用 Ed25519 / RSA / ECDSA 密钥");
         return false;
     }
 
@@ -617,7 +617,7 @@ bool SshClient::authPublicKey(SshError &error)
         m_authReplayable = true; // 密钥文件可重复使用 -> 允许克隆并行传输连接
         return true;
     }
-    fillSessionError(m_session, error, QStringLiteral("Public key authentication failed"));
+    fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "Public key authentication failed"));
     error.authFailed = true;
     return false;
 }
@@ -630,7 +630,7 @@ bool SshClient::authAgent(SshError &error)
     // 又一处需要管理生命周期的状态。
     LIBSSH2_AGENT *agent = libssh2_agent_init(m_session);
     if (!agent) {
-        fillSessionError(m_session, error, QStringLiteral("无法初始化 ssh-agent 接口"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "无法初始化 ssh-agent 接口"));
         return false;
     }
     const auto cleanup = [&agent]() {
@@ -650,15 +650,14 @@ bool SshClient::authAgent(SshError &error)
 #endif
     if (!connected) {
         cleanup();
-        error.message = QStringLiteral(
-            "无法连接到本地 ssh-agent：请确认 agent 已运行"
+        error.message = QCoreApplication::translate("SshClient", "无法连接到本地 ssh-agent：请确认 agent 已运行"
             "（检查 SSH_AUTH_SOCK，或用 ssh-add -l 查看已加载密钥）");
         error.authFailed = true;
         return false;
     }
     if (libssh2_agent_list_identities(agent) != 0) {
         cleanup();
-        error.message = QStringLiteral("枚举 ssh-agent 身份密钥失败");
+        error.message = QCoreApplication::translate("SshClient", "枚举 ssh-agent 身份密钥失败");
         error.authFailed = true;
         return false;
     }
@@ -673,7 +672,7 @@ bool SshClient::authAgent(SshError &error)
             break;   // 列表结束
         if (rc < 0) {
             cleanup();
-            error.message = QStringLiteral("读取 ssh-agent 身份密钥失败");
+            error.message = QCoreApplication::translate("SshClient", "读取 ssh-agent 身份密钥失败");
             error.authFailed = true;
             return false;
         }
@@ -690,8 +689,8 @@ bool SshClient::authAgent(SshError &error)
     cleanup();
     qCDebug(sshLog) << "ssh-agent auth: server rejected all" << tried << "identities";
     error.message = tried == 0
-        ? QStringLiteral("ssh-agent 中没有已加载的密钥（用 ssh-add 添加后重试）")
-        : QStringLiteral("服务器拒绝了 ssh-agent 中的全部 %1 个身份密钥").arg(tried);
+        ? QCoreApplication::translate("SshClient", "ssh-agent 中没有已加载的密钥（用 ssh-add 添加后重试）")
+        : QCoreApplication::translate("SshClient", "服务器拒绝了 ssh-agent 中的全部 %1 个身份密钥").arg(tried);
     error.authFailed = true;
     return false;
 }
@@ -887,7 +886,7 @@ bool SshClient::authKeyboardInteractive(SshPromptCallback cb, SshError &error)
         m_authReplayable = false;
         return true;
     }
-    fillSessionError(m_session, error, QStringLiteral("Keyboard-interactive authentication failed"));
+    fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "Keyboard-interactive authentication failed"));
     error.authFailed = true;
     return false;
 }
@@ -903,13 +902,13 @@ QString SshClient::handleKbdIntPrompt(const QString &prompt, bool echo)
 bool SshClient::openShell(const QByteArray &term, int width, int height, SshError &error)
 {
     if (!m_session) {
-        error.message = QStringLiteral("Not connected");
+        error.message = QCoreApplication::translate("SshClient", "Not connected");
         return false;
     }
 
     m_channel = libssh2_channel_open_session(m_session);
     if (!m_channel) {
-        fillSessionError(m_session, error, QStringLiteral("Unable to open channel"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "Unable to open channel"));
         return false;
     }
 
@@ -918,7 +917,7 @@ bool SshClient::openShell(const QByteArray &term, int width, int height, SshErro
                                        /*modes*/ nullptr, 0,
                                        width, height,
                                        LIBSSH2_TERM_WIDTH_PX, LIBSSH2_TERM_HEIGHT_PX) != 0) {
-        fillSessionError(m_session, error, QStringLiteral("request_pty failed"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "request_pty failed"));
         closeChannel();
         return false;
     }
@@ -938,7 +937,7 @@ bool SshClient::openShell(const QByteArray &term, int width, int height, SshErro
     }
 
     if (libssh2_channel_shell(m_channel) != 0) {
-        fillSessionError(m_session, error, QStringLiteral("invoke_shell failed"));
+        fillSessionError(m_session, error, QCoreApplication::translate("SshClient", "invoke_shell failed"));
         closeChannel();
         return false;
     }
@@ -1207,7 +1206,7 @@ void SshClient::appendTransportDiagnostics(SshError &error) const
     const QString diag = transport->diagnostics().trimmed();
     if (diag.isEmpty())
         return;
-    error.message += QStringLiteral("\n代理载体输出：%1").arg(diag);
+    error.message += QCoreApplication::translate("SshClient", "\n代理载体输出：%1").arg(diag);
 }
 
 // 本连接 + 整条载体链是否都能在无人交互下重放。见 isAuthReplayable() 的声明处。
@@ -1236,7 +1235,7 @@ _LIBSSH2_CHANNEL *SshClient::openDirectTcpip(const QString &destHost, quint16 de
 {
     QMutexLocker locker(&m_sessionMutex);
     if (!m_session) {
-        error.message = QStringLiteral("Not connected");
+        error.message = QCoreApplication::translate("SshClient", "Not connected");
         return nullptr;
     }
     const QByteArray dest = destHost.toUtf8();
@@ -1246,7 +1245,7 @@ _LIBSSH2_CHANNEL *SshClient::openDirectTcpip(const QString &destHost, quint16 de
         m_session, dest.constData(), destPort, src.constData(), srcPort);
     if (!ch) {
         fillSessionError(m_session, error,
-                         QStringLiteral("open direct-tcpip to %1:%2 failed")
+                         QCoreApplication::translate("SshClient", "open direct-tcpip to %1:%2 failed")
                              .arg(destHost).arg(destPort));
         return nullptr;
     }
@@ -1258,7 +1257,7 @@ _LIBSSH2_LISTENER *SshClient::forwardListen(const QString &bindHost, quint16 bin
 {
     QMutexLocker locker(&m_sessionMutex);
     if (!m_session) {
-        error.message = QStringLiteral("Not connected");
+        error.message = QCoreApplication::translate("SshClient", "Not connected");
         return nullptr;
     }
     const QByteArray host = bindHost.toUtf8();
@@ -1270,7 +1269,7 @@ _LIBSSH2_LISTENER *SshClient::forwardListen(const QString &bindHost, quint16 bin
         bindPort, boundPort, /*queue_maxsize*/ 16);
     if (!listener) {
         fillSessionError(m_session, error,
-                         QStringLiteral("request remote forward on port %1 failed")
+                         QCoreApplication::translate("SshClient", "request remote forward on port %1 failed")
                              .arg(bindPort));
         return nullptr;
     }

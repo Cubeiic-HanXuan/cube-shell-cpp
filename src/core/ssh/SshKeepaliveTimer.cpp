@@ -2,6 +2,8 @@
 
 #include "SshKeepaliveTimer.h"
 
+#include <QCoreApplication>
+
 #include <QTimer>
 
 #include "config/GlobalState.h"
@@ -51,7 +53,7 @@ void SshKeepaliveTimer::onTimeout()
 {
     if (!m_client || !m_client->isConnected()) {
         stop();
-        emit connectionDied(QStringLiteral("连接已断开"));
+        emit connectionDied(QCoreApplication::translate("SshKeepaliveTimer", "连接已断开"));
         return;
     }
 
@@ -59,7 +61,7 @@ void SshKeepaliveTimer::onTimeout()
     if (!m_client->sendKeepalive(err)) {
         stop();
         emit connectionDied(err.message.isEmpty()
-                                ? QStringLiteral("SSH keepalive 发送失败")
+                                ? QCoreApplication::translate("SshKeepaliveTimer", "SSH keepalive 发送失败")
                                 : err.message);
     }
 }

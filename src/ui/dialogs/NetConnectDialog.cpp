@@ -248,7 +248,6 @@ NetConnectDialog::NetConnectDialog(const QString &mode, QWidget *parent)
     auto *buttons = new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     buttons->button(QDialogButtonBox::Ok)->setText(tr("连接"));
-    buttons->button(QDialogButtonBox::Cancel)->setText(tr("取消"));
 
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(form);

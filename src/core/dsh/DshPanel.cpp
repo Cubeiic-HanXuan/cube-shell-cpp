@@ -474,8 +474,8 @@ void DshPanel::onOpenCliClicked()
     saveSettings(); // 记住这次选择，下次对话框从这里起
 
     if (isTui) {
-        appendLog(tr("提示：tui 非内置，未安装时终端会提示 "
-                     "`dsh plugin --profile tui add <包>` 创建。"));
+        appendLog(tr("提示：tui 非内置。未安装时，请在终端运行 %1。")
+                      .arg(QStringLiteral("`dsh plugin --profile tui add <package>`")));
     }
     const QString command = buildCliCommand();
     appendLog(tr("▶ 终端运行 CLI（%1）：%2").arg(dir, command));

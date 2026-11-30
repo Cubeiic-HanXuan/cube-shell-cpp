@@ -1,6 +1,8 @@
 // SftpTransferPool.cpp — 并行 SFTP 传输连接池。见 SftpTransferPool.h。
 
 #include "SftpTransferPool.h"
+
+#include <QCoreApplication>
 #include "SshClient.h"
 
 #include <QLoggingCategory>
@@ -221,7 +223,7 @@ SftpTransferPool::Connection SftpTransferPool::primaryConnection(QString *errorO
     // 调用方已持 m_lock。
     if (!m_primary || !m_primary->rawSession() || m_primaryAbandoned) {
         if (errorOut)
-            *errorOut = QStringLiteral("SFTP客户端未设置");
+            *errorOut = QCoreApplication::translate("SftpTransferPool", "SFTP客户端未设置");
         return Connection{};
     }
     if (!m_primarySftp) {
@@ -229,7 +231,7 @@ SftpTransferPool::Connection SftpTransferPool::primaryConnection(QString *errorO
         m_primarySftp = openSftpChannel(m_primary);
         if (!m_primarySftp) {
             if (errorOut)
-                *errorOut = QStringLiteral("libssh2_sftp_init failed");
+                *errorOut = QCoreApplication::translate("SftpTransferPool", "libssh2_sftp_init failed");
             return Connection{};
         }
     }
@@ -306,7 +308,7 @@ bool SftpTransferPool::spawnClone(Slot &slot, QString *errorOut)
         m_cloneExhausted = true;
         client->disconnectFromHost();
         if (errorOut)
-            *errorOut = QStringLiteral("libssh2_sftp_init failed on transfer connection");
+            *errorOut = QCoreApplication::translate("SftpTransferPool", "libssh2_sftp_init failed on transfer connection");
         return false;
     }
 
@@ -514,7 +516,7 @@ SftpTransferPool::Lease SftpTransferPool::lease(QString *errorOut,
         if (!primaryUsable) {
             // 主连接不可用且没有可共享的克隆：无计可施，别死等。
             if (errorOut)
-                *errorOut = QStringLiteral("SFTP客户端未设置");
+                *errorOut = QCoreApplication::translate("SftpTransferPool", "SFTP客户端未设置");
             return Lease();
         }
         m_slotFreed.wait(&m_lock, kLeaseWaitSliceMs);

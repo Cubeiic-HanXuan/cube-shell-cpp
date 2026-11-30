@@ -9,6 +9,8 @@
 
 #include "ThemeManager.h"
 
+#include <QCoreApplication>
+
 #include <QApplication>
 #include <QColor>
 #include <QFile>
@@ -142,7 +144,7 @@ bool ThemeManager::save(QString *errorOut) const
 {
     if (m_jsonPath.isEmpty()) {
         if (errorOut)
-            *errorOut = QStringLiteral("theme.json path not set (call load first)");
+            *errorOut = QCoreApplication::translate("ThemeManager", "theme.json path not set (call load first)");
         return false;
     }
     // 基于原始对象更新，保留 theme.json 现有键与未知键

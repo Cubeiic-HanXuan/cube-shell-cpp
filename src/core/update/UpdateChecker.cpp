@@ -3,6 +3,8 @@
 
 #include "update/UpdateChecker.h"
 
+#include <QCoreApplication>
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -263,7 +265,7 @@ UpdateReleaseInfo UpdateChecker::parseReleaseJson(const QByteArray &json, QStrin
     const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
         if (errorOut)
-            *errorOut = QStringLiteral("解析 Release 失败:%1").arg(err.errorString());
+            *errorOut = QCoreApplication::translate("UpdateChecker", "解析 Release 失败:%1").arg(err.errorString());
         return info;
     }
     const QJsonObject obj = doc.object();
@@ -319,28 +321,27 @@ void UpdateChecker::onReplyFinished()
         if (httpStatus == 403) {
             const QByteArray remaining = reply->rawHeader("X-RateLimit-Remaining");
             if (remaining == "0") {
-                emit checkFailed(QStringLiteral(
-                    "GitHub API 访问过于频繁(匿名限频 60 次/小时),请稍后再试,"
+                emit checkFailed(QCoreApplication::translate("UpdateChecker", "GitHub API 访问过于频繁(匿名限频 60 次/小时),请稍后再试,"
                     "或手动访问 Release 页。"));
                 return;
             }
-            emit checkFailed(QStringLiteral("GitHub API 拒绝访问(HTTP 403)。"));
+            emit checkFailed(QCoreApplication::translate("UpdateChecker", "GitHub API 拒绝访问(HTTP 403)。"));
             return;
         }
         if (httpStatus == 404) {
-            emit checkFailed(QStringLiteral("未找到任何 Release,请确认仓库已发布版本。"));
+            emit checkFailed(QCoreApplication::translate("UpdateChecker", "未找到任何 Release,请确认仓库已发布版本。"));
             return;
         }
         if (httpStatus > 0) {
-            emit checkFailed(QStringLiteral("GitHub API 请求失败(HTTP %1)。").arg(httpStatus));
+            emit checkFailed(QCoreApplication::translate("UpdateChecker", "GitHub API 请求失败(HTTP %1)。").arg(httpStatus));
             return;
         }
         if (reply->error() == QNetworkReply::OperationCanceledError
             || reply->error() == QNetworkReply::TimeoutError) {
-            emit checkFailed(QStringLiteral("连接 GitHub 超时,请检查网络或代理设置。"));
+            emit checkFailed(QCoreApplication::translate("UpdateChecker", "连接 GitHub 超时,请检查网络或代理设置。"));
             return;
         }
-        emit checkFailed(QStringLiteral("无法连接 GitHub,请检查网络:%1")
+        emit checkFailed(QCoreApplication::translate("UpdateChecker", "无法连接 GitHub,请检查网络:%1")
                              .arg(reply->errorString()));
         return;
     }

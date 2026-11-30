@@ -105,8 +105,8 @@ signals:
     void configLoaded(const QList<cubeshell::GatewayPlatformConfig> &configs);
     void statusChecked(bool isRunning);
     void skillsLoaded(const QList<cubeshell::HermesSkillInfo> &skills);
-    void commandDone(const QString &description, const QString &output);
-    void errorOccurred(const QString &message);
+    void commandDone(const QString &description, const QString &output, bool skillOperation = false);
+    void errorOccurred(const QString &message, bool skillOperation = false);
 
 private:
     void schedule(std::function<void()> job);

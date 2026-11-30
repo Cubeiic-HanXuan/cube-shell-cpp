@@ -48,9 +48,7 @@ SkillEditDialog::SkillEditDialog(const QString &directory, const QByteArray &byt
     layout->addWidget(m_error);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, this);
     m_save = buttons->button(QDialogButtonBox::Save);
-    m_save->setText(tr("保存"));
     m_save->setObjectName(QStringLiteral("skillSave"));
-    buttons->button(QDialogButtonBox::Cancel)->setText(tr("取消"));
     layout->addWidget(buttons);
     connect(buttons, &QDialogButtonBox::accepted, this, &SkillEditDialog::submit);
     connect(buttons, &QDialogButtonBox::rejected, this, &SkillEditDialog::reject);

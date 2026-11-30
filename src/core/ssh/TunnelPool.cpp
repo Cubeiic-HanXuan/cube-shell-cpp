@@ -1,5 +1,6 @@
 // TunnelPool.cpp — 多隧道生命周期管理。见 TunnelPool.h 的设计说明。
 
+#include <QCoreApplication>
 #include "TunnelPool.h"
 
 #include <QJsonDocument>
@@ -192,13 +193,13 @@ bool TunnelPool::buildSpec(const QString &name, TunnelSpec &spec, QString &error
     }
 
     if (!parseTunnelType(e.tunnelType, spec.type)) {
-        error = QStringLiteral("Invalid tunnel type: %1").arg(e.tunnelType);
+        error = QCoreApplication::translate("TunnelPool", "Invalid tunnel type: %1").arg(e.tunnelType);
         return false;
     }
 
     const HostPort local = parseHostPort(e.localBindAddress, 0);
     if (local.port == 0) {
-        error = QStringLiteral("Invalid local bind address: %1").arg(e.localBindAddress);
+        error = QCoreApplication::translate("TunnelPool", "Invalid local bind address: %1").arg(e.localBindAddress);
         return false;
     }
     spec.localHost = local.host;
@@ -207,7 +208,7 @@ bool TunnelPool::buildSpec(const QString &name, TunnelSpec &spec, QString &error
     if (spec.type != TunnelType::Dynamic) {
         const HostPort remote = parseHostPort(e.remoteBindAddress, 0);
         if (remote.port == 0) {
-            error = QStringLiteral("Invalid remote bind address: %1").arg(e.remoteBindAddress);
+            error = QCoreApplication::translate("TunnelPool", "Invalid remote bind address: %1").arg(e.remoteBindAddress);
             return false;
         }
         spec.remoteHost = remote.host;

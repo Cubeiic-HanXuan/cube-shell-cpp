@@ -14,6 +14,8 @@
 
 #include "ProxyCommandDialer.h"
 
+#include <QCoreApplication>
+
 #include <QDeadlineTimer>
 #include <QEventLoop>
 #include <QLoggingCategory>
@@ -168,7 +170,7 @@ void runPump(std::shared_ptr<PumpState> st)
     if (!proc.waitForStarted(st->startTimeoutMs)) {
         // 绝大多数情况是载体二进制不存在（用户填了 nc 但机器上没装）。
         // 把命令原文带上，否则用户无从判断是哪一段写错了。
-        st->settleStart(false, QStringLiteral("启动代理命令失败：%1（命令：%2）")
+        st->settleStart(false, QCoreApplication::translate("ProxyCommandDialer", "启动代理命令失败：%1（命令：%2）")
                                    .arg(proc.errorString(), st->command));
         return;
     }
@@ -200,7 +202,7 @@ void runPump(std::shared_ptr<PumpState> st)
         // 传 &st->stop 是为了万一真堵上了，shutdown() 还能把它捞出来。
         if (!sendAll(st->serverEnd, out.constData(), out.size(), kRelayWriteTimeoutMs,
                      &err, &st->stop)) {
-            finish(QStringLiteral("写回 libssh2 失败：%1").arg(err));
+            finish(QCoreApplication::translate("ProxyCommandDialer", "写回 libssh2 失败：%1").arg(err));
         }
     };
     QObject::connect(&proc, &QProcess::readyReadStandardOutput, &proc, flushStdout);
@@ -211,7 +213,7 @@ void runPump(std::shared_ptr<PumpState> st)
         // "QIODevice::write (QProcess): device not open"，把真正的病因刷没了。
         // finished 信号和本回调的到达顺序不保证，所以这里要自己挡一道。
         if (proc.state() == QProcess::NotRunning) {
-            finish(QStringLiteral("载体进程已不在运行"));
+            finish(QCoreApplication::translate("ProxyCommandDialer", "载体进程已不在运行"));
             return;
         }
         char buf[kRelayChunkBytes];
@@ -230,8 +232,8 @@ void runPump(std::shared_ptr<PumpState> st)
             }
             if (n == -1)
                 return;                          // 这一刻没数据了，回事件循环
-            finish(n == 0 ? QStringLiteral("libssh2 侧已关闭连接")
-                          : QStringLiteral("读取 libssh2 侧失败：%1").arg(err));
+            finish(n == 0 ? QCoreApplication::translate("ProxyCommandDialer", "libssh2 侧已关闭连接")
+                          : QCoreApplication::translate("ProxyCommandDialer", "读取 libssh2 侧失败：%1").arg(err));
             // stdin 给个 EOF，让载体进程自己正常退出（比 terminate 干净）。
             if (proc.state() != QProcess::NotRunning)
                 proc.closeWriteChannel();
@@ -252,11 +254,11 @@ void runPump(std::shared_ptr<PumpState> st)
         // 非零退出码要留痕：`nc` 起得来、然后立刻因为 connection refused 退出
         // 是最常见的失败形态，而那时拨号已经返回成功了。
         if (status != QProcess::NormalExit || exitCode != 0) {
-            st->appendDiagnostic(QStringLiteral("代理命令异常退出（退出码 %1）\n")
+            st->appendDiagnostic(QCoreApplication::translate("ProxyCommandDialer", "代理命令异常退出（退出码 %1）\n")
                                      .arg(exitCode));
         }
         shutdownFd(st->serverEnd);   // libssh2 的读立刻拿到 EOF，不必等超时
-        finish(QStringLiteral("载体进程已退出（退出码 %1）").arg(exitCode));
+        finish(QCoreApplication::translate("ProxyCommandDialer", "载体进程已退出（退出码 %1）").arg(exitCode));
     });
 
     // 心跳：兜住所有「醒不过来」的情形（理由见 kHeartbeatMs）。
@@ -264,7 +266,7 @@ void runPump(std::shared_ptr<PumpState> st)
     heartbeat.setInterval(kHeartbeatMs);
     QObject::connect(&heartbeat, &QTimer::timeout, &heartbeat, [&]() {
         if (st->stop.load())
-            finish(QStringLiteral("收到停止请求"));
+            finish(QCoreApplication::translate("ProxyCommandDialer", "收到停止请求"));
     });
     heartbeat.start();
 
@@ -326,7 +328,7 @@ public:
 
         QString pairErr;
         if (!makeSocketPair(m_clientEnd, st->serverEnd, &pairErr)) {
-            setErr(errorOut, QStringLiteral("为代理命令建立本地 socket 失败：%1").arg(pairErr));
+            setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "为代理命令建立本地 socket 失败：%1").arg(pairErr));
             return false;
         }
         // 泵线程这一端走通知器驱动，必须非阻塞：通知器有伪唤醒，一次阻塞 recv
@@ -345,12 +347,12 @@ public:
         QMutexLocker lock(&st->mutex);
         while (!st->startSettled) {
             if (cancelled && cancelled->load()) {
-                setErr(errorOut, QStringLiteral("连接已取消"));
+                setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "连接已取消"));
                 return false;
             }
             const qint64 left = deadline.remainingTime();
             if (left <= 0) {
-                setErr(errorOut, QStringLiteral("代理命令启动超时（%1 ms）：%2")
+                setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "代理命令启动超时（%1 ms）：%2")
                                      .arg(budgetMs).arg(command));
                 return false;
             }
@@ -404,21 +406,21 @@ CommandDialer makeProxyCommandDialer()
               ProxyTransportPtr *transportOut, QString *errorOut) -> qintptr {
         // 约定：0 = 预算已耗尽，不是"用默认值"（见 SocketUtil.h 那段）。
         if (timeoutMs == 0) {
-            setErr(errorOut, QStringLiteral("代理命令没有可用的建连预算（超时已耗尽）"));
+            setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "代理命令没有可用的建连预算（超时已耗尽）"));
             return kInvalidSocket;
         }
         // 已经取消了就别起进程。start() 里的等待循环也查这个标志，但那是在
         // 「进程已经 fork 出去」之后——多跳链里前几跳失败/用户已关标签页时，
         // 白起一个子进程再杀掉是能避免的。
         if (cancelled && cancelled->load()) {
-            setErr(errorOut, QStringLiteral("连接已取消"));
+            setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "连接已取消"));
             return kInvalidSocket;
         }
         if (!transportOut) {
             // 没人接手句柄，就意味着子进程和泵线程会在本函数返回时立刻被拆掉，
             // 交出去的 fd 随即变成一根断管。这是调用方的编程错误——宁可在这里
             // 明确失败，也不要交出一个几毫秒后开始随机掉线的连接。
-            setErr(errorOut, QStringLiteral("内部错误：代理命令的载体句柄无人接管"));
+            setErr(errorOut, QCoreApplication::translate("ProxyCommandDialer", "内部错误：代理命令的载体句柄无人接管"));
             return kInvalidSocket;
         }
 

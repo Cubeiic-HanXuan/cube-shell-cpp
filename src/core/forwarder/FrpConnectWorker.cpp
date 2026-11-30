@@ -144,9 +144,9 @@ void FrpConnectWorker::run()
     // 停在"服务器无法连接"，连 SSH 都不会尝试。代理路径下的可达性由下面的
     // connectToHost 自己判定，它的错误消息还能指明是代理段还是目标段出问题。
     if (m_params.proxy.isDirect()) {
-        emit statusUpdated(QStringLiteral("正在检查服务器连接..."));
+        emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在检查服务器连接..."));
         if (!checkServerAccessibility(hp.host, hp.port)) {
-            emit finishedSignal(false, QStringLiteral("服务器无法连接，请检查网络或服务器状态。"),
+            emit finishedSignal(false, QCoreApplication::translate("FrpConnectWorker", "服务器无法连接，请检查网络或服务器状态。"),
                                 !m_isStop);
             return;
         }
@@ -157,7 +157,7 @@ void FrpConnectWorker::run()
         return;
 
     // 对应Python: self.status_updated.emit("正在建立 SSH 连接...")
-    emit statusUpdated(QStringLiteral("正在建立 SSH 连接..."));
+    emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在建立 SSH 连接..."));
 
     SshClient ssh;
     ssh.setHost(hp.host, hp.port);
@@ -215,7 +215,7 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     int localPort = 0;
     if (!isValidPort(m_params.serverPort, &serverPort)
         || !isValidPort(m_params.localPort, &localPort)) {
-        emit finishedSignal(false, QStringLiteral("端口号无效，请输入 1-65535 之间的数字。"),
+        emit finishedSignal(false, QCoreApplication::translate("FrpConnectWorker", "端口号无效，请输入 1-65535 之间的数字。"),
                             true);
         return;
     }
@@ -228,7 +228,7 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
             const QString remoteUser = whoami.stdoutText.trimmed();
             if (remoteUser != QStringLiteral("root")) {
                 emit finishedSignal(false,
-                                    QStringLiteral("服务端代理端口 %1 需要 root 权限。\n"
+                                    QCoreApplication::translate("FrpConnectWorker", "服务端代理端口 %1 需要 root 权限。\n"
                                                    "当前用户为: %2\n"
                                                    "请使用大于 1024 的端口（如 8088、8888 等）")
                                         .arg(serverPort)
@@ -267,9 +267,9 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     // --- 安装客户端 ---
     if (needClient) {
         // 对应Python: self.status_updated.emit("正在下载 FRP 客户端...")
-        emit statusUpdated(QStringLiteral("正在下载 FRP 客户端..."));
+        emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在下载 FRP 客户端..."));
         if (!installer.ensureFrpc()) {
-            emit finishedSignal(false, QStringLiteral("FRP 客户端下载失败"), true);
+            emit finishedSignal(false, QCoreApplication::translate("FrpConnectWorker", "FRP 客户端下载失败"), true);
             return;
         }
     }
@@ -277,10 +277,10 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     // --- 安装服务端 ---
     if (needServer) {
         // 对应Python: self.status_updated.emit("正在部署 FRP 服务端...") + progress 0
-        emit statusUpdated(QStringLiteral("正在部署 FRP 服务端..."));
+        emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在部署 FRP 服务端..."));
         emit progressUpdated(0);
         if (!installer.ensureFrpsOnServer(exec, sftp)) {
-            emit finishedSignal(false, QStringLiteral("FRP 服务端部署失败"), true);
+            emit finishedSignal(false, QCoreApplication::translate("FrpConnectWorker", "FRP 服务端部署失败"), true);
             return;
         }
     }
@@ -289,7 +289,7 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     if (isInterruptionRequested())
         return;
     // 对应Python: self.status_updated.emit("正在启动服务端...")
-    emit statusUpdated(QStringLiteral("正在启动服务端..."));
+    emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在启动服务端..."));
     // 先彻底杀死所有 frps 进程（包括可能在 /opt/frp 下的旧进程）
     // 对应Python: exec_command(timeout=2, "killall -9 frps ...; pkill -9 frps ...")
     exec->exec(QStringLiteral("killall -9 frps 2>/dev/null; pkill -9 frps 2>/dev/null"),
@@ -314,13 +314,13 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     // 对应Python: check_result = ssh_conn.exec("pgrep -x frps")
     const ExecResult check = exec->exec(QStringLiteral("pgrep -x frps"), false);
     if (check.stdoutText.trimmed().isEmpty()) {
-        emit finishedSignal(false, QStringLiteral("服务端 frps 启动失败，请检查服务器日志"), true);
+        emit finishedSignal(false, QCoreApplication::translate("FrpConnectWorker", "服务端 frps 启动失败，请检查服务器日志"), true);
         return;
     }
 
     // --- 启动客户端 ---
     // 对应Python: self.status_updated.emit("正在启动客户端...")
-    emit statusUpdated(QStringLiteral("正在启动客户端..."));
+    emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在启动客户端..."));
 
     // 对应Python: pkill -9 frpc / taskkill（清掉游离进程）
     killLocalFrpc();
@@ -341,7 +341,7 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
     }
 
     qCInfo(frpConnLog).noquote()
-        << QStringLiteral("FRP 配置: 服务器=%1, 服务端端口=%2, 本地端口=%3")
+        << QCoreApplication::translate("FrpConnectWorker", "FRP 配置: 服务器=%1, 服务端端口=%2, 本地端口=%3")
                .arg(frpcHost, m_params.serverPort, m_params.localPort);
 
     // 本地 frpc 的启动交给主线程（QProcess 与 FrpManager 同线程约束），
@@ -354,7 +354,7 @@ void FrpConnectWorker::startServices(CommandExecutor *exec, SftpClient *sftp)
 void FrpConnectWorker::stopServices(CommandExecutor *exec)
 {
     // 对应Python: self.status_updated.emit("正在停止服务...")
-    emit statusUpdated(QStringLiteral("正在停止服务..."));
+    emit statusUpdated(QCoreApplication::translate("FrpConnectWorker", "正在停止服务..."));
 
     // 对应Python: exec_command(timeout=1, command="pkill -9 frps")
     exec->exec(QStringLiteral("pkill -9 frps"), false, 1000);

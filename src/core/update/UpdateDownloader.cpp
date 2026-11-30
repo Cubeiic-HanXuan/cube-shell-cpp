@@ -3,6 +3,8 @@
 
 #include "update/UpdateDownloader.h"
 
+#include <QCoreApplication>
+
 #include "config/GlobalState.h"
 
 #include <QDesktopServices>
@@ -37,7 +39,7 @@ void UpdateDownloader::download(const QString &url, const QString &fileName,
                                 qint64 expectedSize)
 {
     if (m_reply) {
-        emit downloadFailed(QStringLiteral("已有下载任务在进行中。"));
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "已有下载任务在进行中。"));
         return;
     }
     m_cancelled = false;
@@ -47,7 +49,7 @@ void UpdateDownloader::download(const QString &url, const QString &fileName,
     // .part 临时文件,完成校验后再重命名,避免半成品被当成完整包
     m_partFile.setFileName(m_finalPath + QStringLiteral(".part"));
     if (!m_partFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        emit downloadFailed(QStringLiteral("无法写入下载文件:%1")
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "无法写入下载文件:%1")
                                 .arg(m_partFile.fileName()));
         return;
     }
@@ -101,12 +103,12 @@ void UpdateDownloader::onFinished()
 
     if (m_cancelled) {
         cleanupPart();
-        emit downloadFailed(QStringLiteral("下载已取消。"));
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "下载已取消。"));
         return;
     }
     if (reply->error() != QNetworkReply::NoError) {
         cleanupPart();
-        emit downloadFailed(QStringLiteral("下载失败:%1").arg(reply->errorString()));
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "下载失败:%1").arg(reply->errorString()));
         return;
     }
     if (m_partFile.isOpen()) {
@@ -119,14 +121,14 @@ void UpdateDownloader::onFinished()
     const qint64 actual = QFileInfo(m_partFile.fileName()).size();
     if (m_expectedSize > 0 && actual != m_expectedSize) {
         cleanupPart();
-        emit downloadFailed(QStringLiteral("下载文件大小不匹配,可能已损坏,请重试。"));
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "下载文件大小不匹配,可能已损坏,请重试。"));
         return;
     }
 
     QFile::remove(m_finalPath); // 覆盖旧包
     if (!QFile::rename(m_partFile.fileName(), m_finalPath)) {
         cleanupPart();
-        emit downloadFailed(QStringLiteral("无法保存下载文件:%1").arg(m_finalPath));
+        emit downloadFailed(QCoreApplication::translate("UpdateDownloader", "无法保存下载文件:%1").arg(m_finalPath));
         return;
     }
     emit downloadFinished(m_finalPath);
@@ -144,12 +146,12 @@ bool UpdateDownloader::launchInstaller(const QString &filePath, QString *errorOu
     // 安装器。此路径一期不可达（UpdateChecker 的调起方同样按平台摘除）。
     Q_UNUSED(filePath);
     if (errorOut)
-        *errorOut = QStringLiteral("HarmonyOS 版本请通过应用市场更新");
+        *errorOut = QCoreApplication::translate("UpdateDownloader", "HarmonyOS 版本请通过应用市场更新");
     return false;
 #else
     if (filePath.isEmpty() || !QFile::exists(filePath)) {
         if (errorOut)
-            *errorOut = QStringLiteral("安装包不存在:%1").arg(filePath);
+            *errorOut = QCoreApplication::translate("UpdateDownloader", "安装包不存在:%1").arg(filePath);
         return false;
     }
     const QString low = filePath.toLower();

@@ -2,6 +2,8 @@
 
 #include "ProxyConfig.h"
 
+#include <QCoreApplication>
+
 #include <QJsonArray>
 #include <QSet>
 
@@ -175,7 +177,7 @@ JumpChainResult flattenJumpChain(const QString &startDeviceId,
             // 上限在下探**之前**查：放在 append 之前的话，一条荒谬长的链会先把
             // 整棵树递归展开完才报错，白等一堆 lookup。
             if (result.hops.size() >= kMaxJumpHops) {
-                result.error = QStringLiteral("跳板机层级过深（上限 %1 跳）").arg(kMaxJumpHops);
+                result.error = QCoreApplication::translate("ProxyConfig", "跳板机层级过深（上限 %1 跳）").arg(kMaxJumpHops);
                 return false;
             }
             if (visited.contains(id)) {
@@ -184,12 +186,12 @@ JumpChainResult flattenJumpChain(const QString &startDeviceId,
                 const std::optional<JumpHopInfo> dup = lookup ? lookup(id) : std::nullopt;
                 const QString label = (dup && !dup->name.isEmpty()) ? dup->name : id;
                 result.error =
-                    QStringLiteral("跳板机配置有环或重复引用：%1 在链路上出现了多次").arg(label);
+                    QCoreApplication::translate("ProxyConfig", "跳板机配置有环或重复引用：%1 在链路上出现了多次").arg(label);
                 return false;
             }
             const std::optional<JumpHopInfo> info = lookup ? lookup(id) : std::nullopt;
             if (!info) {
-                result.error = QStringLiteral("跳板机 %1 已不存在（可能已被删除）").arg(id);
+                result.error = QCoreApplication::translate("ProxyConfig", "跳板机 %1 已不存在（可能已被删除）").arg(id);
                 return false;
             }
             // 先标记再下探：否则 A→B、B→A 的互引在下探时看不到自己已在路径上。

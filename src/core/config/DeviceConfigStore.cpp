@@ -2,6 +2,8 @@
 
 #include "DeviceConfigStore.h"
 
+#include <QCoreApplication>
+
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -360,11 +362,11 @@ bool DeviceConfigStore::load(const QString &configDatPath, QString *errorOut)
 {
     QFile f(configDatPath);
     if (!f.exists()) {
-        if (errorOut) *errorOut = QStringLiteral("file not found: %1").arg(configDatPath);
+        if (errorOut) *errorOut = QCoreApplication::translate("DeviceConfigStore", "file not found: %1").arg(configDatPath);
         return false;
     }
     if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot open %1").arg(configDatPath);
+        if (errorOut) *errorOut = QCoreApplication::translate("DeviceConfigStore", "cannot open %1").arg(configDatPath);
         return false;
     }
     const QByteArray data = f.readAll();
@@ -503,12 +505,12 @@ bool DeviceConfigStore::loadJson(const QString &jsonPath, QString *errorOut)
 {
     QFile f(jsonPath);
     if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot open %1").arg(jsonPath);
+        if (errorOut) *errorOut = QCoreApplication::translate("DeviceConfigStore", "cannot open %1").arg(jsonPath);
         return false;
     }
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
     if (!doc.isArray()) {
-        if (errorOut) *errorOut = QStringLiteral("invalid JSON in %1").arg(jsonPath);
+        if (errorOut) *errorOut = QCoreApplication::translate("DeviceConfigStore", "invalid JSON in %1").arg(jsonPath);
         return false;
     }
     m_devices.clear();

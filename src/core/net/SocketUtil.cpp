@@ -2,6 +2,8 @@
 
 #include "SocketUtil.h"
 
+#include <QCoreApplication>
+
 #include <QDeadlineTimer>
 
 #include <cstdint>
@@ -95,7 +97,7 @@ bool isInterrupted(int err)
 QString describeSystemError(int err)
 {
 #ifdef Q_OS_WIN
-    return QStringLiteral("错误码 %1").arg(err);
+    return QCoreApplication::translate("SocketUtil", "错误码 %1").arg(err);
 #else
     return QStringLiteral("%1 (errno %2)")
         .arg(QString::fromLocal8Bit(::strerror(err))).arg(err);
@@ -108,29 +110,29 @@ QString describeConnectError(int err, const QString &host, quint16 port)
 {
     const QString target = QStringLiteral("%1:%2").arg(host).arg(port);
     switch (err) {
-    case kErrCancelled: return QStringLiteral("连接 %1 已取消").arg(target);
-    case kErrTimeout:   return QStringLiteral("连接 %1 超时").arg(target);
-    case kErrNoAddress: return QStringLiteral("主机 %1 没有可用地址").arg(target);
+    case kErrCancelled: return QCoreApplication::translate("SocketUtil", "连接 %1 已取消").arg(target);
+    case kErrTimeout:   return QCoreApplication::translate("SocketUtil", "连接 %1 超时").arg(target);
+    case kErrNoAddress: return QCoreApplication::translate("SocketUtil", "主机 %1 没有可用地址").arg(target);
     default: break;
     }
 #ifdef Q_OS_WIN
     switch (err) {
-    case WSAECONNREFUSED: return QStringLiteral("连接 %1 被拒绝（该端口没有服务在监听）").arg(target);
-    case WSAETIMEDOUT:    return QStringLiteral("连接 %1 超时").arg(target);
-    case WSAEHOSTUNREACH: return QStringLiteral("主机 %1 不可达").arg(target);
-    case WSAENETUNREACH:  return QStringLiteral("网络不可达：%1").arg(target);
+    case WSAECONNREFUSED: return QCoreApplication::translate("SocketUtil", "连接 %1 被拒绝（该端口没有服务在监听）").arg(target);
+    case WSAETIMEDOUT:    return QCoreApplication::translate("SocketUtil", "连接 %1 超时").arg(target);
+    case WSAEHOSTUNREACH: return QCoreApplication::translate("SocketUtil", "主机 %1 不可达").arg(target);
+    case WSAENETUNREACH:  return QCoreApplication::translate("SocketUtil", "网络不可达：%1").arg(target);
     default: break;
     }
 #else
     switch (err) {
-    case ECONNREFUSED: return QStringLiteral("连接 %1 被拒绝（该端口没有服务在监听）").arg(target);
-    case ETIMEDOUT:    return QStringLiteral("连接 %1 超时").arg(target);
-    case EHOSTUNREACH: return QStringLiteral("主机 %1 不可达").arg(target);
-    case ENETUNREACH:  return QStringLiteral("网络不可达：%1").arg(target);
+    case ECONNREFUSED: return QCoreApplication::translate("SocketUtil", "连接 %1 被拒绝（该端口没有服务在监听）").arg(target);
+    case ETIMEDOUT:    return QCoreApplication::translate("SocketUtil", "连接 %1 超时").arg(target);
+    case EHOSTUNREACH: return QCoreApplication::translate("SocketUtil", "主机 %1 不可达").arg(target);
+    case ENETUNREACH:  return QCoreApplication::translate("SocketUtil", "网络不可达：%1").arg(target);
     default: break;
     }
 #endif
-    return QStringLiteral("连接 %1 失败：%2").arg(target, describeSystemError(err));
+    return QCoreApplication::translate("SocketUtil", "连接 %1 失败：%2").arg(target, describeSystemError(err));
 }
 
 quint16 portOfSockaddr(const struct sockaddr_storage &ss)
@@ -361,7 +363,7 @@ qintptr connectTcp(const QString &host, quint16 port, int timeoutMs,
                    QString *errMsg, const std::atomic<bool> *cancelled)
 {
     if (host.isEmpty()) {
-        setErr(errMsg, QStringLiteral("目标主机为空"));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "目标主机为空"));
         return kInvalidSocket;
     }
 
@@ -374,9 +376,9 @@ qintptr connectTcp(const QString &host, quint16 port, int timeoutMs,
     const int gaiRc = ::getaddrinfo(h.constData(), p.constData(), &hints, &res);
     if (gaiRc != 0) {
 #ifdef Q_OS_WIN
-        setErr(errMsg, QStringLiteral("无法解析主机 %1（错误码 %2）").arg(host).arg(gaiRc));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "无法解析主机 %1（错误码 %2）").arg(host).arg(gaiRc));
 #else
-        setErr(errMsg, QStringLiteral("无法解析主机 %1（%2）")
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "无法解析主机 %1（%2）")
                            .arg(host, QString::fromLocal8Bit(::gai_strerror(gaiRc))));
 #endif
         return kInvalidSocket;
@@ -424,7 +426,7 @@ qintptr makeListenSocket(const QString &host, quint16 port, QString &errMsg)
     const QByteArray p = QByteArray::number(port);
     struct addrinfo *res = nullptr;
     if (::getaddrinfo(h.isEmpty() ? nullptr : h.constData(), p.constData(), &hints, &res) != 0) {
-        errMsg = QStringLiteral("Cannot resolve bind address %1").arg(host);
+        errMsg = QCoreApplication::translate("SocketUtil", "Cannot resolve bind address %1").arg(host);
         return kInvalidSocket;
     }
 
@@ -451,13 +453,13 @@ qintptr makeListenSocket(const QString &host, quint16 port, QString &errMsg)
 #else
         if (e == EADDRINUSE)
 #endif
-            errMsg = QStringLiteral("Port %1 is already in use").arg(port);
+            errMsg = QCoreApplication::translate("SocketUtil", "Port %1 is already in use").arg(port);
 #ifndef Q_OS_WIN
         else if (e == EACCES)
-            errMsg = QStringLiteral("No permission to bind port %1 (use a port > 1024)").arg(port);
+            errMsg = QCoreApplication::translate("SocketUtil", "No permission to bind port %1 (use a port > 1024)").arg(port);
 #endif
         else
-            errMsg = QStringLiteral("Failed to bind %1:%2 (errno %3)").arg(host).arg(port).arg(e);
+            errMsg = QCoreApplication::translate("SocketUtil", "Failed to bind %1:%2 (errno %3)").arg(host).arg(port).arg(e);
     }
     return sock;
 }
@@ -479,7 +481,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
     serverEnd = kInvalidSocket;
 
     const auto fail = [&](const QString &why) {
-        setErr(errMsg, QStringLiteral("建立本地 socket 对失败：%1").arg(why));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "建立本地 socket 对失败：%1").arg(why));
         return false;
     };
 
@@ -491,7 +493,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
     const quint16 boundPort = localPort(listenSock);
     if (boundPort == 0) {
         closeSocket(listenSock);
-        return fail(QStringLiteral("取不到内核分配的监听端口"));
+        return fail(QCoreApplication::translate("SocketUtil", "取不到内核分配的监听端口"));
     }
 
     const QDeadlineTimer deadline(kPairTimeoutMs);
@@ -504,7 +506,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
     if (myPort == 0) {
         closeSocket(listenSock);
         closeSocket(clientEnd);
-        return fail(QStringLiteral("取不到本端端口，无法认领 accept 出来的连接"));
+        return fail(QCoreApplication::translate("SocketUtil", "取不到本端端口，无法认领 accept 出来的连接"));
     }
 
     // accept 到的不一定是我们自己那一条：listen 的那一瞬间本机任何进程都能来连。
@@ -514,7 +516,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
         if (deadline.hasExpired()) {
             closeSocket(listenSock);
             closeSocket(clientEnd);
-            return fail(QStringLiteral("等待 accept 超时"));
+            return fail(QCoreApplication::translate("SocketUtil", "等待 accept 超时"));
         }
 
         fd_set rfds;
@@ -529,7 +531,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
                 continue;
             closeSocket(listenSock);
             closeSocket(clientEnd);
-            return fail(QStringLiteral("等待 accept 出错：%1").arg(describeSystemError(e)));
+            return fail(QCoreApplication::translate("SocketUtil", "等待 accept 出错：%1").arg(describeSystemError(e)));
         }
         if (rc == 0)
             continue;
@@ -544,7 +546,7 @@ bool makeSocketPair(qintptr &clientEnd, qintptr &serverEnd, QString *errMsg)
                 continue;
             closeSocket(listenSock);
             closeSocket(clientEnd);
-            return fail(QStringLiteral("accept 失败：%1").arg(describeSystemError(e)));
+            return fail(QCoreApplication::translate("SocketUtil", "accept 失败：%1").arg(describeSystemError(e)));
         }
         if (isLoopbackSockaddr(peer) && portOfSockaddr(peer) == myPort) {
             serverEnd = accepted;
@@ -591,7 +593,7 @@ qint64 recvSome(qintptr sock, char *buf, int maxBytes, int timeoutMs)
 qint64 recvNonBlocking(qintptr sock, char *buf, int maxBytes, QString *errMsg)
 {
     if (sock < 0 || !buf || maxBytes <= 0) {
-        setErr(errMsg, QStringLiteral("recvNonBlocking: 参数无效"));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "recvNonBlocking: 参数无效"));
         return -2;
     }
     const auto n = ::recv(toNative(sock), buf, maxBytes, 0);
@@ -608,7 +610,7 @@ bool recvExact(qintptr sock, char *buf, qint64 size, int timeoutMs,
                QString *errMsg, const std::atomic<bool> *cancelled)
 {
     if (sock < 0 || !buf || size < 0) {
-        setErr(errMsg, QStringLiteral("recvExact: 参数无效"));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "recvExact: 参数无效"));
         return false;
     }
     // 0 = 预算已耗尽（约定见头文件 connectTcp 之前那段），不是"用默认值"。
@@ -616,12 +618,12 @@ bool recvExact(qintptr sock, char *buf, qint64 size, int timeoutMs,
     qint64 got = 0;
     while (got < size) {
         if (cancelled && cancelled->load()) {
-            setErr(errMsg, QStringLiteral("读取已取消"));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "读取已取消"));
             return false;
         }
         const qint64 left = deadline.remainingTime();
         if (left <= 0) {
-            setErr(errMsg, QStringLiteral("读取超时（已收到 %1/%2 字节）").arg(got).arg(size));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "读取超时（已收到 %1/%2 字节）").arg(got).arg(size));
             return false;
         }
 
@@ -635,7 +637,7 @@ bool recvExact(qintptr sock, char *buf, qint64 size, int timeoutMs,
             const int e = lastSocketError();
             if (isInterrupted(e))
                 continue;
-            setErr(errMsg, QStringLiteral("读取失败：%1").arg(describeSystemError(e)));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "读取失败：%1").arg(describeSystemError(e)));
             return false;
         }
         if (rc == 0)
@@ -644,7 +646,7 @@ bool recvExact(qintptr sock, char *buf, qint64 size, int timeoutMs,
         const int want = static_cast<int>(qMin<qint64>(size - got, 64 * 1024));
         const auto n = ::recv(toNative(sock), buf + got, want, 0);
         if (n == 0) {
-            setErr(errMsg, QStringLiteral("对端提前关闭了连接（已收到 %1/%2 字节）")
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "对端提前关闭了连接（已收到 %1/%2 字节）")
                                .arg(got).arg(size));
             return false;
         }
@@ -652,7 +654,7 @@ bool recvExact(qintptr sock, char *buf, qint64 size, int timeoutMs,
             const int e = lastSocketError();
             if (isInterrupted(e) || isWouldBlock(e))
                 continue;   // 伪唤醒：select 说可读但没数据
-            setErr(errMsg, QStringLiteral("读取失败：%1").arg(describeSystemError(e)));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "读取失败：%1").arg(describeSystemError(e)));
             return false;
         }
         got += n;
@@ -664,7 +666,7 @@ bool sendAll(qintptr sock, const char *data, qint64 size, int timeoutMs,
              QString *errMsg, const std::atomic<bool> *cancelled)
 {
     if (sock < 0 || (!data && size > 0) || size < 0) {
-        setErr(errMsg, QStringLiteral("sendAll: 参数无效"));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "sendAll: 参数无效"));
         return false;
     }
     // 0 = 预算已耗尽（约定见头文件 connectTcp 之前那段），不是"用默认值"。
@@ -672,12 +674,12 @@ bool sendAll(qintptr sock, const char *data, qint64 size, int timeoutMs,
     qint64 sent = 0;
     while (sent < size) {
         if (cancelled && cancelled->load()) {
-            setErr(errMsg, QStringLiteral("发送已取消"));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "发送已取消"));
             return false;
         }
         const qint64 left = deadline.remainingTime();
         if (left <= 0) {
-            setErr(errMsg, QStringLiteral("发送超时（已发出 %1/%2 字节）").arg(sent).arg(size));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "发送超时（已发出 %1/%2 字节）").arg(sent).arg(size));
             return false;
         }
 
@@ -691,7 +693,7 @@ bool sendAll(qintptr sock, const char *data, qint64 size, int timeoutMs,
             const int e = lastSocketError();
             if (isInterrupted(e))
                 continue;
-            setErr(errMsg, QStringLiteral("发送失败：%1").arg(describeSystemError(e)));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "发送失败：%1").arg(describeSystemError(e)));
             return false;
         }
         if (rc == 0)
@@ -708,7 +710,7 @@ bool sendAll(qintptr sock, const char *data, qint64 size, int timeoutMs,
             const int e = lastSocketError();
             if (isInterrupted(e) || isWouldBlock(e))
                 continue;
-            setErr(errMsg, QStringLiteral("发送失败：%1").arg(describeSystemError(e)));
+            setErr(errMsg, QCoreApplication::translate("SocketUtil", "发送失败：%1").arg(describeSystemError(e)));
             return false;
         }
         sent += n;
@@ -719,7 +721,7 @@ bool sendAll(qintptr sock, const char *data, qint64 size, int timeoutMs,
 qint64 sendNonBlocking(qintptr sock, const char *data, qint64 size, QString *errMsg)
 {
     if (sock < 0 || (!data && size > 0) || size < 0) {
-        setErr(errMsg, QStringLiteral("sendNonBlocking: 参数无效"));
+        setErr(errMsg, QCoreApplication::translate("SocketUtil", "sendNonBlocking: 参数无效"));
         return -2;
     }
     if (size == 0)

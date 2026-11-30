@@ -1,5 +1,7 @@
 #include "local_file_browser_widget.h"
 
+#include <QCoreApplication>
+
 #include "config/GlobalState.h"
 #include "file_browser_common.h"
 #include "file_icons.h"
@@ -63,7 +65,7 @@ namespace cubeshell {
 static QString formatFileSize(qint64 bytes)
 {
     if (bytes < 1024)
-        return QStringLiteral("%1 字节").arg(bytes);
+        return QCoreApplication::translate("local_file_browser_widget", "%1 字节").arg(bytes);
     if (bytes < 1024LL * 1024)
         return QStringLiteral("%1 KB").arg(bytes / 1024.0, 0, 'f', 2);
     if (bytes < 1024LL * 1024 * 1024)

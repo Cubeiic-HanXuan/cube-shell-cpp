@@ -3,6 +3,8 @@
 
 #include "docker/DockerManager.h"
 
+#include <QCoreApplication>
+
 #include "docker/ComposeYaml.h"
 #include "ssh/CommandExecutor.h"
 
@@ -136,7 +138,7 @@ QString DockerManager::runBlocking(CommandExecutor *executor, const QString &cmd
             : executor->exec(cmdLine, false, timeoutMs);
         if (!res.ok() && errorOut) {
             *errorOut = res.errorMessage.isEmpty()
-                ? (res.timedOut ? QStringLiteral("命令执行超时") : res.stderrText)
+                ? (res.timedOut ? QCoreApplication::translate("DockerManager", "命令执行超时") : res.stderrText)
                 : res.errorMessage;
         }
         QString out = res.stdoutText;
@@ -155,14 +157,14 @@ QString DockerManager::runBlocking(CommandExecutor *executor, const QString &cmd
 #endif
     if (!proc.waitForStarted(5000)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法启动本地进程: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("DockerManager", "无法启动本地进程: %1").arg(cmdLine);
         return QString();
     }
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
         if (errorOut)
-            *errorOut = QStringLiteral("命令执行超时: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("DockerManager", "命令执行超时: %1").arg(cmdLine);
         return QString();
     }
     const QString stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
@@ -206,7 +208,7 @@ void DockerManager::refreshContainers()
             QStringLiteral("docker ps -a --format \"{{json .}}\""),
             kDefaultTimeoutMs, &error);
         if (!error.isEmpty() && out.trimmed().isEmpty()) {
-            emit errorOccurred(QStringLiteral("获取容器列表失败: %1").arg(error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "获取容器列表失败: %1").arg(error));
             return;
         }
         emit containersUpdated(parsePsJsonLines(out));
@@ -517,37 +519,36 @@ void DockerManager::checkCommonContainers(const QString &composeFullPath)
     });
 }
 
-void DockerManager::runDocker(const QStringList &args, const char *what)
+void DockerManager::runDocker(const QStringList &args, const QString &label)
 {
     const QString cmdLine = QStringLiteral("docker ") + args.join(QLatin1Char(' '));
-    const QString label = QString::fromUtf8(what);
     CommandExecutor *executor = executorSnapshot(); // 任务开始取一次快照
     schedule([this, executor, cmdLine, label]() {
         QString error;
         const QString out = runBlocking(executor, cmdLine, kDefaultTimeoutMs, &error);
         if (!error.isEmpty() && out.trimmed().isEmpty()) {
-            emit errorOccurred(QStringLiteral("%1 失败: %2").arg(label, error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "%1 失败: %2").arg(label, error));
             return;
         }
         emit commandOutput(out.trimmed().isEmpty()
-                           ? QStringLiteral("[%1] 完成").arg(label)
+                           ? QCoreApplication::translate("DockerManager", "[%1] 完成").arg(label)
                            : out);
     });
 }
 
 void DockerManager::startContainer(const QString &idOrName)
 {
-    runDocker({QStringLiteral("start"), idOrName}, "启动容器");
+    runDocker({QStringLiteral("start"), idOrName}, tr("启动容器"));
 }
 
 void DockerManager::stopContainer(const QString &idOrName)
 {
-    runDocker({QStringLiteral("stop"), idOrName}, "停止容器");
+    runDocker({QStringLiteral("stop"), idOrName}, tr("停止容器"));
 }
 
 void DockerManager::restartContainer(const QString &idOrName)
 {
-    runDocker({QStringLiteral("restart"), idOrName}, "重启容器");
+    runDocker({QStringLiteral("restart"), idOrName}, tr("重启容器"));
 }
 
 void DockerManager::removeContainer(const QString &idOrName, bool force)
@@ -556,14 +557,14 @@ void DockerManager::removeContainer(const QString &idOrName, bool force)
     if (force)
         args << QStringLiteral("-f");
     args << idOrName;
-    runDocker(args, "删除容器");
+    runDocker(args, tr("删除容器"));
 }
 
 void DockerManager::fetchLogs(const QString &idOrName, int tailLines)
 {
     runDocker({QStringLiteral("logs"),
                QStringLiteral("--tail"), QString::number(tailLines),
-               idOrName}, "容器日志");
+               idOrName}, tr("容器日志"));
 }
 
 void DockerManager::execInContainer(const QString &idOrName, const QString &cmd)
@@ -572,7 +573,7 @@ void DockerManager::execInContainer(const QString &idOrName, const QString &cmd)
     escaped.replace(QLatin1Char('\''), QLatin1String("'\\''"));
     runDocker({QStringLiteral("exec"), idOrName,
                QStringLiteral("sh"), QStringLiteral("-c"),
-               QStringLiteral("'%1'").arg(escaped)}, "容器内执行");
+               QStringLiteral("'%1'").arg(escaped)}, tr("容器内执行"));
 }
 
 // ---------------------------------------------------------------------------
@@ -589,7 +590,7 @@ void DockerManager::composeCommand(const QString &subcommand)
         QString error;
         const QString out = runBlocking(executor, cmdLine, kDefaultTimeoutMs, &error);
         if (!error.isEmpty() && out.trimmed().isEmpty()) {
-            emit errorOccurred(QStringLiteral("执行命令时出错: %1").arg(error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "执行命令时出错: %1").arg(error));
             return;
         }
         emit commandOutput(out);
@@ -628,7 +629,7 @@ void DockerManager::startComposeLogs()
             m_logsRunning.store(false);
             disconnect(m_logsChunkConn);
             disconnect(m_logsFinishedConn);
-            emit errorOccurred(QStringLiteral("已有命令流在运行，无法启动日志查看"));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "已有命令流在运行，无法启动日志查看"));
         }
         return;
     }
@@ -738,7 +739,7 @@ void DockerManager::saveComposeFile(const QString &yamlText)
                             .arg(QString::fromLatin1(b64), path),
                         kDefaultTimeoutMs, &error);
             if (!error.isEmpty()) {
-                emit errorOccurred(QStringLiteral("保存配置时出错: %1").arg(error));
+                emit errorOccurred(QCoreApplication::translate("DockerManager", "保存配置时出错: %1").arg(error));
                 return;
             }
             emit composeSaved();
@@ -747,7 +748,7 @@ void DockerManager::saveComposeFile(const QString &yamlText)
         QDir().mkpath(composeDir());
         QFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
-            emit errorOccurred(QStringLiteral("保存配置时出错: 无法写入 %1").arg(path));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "保存配置时出错: 无法写入 %1").arg(path));
             return;
         }
         f.write(yamlText.toUtf8());
@@ -772,7 +773,7 @@ bool DockerManager::validateDaemonJson(const QString &text, QString *errorOut)
     }
     if (!doc.isObject()) {
         if (errorOut)
-            *errorOut = QStringLiteral("daemon.json 必须是 JSON 对象");
+            *errorOut = QCoreApplication::translate("DockerManager", "daemon.json 必须是 JSON 对象");
         return false;
     }
     return true;
@@ -794,26 +795,26 @@ void DockerManager::applyDaemonConfig(const QString &daemonJsonText)
 {
     QString validationError;
     if (!validateDaemonJson(daemonJsonText, &validationError)) {
-        emit errorOccurred(QStringLiteral("配置内容为空或格式错误: %1").arg(validationError));
+        emit errorOccurred(QCoreApplication::translate("DockerManager", "配置内容为空或格式错误: %1").arg(validationError));
         return;
     }
     CommandExecutor *executor = executorSnapshot(); // 任务开始取一次快照
     schedule([this, executor, daemonJsonText]() {
         QString error;
 
-        emit commandOutput(QStringLiteral("[配置Docker] 创建Docker配置目录..."));
+        emit commandOutput(QCoreApplication::translate("DockerManager", "[配置Docker] 创建Docker配置目录..."));
         runBlocking(executor, QStringLiteral("mkdir -p /etc/docker"), kDefaultTimeoutMs, &error);
         if (!error.isEmpty()) {
-            emit errorOccurred(QStringLiteral("[配置Docker] 创建配置目录失败: %1").arg(error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "[配置Docker] 创建配置目录失败: %1").arg(error));
             return;
         }
 
-        emit commandOutput(QStringLiteral("[配置Docker] 备份现有配置..."));
+        emit commandOutput(QCoreApplication::translate("DockerManager", "[配置Docker] 备份现有配置..."));
         runBlocking(executor, QStringLiteral(
             "cp /etc/docker/daemon.json /etc/docker/daemon.json.bak 2>/dev/null || true"),
             kDefaultTimeoutMs, nullptr);
 
-        emit commandOutput(QStringLiteral("[配置Docker] 写入新配置..."));
+        emit commandOutput(QCoreApplication::translate("DockerManager", "[配置Docker] 写入新配置..."));
         const QByteArray b64 = daemonJsonText.toUtf8().toBase64();
         error.clear();
         runBlocking(executor,
@@ -821,19 +822,19 @@ void DockerManager::applyDaemonConfig(const QString &daemonJsonText)
                         .arg(QString::fromLatin1(b64)),
                     kDefaultTimeoutMs, &error);
         if (!error.isEmpty()) {
-            emit errorOccurred(QStringLiteral("[配置Docker] 写入配置失败: %1").arg(error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "[配置Docker] 写入配置失败: %1").arg(error));
             return;
         }
 
-        emit commandOutput(QStringLiteral("[配置Docker] 重启Docker服务..."));
+        emit commandOutput(QCoreApplication::translate("DockerManager", "[配置Docker] 重启Docker服务..."));
         error.clear();
         runBlocking(executor, QStringLiteral("systemctl restart docker"), kDefaultTimeoutMs, &error);
         if (!error.isEmpty()) {
-            emit errorOccurred(QStringLiteral("[配置Docker] 重启Docker服务失败: %1").arg(error));
+            emit errorOccurred(QCoreApplication::translate("DockerManager", "[配置Docker] 重启Docker服务失败: %1").arg(error));
             return;
         }
 
-        emit commandOutput(QStringLiteral("[配置Docker] Docker守护进程配置完成！"));
+        emit commandOutput(QCoreApplication::translate("DockerManager", "[配置Docker] Docker守护进程配置完成！"));
     });
 }
 

@@ -3,6 +3,8 @@
 
 #include "claude_code/ClaudeSessionData.h"
 
+#include <QCoreApplication>
+
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -57,9 +59,9 @@ QString ClaudeSessionData::contentText(const QJsonValue &content)
             if (type == QLatin1String("text") || type.isEmpty())
                 parts.append(block.value(QStringLiteral("text")).toString());
             else if (type == QLatin1String("image"))
-                parts.append(QStringLiteral("[图片附件]"));
+                parts.append(QCoreApplication::translate("ClaudeSessionData", "[图片附件]"));
             else if (type == QLatin1String("document"))
-                parts.append(QStringLiteral("[文档附件]"));
+                parts.append(QCoreApplication::translate("ClaudeSessionData", "[文档附件]"));
         }
     }
     return parts.join(QLatin1Char('\n'));
@@ -213,7 +215,7 @@ void ClaudeSessionData::accept(const QJsonObject &record)
         if (e.text.isEmpty())
             e.text = record.value(QStringLiteral("subtype")).toString();
         if (e.text == QLatin1String("compact_boundary"))
-            e.text = QStringLiteral("上下文压缩边界");
+            e.text = QCoreApplication::translate("ClaudeSessionData", "上下文压缩边界");
         if (!e.text.isEmpty())
             addEntry(e);
         return;
@@ -248,7 +250,7 @@ void ClaudeSessionData::accept(const QJsonObject &record)
                 pending.insert(QStringLiteral("_resultTimestamp"), ts);
                 m_pendingResults.insert(id, pending);
                 // 先保留孤立结果供后续调用关联，同时显示提示，不静默丢弃已有历史。
-                e.text = QStringLiteral("工具结果（%1，未找到调用记录）\n%2")
+                e.text = QCoreApplication::translate("ClaudeSessionData", "工具结果（%1，未找到调用记录）\n%2")
                     .arg(id, contentText(block.value(QStringLiteral("content"))));
                 addEntry(e);
                 continue;
@@ -293,10 +295,10 @@ void ClaudeSessionData::accept(const QJsonObject &record)
             e.text = blockType == QLatin1String("thinking")
                 ? block.value(QStringLiteral("thinking")).toString() : QString();
             if (e.text.isEmpty())
-                e.text = QStringLiteral("思考内容不可见");
+                e.text = QCoreApplication::translate("ClaudeSessionData", "思考内容不可见");
         } else {
             e.kind = ClaudeSessionEntry::Attachment;
-            e.text = QStringLiteral("[%1 内容块]").arg(blockType);
+            e.text = QCoreApplication::translate("ClaudeSessionData", "[%1 内容块]").arg(blockType);
         }
         addEntry(e);
     }
@@ -405,23 +407,23 @@ QString ClaudeSessionData::projectName(const QString &cwd)
     path.replace(QLatin1Char('\\'), QLatin1Char('/'));
     while (path.endsWith(QLatin1Char('/')) && path.size() > 1)
         path.chop(1);
-    return path.isEmpty() ? QStringLiteral("未知项目") : path.section(QLatin1Char('/'), -1);
+    return path.isEmpty() ? QCoreApplication::translate("ClaudeSessionData", "未知项目") : path.section(QLatin1Char('/'), -1);
 }
 QString ClaudeSessionData::relativeTime(qint64 timestampMs, qint64 nowMs)
 {
     if (timestampMs <= 0)
-        return QStringLiteral("时间未知");
+        return QCoreApplication::translate("ClaudeSessionData", "时间未知");
     if (!nowMs)
         nowMs = QDateTime::currentMSecsSinceEpoch();
     const auto seconds = qMax<qint64>(0, (nowMs - timestampMs) / 1000);
     if (seconds < 60)
-        return QStringLiteral("刚刚");
+        return QCoreApplication::translate("ClaudeSessionData", "刚刚");
     if (seconds < 3600)
-        return QStringLiteral("%1 分钟前").arg(seconds / 60);
+        return QCoreApplication::translate("ClaudeSessionData", "%1 分钟前").arg(seconds / 60);
     if (seconds < 86400)
-        return QStringLiteral("%1 小时前").arg(seconds / 3600);
+        return QCoreApplication::translate("ClaudeSessionData", "%1 小时前").arg(seconds / 3600);
     if (seconds < 86400 * 30)
-        return QStringLiteral("%1 天前").arg(seconds / 86400);
+        return QCoreApplication::translate("ClaudeSessionData", "%1 天前").arg(seconds / 86400);
     return QDateTime::fromMSecsSinceEpoch(timestampMs).toLocalTime().toString(QStringLiteral("yyyy-MM-dd"));
 }
 // 导出代码围栏必须长于正文内已有的反引号串，避免工具输出提前结束 Markdown 代码块。
@@ -434,26 +436,26 @@ QString ClaudeSessionData::fenced(const QString &text, const QString &language)
 }
 QString ClaudeSessionData::toMarkdown() const
 {
-    QString out = QStringLiteral("# %1\n\n项目：%2\n\n会话：%3\n\n")
+    QString out = QCoreApplication::translate("ClaudeSessionData", "# %1\n\n项目：%2\n\n会话：%3\n\n")
         .arg(m_summary.name, m_summary.cwd, m_summary.sessionId);
     for (const auto &e : m_entries) {
-        const QString role = e.kind == ClaudeSessionEntry::User ? QStringLiteral("你")
+        const QString role = e.kind == ClaudeSessionEntry::User ? QCoreApplication::translate("ClaudeSessionData", "你")
             : e.kind == ClaudeSessionEntry::Assistant ? QStringLiteral("Claude Code")
             : e.kind == ClaudeSessionEntry::Tool ? e.toolName
-            : e.kind == ClaudeSessionEntry::Thinking ? QStringLiteral("思考摘要") : QStringLiteral("系统 / 附件");
+            : e.kind == ClaudeSessionEntry::Thinking ? QCoreApplication::translate("ClaudeSessionData", "思考摘要") : QCoreApplication::translate("ClaudeSessionData", "系统 / 附件");
         out += QStringLiteral("## %1 · %2\n\n").arg(role,
             QDateTime::fromMSecsSinceEpoch(e.timestampMs).toString(Qt::ISODate));
         if (e.kind == ClaudeSessionEntry::Tool) {
             out += fenced(jsonText(e.input), QStringLiteral("json"));
-            out += e.hasResult ? (e.failed ? QStringLiteral("\n失败\n\n") : QStringLiteral("\n已完成\n\n"))
-                               : QStringLiteral("\n未记录结果\n\n");
+            out += e.hasResult ? (e.failed ? QCoreApplication::translate("ClaudeSessionData", "\n失败\n\n") : QCoreApplication::translate("ClaudeSessionData", "\n已完成\n\n"))
+                               : QCoreApplication::translate("ClaudeSessionData", "\n未记录结果\n\n");
             out += fenced(e.result);
         } else {
             out += e.text + QStringLiteral("\n\n");
         }
     }
     if (m_malformedLines || hasIncompleteLine())
-        out += QStringLiteral("\n> 读取提示：%1 条损坏/超过 64 MiB 的记录，%2 条不完整末行未渲染。原始 JSONL 导出保留所有字节。\n")
+        out += QCoreApplication::translate("ClaudeSessionData", "\n> 读取提示：%1 条损坏/超过 64 MiB 的记录，%2 条不完整末行未渲染。原始 JSONL 导出保留所有字节。\n")
             .arg(m_malformedLines).arg(hasIncompleteLine() ? 1 : 0);
     return out;
 }

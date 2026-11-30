@@ -2,6 +2,8 @@
 // 历史数据由后端异步加载；列表重建时保持分组展开状态与文件身份。
 
 #include "claude_code/SessionPanel.h"
+
+#include <QCoreApplication>
 #include "claude_code/SessionDetailPanel.h"
 #include "claude_code/SessionWidgets.h"
 
@@ -128,7 +130,7 @@ public:
 QString absoluteTime(qint64 ts)
 {
     return ts > 0 ? QDateTime::fromMSecsSinceEpoch(ts).toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"))
-                  : QStringLiteral("未知");
+                  : QCoreApplication::translate("SessionPanel", "未知");
 }
 }
 

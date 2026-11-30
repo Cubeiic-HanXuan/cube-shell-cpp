@@ -588,6 +588,12 @@ set_tests_properties(sftp_initial_directory_integration_test sftp_initial_direct
 set_tests_properties(sftp_reconnect_test PROPERTIES TIMEOUT 60)
 set_tests_properties(sftp_reconnect_integration_test PROPERTIES SKIP_RETURN_CODE 2 TIMEOUT 120)
 
+qt_add_executable(dialog_language_test dialog_language_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/translations/app/app_translations.qrc)
+target_link_libraries(dialog_language_test PRIVATE cube_ui)
+add_test(NAME dialog_language_test COMMAND dialog_language_test)
+set_tests_properties(dialog_language_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # 关闭确认运行嵌套事件循环：分屏和目标页在用户应答前可能已消失。
 qt_add_executable(session_close_test session_close_test.cpp)
 target_link_libraries(session_close_test PRIVATE cube_ui)

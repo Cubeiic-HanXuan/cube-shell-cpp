@@ -2,6 +2,8 @@
 // 本地与远程返回相同的字节分页结构，JSONL 解析统一交给 ClaudeSessionData。
 
 #include "claude_code/ClaudeSessionStore.h"
+
+#include <QCoreApplication>
 #include "ssh/CommandExecutor.h"
 #include "ssh/SshClient.h"
 
@@ -28,7 +30,7 @@ ClaudeSessionStore::ClaudeSessionStore(std::shared_ptr<SshClient> client)
 bool ClaudeSessionStore::stopped(QString *error) const
 {
     if (m_cancelled.load()) {
-        *error = QStringLiteral("读取已取消");
+        *error = QCoreApplication::translate("ClaudeSessionStore", "读取已取消");
         return true;
     }
     return false;
@@ -57,15 +59,15 @@ QByteArray ClaudeSessionStore::remoteCommand(const QString &command, QString *er
     if (m_command)
         return m_command(command, error);
     if (!m_client) {
-        *error = QStringLiteral("SSH 连接不可用");
+        *error = QCoreApplication::translate("ClaudeSessionStore", "SSH 连接不可用");
         return {};
     }
     // 不复用其他模块的 CommandExecutor 状态，独立命令携带本存储的取消标记。
     const auto result = CommandExecutor::runCommand(m_client.get(), command, false, 30000, {}, &m_cancelled);
     if (!result.ok() || result.exitCode != 0) {
         *error = !result.errorMessage.isEmpty() ? result.errorMessage
-            : result.timedOut ? QStringLiteral("读取远程会话超时")
-            : QStringLiteral("无法读取远程会话：%1").arg(result.stderrText.trimmed());
+            : result.timedOut ? QCoreApplication::translate("ClaudeSessionStore", "读取远程会话超时")
+            : QCoreApplication::translate("ClaudeSessionStore", "无法读取远程会话：%1").arg(result.stderrText.trimmed());
         return {};
     }
     return result.stdoutText.toUtf8();
@@ -106,7 +108,7 @@ QList<ClaudeSessionInfo> ClaudeSessionStore::manifest(QString *error)
         if (!root.exists())
             return result;
         if (!QFileInfo(root.absolutePath()).isReadable()) {
-            *error = QStringLiteral("无权读取会话目录");
+            *error = QCoreApplication::translate("ClaudeSessionStore", "无权读取会话目录");
             return result;
         }
         for (const auto &project : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks)) {
@@ -134,7 +136,7 @@ QByteArray ClaudeSessionStore::readRange(const ClaudeSessionInfo &session, qint6
     if (stopped(error))
         return {};
     if (!ClaudeSessionData::validRelativePath(session.relativePath) || offset < 0 || size < 0 || size > chunkSize) {
-        *error = QStringLiteral("无效的会话文件或读取范围");
+        *error = QCoreApplication::translate("ClaudeSessionStore", "无效的会话文件或读取范围");
         return {};
     }
     if (m_remote) {
@@ -153,7 +155,7 @@ QByteArray ClaudeSessionStore::readRange(const ClaudeSessionInfo &session, qint6
     }
     const auto path = localPath(session.relativePath);
     if (path.isEmpty()) {
-        *error = QStringLiteral("会话文件已不存在或位于项目目录之外");
+        *error = QCoreApplication::translate("ClaudeSessionStore", "会话文件已不存在或位于项目目录之外");
         return {};
     }
     QFile file(path);
@@ -246,7 +248,7 @@ QList<ClaudeSessionInfo> ClaudeSessionStore::list(QString *error)
         ClaudeSessionData data;
         QString readError;
         if (m_remote && !remoteSamples.contains(info.relativePath))
-            readError = QStringLiteral("远程摘要不可读，请检查文件权限或连接状态");
+            readError = QCoreApplication::translate("ClaudeSessionStore", "远程摘要不可读，请检查文件权限或连接状态");
         const auto head = m_remote ? remoteSamples.value(info.relativePath).first : readRange(info, 0, sampleSize, &readError);
         data.append(head, info.fileSize <= sampleSize);
         if (info.fileSize > sampleSize) {
@@ -294,7 +296,7 @@ QList<ClaudeSessionInfo> ClaudeSessionStore::list(QString *error)
     }
     m_cache = std::move(updatedCache);
     if (unreadable)
-        *error = QStringLiteral("%1 个会话的摘要读取失败：%2").arg(unreadable).arg(lastError);
+        *error = QCoreApplication::translate("ClaudeSessionStore", "%1 个会话的摘要读取失败：%2").arg(unreadable).arg(lastError);
     return result;
 }
 
@@ -306,13 +308,13 @@ ClaudeSessionPage ClaudeSessionStore::read(const ClaudeSessionInfo &session, qin
     page.totalBytes = session.fileSize;
     page.nextOffset = offset;
     if (offset > session.fileSize) {
-        page.error = QStringLiteral("文件已变化，请刷新会话");
+        page.error = QCoreApplication::translate("ClaudeSessionStore", "文件已变化，请刷新会话");
         return page;
     }
     const qint64 expected = qMin(chunkSize, session.fileSize - offset);
     page.bytes = readRange(session, offset, expected, &page.error);
     if (page.error.isEmpty() && page.bytes.size() != expected)
-        page.error = QStringLiteral("会话文件已缩短或读取不完整，请刷新后重试");
+        page.error = QCoreApplication::translate("ClaudeSessionStore", "会话文件已缩短或读取不完整，请刷新后重试");
     page.nextOffset += page.bytes.size();
     page.endOfFile = page.nextOffset >= session.fileSize;
     return page;
@@ -331,7 +333,7 @@ bool ClaudeSessionStore::exportSession(const ClaudeSessionInfo &session, const Q
         if ((!history.canonicalPath().isEmpty() && targetPath.startsWith(history.canonicalPath() + QLatin1Char('/')))
             || target.absoluteFilePath() == QFileInfo(localPath(session.relativePath)).absoluteFilePath()
             || (!target.canonicalFilePath().isEmpty() && target.canonicalFilePath() == QFileInfo(localPath(session.relativePath)).canonicalFilePath())) {
-            *error = QStringLiteral("不能覆盖原始会话文件");
+            *error = QCoreApplication::translate("ClaudeSessionStore", "不能覆盖原始会话文件");
             return false;
         }
     }

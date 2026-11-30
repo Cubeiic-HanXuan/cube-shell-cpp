@@ -2,6 +2,8 @@
 
 #include "SshKeyGenerator.h"
 
+#include <QCoreApplication>
+
 #include <QCryptographicHash>
 
 #ifdef CUBESHELL_WITH_SSH
@@ -62,7 +64,7 @@ bool writePrivateKeyPem(EVP_PKEY *pkey, const QString &passphrase,
 {
     BIO *bio = BIO_new(BIO_s_mem());
     if (!bio) {
-        if (errorOut) *errorOut = QStringLiteral("无法分配 OpenSSL BIO");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "无法分配 OpenSSL BIO");
         return false;
     }
     bool ok = false;
@@ -77,7 +79,7 @@ bool writePrivateKeyPem(EVP_PKEY *pkey, const QString &passphrase,
     if (ok)
         *pemOut = bioToByteArray(bio);
     else if (errorOut)
-        *errorOut = QStringLiteral("私钥 PEM 序列化失败");
+        *errorOut = QCoreApplication::translate("SshKeyGenerator", "私钥 PEM 序列化失败");
     BIO_free(bio);
     return ok;
 }
@@ -109,7 +111,7 @@ bool writeEd25519Openssh(EVP_PKEY *pkey, const QString &comment,
     size_t publen = sizeof(pub), privlen = sizeof(priv);
     if (EVP_PKEY_get_raw_public_key(pkey, pub, &publen) != 1 || publen != sizeof(pub) ||
         EVP_PKEY_get_raw_private_key(pkey, priv, &privlen) != 1 || privlen != sizeof(priv)) {
-        if (errorOut) *errorOut = QStringLiteral("读取 Ed25519 原始密钥失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 Ed25519 原始密钥失败");
         return false;
     }
 
@@ -164,13 +166,13 @@ EVP_PKEY *generatePkey(const SshKeyGenParams &params, int *curveNid, QString *er
     else if (type.startsWith(QLatin1String("ecdsa-sha2-")))
         evpType = EVP_PKEY_EC;
     else {
-        if (errorOut) *errorOut = QStringLiteral("不支持的密钥类型：%1").arg(type);
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "不支持的密钥类型：%1").arg(type);
         return nullptr;
     }
 
     EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(evpType, nullptr);
     if (!ctx) {
-        if (errorOut) *errorOut = QStringLiteral("无法创建 OpenSSL keygen 上下文");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "无法创建 OpenSSL keygen 上下文");
         return nullptr;
     }
     EVP_PKEY *pkey = nullptr;
@@ -192,7 +194,7 @@ EVP_PKEY *generatePkey(const SshKeyGenParams &params, int *curveNid, QString *er
 
     EVP_PKEY_CTX_free(ctx);
     if (!ok) {
-        if (errorOut) *errorOut = QStringLiteral("OpenSSL 密钥生成失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "OpenSSL 密钥生成失败");
         return nullptr;
     }
     return pkey;
@@ -204,7 +206,7 @@ bool buildEd25519Blob(EVP_PKEY *pkey, QByteArray *blobOut, QString *errorOut)
     unsigned char raw[32];
     size_t len = sizeof(raw);
     if (EVP_PKEY_get_raw_public_key(pkey, raw, &len) != 1 || len != sizeof(raw)) {
-        if (errorOut) *errorOut = QStringLiteral("读取 Ed25519 公钥失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 Ed25519 公钥失败");
         return false;
     }
     blobOut->clear();
@@ -223,7 +225,7 @@ bool buildRsaBlob(EVP_PKEY *pkey, QByteArray *blobOut, QString *errorOut)
         EVP_PKEY_get_bn_param(pkey, OSSL_PKEY_PARAM_RSA_E, &ee) != 1) {
         BN_free(nn);
         BN_free(ee);
-        if (errorOut) *errorOut = QStringLiteral("读取 RSA 公钥参数失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 RSA 公钥参数失败");
         return false;
     }
     n = nn;   // get_bn_param 新分配，下面统一 free
@@ -233,7 +235,7 @@ bool buildRsaBlob(EVP_PKEY *pkey, QByteArray *blobOut, QString *errorOut)
     if (rsa)
         RSA_get0_key(rsa, &n, &e, nullptr);   // 借用内部指针，勿 free
     if (!n || !e) {
-        if (errorOut) *errorOut = QStringLiteral("读取 RSA 公钥参数失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 RSA 公钥参数失败");
         return false;
     }
 #endif
@@ -256,14 +258,14 @@ bool buildEcdsaBlob(EVP_PKEY *pkey, const QString &type, QByteArray *blobOut, QS
     size_t plen = 0;
     if (EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PUB_KEY,
                                         nullptr, 0, &plen) != 1 || plen == 0) {
-        if (errorOut) *errorOut = QStringLiteral("读取 ECDSA 公钥失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 ECDSA 公钥失败");
         return false;
     }
     point.resize(static_cast<int>(plen));
     if (EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PUB_KEY,
                                         reinterpret_cast<unsigned char *>(point.data()),
                                         point.size(), &plen) != 1) {
-        if (errorOut) *errorOut = QStringLiteral("读取 ECDSA 公钥失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 ECDSA 公钥失败");
         return false;
     }
     point.resize(static_cast<int>(plen));
@@ -272,7 +274,7 @@ bool buildEcdsaBlob(EVP_PKEY *pkey, const QString &type, QByteArray *blobOut, QS
     const EC_GROUP *grp = ec ? EC_KEY_get0_group(ec) : nullptr;
     const EC_POINT *pub = ec ? EC_KEY_get0_public_key(ec) : nullptr;
     if (!grp || !pub) {
-        if (errorOut) *errorOut = QStringLiteral("读取 ECDSA 公钥失败");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "读取 ECDSA 公钥失败");
         return false;
     }
     const size_t plen = EC_POINT_point2oct(grp, pub, POINT_CONVERSION_UNCOMPRESSED,
@@ -296,7 +298,7 @@ namespace SshKeyGenerator {
 bool generate(const SshKeyGenParams &params, SshKeyGenResult *out, QString *errorOut)
 {
     if (!out) {
-        if (errorOut) *errorOut = QStringLiteral("内部错误：out 为空");
+        if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "内部错误：out 为空");
         return false;
     }
     int curveNid = 0;
@@ -355,7 +357,7 @@ namespace cubeshell {
 namespace SshKeyGenerator {
 bool generate(const SshKeyGenParams &, SshKeyGenResult *, QString *errorOut)
 {
-    if (errorOut) *errorOut = QStringLiteral("SSH 支持未启用");
+    if (errorOut) *errorOut = QCoreApplication::translate("SshKeyGenerator", "SSH 支持未启用");
     return false;
 }
 } // namespace SshKeyGenerator

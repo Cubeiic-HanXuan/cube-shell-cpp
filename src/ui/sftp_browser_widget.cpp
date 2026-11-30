@@ -1,4 +1,6 @@
 #include "sftp_browser_widget.h"
+
+#include <QCoreApplication>
 #include "sftp_transfer_panel.h"
 #include "util/DesignTokens.h"
 
@@ -122,7 +124,7 @@ QString SftpBrowserWidget::scriptRunCommand(const QString &path, quint32 perm, b
 static QString formatFileSize(qint64 bytes)
 {
     if (bytes < 1024)
-        return QStringLiteral("%1 字节").arg(bytes);
+        return QCoreApplication::translate("sftp_browser_widget", "%1 字节").arg(bytes);
     if (bytes < 1024LL * 1024)
         return QStringLiteral("%1 KB").arg(bytes / 1024.0, 0, 'f', 2);
     if (bytes < 1024LL * 1024 * 1024)
@@ -424,9 +426,9 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
             else m_uploadNeedsRefresh = true;
         }, Qt::QueuedConnection);
         connect(m_uploader, &SftpUploaderCore::uploadFailed, this,
-                [this, connection](const QString &key, const QString &, const QString &error) {
+                [this, connection](const QString &key, const QString &, const QString &error, bool wasCancelled) {
             if (!connection->load() && m_activeUploads.contains(key)) {
-                const bool cancelled = m_transfers->cancelling() || error.contains(QStringLiteral("已取消"));
+                const bool cancelled = m_transfers->cancelling() || wasCancelled;
                 m_transfers->finish(m_activeUploads.take(key), cancelled ? SftpTransferPanel::Cancelled
                     : SftpTransferPanel::Failed, cancelled ? QString() : error);
                 if (m_activeUploads.isEmpty() && m_uploadNeedsRefresh) refresh();

@@ -17,6 +17,8 @@
 
 #include "SshJumpChain.h"
 
+#include <QCoreApplication>
+
 #include <QDeadlineTimer>
 #include <QHash>
 #include <QLoggingCategory>
@@ -201,7 +203,7 @@ void runRelay(std::shared_ptr<RelayState> st)
     while (!st->stop.load()) {
         // 跳板机那条 session 死了（网断/被 shutdownSocket 打断），继续搬没有意义。
         if (!client->isTransportAlive()) {
-            why = QStringLiteral("上一跳的 SSH 会话已断开");
+            why = QCoreApplication::translate("SshJumpChain", "上一跳的 SSH 会话已断开");
             break;
         }
 
@@ -220,7 +222,7 @@ void runRelay(std::shared_ptr<RelayState> st)
                 socketEof = true;
                 progressed = true;
             } else if (n == -2) {
-                why = QStringLiteral("读取本地侧失败：%1").arg(err);
+                why = QCoreApplication::translate("SshJumpChain", "读取本地侧失败：%1").arg(err);
                 break;
             }
         }
@@ -231,7 +233,7 @@ void runRelay(std::shared_ptr<RelayState> st)
                 toChannel.remove(0, int(n));
                 progressed = true;
             } else if (n == -2) {
-                why = QStringLiteral("写入上一跳的转发通道失败");
+                why = QCoreApplication::translate("SshJumpChain", "写入上一跳的转发通道失败");
                 break;
             }
         }
@@ -239,7 +241,7 @@ void runRelay(std::shared_ptr<RelayState> st)
         // 通道的 EOF/close 不在这里发，交给 freeChannel()——它会把通道翻回阻塞
         // 再 close，那才是能真正把报文发出去的时机。
         if (socketEof && toChannel.isEmpty()) {
-            why = QStringLiteral("本地侧已关闭连接");
+            why = QCoreApplication::translate("SshJumpChain", "本地侧已关闭连接");
             break;
         }
 
@@ -264,14 +266,14 @@ void runRelay(std::shared_ptr<RelayState> st)
                 toSocket.remove(0, int(n));
                 progressed = true;
             } else if (n == -2) {
-                why = QStringLiteral("写回本地侧失败：%1").arg(err);
+                why = QCoreApplication::translate("SshJumpChain", "写回本地侧失败：%1").arg(err);
                 break;
             }
         }
         if (channelDone && toSocket.isEmpty()) {
             why = client->channelEof(channel)
-                      ? QStringLiteral("转发通道已被对端关闭")
-                      : QStringLiteral("转发通道读取失败");
+                      ? QCoreApplication::translate("SshJumpChain", "转发通道已被对端关闭")
+                      : QCoreApplication::translate("SshJumpChain", "转发通道读取失败");
             break;
         }
 
@@ -290,7 +292,7 @@ void runRelay(std::shared_ptr<RelayState> st)
 
     // 被主动停掉（拆链/取消）是正常收尾，不算诊断信息；只有"自己断的"才留痕。
     if (!st->stop.load() && !why.isEmpty() && st->diag) {
-        st->diag->append(QStringLiteral("%1 的转发中继已结束：%2").arg(st->label, why));
+        st->diag->append(QCoreApplication::translate("SshJumpChain", "%1 的转发中继已结束：%2").arg(st->label, why));
     }
     qCDebug(proxyLog).noquote() << st->label << "转发中继结束：" << why;
 }
@@ -490,9 +492,9 @@ qintptr openRelayedLink(SshClient *owner, const QString &destHost, quint16 destP
             libssh2_session_set_timeout(session, 0);
     }
     if (!channel) {
-        setErr(errorOut, QStringLiteral("在上一跳上打开到 %1:%2 的转发通道失败：%3")
+        setErr(errorOut, QCoreApplication::translate("SshJumpChain", "在上一跳上打开到 %1:%2 的转发通道失败：%3")
                              .arg(destHost).arg(destPort)
-                             .arg(chErr.message.isEmpty() ? QStringLiteral("未知错误")
+                             .arg(chErr.message.isEmpty() ? QCoreApplication::translate("SshJumpChain", "未知错误")
                                                           : chErr.message));
         return kInvalidSocket;
     }
@@ -507,7 +509,7 @@ qintptr openRelayedLink(SshClient *owner, const QString &destHost, quint16 destP
     QString pairErr;
     if (!makeSocketPair(clientEnd, st->serverEnd, &pairErr)) {
         owner->freeChannel(channel);
-        setErr(errorOut, QStringLiteral("为跳板链建立本地 socket 失败：%1").arg(pairErr));
+        setErr(errorOut, QCoreApplication::translate("SshJumpChain", "为跳板链建立本地 socket 失败：%1").arg(pairErr));
         return kInvalidSocket;
     }
     // 中继这一端必须非阻塞（整个循环都建立在这个前提上）。交给 libssh2 的那一端
@@ -583,18 +585,18 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
                           ProxyTransportPtr *transportOut, QString *errorOut) -> qintptr {
         // 约定：0 = 预算已耗尽，不是"用默认值"（见 SocketUtil.h 那段）。
         if (timeoutMs == 0) {
-            setErr(errorOut, QStringLiteral("跳板链没有可用的建连预算（超时已耗尽）"));
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "跳板链没有可用的建连预算（超时已耗尽）"));
             return kInvalidSocket;
         }
         if (cancelled && cancelled->load()) {
-            setErr(errorOut, QStringLiteral("连接已取消"));
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "连接已取消"));
             return kInvalidSocket;
         }
         if (!transportOut) {
             // 没人接手句柄，整条链会在本函数返回时立刻被拆掉，交出去的 fd 随即
             // 变成一根断管。这是调用方的编程错误——宁可在这里明确失败，也不要
             // 交出一个几毫秒后开始随机掉线的连接（同 makeProxyCommandDialer）。
-            setErr(errorOut, QStringLiteral("内部错误：跳板链的载体句柄无人接管"));
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "内部错误：跳板链的载体句柄无人接管"));
             return kInvalidSocket;
         }
 
@@ -620,7 +622,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
             return kInvalidSocket;
         }
         if (chain.hops.isEmpty()) {
-            setErr(errorOut, QStringLiteral("未选择跳板机，请至少添加一台"));
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "未选择跳板机，请至少添加一台"));
             return kInvalidSocket;
         }
 
@@ -643,11 +645,11 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
             // 外部打断口（那个对象的 shutdownSocket 我们没有交给任何人）。
             // 每跳有 perHopMs 的上限兜着，所以最坏多等一跳的预算。
             if (cancelled && cancelled->load()) {
-                setErr(errorOut, QStringLiteral("连接已取消"));
+                setErr(errorOut, QCoreApplication::translate("SshJumpChain", "连接已取消"));
                 return kInvalidSocket;
             }
             if (budget.hasExpired()) {
-                setErr(errorOut, QStringLiteral("建立跳板链超时（总预算 %1 ms）").arg(totalMs));
+                setErr(errorOut, QCoreApplication::translate("SshJumpChain", "建立跳板链超时（总预算 %1 ms）").arg(totalMs));
                 return kInvalidSocket;
             }
 
@@ -655,22 +657,22 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
             const auto it = byId.constFind(hopId);
             if (it == byId.constEnd()) {
                 // 展平那一层已经查过一遍了，走到这里说明表在两次查询之间变了。
-                setErr(errorOut, QStringLiteral("跳板机 %1 已不存在（可能已被删除）").arg(hopId));
+                setErr(errorOut, QCoreApplication::translate("SshJumpChain", "跳板机 %1 已不存在（可能已被删除）").arg(hopId));
                 return kInvalidSocket;
             }
             const DeviceEntry hop = *it;
-            const QString label = QStringLiteral("跳板机 %1")
+            const QString label = QCoreApplication::translate("SshJumpChain", "跳板机 %1")
                                       .arg(hop.name.isEmpty() ? hopId : hop.name);
 
             // 跳板机必须能开 direct-tcpip 通道，串口/RDP/裸 TCP 条目做不到。
             // UI 的候选列表已经只放 SSH 设备，这里兜的是手改配置文件。
             if (!hop.isSsh()) {
-                setErr(errorOut, QStringLiteral("%1 不是 SSH 设备，不能用作跳板机").arg(label));
+                setErr(errorOut, QCoreApplication::translate("SshJumpChain", "%1 不是 SSH 设备，不能用作跳板机").arg(label));
                 return kInvalidSocket;
             }
             const HostPort hp = hop.hostPort();
             if (hp.host.isEmpty()) {
-                setErr(errorOut, QStringLiteral("%1 没有填主机地址").arg(label));
+                setErr(errorOut, QCoreApplication::translate("SshJumpChain", "%1 没有填主机地址").arg(label));
                 return kInvalidSocket;
             }
 
@@ -725,7 +727,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
                 entry.client->setProxyConfig(effectiveHopProxy(hop.proxy, label));
                 if (!entry.client->connectToHost(hopPrompt, hopErr)) {
                     delete entry.client;
-                    setErr(errorOut, QStringLiteral("连接%1（%2:%3）失败：%4")
+                    setErr(errorOut, QCoreApplication::translate("SshJumpChain", "连接%1（%2:%3）失败：%4")
                                          .arg(label, hp.host).arg(hp.port).arg(hopErr.message));
                     return kInvalidSocket;
                 }
@@ -739,7 +741,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
                     &entry.inbound, &linkErr);
                 if (fd < 0) {
                     delete entry.client;
-                    setErr(errorOut, QStringLiteral("经上一跳连接%1（%2:%3）失败：%4")
+                    setErr(errorOut, QCoreApplication::translate("SshJumpChain", "经上一跳连接%1（%2:%3）失败：%4")
                                          .arg(label, hp.host).arg(hp.port).arg(linkErr));
                     return kInvalidSocket;
                 }
@@ -753,7 +755,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
                     delete entry.client;
                     entry.client = nullptr;
                     transport->appendHop(std::move(entry));
-                    setErr(errorOut, QStringLiteral("经上一跳连接%1（%2:%3）失败：%4")
+                    setErr(errorOut, QCoreApplication::translate("SshJumpChain", "经上一跳连接%1（%2:%3）失败：%4")
                                          .arg(label, hp.host).arg(hp.port).arg(msg));
                     return kInvalidSocket;
                 }
@@ -766,7 +768,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
 
         // --- 最后一段：从最里面那一跳开到真正的目标 ---
         if (cancelled && cancelled->load()) {
-            setErr(errorOut, QStringLiteral("连接已取消"));
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "连接已取消"));
             return kInvalidSocket;
         }
         RelayLink finalLink;
@@ -775,7 +777,7 @@ JumpDialer makeSshJumpDialer(const QList<DeviceEntry> &catalog,
             transport->lastClient(), targetHost, targetPort, transport->lastHopLabel(), diag,
             int(qMax<qint64>(1, budget.remainingTime())), &finalLink, &linkErr);
         if (fd < 0) {
-            setErr(errorOut, QStringLiteral("经跳板机连接目标 %1:%2 失败：%3")
+            setErr(errorOut, QCoreApplication::translate("SshJumpChain", "经跳板机连接目标 %1:%2 失败：%3")
                                  .arg(targetHost).arg(targetPort).arg(linkErr));
             return kInvalidSocket;
         }

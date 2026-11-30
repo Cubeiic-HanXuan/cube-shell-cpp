@@ -8,6 +8,8 @@
 
 #include "FinderIntegration.h"
 
+#include <QCoreApplication>
+
 namespace cubeshell {
 namespace FinderIntegration {
 
@@ -17,7 +19,7 @@ namespace {
 bool notSupported(QString *errorMessage)
 {
     if (errorMessage)
-        *errorMessage = QStringLiteral("Finder 集成仅支持 macOS");
+        *errorMessage = QCoreApplication::translate("FinderIntegration", "Finder 集成仅支持 macOS");
     return false;
 }
 

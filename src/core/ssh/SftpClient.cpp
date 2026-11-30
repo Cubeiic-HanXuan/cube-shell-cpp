@@ -1,6 +1,8 @@
 // SftpClient.cpp — libssh2-backed SFTP client. See SftpClient.h.
 
 #include "SftpClient.h"
+
+#include <QCoreApplication>
 #include "SftpTransferPool.h"
 #include "SshClient.h"
 
@@ -199,11 +201,11 @@ static auto sftpStreamCall(QRecursiveMutex *lock, SshClient *client, Fn &&fn,
 bool SftpClient::open(SshError &error)
 {
     if (m_teardown.load()) {
-        error.message = QStringLiteral("SFTP: connection is closing");
+        error.message = QCoreApplication::translate("SftpClient", "SFTP: connection is closing");
         return false;
     }
     if (!m_client || !m_client->rawSession()) {
-        error.message = QStringLiteral("SFTP: not connected");
+        error.message = QCoreApplication::translate("SftpClient", "SFTP: not connected");
         return false;
     }
     QMutexLocker<QRecursiveMutex> lock(&m_client->sessionLock());
@@ -215,7 +217,7 @@ bool SftpClient::open(SshError &error)
         return libssh2_sftp_init(m_client->rawSession());
     }, &m_teardown);
     if (!sftp) {
-        fillSftpError(nullptr, m_client, error, QStringLiteral("libssh2_sftp_init failed"));
+        fillSftpError(nullptr, m_client, error, QCoreApplication::translate("SftpClient", "libssh2_sftp_init failed"));
         return false;
     }
     m_sftp = sftp;
@@ -336,11 +338,11 @@ QString SftpClient::realpath(const QString &path, SshError &error)
                                     resolved.data(), unsigned(resolved.size()));
     }, &m_teardown);
     if (length <= 0) {
-        fillSftpError(m_sftp, m_client, error, QStringLiteral("realpath failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, error, QCoreApplication::translate("SftpClient", "realpath failed: %1").arg(path));
         return {};
     }
     if (length >= resolved.size() || resolved.front() != '/') {
-        error.message = QStringLiteral("SFTP: invalid absolute path returned for %1").arg(path);
+        error.message = QCoreApplication::translate("SftpClient", "SFTP: invalid absolute path returned for %1").arg(path);
         return {};
     }
     return QString::fromUtf8(resolved.constData(), length);
@@ -370,7 +372,7 @@ SftpFileInfoList SftpClient::listdirAttr(const QString &path, SshError &error)
         return libssh2_sftp_opendir(m_sftp, p.constData());
     }, &m_teardown);
     if (!dir) {
-        fillSftpError(m_sftp, m_client, error, QStringLiteral("opendir failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, error, QCoreApplication::translate("SftpClient", "opendir failed: %1").arg(path));
         return out;
     }
 
@@ -408,7 +410,7 @@ static bool doStat(SshClient *client, _LIBSSH2_SFTP *sftp,
         return libssh2_sftp_stat_ex(sftp, p.constData(), p.size(), statType, &attrs);
     }, cancel);
     if (rc != 0) {
-        fillSftpError(sftp, client, error, QStringLiteral("stat failed: %1").arg(path));
+        fillSftpError(sftp, client, error, QCoreApplication::translate("SftpClient", "stat failed: %1").arg(path));
         return false;
     }
     fillInfo(QFileInfo(path).fileName(), QString(), attrs, info);
@@ -448,7 +450,7 @@ bool SftpClient::mkdir(const QString &path, int mode, SshError *error)
         return libssh2_sftp_mkdir_ex(m_sftp, p.constData(), p.size(), mode);
     });
     if (rc != 0) {
-        fillSftpError(m_sftp, m_client, err, QStringLiteral("mkdir failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, err, QCoreApplication::translate("SftpClient", "mkdir failed: %1").arg(path));
         return false;
     }
     return true;
@@ -479,7 +481,7 @@ bool SftpClient::rmdir(const QString &path, SshError *error)
         return libssh2_sftp_rmdir_ex(m_sftp, p.constData(), p.size());
     }, &m_teardown);
     if (rc != 0) {
-        fillSftpError(m_sftp, m_client, err, QStringLiteral("rmdir failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, err, QCoreApplication::translate("SftpClient", "rmdir failed: %1").arg(path));
         return false;
     }
     return true;
@@ -497,7 +499,7 @@ bool SftpClient::remove(const QString &path, SshError *error)
         return libssh2_sftp_unlink_ex(m_sftp, p.constData(), p.size());
     }, &m_teardown);
     if (rc != 0) {
-        fillSftpError(m_sftp, m_client, err, QStringLiteral("remove failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, err, QCoreApplication::translate("SftpClient", "remove failed: %1").arg(path));
         return false;
     }
     return true;
@@ -547,7 +549,7 @@ bool SftpClient::rename(const QString &oldPath, const QString &newPath, SshError
     });
     if (rc != 0) {
         fillSftpError(m_sftp, m_client, err,
-                      QStringLiteral("rename failed: %1 -> %2").arg(oldPath, newPath));
+                      QCoreApplication::translate("SftpClient", "rename failed: %1 -> %2").arg(oldPath, newPath));
         return false;
     }
     return true;
@@ -570,7 +572,7 @@ bool SftpClient::chmod(const QString &path, int mode, SshError *error)
                                     LIBSSH2_SFTP_SETSTAT, &attrs);
     });
     if (rc != 0) {
-        fillSftpError(m_sftp, m_client, err, QStringLiteral("chmod failed: %1").arg(path));
+        fillSftpError(m_sftp, m_client, err, QCoreApplication::translate("SftpClient", "chmod failed: %1").arg(path));
         return false;
     }
     return true;
@@ -589,7 +591,7 @@ QByteArray SftpClient::readFile(const QString &remotePath, SshError &error)
                                     LIBSSH2_FXF_READ, 0, LIBSSH2_SFTP_OPENFILE);
     }, &m_teardown);
     if (!fh) {
-        fillSftpError(m_sftp, m_client, error, QStringLiteral("open for read failed: %1").arg(remotePath));
+        fillSftpError(m_sftp, m_client, error, QCoreApplication::translate("SftpClient", "open for read failed: %1").arg(remotePath));
         return result;
     }
     for (;;) {
@@ -617,7 +619,7 @@ bool SftpClient::writeFile(const QString &remotePath, const QByteArray &data, Ss
                                     0644, LIBSSH2_SFTP_OPENFILE);
     }, &m_teardown);
     if (!fh) {
-        fillSftpError(m_sftp, m_client, error, QStringLiteral("open for write failed: %1").arg(remotePath));
+        fillSftpError(m_sftp, m_client, error, QCoreApplication::translate("SftpClient", "open for write failed: %1").arg(remotePath));
         return false;
     }
     ssize_t written = 0;
@@ -627,7 +629,7 @@ bool SftpClient::writeFile(const QString &remotePath, const QByteArray &data, Ss
             return libssh2_sftp_write(fh, data.constData() + written, size_t(data.size() - written));
         }, &m_teardown);
         if (n < 0) {
-            fillSftpError(m_sftp, m_client, error, QStringLiteral("write failed: %1").arg(remotePath));
+            fillSftpError(m_sftp, m_client, error, QCoreApplication::translate("SftpClient", "write failed: %1").arg(remotePath));
             ok = false;
             break;
         }
@@ -846,7 +848,7 @@ void SftpClient::downloadStream(TransferState &state, const QString &remotePath,
 
     QFile out(localPath);
     if (!out.open(QIODevice::ReadWrite)) {
-        state.setFailed(QStringLiteral("cannot open local file: %1").arg(localPath));
+        state.setFailed(QCoreApplication::translate("SftpClient", "cannot open local file: %1").arg(localPath));
         return;
     }
 
@@ -863,7 +865,7 @@ void SftpClient::downloadStream(TransferState &state, const QString &remotePath,
         // cancel 置位时 sftpRetryPtr 带 NULL 哨兵返回，这是取消不是打开失败。
         if (m_cancel.load())
             return;
-        state.setFailed(QStringLiteral("open for read failed: %1").arg(remotePath));
+        state.setFailed(QCoreApplication::translate("SftpClient", "open for read failed: %1").arg(remotePath));
         return;
     }
 
@@ -899,7 +901,7 @@ void SftpClient::downloadStream(TransferState &state, const QString &remotePath,
                 if (n == LIBSSH2_ERROR_EAGAIN && m_cancel.load())
                     break;
                 state.setFailed(streamErrorDetail(lease,
-                    QStringLiteral("read failed at offset %1: %2")
+                    QCoreApplication::translate("SftpClient", "read failed at offset %1: %2")
                         .arg(offset + got).arg(remotePath)));
                 ok = false;
                 break;
@@ -912,7 +914,7 @@ void SftpClient::downloadStream(TransferState &state, const QString &remotePath,
             break;
         if (got > 0) {
             if (!out.seek(offset) || out.write(buf.constData(), got) != got) {
-                state.setFailed(QStringLiteral("local write failed at offset %1").arg(offset));
+                state.setFailed(QCoreApplication::translate("SftpClient", "local write failed at offset %1").arg(offset));
                 break;
             }
             // 只有整片写完才记账：部分写入的分片续传时会整片重下并覆盖
@@ -948,7 +950,7 @@ void SftpClient::uploadStream(TransferState &state, const QString &localPath,
 
     QFile in(localPath);
     if (!in.open(QIODevice::ReadOnly)) {
-        state.setFailed(QStringLiteral("cannot open local file: %1").arg(localPath));
+        state.setFailed(QCoreApplication::translate("SftpClient", "cannot open local file: %1").arg(localPath));
         return;
     }
 
@@ -966,14 +968,14 @@ void SftpClient::uploadStream(TransferState &state, const QString &localPath,
         // cancel 置位时 sftpRetryPtr 带 NULL 哨兵返回，这是取消不是打开失败。
         if (m_cancel.load())
             return;
-        state.setFailed(QStringLiteral("open for write failed: %1").arg(remotePath));
+        state.setFailed(QCoreApplication::translate("SftpClient", "open for write failed: %1").arg(remotePath));
         return;
     }
 
     qint64 offset = 0, size = 0;
     while (!m_cancel && state.takeNext(offset, size)) {
         if (!in.seek(offset)) {
-            state.setFailed(QStringLiteral("local read failed at offset %1").arg(offset));
+            state.setFailed(QCoreApplication::translate("SftpClient", "local read failed at offset %1").arg(offset));
             break;
         }
         const QByteArray chunk = in.read(size);
@@ -998,7 +1000,7 @@ void SftpClient::uploadStream(TransferState &state, const QString &localPath,
                 if (n == LIBSSH2_ERROR_EAGAIN && m_cancel.load())
                     break;
                 state.setFailed(streamErrorDetail(lease,
-                    QStringLiteral("write failed at offset %1: %2")
+                    QCoreApplication::translate("SftpClient", "write failed at offset %1: %2")
                         .arg(offset).arg(remotePath)));
                 ok = false;
                 break;
@@ -1137,7 +1139,7 @@ void SftpClient::doDownload(const QString &remotePath, const QString &localPath)
         if (!QFile::rename(tempPath, localPath)) {
             saveMeta(metaPath); // 位图已是全完成，下次进来直接改名
             emit transferFinished(remotePath, false,
-                                  QStringLiteral("cannot move into place: %1").arg(localPath));
+                                  QCoreApplication::translate("SftpClient", "cannot move into place: %1").arg(localPath));
             return;
         }
         QFile::remove(metaPath);
@@ -1155,7 +1157,7 @@ void SftpClient::doUpload(const QString &localPath, const QString &remotePath)
     QFileInfo localInfo(localPath);
     if (!localInfo.exists()) {
         emit transferFinished(remotePath, false,
-                              QStringLiteral("cannot open local file: %1").arg(localPath));
+                              QCoreApplication::translate("SftpClient", "cannot open local file: %1").arg(localPath));
         return;
     }
     const qint64 fileSize = localInfo.size();

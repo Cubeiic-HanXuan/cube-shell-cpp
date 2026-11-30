@@ -2,6 +2,8 @@
 // 性能分层：轮次分页、屏外延迟刷新、折叠详情按需创建、revision 跳过未变条目。
 
 #include "AiConversationView.h"
+
+#include <QCoreApplication>
 #include "MarkdownView.h"
 #include "ChatHistory.h"
 #include "widgets/ConversationWidgets.h"
@@ -49,6 +51,7 @@ void copyFeedback(QToolButton *button, const QString &text)
 
 // 命令/工具详情中的只读输出区。保留完整输入供复制，显示高度最多十八行，内部独立滚动。
 class OutputBlock : public QWidget {
+    Q_DECLARE_TR_FUNCTIONS(cubeshell::OutputBlock)
 public:
     OutputBlock(const QString &title, QWidget *parent, const QString &language = QStringLiteral("text")) : QWidget(parent)
     {
@@ -94,6 +97,7 @@ private:
 // 单个时间线条目，构造时只建立摘要行；展开后才创建命令、输入和输出文档。
 // 数据与展开状态均回写/读取模型，控件被分页回收后仍可恢复原有展示。
 class EntryWidget : public QWidget {
+    Q_DECLARE_TR_FUNCTIONS(cubeshell::EntryWidget)
 public:
     EntryWidget(AiConversationModel *model, quint64 turnId, const AiConversationEntry &entry, QWidget *parent)
         : QWidget(parent), m_model(model), m_turnId(turnId), m_id(entry.id), m_kind(entry.kind)
@@ -304,6 +308,7 @@ private:
 
 // 一轮对话由用户问题、可折叠过程区和独立结果区组成；耗时标签可独立更新，不触碰正文。
 class AiTurnWidget : public QWidget {
+    Q_DECLARE_TR_FUNCTIONS(cubeshell::AiTurnWidget)
 public:
     AiTurnWidget(AiConversationModel *model, const AiConversationTurn &turn, QWidget *parent)
         : QWidget(parent), m_model(model), m_id(turn.id)

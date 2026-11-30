@@ -1,6 +1,7 @@
 // PortForwarder.cpp — C++ port of core/forwarder.py's forwarder threads.
 // See PortForwarder.h for the design and thread-safety notes.
 
+#include <QCoreApplication>
 #include "PortForwarder.h"
 
 #include <QLoggingCategory>
@@ -210,7 +211,7 @@ void LocalPortForwarder::run()
             QString::fromLatin1(hostBuf), quint16(QString::fromLatin1(servBuf).toUShort()),
             chErr);
         if (!channel) {
-            emit logMessage(QStringLiteral("Failed to open SSH channel: %1").arg(chErr.message));
+            emit logMessage(QCoreApplication::translate("PortForwarder", "Failed to open SSH channel: %1").arg(chErr.message));
             closeSocket(clientSock);
             continue;
         }
@@ -269,7 +270,7 @@ void RemotePortForwarder::run()
     m_listener = m_client->forwardListen(QString(), m_serverListenPort, &boundPort, err);
     if (!m_listener) {
         emit errorOccurred(err.message.isEmpty()
-                               ? QStringLiteral("request remote forward failed")
+                               ? QCoreApplication::translate("PortForwarder", "request remote forward failed")
                                : err.message);
         emit stopped();
         return;
@@ -314,7 +315,7 @@ void RemotePortForwarder::handleConnection(_LIBSSH2_CHANNEL *channel)
     // 之前这里是裸 ::connect，目标半死就会永久占住一条转发线程。
     qintptr sock = connectTcp(m_targetHost, m_targetPort, kDefaultConnectTimeoutMs);
     if (sock < 0) {
-        emit logMessage(QStringLiteral("Remote forward: cannot reach %1:%2")
+        emit logMessage(QCoreApplication::translate("PortForwarder", "Remote forward: cannot reach %1:%2")
                             .arg(m_targetHost).arg(m_targetPort));
         if (m_client)
             m_client->freeChannel(channel);
@@ -459,7 +460,7 @@ bool DynamicPortForwarder::socks5Handshake(qintptr clientSock)
     if (n < 2)
         return false;
     if (quint8(buf[0]) != SOCKS_VERSION) {
-        emit logMessage(QStringLiteral("Unsupported SOCKS version: %1").arg(int(quint8(buf[0]))));
+        emit logMessage(QCoreApplication::translate("PortForwarder", "Unsupported SOCKS version: %1").arg(int(quint8(buf[0]))));
         return false;
     }
     // No authentication.

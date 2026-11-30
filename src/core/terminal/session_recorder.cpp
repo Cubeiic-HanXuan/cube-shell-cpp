@@ -1,5 +1,7 @@
 #include "session_recorder.h"
 
+#include <QCoreApplication>
+
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
@@ -29,7 +31,7 @@ bool SessionRecorder::start(const QString &path, const Options &opt, QString *er
     }
     if (path.isEmpty()) {
         if (errOut)
-            *errOut = QStringLiteral("empty log path");
+            *errOut = QCoreApplication::translate("session_recorder", "empty log path");
         return false;
     }
 
@@ -38,7 +40,7 @@ bool SessionRecorder::start(const QString &path, const Options &opt, QString *er
     const QDir dir = info.absoluteDir();
     if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
         if (errOut)
-            *errOut = QStringLiteral("cannot create log dir: %1").arg(dir.absolutePath());
+            *errOut = QCoreApplication::translate("session_recorder", "cannot create log dir: %1").arg(dir.absolutePath());
         return false;
     }
 

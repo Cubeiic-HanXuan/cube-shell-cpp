@@ -2,6 +2,8 @@
 
 #include "GroupManager.h"
 
+#include <QCoreApplication>
+
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -71,13 +73,13 @@ bool GroupManager::saveGroups(const GroupData &data, QString *errorOut) const
 
     QSaveFile f(m_filePath);
     if (!f.open(QIODevice::WriteOnly)) {
-        if (errorOut) *errorOut = QStringLiteral("cannot write %1").arg(m_filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("GroupManager", "cannot write %1").arg(m_filePath);
         return false;
     }
     // toJson emits UTF-8 without \u escapes — same as ensure_ascii=False.
     f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
     if (!f.commit()) {
-        if (errorOut) *errorOut = QStringLiteral("commit failed for %1").arg(m_filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("GroupManager", "commit failed for %1").arg(m_filePath);
         return false;
     }
     return true;

@@ -3,6 +3,8 @@
 
 #include "kube/KubeResourceParser.h"
 
+#include <QCoreApplication>
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
@@ -261,14 +263,14 @@ void summarize(const QString &apiPlural, const QJsonObject &item,
             }
         }
         row.extra.insert(QStringLiteral("endpoints"), addrs.join(QStringLiteral(",")));
-        row.status = QStringLiteral("%1 端点").arg(addrs.size());
+        row.status = QCoreApplication::translate("KubeResourceParser", "%1 端点").arg(addrs.size());
         return;
     }
 
     if (apiPlural == QLatin1String("configmaps")) {
         const int dataCount = obj(item, QStringLiteral("data")).size()
                               + obj(item, QStringLiteral("binaryData")).size();
-        row.status = QStringLiteral("%1 项").arg(dataCount);
+        row.status = QCoreApplication::translate("KubeResourceParser", "%1 项").arg(dataCount);
         return;
     }
 
@@ -407,9 +409,9 @@ QJsonDocument parseTolerant(const QByteArray &json)
 
 QStringList KubeResourceParser::groupOrder()
 {
-    return {QStringLiteral("Workloads"), QStringLiteral("Network"),
-            QStringLiteral("Config"), QStringLiteral("Storage"),
-            QStringLiteral("Cluster")};
+    return {QLatin1String(QT_TRANSLATE_NOOP("KubeGroups", "Workloads")), QLatin1String(QT_TRANSLATE_NOOP("KubeGroups", "Network")),
+            QLatin1String(QT_TRANSLATE_NOOP("KubeGroups", "Config")), QLatin1String(QT_TRANSLATE_NOOP("KubeGroups", "Storage")),
+            QLatin1String(QT_TRANSLATE_NOOP("KubeGroups", "Cluster"))};
 }
 
 QList<KubeResourceKind> KubeResourceParser::allKinds()

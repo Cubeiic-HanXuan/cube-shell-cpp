@@ -90,8 +90,8 @@ private slots:
     void onInstallSkillClicked();
     void onRemoveSkillClicked();
     // --- shared ---
-    void onCommandDone(const QString &description, const QString &output);
-    void onErrorOccurred(const QString &message);
+    void onCommandDone(const QString &description, const QString &output, bool skillOperation = false);
+    void onErrorOccurred(const QString &message, bool skillOperation = false);
     // --- mode / lazy loading ---
     void onModeChanged(int index);
     void onTabChanged(int index);

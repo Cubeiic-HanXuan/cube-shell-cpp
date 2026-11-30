@@ -4,17 +4,16 @@
 // 设置持久化到 GlobalState）。
 // 对应Python: i18n/language_manager.py::LanguageManager
 //
-// 翻译文件复用 Python 侧已有的 i18n/app_<lang>.qm（qm 与加载方式跨语言通用，
-// C++ 侧新增的 tr() 字符串通过 lupdate/lrelease 增量合入同一批 .ts，见
-// ui/CMakeLists.txt 的说明注释）。
+// 应用、终端与弹窗共用 i18n/app_<locale>.ts；发布的 .qm 默认从内嵌资源加载。
+// 词库更新与校验见 i18n/README.md。
 
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QTranslator>
 #include <QVector>
 
 class QApplication;
-class QTranslator;
 
 namespace cubeshell {
 
@@ -72,8 +71,8 @@ private:
     LanguageManager() = default;
 
     QApplication *m_app = nullptr;
-    QTranslator *m_translator = nullptr;    // 应用翻译（app_*.qm）
-    QTranslator *m_qtTranslator = nullptr;  // Qt 基础翻译（qtbase_*.qm）
+    QTranslator m_translator;        // 应用翻译（app_*.qm）
+    QTranslator m_qtTranslator;      // Qt 基础翻译（qtbase_*.qm）
     QString m_currentLanguage = QStringLiteral("zh_CN");   // 默认简体中文
     QString m_translationsDir;
 };

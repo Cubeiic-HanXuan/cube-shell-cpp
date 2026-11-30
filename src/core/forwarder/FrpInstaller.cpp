@@ -4,6 +4,8 @@
 
 #include "FrpInstaller.h"
 
+#include <QCoreApplication>
+
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -88,12 +90,12 @@ bool FrpInstaller::ensureFrpc()
     const QString packageName = FrpManager::packageNameForCurrentPlatform();
     if (packageName.isEmpty()) {
         qCWarning(frpInstallLog) << "unsupported platform";
-        emit status(QStringLiteral("不支持的平台"));
+        emit status(QCoreApplication::translate("FrpInstaller", "不支持的平台"));
         return false;
     }
 
     // 对应Python: status_callback(f"正在下载 frpc (v{FRP_VERSION})...")
-    emit status(QStringLiteral("正在下载 frpc (v%1)...").arg(FrpManager::kFrpVersion));
+    emit status(QCoreApplication::translate("FrpInstaller", "正在下载 frpc (v%1)...").arg(FrpManager::kFrpVersion));
 
     // 对应Python: with tempfile.TemporaryDirectory() as tmp_dir
     QTemporaryDir tmp;
@@ -106,7 +108,7 @@ bool FrpInstaller::ensureFrpc()
     if (!downloadFile(downloadUrl(packageName), archivePath))
         return false;
 
-    emit status(QStringLiteral("正在解压...")); // 对应Python: status_callback("正在解压...")
+    emit status(QCoreApplication::translate("FrpInstaller", "正在解压...")); // 对应Python: status_callback("正在解压...")
 
     if (!extractArchive(archivePath, tmp.path()))
         return false;
@@ -133,7 +135,7 @@ bool FrpInstaller::ensureFrpc()
     if (QFile::exists(srcFrps))
         installBinary(srcFrps, FrpManager::frpsPath());
 
-    emit status(QStringLiteral("安装完成")); // 对应Python: status_callback("安装完成")
+    emit status(QCoreApplication::translate("FrpInstaller", "安装完成")); // 对应Python: status_callback("安装完成")
     return true;
 }
 
@@ -164,7 +166,7 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
     if (serverArch.isEmpty()) {
         // 对应Python: raise FRPInstallError("无法获取服务器架构")
         qCWarning(frpInstallLog) << "cannot detect server arch";
-        emit status(QStringLiteral("无法获取服务器架构"));
+        emit status(QCoreApplication::translate("FrpInstaller", "无法获取服务器架构"));
         return false;
     }
 
@@ -177,7 +179,7 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
     if (homeDir.isEmpty()) {
         // 对应Python: status_callback("无法获取远程用户 home 目录")
         qCWarning(frpInstallLog) << "cannot detect remote home dir";
-        emit status(QStringLiteral("无法获取远程用户 home 目录"));
+        emit status(QCoreApplication::translate("FrpInstaller", "无法获取远程用户 home 目录"));
         return false;
     }
 
@@ -185,12 +187,12 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
     const QString packageName = FrpManager::serverPackageNameForArch(serverArch);
     if (packageName.isEmpty()) {
         // 对应Python: status_callback(f"不支持的服务器架构: {server_arch}")
-        emit status(QStringLiteral("不支持的服务器架构: %1").arg(serverArch));
+        emit status(QCoreApplication::translate("FrpInstaller", "不支持的服务器架构: %1").arg(serverArch));
         return false;
     }
 
     // 对应Python: status_callback(f"正在下载 frps (v{FRP_VERSION}) for {server_arch}...")
-    emit status(QStringLiteral("正在下载 frps (v%1) for %2...")
+    emit status(QCoreApplication::translate("FrpInstaller", "正在下载 frps (v%1) for %2...")
                     .arg(FrpManager::kFrpVersion, serverArch));
 
     QTemporaryDir tmp;
@@ -203,7 +205,7 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
         return false;
 
     // 对应Python: status_callback("正在上传到服务器...")
-    emit status(QStringLiteral("正在上传到服务器..."));
+    emit status(QCoreApplication::translate("FrpInstaller", "正在上传到服务器..."));
 
     // 对应Python: try: ssh_conn.exec(f"mkdir -p {home_dir}") except: pass
     exec->exec(QStringLiteral("mkdir -p %1").arg(homeDir), false);
@@ -225,7 +227,7 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
     }
 
     // 对应Python: status_callback("正在服务器上解压...")
-    emit status(QStringLiteral("正在服务器上解压..."));
+    emit status(QCoreApplication::translate("FrpInstaller", "正在服务器上解压..."));
 
     const ExecResult extractResult =
         exec->exec(remoteExtractCommand(homeDir, packageName), false);
@@ -236,7 +238,7 @@ bool FrpInstaller::ensureFrpsOnServer(CommandExecutor *exec, SftpClient *sftp)
     }
 
     // 对应Python: status_callback("frps 部署完成")
-    emit status(QStringLiteral("frps 部署完成"));
+    emit status(QCoreApplication::translate("FrpInstaller", "frps 部署完成"));
     return true;
 }
 

@@ -215,7 +215,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
 {
     ExecResult result;
     if (!client || !client->isTransportAlive()) {
-        result.errorMessage = QStringLiteral("SSH 连接不可用，请重新连接后重试");
+        result.errorMessage = QCoreApplication::translate("CommandExecutor", "SSH 连接不可用，请重新连接后重试");
         return result;
     }
     LIBSSH2_SESSION *session = client->rawSession();
@@ -262,7 +262,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
             if (channel)
                 break;
             if (libssh2_session_last_errno(session) != LIBSSH2_ERROR_EAGAIN) {
-                recordError(QStringLiteral("Unable to open exec channel"));
+                recordError(QCoreApplication::translate("CommandExecutor", "Unable to open exec channel"));
                 restoreBlocking();
                 return result;
             }
@@ -299,7 +299,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
                 result.exitCode = libssh2_channel_get_exit_status(channel);
             else if (rc < 0 && rc != LIBSSH2_ERROR_EAGAIN && !isCancelled()
                      && result.errorMessage.isEmpty())
-                recordError(QStringLiteral("关闭命令通道失败"), rc);
+                recordError(QCoreApplication::translate("CommandExecutor", "关闭命令通道失败"), rc);
             libssh2_channel_free(channel);
         }
         restoreBlocking();
@@ -321,7 +321,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
         }
         if (rc != 0) {
             QMutexLocker locker(&lock);
-            recordError(QStringLiteral("request_pty failed"), rc);
+            recordError(QCoreApplication::translate("CommandExecutor", "request_pty failed"), rc);
             locker.unlock();
             finish();
             return result;
@@ -345,7 +345,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
         }
         if (rc != 0) {
             QMutexLocker locker(&lock);
-            recordError(QStringLiteral("exec failed"), rc);
+            recordError(QCoreApplication::translate("CommandExecutor", "exec failed"), rc);
             locker.unlock();
             finish();
             return result;
@@ -361,7 +361,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
             if (isCancelled())
                 result.cancelled = true;
             else
-                recordError(QStringLiteral("stdin write failed"), writeError);
+                recordError(QCoreApplication::translate("CommandExecutor", "stdin write failed"), writeError);
             locker.unlock();
             finish();
             return result;
@@ -407,7 +407,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
                 outChunk = QByteArray(buf, int(n));
                 got = true;
             } else if (n < 0 && n != LIBSSH2_ERROR_EAGAIN) {
-                recordError(QStringLiteral("读取命令输出失败"), int(n));
+                recordError(QCoreApplication::translate("CommandExecutor", "读取命令输出失败"), int(n));
             }
             // 不让第二次读覆盖第一次错误；保留底层错误码供断线判定。
             if (result.errorMessage.isEmpty()) {
@@ -416,7 +416,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
                     errChunk = QByteArray(buf, int(m));
                     got = true;
                 } else if (m < 0 && m != LIBSSH2_ERROR_EAGAIN) {
-                    recordError(QStringLiteral("读取命令错误输出失败"), int(m));
+                    recordError(QCoreApplication::translate("CommandExecutor", "读取命令错误输出失败"), int(m));
                 }
             }
             if (!got && libssh2_channel_eof(channel))
@@ -438,7 +438,7 @@ ExecResult CommandExecutor::runCommandInternal(SshClient *client, const QString 
             if (!channelWriteAll(client, channel, pendingStdin, cancelFlag, writeError)) {
                 QMutexLocker locker(&lock);
                 if (isCancelled()) result.cancelled = true;
-                else recordError(QStringLiteral("stdin write failed"), writeError);
+                else recordError(QCoreApplication::translate("CommandExecutor", "stdin write failed"), writeError);
             }
             pendingStdin.clear();
         }
@@ -501,7 +501,7 @@ ExecResult CommandExecutor::execScript(const QByteArray &scriptContent,
         kDefaultTimeoutMs, scriptContent, &m_cancelRequested, nullptr);
     if (!upload.ok() || upload.exitCode != 0) {
         if (upload.errorMessage.isEmpty())
-            upload.errorMessage = QStringLiteral("script upload failed (exit %1)")
+            upload.errorMessage = QCoreApplication::translate("CommandExecutor", "script upload failed (exit %1)")
                                       .arg(upload.exitCode);
         return upload;
     }
@@ -586,7 +586,7 @@ void CommandExecutor::streamLoop(const QString &cmd, bool pty, int timeoutMs)
     if (!r.errorMessage.isEmpty())
         emit streamError(r.errorMessage);
     else if (r.timedOut)
-        emit streamError(QStringLiteral("command timed out"));
+        emit streamError(QCoreApplication::translate("CommandExecutor", "command timed out"));
 
     emit streamFinished(r.ok() ? r.exitCode : -1, r.stdoutText, r.stderrText);
 }

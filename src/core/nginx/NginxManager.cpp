@@ -3,6 +3,8 @@
 
 #include "nginx/NginxManager.h"
 
+#include <QCoreApplication>
+
 #include "nginx/NginxConfigParser.h"
 #include "ssh/CommandExecutor.h"
 
@@ -150,7 +152,7 @@ QString NginxManager::runBlocking(CommandExecutor *executor, const QString &cmdL
             : executor->exec(cmdLine, false, timeoutMs);
         if (!res.ok() && errorOut) {
             *errorOut = res.errorMessage.isEmpty()
-                ? (res.timedOut ? QStringLiteral("命令执行超时") : res.stderrText)
+                ? (res.timedOut ? QCoreApplication::translate("NginxManager", "命令执行超时") : res.stderrText)
                 : res.errorMessage;
         }
         QString out = res.stdoutText;
@@ -169,14 +171,14 @@ QString NginxManager::runBlocking(CommandExecutor *executor, const QString &cmdL
 #endif
     if (!proc.waitForStarted(5000)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法启动本地进程: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("NginxManager", "无法启动本地进程: %1").arg(cmdLine);
         return QString();
     }
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
         if (errorOut)
-            *errorOut = QStringLiteral("命令执行超时: %1").arg(cmdLine);
+            *errorOut = QCoreApplication::translate("NginxManager", "命令执行超时: %1").arg(cmdLine);
         return QString();
     }
     const QString stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
@@ -414,7 +416,7 @@ void NginxManager::refreshServiceStatus()
         const QString detail = out.trimmed();
         const bool running = detail.endsWith(QLatin1String("active"))
                              && !detail.endsWith(QLatin1String("inactive"));
-        emit serviceStatusReady(running, detail.isEmpty() ? QStringLiteral("未知") : detail);
+        emit serviceStatusReady(running, detail.isEmpty() ? QCoreApplication::translate("NginxManager", "未知") : detail);
     });
 }
 
@@ -446,7 +448,7 @@ void NginxManager::readFile(const QString &path)
             const QString out = runRead(executor, QStringLiteral("cat %1").arg(shellQuote(path)),
                                         kDefaultTimeoutMs, &err);
             if (!err.isEmpty()) {
-                emit errorOccurred(QStringLiteral("读取 %1 失败: %2").arg(path, err));
+                emit errorOccurred(QCoreApplication::translate("NginxManager", "读取 %1 失败: %2").arg(path, err));
                 return;
             }
             emit fileContentReady(path, out);
@@ -454,7 +456,7 @@ void NginxManager::readFile(const QString &path)
         }
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly)) {
-            emit errorOccurred(QStringLiteral("读取 %1 失败: %2").arg(path, f.errorString()));
+            emit errorOccurred(QCoreApplication::translate("NginxManager", "读取 %1 失败: %2").arg(path, f.errorString()));
             return;
         }
         emit fileContentReady(path, QString::fromUtf8(f.readAll()));
@@ -476,7 +478,7 @@ void NginxManager::writeFile(const QString &path, const QString &text)
                             .arg(shellQuote(QString::fromLatin1(b64)), shellQuote(path)),
                         kDefaultTimeoutMs, &err);
             if (!err.isEmpty()) {
-                emit errorOccurred(QStringLiteral("写入 %1 失败: %2").arg(path, err));
+                emit errorOccurred(QCoreApplication::translate("NginxManager", "写入 %1 失败: %2").arg(path, err));
                 return;
             }
             emit fileSaved(path);
@@ -485,7 +487,7 @@ void NginxManager::writeFile(const QString &path, const QString &text)
         QDir().mkpath(parentDir(path));
         QFile f(path);
         if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            emit errorOccurred(QStringLiteral("写入 %1 失败: %2").arg(path, f.errorString()));
+            emit errorOccurred(QCoreApplication::translate("NginxManager", "写入 %1 失败: %2").arg(path, f.errorString()));
             return;
         }
         f.write(text.toUtf8());
@@ -514,7 +516,7 @@ void NginxManager::deleteSite(const QString &path)
         }
         const bool ok = QFile::remove(path);
         emit operationFinished(ok, QStringLiteral("delete"),
-                               ok ? QString() : QStringLiteral("删除失败"));
+                               ok ? QString() : QCoreApplication::translate("NginxManager", "删除失败"));
     });
 }
 
@@ -532,7 +534,7 @@ void NginxManager::moveFile(const QString &from, const QString &to)
         }
         const bool ok = QFile::rename(from, to);
         emit operationFinished(ok, QStringLiteral("move"),
-                               ok ? QString() : QStringLiteral("重命名失败"));
+                               ok ? QString() : QCoreApplication::translate("NginxManager", "重命名失败"));
     });
 }
 
@@ -695,7 +697,7 @@ void NginxManager::startLogStream(const QString &kind)
             m_logsRunning.store(false);
             disconnect(m_logsChunkConn);
             disconnect(m_logsFinishedConn);
-            emit errorOccurred(QStringLiteral("已有命令流在运行，无法启动日志查看"));
+            emit errorOccurred(QCoreApplication::translate("NginxManager", "已有命令流在运行，无法启动日志查看"));
         }
         return;
     }

@@ -266,7 +266,7 @@ QVariantMap parseCompose(const QString &yamlText, QString *errorOut)
         root = YAML::Load(yamlText.toStdString());
     } catch (const YAML::Exception &e) {
         if (errorOut)
-            *errorOut = QStringLiteral("YAML 解析失败: %1")
+            *errorOut = QCoreApplication::translate("ComposeYaml", "YAML 解析失败: %1")
                             .arg(QString::fromStdString(e.what()));
         return {};
     }
@@ -274,7 +274,7 @@ QVariantMap parseCompose(const QString &yamlText, QString *errorOut)
         return {}; // 空文档 -> 空 map（Python 侧的 `or {}`）
     if (!root.IsMap()) {
         if (errorOut)
-            *errorOut = QStringLiteral("YAML 根节点不是映射");
+            *errorOut = QCoreApplication::translate("ComposeYaml", "YAML 根节点不是映射");
         return {};
     }
     return nodeToVariant(root).toMap();
@@ -300,7 +300,7 @@ QList<ComposeServiceInfo> loadComposeServices(const QString &filePath,
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly)) {
         if (errorOut)
-            *errorOut = QStringLiteral("无法打开 %1").arg(filePath);
+            *errorOut = QCoreApplication::translate("ComposeYaml", "无法打开 %1").arg(filePath);
         return {};
     }
     // Python 侧显式 encoding='utf-8'（避免 Windows GBK），这里同样按 UTF-8 读。
@@ -313,7 +313,7 @@ QList<ComposeServiceInfo> loadComposeServices(const QString &filePath,
         root = YAML::Load(yamlText.toStdString());
     } catch (const YAML::Exception &e) {
         if (errorOut)
-            *errorOut = QStringLiteral("YAML 解析失败: %1")
+            *errorOut = QCoreApplication::translate("ComposeYaml", "YAML 解析失败: %1")
                             .arg(QString::fromStdString(e.what()));
         return {};
     }

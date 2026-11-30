@@ -1,5 +1,6 @@
 // ConPtyProcess.cpp — Windows ConPTY 进程封装实现（其它平台整体编译为空）
 
+#include <QCoreApplication>
 #include "ConPtyProcess.h"
 
 #ifdef Q_OS_WIN
@@ -64,7 +65,7 @@ QString lastErrorText(DWORD error)
     const DWORD length = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
                                         nullptr, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
                                         reinterpret_cast<LPWSTR>(&buffer), 0, nullptr);
-    QString message = QStringLiteral("error %1").arg(error);
+    QString message = QCoreApplication::translate("ConPtyProcess", "error %1").arg(error);
     if (length > 0 && buffer) {
         message += QLatin1String(": ") + QString::fromWCharArray(buffer, static_cast<int>(length)).trimmed();
     }

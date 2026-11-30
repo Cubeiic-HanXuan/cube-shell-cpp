@@ -38,7 +38,6 @@ class QMenu;
 class QResizeEvent;
 class QVBoxLayout;
 class QIODevice;
-class QTranslator;
 
 namespace Konsole {
 class Session;
@@ -402,7 +401,6 @@ private:
     void init(int startnow);
     void search(bool forwards, bool next);
     void setZoom(int step);
-    void setupTranslations();
     void connectSessionSignals();
     void setupUrlFilter();
     void setupCustomFilters();
@@ -421,7 +419,6 @@ private:
     std::unique_ptr<TermWidgetImpl> m_impl;
     QVBoxLayout *m_layout = nullptr;
     Konsole::SearchBar *m_searchBar = nullptr;
-    QTranslator *m_translator = nullptr;
 
     // 搜索高亮过滤器。链的 removeFilter() 不负责 delete，本类自行管理生命周期。
     Konsole::HighlightFilter *m_searchHighlightFilter = nullptr;

@@ -14,6 +14,8 @@
 
 #include "UrlHandler.h"
 
+#include <QCoreApplication>
+
 #include <QByteArray>
 #include <QFileInfo>
 #include <QHash>
@@ -107,7 +109,7 @@ Base64ParseStatus parseJmsBase64(const QString &payload, UrlConnectionInfo &out)
         return Base64ParseStatus::SoftFail; // JSONDecodeError / UnicodeDecodeError
     if (!doc.isObject()) {
         // Python: data.get(...) on a list raises AttributeError -> hard fail.
-        out.error = QStringLiteral("JMS payload JSON is not an object");
+        out.error = QCoreApplication::translate("UrlHandler", "JMS payload JSON is not an object");
         return Base64ParseStatus::HardFail;
     }
     const QJsonObject data = doc.object();
@@ -119,7 +121,7 @@ Base64ParseStatus parseJmsBase64(const QString &payload, UrlConnectionInfo &out)
         return Base64ParseStatus::SoftFail;
     if (!endpointV.isObject() || !tokenV.isObject()) {
         // Python: endpoint['host'] on a non-dict raises TypeError -> hard fail.
-        out.error = QStringLiteral("JMS 'endpoint'/'token' is not an object");
+        out.error = QCoreApplication::translate("UrlHandler", "JMS 'endpoint'/'token' is not an object");
         return Base64ParseStatus::HardFail;
     }
     const QJsonObject endpoint = endpointV.toObject();
@@ -127,11 +129,11 @@ Base64ParseStatus parseJmsBase64(const QString &payload, UrlConnectionInfo &out)
 
     // KeyError paths: endpoint['host'], token['id'], token['value']
     if (!endpoint.contains(QLatin1String("host"))) {
-        out.error = QStringLiteral("JMS endpoint missing 'host'");
+        out.error = QCoreApplication::translate("UrlHandler", "JMS endpoint missing 'host'");
         return Base64ParseStatus::HardFail;
     }
     if (!token.contains(QLatin1String("id")) || !token.contains(QLatin1String("value"))) {
-        out.error = QStringLiteral("JMS token missing 'id' or 'value'");
+        out.error = QCoreApplication::translate("UrlHandler", "JMS token missing 'id' or 'value'");
         return Base64ParseStatus::HardFail;
     }
 
@@ -147,11 +149,11 @@ Base64ParseStatus parseJmsBase64(const QString &payload, UrlConnectionInfo &out)
             bool ok = false;
             port = portV.toString().trimmed().toInt(&ok);
             if (!ok) {
-                out.error = QStringLiteral("JMS endpoint 'port' is not a number");
+                out.error = QCoreApplication::translate("UrlHandler", "JMS endpoint 'port' is not a number");
                 return Base64ParseStatus::HardFail;
             }
         } else {
-            out.error = QStringLiteral("JMS endpoint 'port' is not a number");
+            out.error = QCoreApplication::translate("UrlHandler", "JMS endpoint 'port' is not a number");
             return Base64ParseStatus::HardFail;
         }
     }
@@ -162,7 +164,7 @@ Base64ParseStatus parseJmsBase64(const QString &payload, UrlConnectionInfo &out)
     if (assetV.isObject()) {
         assetName = jsonToString(assetV.toObject().value(QLatin1String("name")));
     } else if (!assetV.isUndefined()) {
-        out.error = QStringLiteral("JMS 'asset' is not an object");
+        out.error = QCoreApplication::translate("UrlHandler", "JMS 'asset' is not an object");
         return Base64ParseStatus::HardFail;
     }
 
@@ -214,7 +216,7 @@ UrlConnectionInfo parseJmsQueryString(const QString &withoutScheme)
         const int p = params.value(QLatin1String("port")).trimmed().toInt(&ok);
         if (!ok) {
             out.valid = false;
-            out.error = QStringLiteral("JMS legacy 'port' is not a number");
+            out.error = QCoreApplication::translate("UrlHandler", "JMS legacy 'port' is not a number");
             return out;
         }
         out.port = p;
@@ -241,7 +243,7 @@ UrlConnectionInfo parseJmsUrl(const QString &url)
     UrlConnectionInfo out;
     out.scheme = QStringLiteral("jms");
     if (!url.startsWith(QLatin1String("jms://"))) {
-        out.error = QStringLiteral("not a jms:// URL");
+        out.error = QCoreApplication::translate("UrlHandler", "not a jms:// URL");
         return out;
     }
 
@@ -276,18 +278,18 @@ UrlConnectionInfo parseSshUrl(const QString &url)
     UrlConnectionInfo out;
     out.scheme = QStringLiteral("ssh");
     if (!url.startsWith(QLatin1String("ssh://"))) {
-        out.error = QStringLiteral("not an ssh:// URL");
+        out.error = QCoreApplication::translate("UrlHandler", "not an ssh:// URL");
         return out;
     }
 
     const QUrl parsed(url, QUrl::TolerantMode);
     if (!parsed.isValid()) {
-        out.error = QStringLiteral("failed to parse SSH URL: ") + parsed.errorString();
+        out.error = QCoreApplication::translate("UrlHandler", "failed to parse SSH URL: ") + parsed.errorString();
         return out;
     }
     const QString host = parsed.host();
     if (host.isEmpty()) {
-        out.error = QStringLiteral("No host found in SSH URL");
+        out.error = QCoreApplication::translate("UrlHandler", "No host found in SSH URL");
         return out;
     }
 
@@ -307,18 +309,18 @@ UrlConnectionInfo parseTelnetUrl(const QString &url)
     UrlConnectionInfo out;
     out.scheme = QStringLiteral("telnet");
     if (!url.startsWith(QLatin1String("telnet://"))) {
-        out.error = QStringLiteral("not a telnet:// URL");
+        out.error = QCoreApplication::translate("UrlHandler", "not a telnet:// URL");
         return out;
     }
 
     const QUrl parsed(url, QUrl::TolerantMode);
     if (!parsed.isValid()) {
-        out.error = QStringLiteral("failed to parse Telnet URL: ") + parsed.errorString();
+        out.error = QCoreApplication::translate("UrlHandler", "failed to parse Telnet URL: ") + parsed.errorString();
         return out;
     }
     const QString host = parsed.host();   // IPv6 方括号由 QUrl 剥除
     if (host.isEmpty()) {
-        out.error = QStringLiteral("No host found in Telnet URL");
+        out.error = QCoreApplication::translate("UrlHandler", "No host found in Telnet URL");
         return out;
     }
 
@@ -337,7 +339,7 @@ UrlConnectionInfo parseCubeshellUrl(const QString &url)
     UrlConnectionInfo out;
     out.scheme = QStringLiteral("cubeshell");
     if (!url.startsWith(QLatin1String("cubeshell://"))) {
-        out.error = QStringLiteral("not a cubeshell:// URL");
+        out.error = QCoreApplication::translate("UrlHandler", "not a cubeshell:// URL");
         return out;
     }
 
@@ -350,7 +352,7 @@ UrlConnectionInfo parseCubeshellUrl(const QString &url)
         parseQueryFirstValues(parsed.query(QUrl::FullyEncoded));
 
     if (!params.contains(QLatin1String("path"))) {
-        out.error = QStringLiteral("Missing 'path' parameter in cubeshell URL");
+        out.error = QCoreApplication::translate("UrlHandler", "Missing 'path' parameter in cubeshell URL");
         return out;
     }
     const QString path =
@@ -358,11 +360,11 @@ UrlConnectionInfo parseCubeshellUrl(const QString &url)
 
     // 验证路径存在且为目录
     if (!QFileInfo::exists(path)) {
-        out.error = QStringLiteral("Path does not exist: ") + path;
+        out.error = QCoreApplication::translate("UrlHandler", "Path does not exist: ") + path;
         return out;
     }
     if (!QFileInfo(path).isDir()) {
-        out.error = QStringLiteral("Path is not a directory: ") + path;
+        out.error = QCoreApplication::translate("UrlHandler", "Path is not a directory: ") + path;
         return out;
     }
 
@@ -383,7 +385,7 @@ UrlConnectionInfo parseRdpUrl(const QString &url)
     if (!url.startsWith(QLatin1String("rdp://"))
             && !(url.startsWith(QLatin1String("rdp+"))
                  && url.contains(QLatin1String("://")))) {
-        out.error = QStringLiteral("not an rdp:// URL");
+        out.error = QCoreApplication::translate("UrlHandler", "not an rdp:// URL");
         return out;
     }
 
@@ -394,12 +396,12 @@ UrlConnectionInfo parseRdpUrl(const QString &url)
 
     const QUrl parsed(normalized, QUrl::TolerantMode);
     if (!parsed.isValid()) {
-        out.error = QStringLiteral("failed to parse RDP URL: ") + parsed.errorString();
+        out.error = QCoreApplication::translate("UrlHandler", "failed to parse RDP URL: ") + parsed.errorString();
         return out;
     }
     const QString host = parsed.host();   // IPv6 方括号由 QUrl 剥除
     if (host.isEmpty()) {
-        out.error = QStringLiteral("No host found in RDP URL");
+        out.error = QCoreApplication::translate("UrlHandler", "No host found in RDP URL");
         return out;
     }
 
@@ -437,7 +439,7 @@ UrlConnectionInfo parseUrl(const QString &url)
 #endif
 
     UrlConnectionInfo out;
-    out.error = QStringLiteral("Unsupported URL scheme: ") + url;
+    out.error = QCoreApplication::translate("UrlHandler", "Unsupported URL scheme: ") + url;
     return out;
 }
 

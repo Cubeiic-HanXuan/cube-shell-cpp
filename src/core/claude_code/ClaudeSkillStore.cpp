@@ -1,4 +1,6 @@
 #include "claude_code/ClaudeSkillStore.h"
+
+#include <QCoreApplication>
 #include "claude_code/ClaudeSessionData.h"
 #include "ssh/CommandExecutor.h"
 
@@ -31,23 +33,23 @@ QByteArray loadFile(const QString &path, qint64 limit, QString *error)
 {
     QFile f(path);
     if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly)) {
-        *error = QStringLiteral("无法读取文件：%1 (%2)").arg(path, f.errorString());
+        *error = QCoreApplication::translate("ClaudeSkillStore", "无法读取文件：%1 (%2)").arg(path, f.errorString());
         return {};
     }
     if (f.size() > limit) {
-        *error = QStringLiteral("文件超过大小限制：%1").arg(path);
+        *error = QCoreApplication::translate("ClaudeSkillStore", "文件超过大小限制：%1").arg(path);
         return {};
     }
     const auto bytes = f.read(limit + 1);
     if (f.error() != QFileDevice::NoError || bytes.size() > limit)
-        *error = QStringLiteral("文件读取失败或读取期间超过大小限制：%1").arg(path);
+        *error = QCoreApplication::translate("ClaudeSkillStore", "文件读取失败或读取期间超过大小限制：%1").arg(path);
     return bytes;
 }
 bool writeFile(const QString &path, const QByteArray &bytes, QString *error)
 {
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() || !f.commit()) {
-        *error = QStringLiteral("无法保存 %1：%2").arg(path, f.errorString());
+        *error = QCoreApplication::translate("ClaudeSkillStore", "无法保存 %1：%2").arg(path, f.errorString());
         return false;
     }
     return true;
@@ -77,8 +79,8 @@ ClaudeSkillInfo parseRecord(const QByteArray &line, const QString &base)
     info.readOnly = fields[2] == "1" || info.content.size() > skills::maxMarkdownBytes;
     info.path = base + QLatin1Char('/') + slot(info.enabled) + QLatin1Char('/') + name;
     if (fields[3] != "OK") {
-        info.error = fields[3] == "LARGE" ? QStringLiteral("SKILL.md 超过 1 MiB")
-                                          : QStringLiteral("SKILL.md 缺失、不是普通文件或不可读");
+        info.error = fields[3] == "LARGE" ? QCoreApplication::translate("ClaudeSkillStore", "SKILL.md 超过 1 MiB")
+                                          : QCoreApplication::translate("ClaudeSkillStore", "SKILL.md 缺失、不是普通文件或不可读");
         info.readOnly = true;
     }
     return info;
@@ -92,19 +94,19 @@ ClaudeSkillStore::ClaudeSkillStore(RemoteCommand command) : m_remote(true), m_co
 bool ClaudeSkillStore::stopped(QString *error) const
 {
     if (!m_cancelled.load()) return false;
-    *error = QStringLiteral("操作已取消，数据源已切换或面板已关闭");
+    *error = QCoreApplication::translate("ClaudeSkillStore", "操作已取消，数据源已切换或面板已关闭");
     return true;
 }
 QByteArray ClaudeSkillStore::command(const QString &script, const QByteArray &input, QString *error)
 {
     if (stopped(error)) return {};
     if (m_command) return m_command(prelude + script, input, error);
-    if (!m_client) { *error = QStringLiteral("SSH 连接不可用，未操作本地文件"); return {}; }
+    if (!m_client) { *error = QCoreApplication::translate("ClaudeSkillStore", "SSH 连接不可用，未操作本地文件"); return {}; }
     const auto r = CommandExecutor::runCommand(m_client.get(), prelude + script, false, 30000, input, &m_cancelled);
     if (!r.ok() || r.exitCode != 0) {
         *error = !r.errorMessage.isEmpty() ? r.errorMessage : r.timedOut ? QStringLiteral("远程 Skills 操作超时")
-            : r.cancelled ? QStringLiteral("远程 Skills 操作已取消") : r.stderrText.trimmed();
-        if (error->isEmpty()) *error = QStringLiteral("远程 Skills 操作失败（退出码 %1）").arg(r.exitCode);
+            : r.cancelled ? QCoreApplication::translate("ClaudeSkillStore", "远程 Skills 操作已取消") : r.stderrText.trimmed();
+        if (error->isEmpty()) *error = QCoreApplication::translate("ClaudeSkillStore", "远程 Skills 操作失败（退出码 %1）").arg(r.exitCode);
         return {};
     }
     return r.stdoutText.toUtf8();
@@ -113,13 +115,13 @@ QString ClaudeSkillStore::root(const ClaudeSkillScope &scope, QString *error)
 {
     if (stopped(error)) return {};
     if (scope.scope != QLatin1String("user") && scope.scope != QLatin1String("project")) {
-        *error = QStringLiteral("无效的 Skills 作用域"); return {};
+        *error = QCoreApplication::translate("ClaudeSkillStore", "无效的 Skills 作用域"); return {};
     }
     const bool project = scope.scope == QLatin1String("project");
     QString path = scope.projectPath;
     if (!m_remote && path.startsWith(QStringLiteral("~/"))) path = QDir::homePath() + path.mid(1);
     if (project && !safeAbsolute(path, m_remote)) {
-        *error = QStringLiteral("请指定有效的项目绝对路径（可使用 ~/）"); return {};
+        *error = QCoreApplication::translate("ClaudeSkillStore", "请指定有效的项目绝对路径（可使用 ~/）"); return {};
     }
     if (m_remote) {
         QString script;
@@ -134,12 +136,12 @@ QString ClaudeSkillStore::root(const ClaudeSkillScope &scope, QString *error)
         const auto output = command(script, {}, error);
         if (!error->isEmpty()) return {};
         path = QString::fromUtf8(QByteArray::fromBase64(output));
-        if (!safeAbsolute(path, true)) { *error = QStringLiteral("远程配置目录无效"); return {}; }
+        if (!safeAbsolute(path, true)) { *error = QCoreApplication::translate("ClaudeSkillStore", "远程配置目录无效"); return {}; }
         return QDir::cleanPath(path);
     }
-    if (project && !QFileInfo(path).isDir()) { *error = QStringLiteral("项目目录不存在"); return {}; }
+    if (project && !QFileInfo(path).isDir()) { *error = QCoreApplication::translate("ClaudeSkillStore", "项目目录不存在"); return {}; }
     path = project ? path + QStringLiteral("/.claude") : m_home;
-    if (path.isEmpty()) { *error = QStringLiteral("配置目录不能为空"); return {}; }
+    if (path.isEmpty()) { *error = QCoreApplication::translate("ClaudeSkillStore", "配置目录不能为空"); return {}; }
     return QDir(path).absolutePath();
 }
 QString ClaudeSkillStore::skillPath(const QString &base, const QString &directory, bool enabled) const
@@ -148,7 +150,7 @@ QString ClaudeSkillStore::skillPath(const QString &base, const QString &director
 }
 ClaudeSkillInfo ClaudeSkillStore::readAt(const QString &base, const QString &directory, bool enabled, QString *error)
 {
-    if (!skills::validComponent(directory)) { *error = QStringLiteral("无效的技能目录名"); return {}; }
+    if (!skills::validComponent(directory)) { *error = QCoreApplication::translate("ClaudeSkillStore", "无效的技能目录名"); return {}; }
     const auto path = skillPath(base, directory, enabled);
     if (m_remote) {
         const auto script = QStringLiteral("base=%1; parent=%2; d=%3; name=%4; enabled=%5; total=0; ")
@@ -157,7 +159,7 @@ ClaudeSkillInfo ClaudeSkillStore::readAt(const QString &base, const QString &dir
         const auto records = command(script, {}, error).split('\n');
         if (!error->isEmpty()) return {};
         const auto info = parseRecord(records.value(0), base);
-        if (info.directory.isEmpty()) *error = QStringLiteral("远程技能返回格式无效");
+        if (info.directory.isEmpty()) *error = QCoreApplication::translate("ClaudeSkillStore", "远程技能返回格式无效");
         return info;
     }
     QString readError;
@@ -198,7 +200,7 @@ QList<ClaudeSkillInfo> ClaudeSkillStore::list(const ClaudeSkillScope &scope, QSt
         for (const auto &line : output.split('\n')) {
             if (line.isEmpty()) continue;
             auto info = parseRecord(line, base);
-            if (info.directory.isEmpty()) { *error = QStringLiteral("存在无效的技能目录或远程返回记录"); continue; }
+            if (info.directory.isEmpty()) { *error = QCoreApplication::translate("ClaudeSkillStore", "存在无效的技能目录或远程返回记录"); continue; }
             result.append(info);
         }
     } else {
@@ -207,17 +209,17 @@ QList<ClaudeSkillInfo> ClaudeSkillStore::list(const ClaudeSkillScope &scope, QSt
             const auto parent = base + QLatin1Char('/') + slot(enabled);
             if (!exists(parent)) continue;
             if (!QFileInfo(parent).isDir() || !QFileInfo(parent).isReadable()) {
-                *error = QStringLiteral("无法读取技能目录：%1").arg(parent); continue;
+                *error = QCoreApplication::translate("ClaudeSkillStore", "无法读取技能目录：%1").arg(parent); continue;
             }
             for (const auto &dir : QDir(parent).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System)) {
                 if (stopped(error)) return {};
                 if (!dir.isDir() && !dir.isSymLink()) continue;
-                if (result.size() >= skills::maxSkills) { *error = QStringLiteral("技能数量超过 2048"); return {}; }
-                if (!skills::validComponent(dir.fileName())) { *error = QStringLiteral("存在无效的技能目录名"); continue; }
+                if (result.size() >= skills::maxSkills) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能数量超过 2048"); return {}; }
+                if (!skills::validComponent(dir.fileName())) { *error = QCoreApplication::translate("ClaudeSkillStore", "存在无效的技能目录名"); continue; }
                 QString readError;
                 auto info = readAt(base, dir.fileName(), enabled, &readError);
                 total += info.content.size();
-                if (total > skills::maxBundleBytes) { *error = QStringLiteral("技能原文总量超过 64 MiB"); return {}; }
+                if (total > skills::maxBundleBytes) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能原文总量超过 64 MiB"); return {}; }
                 result.append(info);
             }
         }
@@ -240,13 +242,13 @@ bool ClaudeSkillStore::writable(const QString &base, const ClaudeSkillInfo &info
 {
     if (stopped(error)) return false;
     if (!skills::validComponent(info.directory) || info.readOnly) {
-        *error = QStringLiteral("技能只读或目录名无效"); return false;
+        *error = QCoreApplication::translate("ClaudeSkillStore", "技能只读或目录名无效"); return false;
     }
     if (m_remote) return true; // 每个写命令在同一远程 shell 内重新检查，不依赖旧列表的权限信息
     const auto path = skillPath(base, info.directory, info.enabled);
-    if (!QFileInfo(path).isDir()) { *error = QStringLiteral("技能目录已不存在"); return false; }
+    if (!QFileInfo(path).isDir()) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能目录已不存在"); return false; }
     for (const auto &p : {base, base + QLatin1Char('/') + slot(info.enabled), path, path + QStringLiteral("/SKILL.md")}) {
-        if (QFileInfo(p).isSymLink()) { *error = QStringLiteral("符号链接技能只读"); return false; }
+        if (QFileInfo(p).isSymLink()) { *error = QCoreApplication::translate("ClaudeSkillStore", "符号链接技能只读"); return false; }
     }
     return true;
 }
@@ -276,22 +278,22 @@ bool ClaudeSkillStore::inventory(const QString &path, ClaudeSkillBundle *bundle,
         if (!error->isEmpty()) return false;
         for (const auto &line : output.split('\n')) {
             if (line.isEmpty()) continue;
-            if (bundle->size() >= skills::maxFiles) { *error = QStringLiteral("技能资源超过 2048 项"); return false; }
+            if (bundle->size() >= skills::maxFiles) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能资源超过 2048 项"); return false; }
             const auto parts = line.split('\t');
-            if (parts.size() != 4) { *error = QStringLiteral("资源清单格式无效"); return false; }
+            if (parts.size() != 4) { *error = QCoreApplication::translate("ClaudeSkillStore", "资源清单格式无效"); return false; }
             ClaudeSkillFile f;
             f.path = QString::fromUtf8(QByteArray::fromBase64(parts[0]));
-            if (!skills::validRelativePath(f.path)) { *error = QStringLiteral("资源路径无效：%1").arg(f.path); return false; }
+            if (!skills::validRelativePath(f.path)) { *error = QCoreApplication::translate("ClaudeSkillStore", "资源路径无效：%1").arg(f.path); return false; }
             if (parts[1] == "L" || parts[1] == "S") {
-                if (bytes) { *error = QStringLiteral("不能打包符号链接或特殊文件：%1").arg(f.path); return false; }
-                f.path += QStringLiteral(" [链接/特殊文件，只读]");
+                if (bytes) { *error = QCoreApplication::translate("ClaudeSkillStore", "不能打包符号链接或特殊文件：%1").arg(f.path); return false; }
+                f.path += QCoreApplication::translate("ClaudeSkillStore", " [链接/特殊文件，只读]");
             }
             f.directory = parts[1] == "D";
             f.executable = parts[2] == "1";
             const auto size = parts[3].toLongLong();
             total += size;
             if (bytes && (size > skills::maxFileBytes || total > skills::maxBundleBytes)) {
-                *error = QStringLiteral("技能超过文件 16 MiB / 总计 64 MiB 限制"); return false;
+                *error = QCoreApplication::translate("ClaudeSkillStore", "技能超过文件 16 MiB / 总计 64 MiB 限制"); return false;
             }
             if (bytes && !f.directory) {
                 // 再次检查大小/链接，限制读取量，防止清单枚举后文件变化。
@@ -300,34 +302,34 @@ bool ClaudeSkillStore::inventory(const QString &path, ClaudeSkillBundle *bundle,
                     "dd if=\"$f\" bs=65536 count=257 2>/dev/null | base64").arg(quote(path + QLatin1Char('/') + f.path));
                 f.bytes = QByteArray::fromBase64(command(cmd, {}, error));
                 if (!error->isEmpty()) return false;
-                if (f.bytes.size() != size) { *error = QStringLiteral("读取期间资源已变化，请重试"); return false; }
+                if (f.bytes.size() != size) { *error = QCoreApplication::translate("ClaudeSkillStore", "读取期间资源已变化，请重试"); return false; }
             }
             bundle->append(f);
         }
         return true;
     }
-    if (!QFileInfo(path).isDir() || !QFileInfo(path).isReadable()) { *error = QStringLiteral("技能目录不可读"); return false; }
+    if (!QFileInfo(path).isDir() || !QFileInfo(path).isReadable()) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能目录不可读"); return false; }
     QDirIterator it(path, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         if (stopped(error)) return false;
         it.next();
-        if (bundle->size() >= skills::maxFiles) { *error = QStringLiteral("技能资源超过 2048 项"); return false; }
+        if (bundle->size() >= skills::maxFiles) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能资源超过 2048 项"); return false; }
         const auto fi = it.fileInfo();
         ClaudeSkillFile f;
         f.path = QDir(path).relativeFilePath(fi.filePath());
-        if (!skills::validRelativePath(f.path)) { *error = QStringLiteral("资源路径无效：%1").arg(f.path); return false; }
+        if (!skills::validRelativePath(f.path)) { *error = QCoreApplication::translate("ClaudeSkillStore", "资源路径无效：%1").arg(f.path); return false; }
         if (fi.isSymLink() || (!fi.isFile() && !fi.isDir())) {
-            if (bytes) { *error = QStringLiteral("不能打包符号链接或特殊文件：%1").arg(f.path); return false; }
-            f.path += QStringLiteral(" [链接/特殊文件，只读]");
+            if (bytes) { *error = QCoreApplication::translate("ClaudeSkillStore", "不能打包符号链接或特殊文件：%1").arg(f.path); return false; }
+            f.path += QCoreApplication::translate("ClaudeSkillStore", " [链接/特殊文件，只读]");
         } else {
             f.directory = fi.isDir();
-            if (f.directory && !fi.isReadable()) { *error = QStringLiteral("资源子目录不可读：%1").arg(f.path); return false; }
+            if (f.directory && !fi.isReadable()) { *error = QCoreApplication::translate("ClaudeSkillStore", "资源子目录不可读：%1").arg(f.path); return false; }
             f.executable = fi.permissions().testFlag(QFileDevice::ExeOwner);
             if (bytes && !f.directory) {
                 f.bytes = loadFile(fi.filePath(), skills::maxFileBytes, error);
                 if (!error->isEmpty()) return false;
                 total += f.bytes.size();
-                if (total > skills::maxBundleBytes) { *error = QStringLiteral("技能目录超过 64 MiB"); return false; }
+                if (total > skills::maxBundleBytes) { *error = QCoreApplication::translate("ClaudeSkillStore", "技能目录超过 64 MiB"); return false; }
             }
         }
         bundle->append(f);
@@ -340,7 +342,7 @@ QStringList ClaudeSkillStore::files(const ClaudeSkillScope &scope, const ClaudeS
     error->clear();
     const auto base = root(scope, error);
     if (!error->isEmpty() || !skills::validComponent(info.directory)) {
-        if (error->isEmpty()) *error = QStringLiteral("无效的技能目录名");
+        if (error->isEmpty()) *error = QCoreApplication::translate("ClaudeSkillStore", "无效的技能目录名");
         return {};
     }
     ClaudeSkillBundle items;
@@ -355,36 +357,36 @@ ClaudeSkillBundle ClaudeSkillStore::localBundle(const QString &path, QString *er
 {
     ClaudeSkillBundle bundle;
     const QFileInfo f(path);
-    if (f.isSymLink()) { *error = QStringLiteral("不能导入符号链接"); return {}; }
+    if (f.isSymLink()) { *error = QCoreApplication::translate("ClaudeSkillStore", "不能导入符号链接"); return {}; }
     if (f.isFile()) {
         bundle.append({QStringLiteral("SKILL.md"), loadFile(path, skills::maxMarkdownBytes, error), false, false});
     } else if (f.isDir()) {
         ClaudeSkillStore local(m_home);
         local.inventory(f.absoluteFilePath(), &bundle, true, error);
-    } else { *error = QStringLiteral("导入源必须是 SKILL.md 或完整技能目录"); }
+    } else { *error = QCoreApplication::translate("ClaudeSkillStore", "导入源必须是 SKILL.md 或完整技能目录"); }
     if (error->isEmpty()) *error = skills::validateBundle(bundle);
     return error->isEmpty() ? bundle : ClaudeSkillBundle{};
 }
 bool ClaudeSkillStore::writeLocalBundle(const QString &destination, const ClaudeSkillBundle &bundle, QString *error)
 {
-    if (!safeAbsolute(destination, false)) { *error = QStringLiteral("导出目标必须是本地绝对路径"); return false; }
-    if (exists(destination)) { *error = QStringLiteral("目标已存在，未覆盖：%1").arg(destination); return false; }
+    if (!safeAbsolute(destination, false)) { *error = QCoreApplication::translate("ClaudeSkillStore", "导出目标必须是本地绝对路径"); return false; }
+    if (exists(destination)) { *error = QCoreApplication::translate("ClaudeSkillStore", "目标已存在，未覆盖：%1").arg(destination); return false; }
     const auto parent = QFileInfo(destination).absolutePath();
-    if (!QFileInfo(parent).isDir()) { *error = QStringLiteral("目标父目录不存在"); return false; }
+    if (!QFileInfo(parent).isDir()) { *error = QCoreApplication::translate("ClaudeSkillStore", "目标父目录不存在"); return false; }
     QTemporaryDir staging(parent + QStringLiteral("/.cube-skill-XXXXXX"));
     if (!staging.isValid()) { *error = staging.errorString(); return false; }
     for (const auto &file : bundle) {
         if (stopped(error)) return false;
         const auto path = staging.path() + QLatin1Char('/') + file.path;
-        if (!QDir().mkpath(file.directory ? path : QFileInfo(path).absolutePath())) { *error = QStringLiteral("无法创建资源目录"); return false; }
+        if (!QDir().mkpath(file.directory ? path : QFileInfo(path).absolutePath())) { *error = QCoreApplication::translate("ClaudeSkillStore", "无法创建资源目录"); return false; }
         if (file.directory) continue;
         if (!writeFile(path, file.bytes, error)) return false;
         if (file.executable && !QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::ExeOwner | QFileDevice::ExeGroup | QFileDevice::ExeOther)) {
-            *error = QStringLiteral("无法保留脚本执行权限"); return false;
+            *error = QCoreApplication::translate("ClaudeSkillStore", "无法保留脚本执行权限"); return false;
         }
     }
     if (stopped(error)) return false;
-    if (exists(destination) || !QDir().rename(staging.path(), destination)) { *error = QStringLiteral("目标已存在或发布技能目录失败"); return false; }
+    if (exists(destination) || !QDir().rename(staging.path(), destination)) { *error = QCoreApplication::translate("ClaudeSkillStore", "目标已存在或发布技能目录失败"); return false; }
     staging.setAutoRemove(false);
     return true;
 }
@@ -392,7 +394,7 @@ bool ClaudeSkillStore::create(const ClaudeSkillScope &scope, const QString &name
 {
     QMutexLocker lock(&m_mutex);
     error->clear();
-    if (!skills::validNewName(name)) { *error = QStringLiteral("目录名须为 1–64 位小写字母、数字、连字符，且不能使用保留名称"); return false; }
+    if (!skills::validNewName(name)) { *error = QCoreApplication::translate("ClaudeSkillStore", "目录名须为 1–64 位小写字母、数字、连字符，且不能使用保留名称"); return false; }
     *error = skills::validateBundle(bundle);
     if (!error->isEmpty()) return false;
     const auto base = root(scope, error);
@@ -400,10 +402,10 @@ bool ClaudeSkillStore::create(const ClaudeSkillScope &scope, const QString &name
     const auto destination = skillPath(base, name, true);
     if (!m_remote) {
         for (const auto &p : {base, base + QStringLiteral("/skills"), base + QStringLiteral("/skills-disabled")}) {
-            if (QFileInfo(p).isSymLink()) { *error = QStringLiteral("符号链接管理目录只读"); return false; }
+            if (QFileInfo(p).isSymLink()) { *error = QCoreApplication::translate("ClaudeSkillStore", "符号链接管理目录只读"); return false; }
         }
-        if (exists(skillPath(base, name, false)) || exists(destination)) { *error = QStringLiteral("同名技能已存在（含停用目录）"); return false; }
-        if (!QDir().mkpath(base + QStringLiteral("/skills"))) { *error = QStringLiteral("无法创建技能目录"); return false; }
+        if (exists(skillPath(base, name, false)) || exists(destination)) { *error = QCoreApplication::translate("ClaudeSkillStore", "同名技能已存在（含停用目录）"); return false; }
+        if (!QDir().mkpath(base + QStringLiteral("/skills"))) { *error = QCoreApplication::translate("ClaudeSkillStore", "无法创建技能目录"); return false; }
         return writeLocalBundle(destination, bundle, error);
     }
     QString script = QStringLiteral("base=%1; dest=%2; other=%3; "
@@ -439,7 +441,7 @@ bool ClaudeSkillStore::save(const ClaudeSkillScope &scope, const ClaudeSkillInfo
     if (!m_remote) {
         const auto current = loadFile(path, skills::maxMarkdownBytes, error);
         if (!error->isEmpty()) return false;
-        if (current != original.content) { *error = QStringLiteral("SKILL.md 已被外部修改，请重新读取后再保存"); return false; }
+        if (current != original.content) { *error = QCoreApplication::translate("ClaudeSkillStore", "SKILL.md 已被外部修改，请重新读取后再保存"); return false; }
         return !stopped(error) && writeFile(path, content, error);
     }
     const auto script = remoteGuard(base, original) + QStringLiteral(
@@ -462,10 +464,10 @@ bool ClaudeSkillStore::setEnabled(const ClaudeSkillScope &scope, const ClaudeSki
     if (enabled == info.enabled) return true;
     const auto dest = skillPath(base, info.directory, enabled);
     if (!m_remote) {
-        if (QFileInfo(base + QLatin1Char('/') + slot(enabled)).isSymLink()) { *error = QStringLiteral("目标管理目录是符号链接"); return false; }
-        if (exists(dest)) { *error = QStringLiteral("目标已有同名技能，未覆盖"); return false; }
+        if (QFileInfo(base + QLatin1Char('/') + slot(enabled)).isSymLink()) { *error = QCoreApplication::translate("ClaudeSkillStore", "目标管理目录是符号链接"); return false; }
+        if (exists(dest)) { *error = QCoreApplication::translate("ClaudeSkillStore", "目标已有同名技能，未覆盖"); return false; }
         if (!QDir().mkpath(QFileInfo(dest).absolutePath()) || !QDir().rename(skillPath(base, info.directory, info.enabled), dest)) {
-            *error = QStringLiteral("无法移动技能目录"); return false;
+            *error = QCoreApplication::translate("ClaudeSkillStore", "无法移动技能目录"); return false;
         }
         return true;
     }
@@ -483,7 +485,7 @@ bool ClaudeSkillStore::remove(const ClaudeSkillScope &scope, const ClaudeSkillIn
     const auto base = root(scope, error);
     if (!error->isEmpty() || !writable(base, info, error)) return false;
     if (m_remote) command(remoteGuard(base, info) + QStringLiteral("rm -rf \"$d\""), {}, error);
-    else if (!QDir(skillPath(base, info.directory, info.enabled)).removeRecursively()) *error = QStringLiteral("删除技能目录失败");
+    else if (!QDir(skillPath(base, info.directory, info.enabled)).removeRecursively()) *error = QCoreApplication::translate("ClaudeSkillStore", "删除技能目录失败");
     return error->isEmpty();
 }
 bool ClaudeSkillStore::importSkill(const ClaudeSkillScope &scope, const QString &name, const QString &source, QString *error)
@@ -504,7 +506,7 @@ bool ClaudeSkillStore::exportSkill(const ClaudeSkillScope &scope, const ClaudeSk
         const auto sourcePath = QFileInfo(source).canonicalFilePath();
         const auto parent = QFileInfo(QFileInfo(destination).absolutePath()).canonicalFilePath();
         if (!sourcePath.isEmpty() && (parent == sourcePath || parent.startsWith(sourcePath + QLatin1Char('/')))) {
-            *error = QStringLiteral("不能导出到原始技能目录内部"); return false;
+            *error = QCoreApplication::translate("ClaudeSkillStore", "不能导出到原始技能目录内部"); return false;
         }
     } else {
         command(remoteGuard(base, info), {}, error);

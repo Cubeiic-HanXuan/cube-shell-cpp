@@ -9,6 +9,7 @@
 //   Copyright 2007-2008 by Robert Knight <robertknight@gmail.com>
 
 #include "ColorScheme.h"
+#include <QCoreApplication>
 
 #include <QDir>
 #include <QFile>
@@ -78,28 +79,28 @@ const char *const ColorScheme::colorNames[TABLE_COLORS] = {
 };
 
 // 对应C++: const char* const ColorScheme::translatedColorNames[TABLE_COLORS]
-// (Python 版翻译为中文显示字符串;此处直接用 UTF-8 中文,无 QObject 上下文)
+// 不改动 .colorscheme 中的组名；仅在展示颜色名称时查词库。
 const char *const ColorScheme::translatedColorNames[TABLE_COLORS] = {
-    "前景色",
-    "背景色",
-    "颜色 1",
-    "颜色 2",
-    "颜色 3",
-    "颜色 4",
-    "颜色 5",
-    "颜色 6",
-    "颜色 7",
-    "颜色 8",
-    "前景色 (高亮)",
-    "背景色 (高亮)",
-    "颜色 1 (高亮)",
-    "颜色 2 (高亮)",
-    "颜色 3 (高亮)",
-    "颜色 4 (高亮)",
-    "颜色 5 (高亮)",
-    "颜色 6 (高亮)",
-    "颜色 7 (高亮)",
-    "颜色 8 (高亮)"
+    QT_TRANSLATE_NOOP("ColorScheme", "前景色"),
+    QT_TRANSLATE_NOOP("ColorScheme", "背景色"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 1"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 2"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 3"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 4"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 5"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 6"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 7"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 8"),
+    QT_TRANSLATE_NOOP("ColorScheme", "前景色 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "背景色 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 1 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 2 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 3 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 4 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 5 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 6 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 7 (高亮)"),
+    QT_TRANSLATE_NOOP("ColorScheme", "颜色 8 (高亮)")
 };
 
 // 对应C++: ColorScheme::ColorScheme()
@@ -383,7 +384,7 @@ QString ColorScheme::colorNameForIndex(int index)
 QString ColorScheme::translatedColorNameForIndex(int index)
 {
     Q_ASSERT(index >= 0 && index < TABLE_COLORS);
-    return QString::fromUtf8(translatedColorNames[index]);
+    return QCoreApplication::translate("ColorScheme", translatedColorNames[index]);
 }
 
 // 对应C++: AccessibleColorScheme::AccessibleColorScheme()

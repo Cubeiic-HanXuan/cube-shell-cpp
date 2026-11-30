@@ -180,8 +180,8 @@ void DshPluginPanel::onInstallClicked()
         // 没有任何 profile 时，dsh plugin add 会顺带创建它，这里提示预期行为。
         QMessageBox::information(this, tr("安装插件"),
                                  tr("当前没有可选 profile。请在下拉框中选择，"
-                                    "或先用终端执行：dsh plugin --profile <名字> add %1")
-                                     .arg(pkg));
+                                    "或先用终端执行：%1")
+                                     .arg(QStringLiteral("dsh plugin --profile <name> add %1").arg(pkg)));
         return;
     }
     setBusy(true);

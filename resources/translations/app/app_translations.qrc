@@ -1,0 +1,29 @@
+<RCC>
+    <qresource prefix="/i18n/app">
+        <file>app_ar_SA.qm</file>
+        <file>app_de_DE.qm</file>
+        <file>app_el_GR.qm</file>
+        <file>app_en_GB.qm</file>
+        <file>app_en_US.qm</file>
+        <file>app_es_ES.qm</file>
+        <file>app_fr_FR.qm</file>
+        <file>app_he_IL.qm</file>
+        <file>app_hi_IN.qm</file>
+        <file>app_id_ID.qm</file>
+        <file>app_it_IT.qm</file>
+        <file>app_ja_JP.qm</file>
+        <file>app_ko_KR.qm</file>
+        <file>app_ms_MY.qm</file>
+        <file>app_nl_NL.qm</file>
+        <file>app_pl_PL.qm</file>
+        <file>app_pt_BR.qm</file>
+        <file>app_pt_PT.qm</file>
+        <file>app_ru_RU.qm</file>
+        <file>app_th_TH.qm</file>
+        <file>app_tr_TR.qm</file>
+        <file>app_uk_UA.qm</file>
+        <file>app_vi_VN.qm</file>
+        <file>app_zh_CN.qm</file>
+        <file>app_zh_TW.qm</file>
+    </qresource>
+</RCC>

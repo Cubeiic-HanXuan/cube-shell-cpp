@@ -29,6 +29,8 @@ class QShortcut;
 class QDialog;
 class QCloseEvent;
 class QVBoxLayout;
+class QGridLayout;
+class QLineEdit;
 class QToolButton;
 
 namespace cubeshell {
@@ -150,10 +152,13 @@ private:
     void openSshSessionWithCommand(const DeviceEntry &device, const QString &initialCommand);
     void setStatus(i18n::Message message);
 
-    // 首页标签内容：居中的快捷键提示清单。
-    // 对应Python: ui/main.py 的 self.index（label_7/9/11/12/13/14/15）
+    // Launchpad 起始首页：快速连接栏 + 快捷操作卡片 + 最近连接 + 键帽快捷键栏。
     QWidget *createHomePage();
-    // 按菜单项的真实快捷键填充首页提示（setupMenus 末尾调用）。
+    void loadRecentDevices();
+    void recordRecentDevice(const QString &deviceId);
+    void refreshDashboard();
+    void triggerQuickConnect();
+    // 按菜单项的真实快捷键填充首页键帽提示（setupMenus 末尾调用）。
     void populateHomeHints(const QList<QPair<const char *, QAction *>> &hints);
     // 给会话标签装上左侧状态圆点 + 右侧 ✕ 关闭按钮。
     // 对应Python: cube-shell.py 里 setTabButton(TabStatusDot / TabCloseButton)
@@ -257,6 +262,8 @@ private:
 
     friend struct RemoteMonitorReconnectTestAccess;
     friend struct SessionCloseTestAccess;
+    friend struct DashboardTabDragTestAccess;
+    friend struct LaunchpadP0TestAccess;
     // --- 远程监控（状态栏 8 项指标） ---
     void bindMonitorToTab(QWidget *tabWidget);
     void subscribeCurrentMonitor();
@@ -413,13 +420,18 @@ private:
     QList<TerminalTabWidget *> m_panes;    // 全部分屏面板（首个常驻，其余按需创建/销毁）
     QPointer<TerminalTabWidget> m_activePane; // 最后获得焦点的 pane
     QWidget *m_homePage = nullptr;         // 首页标签（index 0，不可关闭/移动）
-    QVBoxLayout *m_homeHintLayout = nullptr; // 首页快捷键提示的容器布局
+    QGridLayout *m_homeHintLayout = nullptr; // 首页键帽快捷键提示网格
+    QLineEdit *m_dashboardSearch = nullptr;  // Launchpad 快速连接/筛选输入框
+    QWidget *m_recentContainer = nullptr;    // 最近连接卡片网格宿主
+    QGridLayout *m_recentGrid = nullptr;     // 最近连接卡片双列网格
+    QWidget *m_dashboardEmpty = nullptr;     // 无最近连接或无搜索命中时的空状态卡片
+    QLabel *m_dashboardEmptyLabel = nullptr;
+    QStringList m_recentDeviceIds;           // 最近连接的设备 ID 列表（上限 8，不含凭据）
     i18n::MessageLabel *m_statusBar = nullptr;
     QLabel *m_termSizeLabel = nullptr;
     QLabel *m_encodingLabel = nullptr;
 
-    // 状态栏 8 项指标（MobaXterm 风格小方块）。
-    // 对应Python: cube-shell.py::setupStatusBar 的 _status_* StatusBoxItem
+    // 状态栏 8 项指标（单色线性图标 + 等宽文本 + 阈值语义告警）。
     StatusBoxItem *m_statusHostname = nullptr;
     StatusBoxItem *m_statusCpu = nullptr;
     StatusBoxItem *m_statusMem = nullptr;
@@ -431,6 +443,7 @@ private:
 
     QDockWidget *m_aiDock = nullptr;       // AI 助手停靠面板（默认隐藏）
     AiChatPanel *m_aiPanel = nullptr;
+    QAction *m_aiToolbarAction = nullptr;  // 左侧 Activity Bar 顶部的显性 AI 助手开关
     QPointer<SshSessionTab> m_monitorTab; // 当前订阅监控的会话标签
     QPointer<RemoteMonitor> m_monitorSource; // 标签未变时，重连也会更换采集对象
     QMetaObject::Connection m_monitorReadyConnection;

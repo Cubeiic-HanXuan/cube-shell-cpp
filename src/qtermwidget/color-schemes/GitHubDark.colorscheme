@@ -1,0 +1,70 @@
+[General]
+Description=GitHubDark
+
+[Background]
+Color=13,17,23
+
+[BackgroundIntense]
+Color=22,27,34
+
+[Foreground]
+Color=230,237,243
+
+[ForegroundIntense]
+Color=255,255,255
+
+; black
+[Color0]
+Color=72,79,88
+
+[Color0Intense]
+Color=110,118,129
+
+; red
+[Color1]
+Color=255,123,114
+
+[Color1Intense]
+Color=255,161,152
+
+; green
+[Color2]
+Color=63,185,80
+
+[Color2Intense]
+Color=86,211,100
+
+; yellow
+[Color3]
+Color=210,153,34
+
+[Color3Intense]
+Color=227,179,65
+
+; blue
+[Color4]
+Color=88,166,255
+
+[Color4Intense]
+Color=121,192,255
+
+; magenta
+[Color5]
+Color=188,140,255
+
+[Color5Intense]
+Color=210,168,255
+
+; cyan
+[Color6]
+Color=57,197,207
+
+[Color6Intense]
+Color=86,212,221
+
+; white
+[Color7]
+Color=177,186,196
+
+[Color7Intense]
+Color=240,246,252

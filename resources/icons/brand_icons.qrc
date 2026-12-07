@@ -1,0 +1,28 @@
+<RCC>
+  <qresource prefix="/brands">
+    <file alias="LICENSE-CNCF.md">brands/LICENSE-CNCF.md</file>
+    <file alias="LICENSE-Hermes.txt">brands/LICENSE-Hermes.txt</file>
+    <file alias="LICENSE-LobeHub.txt">brands/LICENSE-LobeHub.txt</file>
+    <file alias="LICENSE-SimpleIcons.txt">brands/LICENSE-SimpleIcons.txt</file>
+    <file alias="baichuan.svg">brands/baichuan.svg</file>
+    <file alias="claude-code.svg">brands/claude-code.svg</file>
+    <file alias="claude.svg">brands/claude.svg</file>
+    <file alias="cubeshell.svg">brands/cubeshell.svg</file>
+    <file alias="deepseek.svg">brands/deepseek.svg</file>
+    <file alias="docker.svg">brands/docker.svg</file>
+    <file alias="doubao.svg">brands/doubao.svg</file>
+    <file alias="gemini.svg">brands/gemini.svg</file>
+    <file alias="hermes-dark.svg">brands/hermes-dark.svg</file>
+    <file alias="hermes.svg">brands/hermes.svg</file>
+    <file alias="kimi.svg">brands/kimi.svg</file>
+    <file alias="kubernetes.svg">brands/kubernetes.svg</file>
+    <file alias="minimax.svg">brands/minimax.svg</file>
+    <file alias="nginx.svg">brands/nginx.svg</file>
+    <file alias="openai.svg">brands/openai.svg</file>
+    <file alias="openrouter.svg">brands/openrouter.svg</file>
+    <file alias="qwen.svg">brands/qwen.svg</file>
+    <file alias="spark.svg">brands/spark.svg</file>
+    <file alias="xiaomi.svg">brands/xiaomi.svg</file>
+    <file alias="zhipu.svg">brands/zhipu.svg</file>
+  </qresource>
+</RCC>

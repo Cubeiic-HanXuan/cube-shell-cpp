@@ -1,6 +1,7 @@
 #include "widgets/LiveUiText.h"
 #include "device_list_widget.h"
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include <QCheckBox>
 #include <QFont>
@@ -365,8 +366,8 @@ void DeviceListWidget::rebuildTree()
         auto *root = new QTreeWidgetItem(m_tree);
         root->setText(0, ungrouped ? tr("未分组") : g.group);
         root->setFont(0, groupFont(m_fontSize));
-        // 分组用系统文件夹图标。对应Python: style().standardIcon(SP_DirIcon)
-        root->setIcon(0, style()->standardIcon(QStyle::SP_DirIcon));
+        // 分组与设备统一采用单色线性矢量图标，随主题动态着色。
+        root->setIcon(0, uiicon::icon(uiicon::Icon::Folder, uiicon::Role::Muted));
         root->setData(0, kNameRole, g.group);
         root->setData(0, kTypeRole, QString(kTypeGroup));
         for (const QString &deviceName : g.devices) {
@@ -376,19 +377,7 @@ void DeviceListWidget::rebuildTree()
             auto *item = new QTreeWidgetItem(root);
             item->setText(0, d->name);
             item->setFont(0, deviceFont(m_fontSize));
-            // 对应Python: cube-shell.py:3966-3994 — RDP 设备用 Windows 图标，
-            // Serial 设备用 icons8-serial-48.png，SSH 设备用 icons8-ssh-48.png
-            // Telnet/TCP 各有自己的图标；两者必须排在 SSH 兜底分支之前判断。
-            if (d->isRdp())
-                item->setIcon(0, QIcon(QStringLiteral(":/icons8-windows-48.png")));
-            else if (d->isSerial())
-                item->setIcon(0, QIcon(QStringLiteral(":/icons8-serial-48.png")));
-            else if (d->isTelnet())
-                item->setIcon(0, QIcon(QStringLiteral(":/icons8-telnet-48.png")));
-            else if (d->isTcp())
-                item->setIcon(0, QIcon(QStringLiteral(":/icons8-tcp-48.png")));
-            else
-                item->setIcon(0, QIcon(QStringLiteral(":/icons8-ssh-48.png")));
+            item->setIcon(0, uiicon::protocolIcon(d->protocol, uiicon::Role::Muted));
             const QString tooltip = deviceTooltip(*d);
             item->setToolTip(0, tooltip);
             item->setData(0, kSearchRole,

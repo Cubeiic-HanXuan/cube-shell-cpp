@@ -188,7 +188,7 @@
 | --- |-----------------------------------------------------------|
 | CMake | **3.24** 或更高版本                                            |
 | C++ 编译器 | 支持 C++17（GCC 9+、Clang 10+、MSVC 2019+）                     |
-| Qt | **6.5** 或更高版本                                             |
+| Qt | **6.5** 或更高版本，包含 QtSvg（产品 Logo 的矢量渲染）                 |
 | vcpkg | 用于管理第三方依赖                                                 |
 | Git | 用于克隆仓库                                                    |
 | 磁盘空间 | 建议至少预留 **3 GB**（vcpkg 编译依赖 + 构建文件）                        |
@@ -219,7 +219,7 @@ cmake --build build --config Release -j$(sysctl -n hw.ncpu)
 ```bash
 # 安装系统依赖
 sudo apt-get install -y build-essential cmake pkg-config \
-    qt6-base-dev qt6-tools-dev libgl1-mesa-dev qt6-multimedia-dev qt6-serialport-dev
+    qt6-base-dev qt6-tools-dev qt6-svg-dev libgl1-mesa-dev qt6-multimedia-dev qt6-serialport-dev
 
 # 安装 vcpkg（如未安装）
 git clone https://github.com/microsoft/vcpkg.git

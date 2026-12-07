@@ -9122,6 +9122,34 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH oturum ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Doğrudan bağlanmak için ssh user@host yazın veya kayıtlı cihazları arayın</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 veya cihaz adı / adresi ara…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Bağlan</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Son Bağlantılar</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Klavye Kısayolları</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Henüz son bağlantı yok — yukarıdaki &quot;Yapılandırma Ekle&quot;ye tıklayın veya ssh user@host yazın</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Eşleşen kayıt bulunamadı — doğrudan SSH bağlantısı başlatmak için Enter&apos;a basın</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

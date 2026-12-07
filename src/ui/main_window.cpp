@@ -13,15 +13,21 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QFrame>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
+#include <QScrollArea>
+#include <QSignalBlocker>
 #include <QSet>
 #include <QSettings>
 #include <QShortcut>
@@ -90,6 +96,7 @@
 #include "ssh/TunnelPool.h"
 #include "update/UpdateChecker.h"
 #include "url_dispatch/BastionClient.h"
+#include "url_dispatch/UrlHandler.h"
 #ifdef CUBESHELL_WITH_RDP
 #include "rdp/RdpPanel.h"
 #endif
@@ -112,6 +119,7 @@
 #include "Emulation.h"
 #include "terminal_theme_util.h"
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include "config/snippets_store.h"
 #include "dialogs/SnippetsDialog.h"
@@ -215,6 +223,7 @@ QString windowsTerminalTabStyle()
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
+    loadRecentDevices();
     setupUi();
     setupMenus();
     setupToolbar();
@@ -224,6 +233,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupTunnels();
     setupBastion();
     loadDevices();
+    refreshDashboard();
     // 放在 loadDevices 之后：要等密码迁移跑完（它会重写整张密码表），也要覆盖
     // 「没找到配置文件」那条提前返回的路径——全局代理口令不属于任何设备，
     // 没有 devices.json 时它照样可能存在。隧道是懒建连（setupTunnels 只装
@@ -236,9 +246,13 @@ MainWindow::MainWindow(QWidget *parent)
         updateBroadcastMarkers();
         updateWindowTitle();
         refreshPaneIndicators();
+        refreshDashboard();
     });
-    // 标签栏 QSS 是按当前主题取色拼出来的，切主题（含设置页里的预览/撤销）后重建。
-    theme::onThemeChanged(this, [this]() { updatePaneHighlight(); });
+    // 标签栏与首页卡片 QSS 按当前主题取色，切主题后重建。
+    theme::onThemeChanged(this, [this]() {
+        updatePaneHighlight();
+        refreshDashboard();
+    });
 }
 
 MainWindow::~MainWindow()
@@ -270,15 +284,13 @@ void MainWindow::setupUi()
     // 首个 pane 常驻（承载首页），后续 pane 由 splitTab 按需创建。
     TerminalTabWidget *firstPane = createPane();
 
-    // 首页：固定在首个 pane 的 index 0，home 图标 + “首页”标题。
-    // 对应Python: ShellTab.setTabText(indexOf(self.index), translate("首页"))
-    //           + setTabIcon(0, ":icons8-home-48")
+    // 首页：固定在首个 pane 的 index 0，单色线性首页图标 + “首页”标题。
     m_homePage = createHomePage();
     firstPane->addTab(m_homePage, QString());
     i18n::bind(m_homePage, [this, firstPane] {
         firstPane->setTabText(firstPane->indexOf(m_homePage), tr("首页"));
     });
-    firstPane->setTabIcon(0, QIcon(QStringLiteral(":/icons8-home-48.png")));
+    firstPane->setTabIcon(0, uiicon::icon(uiicon::Icon::Home, uiicon::Role::Muted));
     firstPane->setCurrentIndex(0);
 
     // 分屏容器：顶层 splitter，子控件可以是 pane 或嵌套的子 splitter。
@@ -469,44 +481,695 @@ TerminalTabWidget *MainWindow::createPane()
     return tabs;
 }
 
-// 首页：快捷键提示清单，水平/垂直居中。
-// 对应Python: ui/main.py 的 self.index（gridLayout_2 内 7 个 QLabel）
-//
-// 这里只搭容器；具体条目由 setupMenus 末尾的 populateHomeHints 按菜单项的
-// 真实快捷键生成。以前文案是照 Python 版手抄的字母，菜单改了快捷键后提示
-// 就对不上（"帮助 = P"实际是 H，"查找命令行 = C"实际是 P）。
-QWidget *MainWindow::createHomePage()
+namespace {
+
+constexpr int kMaxRecentDevices = 8;
+constexpr char kRecentDevicesKey[] = "dashboard/recent_device_ids";
+
+QString deviceTargetSummary(const DeviceEntry &d)
 {
-    auto *page = new QWidget(this);
-    auto *outer = new QVBoxLayout(page);
-    outer->setContentsMargins(0, 0, 0, 0);
-    outer->setSpacing(0);
-
-    auto *box = new QWidget(page);
-    m_homeHintLayout = new QVBoxLayout(box);
-    m_homeHintLayout->setContentsMargins(0, 117, 0, 117);   // 对应Python: setContentsMargins(0, 117, 0, 117)
-    m_homeHintLayout->setSpacing(0);
-
-    outer->addWidget(box, 0, Qt::AlignHCenter | Qt::AlignVCenter);
-    return page;
+    if (d.isSerial()) {
+        return QStringLiteral("%1 @%2")
+            .arg(d.portName.isEmpty() ? QStringLiteral("serial") : d.portName)
+            .arg(d.baudRate);
+    }
+    const HostPort hp = d.hostPort();
+    const QString hostPort = formatHostPort(hp.host, hp.port);
+    if (d.isTcp() || d.username.isEmpty())
+        return hostPort;
+    return d.username + QLatin1Char('@') + hostPort;
 }
 
-// 按菜单项的当前快捷键生成首页提示。NativeText 让文案跟随平台
+QString protocolBadgeText(const DeviceEntry &d)
+{
+    if (d.isRdp())
+        return QStringLiteral("RDP");
+    if (d.isSerial())
+        return QStringLiteral("SERIAL");
+    if (d.isTelnet())
+        return QStringLiteral("TELNET");
+    if (d.isTcp())
+        return QStringLiteral("TCP");
+    return QStringLiteral("SSH");
+}
+
+// 解析形如 "ssh [-p 2222] [-l user] [user@]host[:port]" 或裸 "[user@]host[:port]" 的快速连接串。
+bool parseAdhocSshInput(const QString &raw, DeviceEntry &out)
+{
+    QString text = raw.trimmed();
+    if (text.isEmpty())
+        return false;
+
+    bool explicitSshCmd = false;
+    if (text.startsWith(QLatin1String("ssh "), Qt::CaseInsensitive)) {
+        explicitSshCmd = true;
+        text = text.mid(4).trimmed();
+    }
+
+    QString user;
+    int portOverride = -1;
+    QString targetToken;
+
+    const QStringList tokens = text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (!explicitSshCmd && tokens.size() > 1)
+        return false;
+
+    for (int i = 0; i < tokens.size(); ++i) {
+        const QString &tok = tokens.at(i);
+        if (tok == QLatin1String("-p") && i + 1 < tokens.size()) {
+            bool ok = false;
+            const int p = tokens.at(++i).toInt(&ok);
+            if (!ok || p <= 0 || p > 65535)
+                return false;
+            portOverride = p;
+        } else if (tok.startsWith(QLatin1String("-p")) && tok.size() > 2) {
+            bool ok = false;
+            const int p = tok.mid(2).toInt(&ok);
+            if (!ok || p <= 0 || p > 65535)
+                return false;
+            portOverride = p;
+        } else if (tok == QLatin1String("-l") && i + 1 < tokens.size()) {
+            user = tokens.at(++i);
+        } else if (tok.startsWith(QLatin1Char('-'))) {
+            continue;
+        } else if (targetToken.isEmpty()) {
+            targetToken = tok;
+        }
+    }
+
+    if (targetToken.isEmpty())
+        return false;
+
+    const int atPos = targetToken.lastIndexOf(QLatin1Char('@'));
+    QString hostPart = targetToken;
+    if (atPos > 0) {
+        if (user.isEmpty())
+            user = targetToken.left(atPos);
+        hostPart = targetToken.mid(atPos + 1);
+    } else if (atPos == 0) {
+        return false;
+    }
+
+    // 非显式 "ssh " 前缀且不带 '@' 时，至少要像主机地址（含 '.' 或 ':' 或 localhost），
+    // 避免普通搜索词被误判成主机名。
+    if (!explicitSshCmd && atPos < 0
+        && !hostPart.contains(QLatin1Char('.'))
+        && !hostPart.contains(QLatin1Char(':'))
+        && hostPart.compare(QLatin1String("localhost"), Qt::CaseInsensitive) != 0) {
+        return false;
+    }
+
+    const HostPort hp = parseHostPort(hostPart, 22);
+    if (hp.host.isEmpty())
+        return false;
+    const quint16 finalPort = portOverride > 0 ? quint16(portOverride) : hp.port;
+
+    out = DeviceEntry{};
+    out.protocol = QStringLiteral("ssh");
+    out.username = user.isEmpty() ? QStringLiteral("root") : user;
+    out.host = formatHostPort(hp.host, finalPort);
+    out.port = finalPort;
+    out.name = hp.host;
+    return true;
+}
+
+class SearchFrameFocusWatcher final : public QObject {
+public:
+    explicit SearchFrameFocusWatcher(QFrame *frame)
+        : QObject(frame)
+        , m_frame(frame)
+    {
+    }
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (m_frame && (event->type() == QEvent::FocusIn || event->type() == QEvent::FocusOut)) {
+            m_frame->setProperty("focused", event->type() == QEvent::FocusIn);
+            if (QStyle *s = m_frame->style()) {
+                s->unpolish(m_frame);
+                s->polish(m_frame);
+            }
+            m_frame->update();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    QPointer<QFrame> m_frame;
+};
+
+} // namespace
+
+// Launchpad 起始首页：快速连接胶囊框 + 快捷操作卡片 + 最近连接网格 + 键帽快捷键栏。
+QWidget *MainWindow::createHomePage()
+{
+    auto *scroll = new QScrollArea(this);
+    scroll->setObjectName(QStringLiteral("launchpadScroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    auto *viewportHost = new QWidget(scroll);
+    auto *outer = new QVBoxLayout(viewportHost);
+    outer->setContentsMargins(28, 32, 28, 28);
+    outer->setSpacing(0);
+
+    auto *center = new QWidget(viewportHost);
+    center->setObjectName(QStringLiteral("launchpadContent"));
+    center->setMaximumWidth(760);
+    center->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    auto *mainCol = new QVBoxLayout(center);
+    mainCol->setContentsMargins(0, 0, 0, 0);
+    mainCol->setSpacing(20);
+
+    // --- 1. 品牌页头 ---
+    auto *heroLayout = new QVBoxLayout;
+    heroLayout->setSpacing(4);
+    auto *brandRow = new QHBoxLayout;
+    brandRow->setSpacing(8);
+    auto *brandIcon = new QLabel(center);
+    brandIcon->setFixedSize(22, 22);
+    const auto refreshBrandIcon = [brandIcon]() {
+        const qreal dpr = qMax(1.0, brandIcon->devicePixelRatioF());
+        brandIcon->setPixmap(
+            uiicon::fixedIcon(uiicon::Icon::ProtocolSsh, theme::tokens().accent).pixmap(QSize(22, 22), dpr));
+    };
+    refreshBrandIcon();
+    theme::onThemeChanged(brandIcon, refreshBrandIcon);
+
+    auto *titleLabel = new QLabel(QStringLiteral("CubeShell"), center);
+    titleLabel->setStyleSheet(QStringLiteral("font-size: 20px; font-weight: 600;"));
+    brandRow->addWidget(brandIcon);
+    brandRow->addWidget(titleLabel);
+    brandRow->addStretch(1);
+    heroLayout->addLayout(brandRow);
+
+    auto *subtitleLabel = new QLabel(center);
+    theme::setTone(subtitleLabel, theme::Tone::Muted);
+    i18n::bind(subtitleLabel, [this, subtitleLabel] {
+        subtitleLabel->setText(tr("输入 ssh user@host 直连，或检索已保存设备"));
+    });
+    heroLayout->addWidget(subtitleLabel);
+    mainCol->addLayout(heroLayout);
+
+    // --- 2. 快速连接 / 搜索胶囊框 ---
+    auto *searchFrame = new QFrame(center);
+    searchFrame->setObjectName(QStringLiteral("launchpadSearchBar"));
+    searchFrame->setProperty("focused", false);
+    auto *searchRow = new QHBoxLayout(searchFrame);
+    searchRow->setContentsMargins(12, 6, 8, 6);
+    searchRow->setSpacing(8);
+
+    auto *searchIcon = new QLabel(searchFrame);
+    searchIcon->setFixedSize(16, 16);
+    const auto refreshSearchIcon = [searchIcon]() {
+        const qreal dpr = qMax(1.0, searchIcon->devicePixelRatioF());
+        searchIcon->setPixmap(
+            uiicon::fixedIcon(uiicon::Icon::Search, theme::tokens().muted).pixmap(QSize(16, 16), dpr));
+    };
+    refreshSearchIcon();
+    theme::onThemeChanged(searchIcon, refreshSearchIcon);
+
+    m_dashboardSearch = new QLineEdit(searchFrame);
+    m_dashboardSearch->setObjectName(QStringLiteral("dashboardSearch"));
+    m_dashboardSearch->setClearButtonEnabled(true);
+    m_dashboardSearch->setFrame(false);
+    m_dashboardSearch->installEventFilter(new SearchFrameFocusWatcher(searchFrame));
+    i18n::bind(m_dashboardSearch, [this] {
+        m_dashboardSearch->setPlaceholderText(
+            tr("ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…"));
+    });
+
+    auto *connectBtn = new QPushButton(searchFrame);
+    connectBtn->setObjectName(QStringLiteral("launchpadConnectBtn"));
+    connectBtn->setCursor(Qt::PointingHandCursor);
+    theme::setVariant(connectBtn, theme::Variant::Primary);
+    i18n::bind(connectBtn, [this, connectBtn] { connectBtn->setText(tr("连接")); });
+
+    searchRow->addWidget(searchIcon);
+    searchRow->addWidget(m_dashboardSearch, 1);
+    searchRow->addWidget(connectBtn);
+
+    theme::bindStyle(searchFrame, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QFrame#launchpadSearchBar {"
+            "    background-color: %1;"
+            "    border: 1px solid %2;"
+            "    border-radius: %3px;"
+            "}"
+            "QFrame#launchpadSearchBar[focused=\"true\"] {"
+            "    border-color: %4;"
+            "}"
+            "QLineEdit#dashboardSearch {"
+            "    background: transparent;"
+            "    border: none;"
+            "    padding: 4px 2px;"
+            "    color: %5;"
+            "    font-size: %6px;"
+            "}"
+            "QPushButton#launchpadConnectBtn {"
+            "    border-radius: %7px;"
+            "    padding: 4px 14px;"
+            "    font-weight: 500;"
+            "}")
+            .arg(theme::css(t.surface), theme::css(t.border))
+            .arg(theme::radius::lg)
+            .arg(theme::css(t.accent), theme::css(t.text))
+            .arg(theme::fontPx::body)
+            .arg(theme::radius::md);
+    });
+
+    connect(m_dashboardSearch, &QLineEdit::textChanged, this, [this](const QString &) {
+        refreshDashboard();
+    });
+    connect(m_dashboardSearch, &QLineEdit::returnPressed, this, &MainWindow::triggerQuickConnect);
+    connect(connectBtn, &QPushButton::clicked, this, &MainWindow::triggerQuickConnect);
+    mainCol->addWidget(searchFrame);
+
+    // --- 3. 快捷操作卡片组 ---
+    auto *actionsWrap = new QWidget(center);
+    actionsWrap->setObjectName(QStringLiteral("launchpadActions"));
+    auto *actionsRow = new QHBoxLayout(actionsWrap);
+    actionsRow->setContentsMargins(0, 0, 0, 0);
+    actionsRow->setSpacing(10);
+
+    const auto makeActionCard = [this, actionsWrap](uiicon::Icon iconId,
+                                                    const char *titleKey,
+                                                    void (MainWindow::*slot)()) {
+        auto *btn = new QToolButton(actionsWrap);
+        btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        btn->setIcon(uiicon::icon(iconId, uiicon::Role::Accent));
+        btn->setIconSize(QSize(18, 18));
+        btn->setCursor(Qt::PointingHandCursor);
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        btn->setMinimumHeight(44);
+        i18n::bind(btn, [this, btn, titleKey] { btn->setText(tr(titleKey)); });
+        connect(btn, &QToolButton::clicked, this, slot);
+        return btn;
+    };
+
+    actionsRow->addWidget(makeActionCard(uiicon::Icon::Plus, QT_TR_NOOP("添加配置"), &MainWindow::addDevice));
+#ifdef CUBESHELL_WITH_LOCALPTY
+    actionsRow->addWidget(makeActionCard(uiicon::Icon::ProtocolSsh, QT_TR_NOOP("新建本机终端"), &MainWindow::openLocalTerminal));
+#endif
+    actionsRow->addWidget(makeActionCard(uiicon::Icon::AiSparkles, QT_TR_NOOP("AI 助手"), &MainWindow::toggleAiPanel));
+    actionsRow->addWidget(makeActionCard(uiicon::Icon::Import, QT_TR_NOOP("导入配置"), &MainWindow::importDevices));
+
+    theme::bindStyle(actionsWrap, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QToolButton {"
+            "    background-color: %1;"
+            "    color: %2;"
+            "    border: 1px solid %3;"
+            "    border-radius: %4px;"
+            "    padding: 8px 12px;"
+            "    font-size: %5px;"
+            "    font-weight: 500;"
+            "}"
+            "QToolButton:hover {"
+            "    background-color: %6;"
+            "    border-color: %7;"
+            "}"
+            "QToolButton:pressed {"
+            "    background-color: %8;"
+            "}")
+            .arg(theme::css(t.surface), theme::css(t.text), theme::css(t.border))
+            .arg(theme::radius::md)
+            .arg(theme::fontPx::body)
+            .arg(theme::css(t.raised), theme::css(theme::mix(t.border, t.accent, 0.45)),
+                 theme::css(t.accentSoft));
+    });
+    mainCol->addWidget(actionsWrap);
+
+    // --- 4. 最近连接 ---
+    auto *recentSection = new QVBoxLayout;
+    recentSection->setSpacing(8);
+    auto *recentHeading = new QLabel(center);
+    recentHeading->setStyleSheet(QStringLiteral("font-size: 12px; font-weight: 600;"));
+    theme::setTone(recentHeading, theme::Tone::Muted);
+    i18n::bind(recentHeading, [this, recentHeading] {
+        recentHeading->setText(tr("最近连接"));
+    });
+    recentSection->addWidget(recentHeading);
+
+    m_recentContainer = new QWidget(center);
+    m_recentGrid = new QGridLayout(m_recentContainer);
+    m_recentGrid->setContentsMargins(0, 0, 0, 0);
+    m_recentGrid->setHorizontalSpacing(10);
+    m_recentGrid->setVerticalSpacing(8);
+    m_recentGrid->setColumnStretch(0, 1);
+    m_recentGrid->setColumnStretch(1, 1);
+    recentSection->addWidget(m_recentContainer);
+
+    m_dashboardEmpty = new QFrame(center);
+    m_dashboardEmpty->setObjectName(QStringLiteral("dashboardEmpty"));
+    auto *emptyLayout = new QVBoxLayout(m_dashboardEmpty);
+    emptyLayout->setContentsMargins(16, 18, 16, 18);
+    m_dashboardEmptyLabel = new QLabel(m_dashboardEmpty);
+    m_dashboardEmptyLabel->setAlignment(Qt::AlignCenter);
+    m_dashboardEmptyLabel->setWordWrap(true);
+    theme::setTone(m_dashboardEmptyLabel, theme::Tone::Muted);
+    emptyLayout->addWidget(m_dashboardEmptyLabel);
+    theme::bindStyle(m_dashboardEmpty, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QFrame#dashboardEmpty {"
+            "    background-color: %1;"
+            "    border: 1px dashed %2;"
+            "    border-radius: %3px;"
+            "}")
+            .arg(theme::css(theme::mix(t.canvas, t.surface, 0.5)), theme::css(t.border))
+            .arg(theme::radius::md);
+    });
+    recentSection->addWidget(m_dashboardEmpty);
+    mainCol->addLayout(recentSection);
+
+    // --- 5. 键帽式快捷键参考 ---
+    auto *hintsSection = new QVBoxLayout;
+    hintsSection->setSpacing(8);
+    auto *hintsHeading = new QLabel(center);
+    hintsHeading->setStyleSheet(QStringLiteral("font-size: 12px; font-weight: 600;"));
+    theme::setTone(hintsHeading, theme::Tone::Muted);
+    i18n::bind(hintsHeading, [this, hintsHeading] {
+        hintsHeading->setText(tr("常用快捷键"));
+    });
+    hintsSection->addWidget(hintsHeading);
+
+    auto *hintsBox = new QWidget(center);
+    m_homeHintLayout = new QGridLayout(hintsBox);
+    m_homeHintLayout->setContentsMargins(0, 0, 0, 0);
+    m_homeHintLayout->setHorizontalSpacing(24);
+    m_homeHintLayout->setVerticalSpacing(6);
+    m_homeHintLayout->setColumnStretch(0, 1);
+    m_homeHintLayout->setColumnStretch(1, 1);
+    hintsSection->addWidget(hintsBox);
+    mainCol->addLayout(hintsSection);
+
+    mainCol->addStretch(1);
+    auto *hCenterRow = new QHBoxLayout;
+    hCenterRow->setContentsMargins(0, 0, 0, 0);
+    hCenterRow->addStretch(1);
+    hCenterRow->addWidget(center, 6);
+    hCenterRow->addStretch(1);
+
+    outer->addStretch(1);
+    outer->addLayout(hCenterRow);
+    outer->addStretch(2);
+
+    scroll->setWidget(viewportHost);
+    return scroll;
+}
+
+void MainWindow::loadRecentDevices()
+{
+    const QStringList saved = QSettings().value(QLatin1String(kRecentDevicesKey)).toStringList();
+    m_recentDeviceIds.clear();
+    for (const QString &id : saved) {
+        const QString trimmed = id.trimmed();
+        if (!trimmed.isEmpty() && !m_recentDeviceIds.contains(trimmed)) {
+            m_recentDeviceIds.append(trimmed);
+            if (m_recentDeviceIds.size() >= kMaxRecentDevices)
+                break;
+        }
+    }
+}
+
+void MainWindow::recordRecentDevice(const QString &deviceId)
+{
+    const QString id = deviceId.trimmed();
+    if (id.isEmpty())
+        return;
+    m_recentDeviceIds.removeAll(id);
+    m_recentDeviceIds.prepend(id);
+    while (m_recentDeviceIds.size() > kMaxRecentDevices)
+        m_recentDeviceIds.removeLast();
+    // 仅保存无敏感信息的设备唯一 ID，绝不将主机地址或凭据写入 QSettings。
+    QSettings().setValue(QLatin1String(kRecentDevicesKey), m_recentDeviceIds);
+    refreshDashboard();
+}
+
+void MainWindow::refreshDashboard()
+{
+    if (!m_recentGrid || !m_recentContainer || !m_dashboardEmpty || !m_dashboardEmptyLabel)
+        return;
+
+    // 同步摘除旧卡片父子关系，使离屏单测无需等待下一轮事件循环也能读到最新节点树。
+    while (QLayoutItem *item = m_recentGrid->takeAt(0)) {
+        if (QWidget *w = item->widget()) {
+            w->setParent(nullptr);
+            w->deleteLater();
+        }
+        delete item;
+    }
+
+    QHash<QString, DeviceEntry> byId;
+    const QList<DeviceEntry> allDevices = m_store.devices();
+    for (const DeviceEntry &d : allDevices) {
+        if (!d.id.isEmpty())
+            byId.insert(d.id, d);
+    }
+
+    const QString needle = m_dashboardSearch ? m_dashboardSearch->text().trimmed().toLower() : QString();
+    const auto matches = [&needle](const DeviceEntry &d) {
+        if (needle.isEmpty())
+            return true;
+        const QString haystack =
+            (d.name + QLatin1Char(' ') + deviceTargetSummary(d) + QLatin1Char(' ') + protocolBadgeText(d)).toLower();
+        return haystack.contains(needle);
+    };
+
+    QList<DeviceEntry> shown;
+    QSet<QString> seenIds;
+    for (const QString &id : std::as_const(m_recentDeviceIds)) {
+        const auto it = byId.constFind(id);
+        if (it == byId.cend())
+            continue;
+        if (matches(it.value())) {
+            shown.append(it.value());
+            seenIds.insert(id);
+        }
+    }
+    // 用户主动输入检索词时，同时补齐设备库里尚未进“最近连接”但命中的设备。
+    if (!needle.isEmpty() && shown.size() < kMaxRecentDevices) {
+        for (const DeviceEntry &d : allDevices) {
+            if (shown.size() >= kMaxRecentDevices)
+                break;
+            if (!d.id.isEmpty() && seenIds.contains(d.id))
+                continue;
+            if (matches(d))
+                shown.append(d);
+        }
+    }
+
+    const theme::Tokens t = theme::tokens();
+    const QString cardQss = QStringLiteral(
+        "QPushButton#recentConnectionButton {"
+        "    background-color: %1;"
+        "    border: 1px solid %2;"
+        "    border-radius: %3px;"
+        "    text-align: left;"
+        "    padding: 0px;"
+        "}"
+        "QPushButton#recentConnectionButton:hover {"
+        "    background-color: %4;"
+        "    border-color: %5;"
+        "}"
+        "QPushButton#recentConnectionButton:pressed {"
+        "    background-color: %6;"
+        "}")
+        .arg(theme::css(t.surface), theme::css(t.border))
+        .arg(theme::radius::md)
+        .arg(theme::css(t.raised), theme::css(theme::mix(t.border, t.accent, 0.45)),
+             theme::css(t.accentSoft));
+
+    const QFont monoFont = [] {
+        QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        f.setPixelSize(theme::fontPx::caption);
+        return f;
+    }();
+
+    for (int i = 0; i < shown.size(); ++i) {
+        const DeviceEntry &dev = shown.at(i);
+        const QString summary = deviceTargetSummary(dev);
+        const QString badge = protocolBadgeText(dev);
+
+        auto *card = new QPushButton(m_recentContainer);
+        card->setObjectName(QStringLiteral("recentConnectionButton"));
+        card->setCursor(Qt::PointingHandCursor);
+        card->setMinimumHeight(54);
+        card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        card->setStyleSheet(cardQss);
+        card->setToolTip(dev.name + QStringLiteral(" · ") + summary);
+
+        auto *cardRow = new QHBoxLayout(card);
+        cardRow->setContentsMargins(12, 8, 12, 8);
+        cardRow->setSpacing(10);
+
+        auto *iconLbl = new QLabel(card);
+        iconLbl->setFixedSize(20, 20);
+        iconLbl->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        const qreal dpr = qMax(1.0, card->devicePixelRatioF());
+        iconLbl->setPixmap(
+            uiicon::fixedIcon(uiicon::protocolIconId(dev.protocol), t.accent).pixmap(QSize(20, 20), dpr));
+        cardRow->addWidget(iconLbl);
+
+        auto *textCol = new QVBoxLayout;
+        textCol->setContentsMargins(0, 0, 0, 0);
+        textCol->setSpacing(2);
+        auto *nameLbl = new QLabel(dev.name, card);
+        nameLbl->setObjectName(QStringLiteral("recentName"));
+        nameLbl->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        nameLbl->setStyleSheet(QStringLiteral("color: %1; font-size: %2px; font-weight: 600; background: transparent;")
+                                   .arg(theme::css(t.text))
+                                   .arg(theme::fontPx::body));
+        auto *targetLbl = new QLabel(summary, card);
+        targetLbl->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        targetLbl->setFont(monoFont);
+        targetLbl->setStyleSheet(QStringLiteral("color: %1; background: transparent;")
+                                     .arg(theme::css(t.muted)));
+        textCol->addWidget(nameLbl);
+        textCol->addWidget(targetLbl);
+        cardRow->addLayout(textCol, 1);
+
+        auto *badgeLbl = new QLabel(badge, card);
+        badgeLbl->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        badgeLbl->setAlignment(Qt::AlignCenter);
+        badgeLbl->setFont(monoFont);
+        badgeLbl->setStyleSheet(QStringLiteral(
+            "color: %1; background-color: %2; border: 1px solid %3;"
+            " border-radius: %4px; padding: 2px 7px;")
+            .arg(theme::css(t.muted), theme::css(t.raised), theme::css(t.border))
+            .arg(theme::radius::sm));
+        cardRow->addWidget(badgeLbl, 0, Qt::AlignVCenter);
+
+        connect(card, &QPushButton::clicked, this, [this, name = dev.name]() {
+            DeviceEntry stub;
+            stub.name = name;
+            openSshSession(stub);
+        });
+
+        m_recentGrid->addWidget(card, i / 2, i % 2);
+    }
+
+    const bool empty = shown.isEmpty();
+    m_recentContainer->setVisible(!empty);
+    m_dashboardEmpty->setVisible(empty);
+    if (empty) {
+        m_dashboardEmptyLabel->setText(
+            needle.isEmpty()
+                ? tr("暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始")
+                : tr("未找到匹配的连接记录，按回车可直接发起临时 SSH 连接"));
+    }
+}
+
+void MainWindow::triggerQuickConnect()
+{
+    if (!m_dashboardSearch)
+        return;
+    const QString raw = m_dashboardSearch->text().trimmed();
+    if (raw.isEmpty())
+        return;
+
+    // 1) 标准 ssh:// URL：直接建普通 SSH 会话（保留 SFTP 文件浏览，不标记 viaBastion）。
+    if (raw.startsWith(QLatin1String("ssh://"), Qt::CaseInsensitive)) {
+        const UrlConnectionInfo info = parseSshUrl(raw);
+        if (!info.valid) {
+            setStatus({QT_TR_NOOP("连接失败")});
+            return;
+        }
+        DeviceEntry adhoc;
+        adhoc.protocol = QStringLiteral("ssh");
+        adhoc.username = info.user.isEmpty() ? QStringLiteral("root") : info.user;
+        adhoc.password = info.password;
+        adhoc.host = formatHostPort(info.host, quint16(info.port));
+        adhoc.port = quint16(info.port);
+        adhoc.name = info.host;
+        m_dashboardSearch->clear();
+        openSshSession(adhoc);
+        return;
+    }
+
+    // 2) 其余已支持协议 URL（telnet:// / rdp:// / jms:// / cubeshell://）。
+    if (isSupportedUrlScheme(raw)) {
+        m_dashboardSearch->clear();
+        handleUrl(raw);
+        return;
+    }
+
+    // 3) 显式 "ssh ..." 命令行（如 ssh root@10.0.0.8 -p 2222）。
+    if (raw.startsWith(QLatin1String("ssh "), Qt::CaseInsensitive)) {
+        DeviceEntry adhoc;
+        if (parseAdhocSshInput(raw, adhoc)) {
+            m_dashboardSearch->clear();
+            openSshSession(adhoc);
+        }
+        return;
+    }
+
+    // 4) 命中已有设备卡片 → 直接连接第一张匹配卡片。
+    if (m_recentContainer) {
+        const auto buttons = m_recentContainer->findChildren<QPushButton *>(
+            QStringLiteral("recentConnectionButton"));
+        if (!buttons.isEmpty()) {
+            m_dashboardSearch->clear();
+            buttons.first()->click();
+            return;
+        }
+    }
+
+    // 5) 兜底：裸 user@host[:port] 或 IP[:port] 临时 SSH 直连。
+    DeviceEntry adhoc;
+    if (parseAdhocSshInput(raw, adhoc)) {
+        m_dashboardSearch->clear();
+        openSshSession(adhoc);
+    }
+}
+
+// 按菜单项的当前快捷键生成首页键帽提示。NativeText 让文案跟随平台
 //（macOS 显示 ⇧⌘A，其他平台显示 Ctrl+Shift+A）。
 void MainWindow::populateHomeHints(const QList<QPair<const char *, QAction *>> &hints)
 {
     if (!m_homeHintLayout)
         return;
     QWidget *box = m_homeHintLayout->parentWidget();
+    int index = 0;
     for (const auto &hint : hints) {
         if (!hint.second || hint.second->shortcut().isEmpty())
             continue;
-        auto *label = new QLabel(box);
-        i18n::bind(label, [label, hint] {
-            label->setText(QStringLiteral("%1  %2").arg(
-                tr(hint.first), hint.second->shortcut().toString(QKeySequence::NativeText)));
+        auto *rowWidget = new QWidget(box);
+        auto *row = new QHBoxLayout(rowWidget);
+        row->setContentsMargins(2, 1, 2, 1);
+        row->setSpacing(8);
+
+        auto *title = new QLabel(rowWidget);
+        theme::setTone(title, theme::Tone::Muted);
+        auto *kbd = new QLabel(rowWidget);
+        QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        mono.setPixelSize(theme::fontPx::caption);
+        kbd->setFont(mono);
+        theme::bindStyle(kbd, [](const theme::Tokens &t) {
+            return QStringLiteral(
+                "QLabel {"
+                "    color: %1;"
+                "    background-color: %2;"
+                "    border: 1px solid %3;"
+                "    border-radius: %4px;"
+                "    padding: 1px 6px;"
+                "}")
+                .arg(theme::css(t.muted), theme::css(t.raised), theme::css(t.border))
+                .arg(theme::radius::sm);
         });
-        m_homeHintLayout->addWidget(label);
+
+        i18n::bind(rowWidget, [this, title, kbd, hint] {
+            title->setText(tr(hint.first));
+            kbd->setText(hint.second->shortcut().toString(QKeySequence::NativeText));
+        });
+
+        row->addWidget(title);
+        row->addStretch(1);
+        row->addWidget(kbd);
+        m_homeHintLayout->addWidget(rowWidget, index / 2, index % 2);
+        ++index;
     }
 }
 
@@ -726,9 +1389,10 @@ void MainWindow::setupMenus()
             return;
         while (tabs->count() > 0) {
             const QString title = tabs->tabText(0);
+            const QIcon tabIcon = tabs->tabIcon(0);
             QWidget *w = tabs->widget(0);
             tabs->removeTab(0);
-            const int idx = first->addTab(w, title);
+            const int idx = first->addTab(w, tabIcon, title);
             decorateSessionTab(first, idx);
         }
         pruneEmptyPanes();
@@ -830,11 +1494,11 @@ void MainWindow::setupMenus()
     connect(m_broadcastAction, &QAction::toggled, this, &MainWindow::toggleBroadcast);
     toolsMenu->addSeparator();
     // 对应Python: setupLeftToolbar 里的 hermes / Claude Code 入口（菜单侧）
-    toolsMenu->addAction(QStringLiteral("Hermes Agent"), this, &MainWindow::showHermesPanel);
-    toolsMenu->addAction(QStringLiteral("Claude Code"), this, &MainWindow::showClaudeCodePanel);
+    toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::Hermes), QStringLiteral("Hermes Agent"), this, &MainWindow::showHermesPanel);
+    toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::ClaudeCode), QStringLiteral("Claude Code"), this, &MainWindow::showClaudeCodePanel);
 #ifdef CUBESHELL_WITH_LOCALPROC
     // DeepSeek Harness 需本机 exec + Node.js，鸿蒙摘除。
-    toolsMenu->addAction(QStringLiteral("DeepSeek Harness"), this, &MainWindow::showDshPanel);
+    toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::DeepSeek), QStringLiteral("DeepSeek Harness"), this, &MainWindow::showDshPanel);
 #endif
 
     // --- 设置 --- 对应Python: menuBarController 的 setting_menu（L2227 + L2260-2292）
@@ -913,8 +1577,7 @@ void MainWindow::setupMenus()
     });
 }
 
-// 左侧竖向图标工具栏，风格参考 MobaXterm。
-// 对应Python: cube-shell.py::setupLeftToolbar L838-870
+// 左侧竖向 Activity Bar：统一单色线性矢量图标 + 显性 AI 助手开关。
 void MainWindow::setupToolbar()
 {
     auto *bar = new QToolBar(this);
@@ -922,54 +1585,100 @@ void MainWindow::setupToolbar()
     bar->setObjectName(QStringLiteral("leftIconToolbar"));
     bar->setOrientation(Qt::Vertical);
     bar->setMovable(false);
-    bar->setIconSize(QSize(24, 24));
-    // 只显图标，不带文字。对应Python: Qt.ToolButtonIconOnly
+    bar->setIconSize(QSize(20, 20));
     bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     addToolBar(Qt::LeftToolBarArea, bar);
 
-    // 图标来自 cpp 项目自带的 resources/icons/icons.qrc（编译进二进制）。
-    // label 为菜单/溢出区文字，tooltip 为悬浮提示，与 Python 侧一一对应。
-    auto addTool = [this, bar](const QString &iconPath, const char *label,
+    theme::bindStyle(bar, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QToolBar#leftIconToolbar {"
+            "    background-color: %1;"
+            "    border: none;"
+            "    border-right: 1px solid %2;"
+            "    margin: 0px;"
+            "    padding: 6px 4px;"
+            "    spacing: 4px;"
+            "}"
+            "QToolBar#leftIconToolbar::separator {"
+            "    background-color: %2;"
+            "    height: 1px;"
+            "    margin: 4px 6px;"
+            "}"
+            "QToolBar#leftIconToolbar > QToolButton {"
+            "    background-color: transparent;"
+            "    border: 1px solid transparent;"
+            "    border-radius: 8px;"
+            "    min-width: 32px;"
+            "    min-height: 32px;"
+            "    padding: 5px;"
+            "}"
+            "QToolBar#leftIconToolbar > QToolButton:hover {"
+            "    background-color: %3;"
+            "}"
+            "QToolBar#leftIconToolbar > QToolButton:pressed {"
+            "    background-color: %4;"
+            "}"
+            "QToolBar#leftIconToolbar > QToolButton:checked {"
+            "    background-color: %4;"
+            "    border-color: %5;"
+            "}")
+            .arg(theme::css(t.canvas), theme::css(t.border), theme::css(t.raised),
+                 theme::css(t.accentSoft), theme::css(t.accent));
+    });
+
+    auto addTool = [this, bar](const QIcon &icon, const char *label,
                                const char *tooltip, void (MainWindow::*slot)()) {
-        QAction *act = bar->addAction(QIcon(iconPath), QString());
-        i18n::bind(bar, [act, label, tooltip] {
+        QAction *act = bar->addAction(icon, QString());
+        i18n::bind(bar, [this, act, label, tooltip] {
             act->setText(tr(label));
             act->setToolTip(tr(tooltip));
         });
+        if (QWidget *btn = bar->widgetForAction(act))
+            btn->setCursor(Qt::PointingHandCursor);
         connect(act, &QAction::triggered, this, slot);
         return act;
     };
 
+    // 置顶显性化 AI 助手开关（与右侧 AI 停靠栏及 Ctrl+Shift+K 双向同步）。
+    m_aiToolbarAction = bar->addAction(uiicon::icon(uiicon::Icon::AiSparkles, uiicon::Role::Accent), QString());
+    m_aiToolbarAction->setObjectName(QStringLiteral("aiToolbarToggle"));
+    m_aiToolbarAction->setCheckable(true);
+    i18n::bind(bar, [this] {
+        const QString sc = QKeySequence(QStringLiteral("Ctrl+Shift+K")).toString(QKeySequence::NativeText);
+        m_aiToolbarAction->setText(tr("AI 助手"));
+        m_aiToolbarAction->setToolTip(QStringLiteral("%1 (%2)").arg(tr("AI 助手"), sc));
+    });
+    if (QWidget *aiBtn = bar->widgetForAction(m_aiToolbarAction))
+        aiBtn->setCursor(Qt::PointingHandCursor);
+    connect(m_aiToolbarAction, &QAction::triggered, this, &MainWindow::toggleAiPanel);
+    bar->addSeparator();
+
 #ifdef CUBESHELL_WITH_LOCALPROC
-    // Docker/常用容器依赖本机或远程 docker CLI 子进程驱动（DockerManager）；
-    // 鸿蒙沙箱禁止 exec，入口摘除。走 SSH 管理远程 Docker 的纯数据层不受影响。
-    addTool(QStringLiteral(":/icons8-docker-48.png"), QT_TR_NOOP("Docker 管理"),
+    addTool(uiicon::brandIcon(uiicon::Brand::Docker), QT_TR_NOOP("Docker 管理"),
             QT_TR_NOOP("Docker 容器管理"), &MainWindow::showDockerManager);
-    addTool(QStringLiteral(":/icons8-container-48.png"), QT_TR_NOOP("常用容器"),
+    addTool(uiicon::icon(uiicon::Icon::AppGrid), QT_TR_NOOP("常用容器"),
             QT_TR_NOOP("常用容器安装"), &MainWindow::showDockerSoft);
-    // Kubernetes 管理同样由 kubectl CLI 子进程驱动（KubeManager）；鸿蒙摘除。
-    addTool(QStringLiteral(":/icons8-kubernetes-48.png"), QT_TR_NOOP("Kubernetes"),
+    addTool(uiicon::brandIcon(uiicon::Brand::Kubernetes), QT_TR_NOOP("Kubernetes"),
             QT_TR_NOOP("Kubernetes 集群管理"), &MainWindow::showKubeManager);
-    // Nginx 站点管理由 nginx CLI 子进程驱动（NginxManager）；鸿蒙摘除。
-    addTool(QStringLiteral(":/nginx.png"), QT_TR_NOOP("Nginx 管理"),
+    addTool(uiicon::brandIcon(uiicon::Brand::Nginx), QT_TR_NOOP("Nginx 管理"),
             QT_TR_NOOP("Nginx 站点管理"), &MainWindow::showNginxManager);
 #endif
-    addTool(QStringLiteral(":/tunnel-diode.png"), QT_TR_NOOP("SSH 隧道"),
+    addTool(uiicon::icon(uiicon::Icon::SshTunnel), QT_TR_NOOP("SSH 隧道"),
             QT_TR_NOOP("SSH 隧道管理"), &MainWindow::showTunnelManager);
 #ifdef CUBESHELL_WITH_LOCALPROC
-    // 内网穿透（frp）需要下载并运行 frpc/frps 本地二进制，鸿蒙摘除。
-    addTool(QStringLiteral(":/icons8-nat-48.png"), QT_TR_NOOP("内网穿透"),
+    addTool(uiicon::icon(uiicon::Icon::NatNetwork), QT_TR_NOOP("内网穿透"),
             QT_TR_NOOP("内网穿透设置"), &MainWindow::showNatDialog);
 #endif
-    addTool(QStringLiteral(":/icons8-processor-48.png"), QT_TR_NOOP("进程管理"),
+    addTool(uiicon::icon(uiicon::Icon::ActivityPulse), QT_TR_NOOP("进程管理"),
             QT_TR_NOOP("远程进程管理"), &MainWindow::showProcessManager);
-    addTool(QStringLiteral(":/icons8-hermes-48.png"), "Hermes Agent",
+
+    bar->addSeparator();
+    addTool(uiicon::brandIcon(uiicon::Brand::Hermes), "Hermes Agent",
             "Hermes Agent", &MainWindow::showHermesPanel);
-    addTool(QStringLiteral(":/icons8-claudecode-48.png"), "Claude Code",
+    addTool(uiicon::brandIcon(uiicon::Brand::ClaudeCode), "Claude Code",
             "Claude Code", &MainWindow::showClaudeCodePanel);
 #ifdef CUBESHELL_WITH_LOCALPROC
-    // DeepSeek Harness 需本机 exec + Node.js，鸿蒙摘除。
-    addTool(QStringLiteral(":/icons8-deepseek-48.png"), "DeepSeek Harness",
+    addTool(uiicon::brandIcon(uiicon::Brand::DeepSeek), "DeepSeek Harness",
             "DeepSeek Harness", &MainWindow::showDshPanel);
 #endif
 
@@ -982,40 +1691,54 @@ void MainWindow::setupToolbar()
     m_snippetBar->setVisible(false);
     rebuildSnippetBar();
 }
-// 对应Python: cube-shell.py::setupStatusBar L871-896
+// 状态栏：单色线性图标 + 等宽防抖数值 + 负载越界语义预警。
 void MainWindow::setupStatusBar()
 {
     m_statusBar = new i18n::MessageLabel(staticMetaObject, this);
     m_termSizeLabel = new QLabel(this);
     m_encodingLabel = new QLabel(QStringLiteral("UTF-8"), this);
+    theme::setTone(m_termSizeLabel, theme::Tone::Muted);
+    theme::setTone(m_encodingLabel, theme::Tone::Muted);
     statusBar()->addPermanentWidget(m_statusBar, 1);
     statusBar()->addPermanentWidget(m_termSizeLabel);
     statusBar()->addPermanentWidget(m_encodingLabel);
 
-    // 参数: (图标底色的色相, 图标字符, 初始文字, objectName)。
-    // 底色只为区分指标、不表达语义，统一取设计变量里的分类色。
-    auto makeItem = [this](theme::Hue hue, const QString &iconChar,
-                           const QString &initText, const char *objName) {
-        auto *item = new StatusBoxItem(theme::hue(hue).name(), iconChar, initText, this);
+    auto makeItem = [this](uiicon::Icon iconId, const QString &initText, const char *objName) {
+        auto *item = new StatusBoxItem(iconId, initText, this);
         item->setObjectName(QLatin1String(objName));
-        item->setVisible(false);   // 未连接时隐藏，对应Python: sb.hide()
+        item->setVisible(false);
         statusBar()->addPermanentWidget(item);
         return item;
     };
 
-    m_statusHostname = makeItem(theme::Hue::Red, QStringLiteral("IP"), QStringLiteral("—"), "status_hostname");
-    m_statusCpu      = makeItem(theme::Hue::Green, QStringLiteral("C"), QStringLiteral("CPU: —"), "status_cpu");
-    m_statusMem      = makeItem(theme::Hue::Orange, QStringLiteral("M"), QStringLiteral("MEM: —"), "status_mem");
-    m_statusUpload   = makeItem(theme::Hue::Teal, QStringLiteral("↑"), QStringLiteral("— MB/s"), "status_upload");
-    m_statusDownload = makeItem(theme::Hue::Blue, QStringLiteral("↓"), QStringLiteral("— MB/s"), "status_download");
-    m_statusUptime   = makeItem(theme::Hue::Purple, QStringLiteral("T"), QStringLiteral("—"), "status_uptime");
-    m_statusUser     = makeItem(theme::Hue::Blue, QStringLiteral("U"), QStringLiteral("—"), "status_user");
-    m_statusDisk     = makeItem(theme::Hue::Slate, QStringLiteral("D"), QStringLiteral("/: —%"), "status_disk");
+    m_statusHostname = makeItem(uiicon::Icon::StatusHost, QStringLiteral("—"), "status_hostname");
+    m_statusCpu      = makeItem(uiicon::Icon::StatusCpu, QStringLiteral("CPU: —"), "status_cpu");
+    m_statusMem      = makeItem(uiicon::Icon::StatusMem, QStringLiteral("MEM: —"), "status_mem");
+    m_statusUpload   = makeItem(uiicon::Icon::StatusUpload, QStringLiteral("— MB/s"), "status_upload");
+    m_statusDownload = makeItem(uiicon::Icon::StatusDownload, QStringLiteral("— MB/s"), "status_download");
+    m_statusUptime   = makeItem(uiicon::Icon::StatusUptime, QStringLiteral("—"), "status_uptime");
+    m_statusUser     = makeItem(uiicon::Icon::StatusUser, QStringLiteral("—"), "status_user");
+    m_statusDisk     = makeItem(uiicon::Icon::StatusDisk, QStringLiteral("/: —%"), "status_disk");
+
+    // 点击 CPU / 内存指标可直接唤起远程进程管理器排查高负载进程。
+    for (StatusBoxItem *clickable : {m_statusCpu, m_statusMem}) {
+        clickable->setClickable(true);
+        i18n::bind(clickable, [this, clickable] { clickable->setToolTip(tr("远程进程管理")); });
+        connect(clickable, &StatusBoxItem::clicked, this, &MainWindow::showProcessManager);
+    }
 
     statusBar()->setObjectName(QStringLiteral("bottomStatusBar"));
     statusBar()->setSizeGripEnabled(false);
-    // 注意：状态栏本身常驻可见（还承载 setStatus 业务提示，与 Python 版不同），
-    // 监控区显隐仅通过上面 8 个 StatusBoxItem 的 setVisible 控制。
+    theme::bindStyle(statusBar(), [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QStatusBar#bottomStatusBar {"
+            "    background-color: %1;"
+            "    border-top: 1px solid %2;"
+            "}"
+            "QStatusBar#bottomStatusBar::item { border: none; }"
+            "QStatusBar#bottomStatusBar > QLabel { background: transparent; padding: 0 4px; }")
+            .arg(theme::css(t.canvas), theme::css(t.border));
+    });
 }
 
 // 速度格式化：字节/秒 → 动态单位（MB/s / KB/s / B/s，阈值 1024）。
@@ -1052,6 +1775,14 @@ void MainWindow::setupAiDock()
     m_aiDock->setWidget(m_aiPanel);
     addDockWidget(Qt::RightDockWidgetArea, m_aiDock);
     m_aiDock->setVisible(false);   // 默认隐藏
+    connect(m_aiDock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+        if (m_aiToolbarAction) {
+            const QSignalBlocker blocker(m_aiToolbarAction);
+            m_aiToolbarAction->setChecked(visible);
+        }
+        if (visible && m_aiPanel)
+            connectAiToCurrentTab();
+    });
 
     // Ctrl+Shift+K 切换 AI 面板显示/隐藏 (K=Knowledge AI, 避免与已有快捷键冲突)
     auto *aiShortcut = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+K")), this);
@@ -1408,7 +2139,7 @@ void MainWindow::showHermesPanel()
 #endif // CUBESHELL_WITH_LOCALPTY
 
     TerminalTabWidget *pane = targetPane();
-    const int idx = pane->addTab(panel, tabName);
+    const int idx = pane->addTab(panel, uiicon::brandIcon(uiicon::Brand::Hermes), tabName);
     pane->setCurrentIndex(idx);
     panel->refresh();   // 对应Python: Tab 激活时刷新
 }
@@ -1477,7 +2208,7 @@ void MainWindow::showClaudeCodePanel()
 #endif
 
     TerminalTabWidget *pane = targetPane();
-    const int idx = pane->addTab(panel, tabName);
+    const int idx = pane->addTab(panel, uiicon::brandIcon(uiicon::Brand::ClaudeCode), tabName);
     pane->setCurrentIndex(idx);
     // 首次显示由 panel 的 showEvent 触发初始化与首刷（对应Python 行 117-122）
 }
@@ -1507,7 +2238,7 @@ void MainWindow::showDshPanel()
             this, &MainWindow::openDshTerminal);
 #endif
     TerminalTabWidget *pane = targetPane();
-    const int idx = pane->addTab(panel, tabName);
+    const int idx = pane->addTab(panel, uiicon::brandIcon(uiicon::Brand::DeepSeek), tabName);
     pane->setCurrentIndex(idx);
 }
 #endif // CUBESHELL_WITH_LOCALPROC
@@ -1932,6 +2663,7 @@ void MainWindow::refreshDeviceList()
     // 收尾。漏一个的表现是编辑完跳板机之后仍在用旧凭据连——那种 bug 从现象上
     // 完全看不出根因。没有跳板机时这一步不碰钥匙串（见 publishJumpHostCatalog）。
     publishJumpHostCatalog();
+    refreshDashboard();
 }
 
 bool MainWindow::saveDevices()
@@ -2567,9 +3299,10 @@ void MainWindow::showTabContextMenu(QTabWidget *tabs, const QPoint &pos)
                 if (tabs->widget(index) == m_homePage)
                     return;
                 const QString title = tabs->tabText(index);
+                const QIcon tabIcon = tabs->tabIcon(index);
                 QWidget *w = tabs->widget(index);
                 tabs->removeTab(index);
-                const int newIdx = dest->addTab(w, title);
+                const int newIdx = dest->addTab(w, tabIcon, title);
                 decorateSessionTab(dest, newIdx);
                 dest->setCurrentIndex(newIdx);
                 pruneEmptyPanes();
@@ -2592,9 +3325,10 @@ void MainWindow::splitTab(QTabWidget *source, int index, Qt::Orientation orienta
     insertPaneNextTo(source, newPane, orientation);
 
     const QString title = source->tabText(index);
+    const QIcon tabIcon = source->tabIcon(index);
     QWidget *w = source->widget(index);
     source->removeTab(index);
-    const int newIdx = newPane->addTab(w, title);
+    const int newIdx = newPane->addTab(w, tabIcon, title);
     // removeTab 会销毁旧的 tabButton，移过去后重新装上圆点和关闭按钮。
     decorateSessionTab(newPane, newIdx);
     newPane->setCurrentIndex(newIdx);
@@ -3016,9 +3750,10 @@ void MainWindow::mergeAllPanes()
         QTabWidget *pane = m_panes[i];
         while (pane->count() > 0) {
             const QString title = pane->tabText(0);
+            const QIcon tabIcon = pane->tabIcon(0);
             QWidget *w = pane->widget(0);
             pane->removeTab(0);
-            const int idx = first->addTab(w, title);
+            const int idx = first->addTab(w, tabIcon, title);
             decorateSessionTab(first, idx);
         }
     }
@@ -3302,10 +4037,13 @@ void MainWindow::updateStatusStats(const RemoteStats &stats)
         m_statusHostname->setText(dev.hostPort().host);
         m_statusUser->setText(dev.username);
     }
-    if (stats.cpuValid)
+    if (stats.cpuValid) {
         // 一位小数足够：两位小数每秒都在跳，读不出趋势只添噪声。
         m_statusCpu->setText(QStringLiteral("CPU: %1%").arg(stats.cpu.totalUsage, 0, 'f', 1));
+        m_statusCpu->setUsagePercent(stats.cpu.totalUsage);
+    }
     m_statusMem->setText(QStringLiteral("MEM: %1%").arg(stats.memory.usagePercent, 0, 'f', 1));
+    m_statusMem->setUsagePercent(stats.memory.usagePercent);
     if (stats.networkValid) {
         // 字节动态单位。对应Python: util.format_speed(transmit/receive_speed)
         m_statusUpload->setText(formatSpeed(stats.txSpeed));
@@ -3322,20 +4060,25 @@ void MainWindow::updateStatusStats(const RemoteStats &stats)
         QStringLiteral("/home"), QStringLiteral("/var"), QStringLiteral("/tmp"),
         QStringLiteral("/opt")};
     QStringList diskParts;
+    double maxDiskUsage = 0.0;
     for (const DataParser::DiskPartition &p : stats.diskPartitions) {
         if (!kKeyMounts.contains(p.mountPoint)
             || p.filesystem.startsWith(QLatin1String("tmpfs")))
             continue;
         diskParts << QStringLiteral("%1: %2%").arg(p.mountPoint).arg(int(p.usagePercent));
+        maxDiskUsage = qMax(maxDiskUsage, p.usagePercent);
         if (diskParts.size() == 4)   // 对应 real_parts[:4]
             break;
     }
-    if (!diskParts.isEmpty())
+    if (!diskParts.isEmpty()) {
         m_statusDisk->setText(diskParts.join(QStringLiteral("  ")));
-    else
+        m_statusDisk->setUsagePercent(maxDiskUsage);
+    } else {
         m_statusDisk->setText(QStringLiteral("/: %1%").arg(stats.diskTotalUsage, 0, 'f', 0));
+        m_statusDisk->setUsagePercent(stats.diskTotalUsage);
+    }
 
-    // 首次数据到达后显示 8 个监控小方块（状态栏本身常驻，不整体 show/hide）
+    // 首次数据到达后显示 8 个监控胶囊（状态栏本身常驻，不整体 show/hide）
     for (StatusBoxItem *item : {m_statusHostname, m_statusCpu, m_statusMem, m_statusUpload,
                                 m_statusDownload, m_statusUptime, m_statusUser, m_statusDisk})
         item->setVisible(true);
@@ -3355,8 +4098,10 @@ void MainWindow::resetStatusItems()
     m_statusUser->setText(QStringLiteral("—"));
     m_statusDisk->setText(QStringLiteral("/: —%"));
     for (StatusBoxItem *item : {m_statusHostname, m_statusCpu, m_statusMem, m_statusUpload,
-                                m_statusDownload, m_statusUptime, m_statusUser, m_statusDisk})
+                                m_statusDownload, m_statusUptime, m_statusUser, m_statusDisk}) {
+        item->setAlertLevel(StatusBoxItem::AlertLevel::Normal);
         item->setVisible(false);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -3482,6 +4227,8 @@ void MainWindow::openSshSessionWithCommand(const DeviceEntry &stub, const QStrin
     // 恢复命令入口已经携带来源 SSH 会话的完整配置，不能再按同名设备覆盖它的主机 / 凭据。
     const DeviceEntry full = initialCommand.isEmpty() ? m_store.resolved(stub.name) : DeviceEntry{};
     const DeviceEntry device = full.name.isEmpty() ? stub : full;
+    if (!full.name.isEmpty() && !device.id.isEmpty())
+        recordRecentDevice(device.id);
 
     // --- 协议分发 ---
     // 五种协议，按 device.protocol 显式分流。方法名叫 openSshSession 是历史
@@ -3876,6 +4623,7 @@ void MainWindow::showSettings(SettingsDialog::Page page)
     // 全局代理若是「跳转服务器」，它的 hopIds 刚才可能被改过，而设备集合没动，
     // refreshDeviceList 那条路走不到这里，所以要显式再发一次快照。
     publishJumpHostCatalog();
+    refreshDashboard();
 }
 
 // AI 设置：统一设置窗口的 AI 页。

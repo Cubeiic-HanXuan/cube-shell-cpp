@@ -1,4 +1,5 @@
 #include "AiSettingsDialog.h"
+#include "util/UiIcons.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -87,7 +88,9 @@ AiSettingsWidget::AiSettingsWidget(QWidget *parent)
     m_providerCombo->setObjectName(QStringLiteral("chatProviderCombo"));
     const QList<ProviderPreset> presets = AiPreferences::providerPresets();
     for (const ProviderPreset &preset : presets)
-        m_providerCombo->addItem(preset.name == QStringLiteral("自定义") ? tr("自定义") : preset.name, preset.key);   // userData 存 key
+        m_providerCombo->addItem(uiicon::providerIcon(preset.key),
+                                preset.name == QStringLiteral("自定义") ? tr("自定义") : preset.name,
+                                preset.key);   // userData 存 key
     form->addWidget(m_providerCombo, row, 1);
     ++row;
 

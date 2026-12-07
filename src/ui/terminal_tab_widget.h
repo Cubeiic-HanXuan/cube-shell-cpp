@@ -28,7 +28,7 @@ private:
     bool m_connected = true;
 };
 
-// Tab 标题右侧的关闭按钮：整体 25x16，✕ 占左侧 16x16，右侧 9px 透明留白。
+// Tab 标题右侧的关闭按钮：整体 25x16，矢量 × 占左侧 16x16，右侧 9px 透明留白。
 // 对应Python: cube-shell.py::TabCloseButton
 class TabCloseButton : public QWidget {
     Q_OBJECT
@@ -39,10 +39,16 @@ signals:
     void clicked();
 
 protected:
+    void paintEvent(QPaintEvent *event) override;
+    void moveEvent(QMoveEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void leaveEvent(QEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
 
 private:
-    QLabel *m_closeLabel = nullptr;
+    static QRect hitRect() { return QRect(0, 0, 16, 16); }
+    void setHovered(bool hovered);
+    bool m_hovered = false;
 };
 
 // 让 "+" 按钮始终紧跟最后一个标签的标签组件。

@@ -622,32 +622,32 @@ void LocalFileBrowserWidget::showContextMenu(const QPoint &pos)
         act->setIconVisibleInMenu(true);
         return act;
     };
-    addItem(QStringLiteral(":/Download.png"), tr("下载文件"), &LocalFileBrowserWidget::downloadSelected);
-    addItem(QStringLiteral(":/Upload.png"), tr("上传文件"), &LocalFileBrowserWidget::uploadFiles);
-    addItem(QStringLiteral(":/Edit.png"), tr("编辑文本"), &LocalFileBrowserWidget::editSelected);
-    addItem(QStringLiteral(":/createdirector.png"), tr("创建文件夹"), &LocalFileBrowserWidget::createDirHere);
-    addItem(QStringLiteral(":/createfile.png"), tr("创建文件"), &LocalFileBrowserWidget::createFileHere);
-    addItem(QStringLiteral(":/refresh.png"), tr("刷新"), &LocalFileBrowserWidget::refresh);
+    addItem(QStringLiteral(":/Download.svg"), tr("下载文件"), &LocalFileBrowserWidget::downloadSelected);
+    addItem(QStringLiteral(":/Upload.svg"), tr("上传文件"), &LocalFileBrowserWidget::uploadFiles);
+    addItem(QStringLiteral(":/Edit.svg"), tr("编辑文本"), &LocalFileBrowserWidget::editSelected);
+    addItem(QStringLiteral(":/createdirector.svg"), tr("创建文件夹"), &LocalFileBrowserWidget::createDirHere);
+    addItem(QStringLiteral(":/createfile.svg"), tr("创建文件"), &LocalFileBrowserWidget::createFileHere);
+    addItem(QStringLiteral(":/refresh.svg"), tr("刷新"), &LocalFileBrowserWidget::refresh);
     // 本机专属两项。对应Python: is_local 时的 action_new_local_terminal / action_show_in_explorer
 #ifdef CUBESHELL_WITH_LOCALPTY
     // 鸿蒙：无本地 shell，「新建位于文件夹位置的终端窗口」入口摘除。
-    addItem(QStringLiteral(":/icons8-ssh-48.png"), tr("新建位于文件夹位置的终端窗口"),
+    addItem(QStringLiteral(":/icons8-ssh-48.svg"), tr("新建位于文件夹位置的终端窗口"),
             &LocalFileBrowserWidget::openTerminalHere);
 #endif
 #ifndef CUBESHELL_PLATFORM_OHOS
     // 鸿蒙沙箱：无系统文件管理器可调起（也无 exec），入口摘除。
-    addItem(QStringLiteral(":/open.png"), tr("在文件资源管理器中显示"),
+    addItem(QStringLiteral(":/open.svg"), tr("在文件资源管理器中显示"),
             &LocalFileBrowserWidget::showInFileManager);
 #endif
-    addItem(QStringLiteral(":/permissions-48.png"), tr("权限"), &LocalFileBrowserWidget::showPermissions);
+    addItem(QStringLiteral(":/permissions-48.svg"), tr("权限"), &LocalFileBrowserWidget::showPermissions);
     menu.addSeparator();
-    addItem(QStringLiteral(":/remove.png"), tr("删除"), &LocalFileBrowserWidget::removeSelected);
-    addItem(QStringLiteral(":/icons-rename-48.png"), tr("重命名"), &LocalFileBrowserWidget::renameSelected);
+    addItem(QStringLiteral(":/remove.svg"), tr("删除"), &LocalFileBrowserWidget::removeSelected);
+    addItem(QStringLiteral(":/icons-rename-48.svg"), tr("重命名"), &LocalFileBrowserWidget::renameSelected);
     menu.addSeparator();
 #ifndef CUBESHELL_PLATFORM_OHOS
     // 解压/新建压缩本机实现走 tar/zip 外部命令；鸿蒙沙箱禁止 exec，入口摘除。
-    addItem(QStringLiteral(":/icons-unzip-48.png"), tr("解压"), &LocalFileBrowserWidget::decompressSelected);
-    addItem(QStringLiteral(":/icons8-zip-48.png"), tr("新建压缩"), &LocalFileBrowserWidget::compressSelected);
+    addItem(QStringLiteral(":/icons-unzip-48.svg"), tr("解压"), &LocalFileBrowserWidget::decompressSelected);
+    addItem(QStringLiteral(":/icons8-zip-48.svg"), tr("新建压缩"), &LocalFileBrowserWidget::compressSelected);
 #endif
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }

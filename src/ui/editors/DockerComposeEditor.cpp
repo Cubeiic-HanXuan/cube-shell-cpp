@@ -3,6 +3,7 @@
 
 #include "DockerComposeEditor.h"
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include <QCloseEvent>
 #include <QFile>
@@ -291,11 +292,13 @@ void DockerComposeEditor::updateServicesTree()
         auto *item = new QTreeWidgetItem(QStringList{serviceName});
 
         // 设置图标（qrc 中无对应服务图标时回退默认 docker 图标）
-        const QString iconPath = QStringLiteral(":/%1_128.png").arg(serviceName);
-        if (QFile::exists(iconPath))
+        const QString iconPath = QStringLiteral(":/%1_128.svg").arg(serviceName);
+        if (serviceName.compare(QStringLiteral("nginx"), Qt::CaseInsensitive) == 0)
+            item->setIcon(0, uiicon::brandIcon(uiicon::Brand::Nginx));
+        else if (QFile::exists(iconPath))
             item->setIcon(0, QIcon(iconPath));
         else
-            item->setIcon(0, QIcon(QStringLiteral(":/icons8-docker-48.png")));
+            item->setIcon(0, uiicon::brandIcon(uiicon::Brand::Docker));
 
         // 设置提示信息
         const QVariantMap serviceInfo = it.value().toMap();

@@ -9137,6 +9137,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH جلسة ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>أدخل ssh user@host للاتصال المباشر أو ابحث في الأجهزة المحفوظة</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 أو ابحث عن اسم الجهاز / العنوان…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>اتصال</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>الاتصالات الأخيرة</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>اختصارات لوحة المفاتيح</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>لا توجد اتصالات أخيرة بعد — انقر فوق «إضافة تكوين» أعلاه أو اكتب ssh user@host للبدء</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>لم يتم العثور على سجل مطابق — اضغط على Enter لبدء اتصال SSH مباشر</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

@@ -5,6 +5,7 @@
 #include "claude_code/SettingsPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
+#include "util/UiIcons.h"
 
 #include <QComboBox>
 #include <QEvent>
@@ -77,8 +78,9 @@ void SettingsPanel::buildUi()
     auto *providerLayout = new QFormLayout(providerGroup);
 
     m_providerCombo = new QComboBox(providerGroup);
+    m_providerCombo->setObjectName(QStringLiteral("claudeProviderCombo"));
     for (const ProviderPreset &preset : m_presets)
-        m_providerCombo->addItem(preset.name);
+        m_providerCombo->addItem(uiicon::providerIcon(preset.key), preset.name);
     connect(m_providerCombo, &QComboBox::currentIndexChanged,
             this, &SettingsPanel::onProviderChanged);
     i18n::addRow(providerLayout, [] { return tr("提供商预设:"); }, m_providerCombo);

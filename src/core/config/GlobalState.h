@@ -53,10 +53,10 @@ inline constexpr const char LOCAL_BIND_ADDRESS[]  = "local_bind_address";
 
 // 对应Python: core/vars.py::ICONS (Qt resource paths)
 namespace icons {
-inline constexpr const char TUNNEL[]   = ":tunnel-diode.png";
-inline constexpr const char START[]    = ":open.png";
-inline constexpr const char STOP[]     = ":off.png";
-inline constexpr const char KILL_SSH[] = ":on-off.png";
+inline constexpr const char TUNNEL[]   = ":tunnel-diode.svg";
+inline constexpr const char START[]    = ":open.svg";
+inline constexpr const char STOP[]     = ":off.svg";
+inline constexpr const char KILL_SSH[] = ":on-off.svg";
 } // namespace icons
 
 // 对应Python: core/vars.py::CMDS

@@ -1,0 +1,70 @@
+[General]
+Description=TokyoNight
+
+[Background]
+Color=26,27,38
+
+[BackgroundIntense]
+Color=36,40,59
+
+[Foreground]
+Color=192,202,245
+
+[ForegroundIntense]
+Color=220,227,255
+
+; black
+[Color0]
+Color=21,22,30
+
+[Color0Intense]
+Color=65,72,104
+
+; red
+[Color1]
+Color=247,118,142
+
+[Color1Intense]
+Color=255,143,163
+
+; green
+[Color2]
+Color=158,206,106
+
+[Color2Intense]
+Color=181,222,135
+
+; yellow
+[Color3]
+Color=224,175,104
+
+[Color3Intense]
+Color=238,197,132
+
+; blue
+[Color4]
+Color=122,162,247
+
+[Color4Intense]
+Color=152,186,255
+
+; magenta
+[Color5]
+Color=187,154,247
+
+[Color5Intense]
+Color=208,182,255
+
+; cyan
+[Color6]
+Color=125,207,255
+
+[Color6Intense]
+Color=162,223,255
+
+; white
+[Color7]
+Color=169,177,214
+
+[Color7Intense]
+Color=192,202,245

@@ -3,8 +3,8 @@
 qt_add_executable(cube-shell
     main.cpp
     ${CMAKE_SOURCE_DIR}/resources/translations/app/app_translations.qrc
-    # 图标资源：cpp 项目自带的 resources/icons/icons.qrc（从 Python 侧拷入，
-    # 无 prefix，因此 ":/icons8-xxx.png" 路径与 Python 版一致）。qrc 直接挂在
+    # 图标资源：resources/icons/icons.qrc，无 prefix（:/icons8-xxx.svg）。
+    # 非 Logo 图标使用真正的 SVG，供 QIcon 按尺寸和屏幕 DPR 渲染。qrc 直接挂在
     # 可执行目标上（AUTORCC），避开静态库里 Q_INIT_RESOURCE 被链接器丢弃的问题。
     ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
 

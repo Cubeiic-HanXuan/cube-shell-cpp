@@ -4,6 +4,7 @@
 #include "widgets/LiveUiText.h"
 #include "NginxManagerDialog.h"
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include "NginxLogViewer.h"
 #include "NginxSiteEditor.h"
@@ -56,7 +57,7 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
     , m_manager(manager)
 {
     i18n::bind(this, [this] { setWindowTitle(tr("Nginx 站点管理")); });
-    setWindowIcon(QIcon(QStringLiteral(":/nginx.png")));
+    setWindowIcon(uiicon::brandIcon(uiicon::Brand::Nginx));
     resize(960, 620);
 
     auto *root = new QVBoxLayout(this);

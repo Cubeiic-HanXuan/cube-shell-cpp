@@ -9122,6 +9122,34 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH phiên ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Nhập ssh user@host để kết nối trực tiếp hoặc tìm thiết bị đã lưu</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 hoặc tìm tên / địa chỉ thiết bị…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Kết nối gần đây</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Phím tắt thông dụng</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Chưa có kết nối gần đây — nhấp &quot;Thêm cấu hình&quot; ở trên hoặc nhập ssh user@host để bắt đầu</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Không tìm thấy kết nối phù hợp — nhấn Enter để mở phiên SSH trực tiếp</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

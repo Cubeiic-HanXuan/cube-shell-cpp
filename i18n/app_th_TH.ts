@@ -9122,6 +9122,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH การประชุม ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>พิมพ์ ssh user@host เพื่อเชื่อมต่อโดยตรง หรือค้นหาอุปกรณ์ที่บันทึกไว้</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 หรือค้นหาชื่ออุปกรณ์ / ที่อยู่…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>การเชื่อมต่อล่าสุด</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>ปุ่มลัดแป้นพิมพ์</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>ยังไม่มีประวัติการเชื่อมต่อล่าสุด — คลิก &quot;เพิ่มการกำหนดค่า&quot; ด้านบนหรือพิมพ์ ssh user@host เพื่อเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>ไม่พบรายการที่ตรงกัน — กด Enter เพื่อเริ่มการเชื่อมต่อ SSH ชั่วคราวได้ทันที</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

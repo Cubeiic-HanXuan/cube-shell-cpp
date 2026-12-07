@@ -88,7 +88,7 @@ static void publish(RemoteMonitor &monitor, double memoryUsage)
 
 static bool hasMemory(MainWindow &window, double memoryUsage)
 {
-    return Access::memory(window)->text() == QStringLiteral("MEM: %1%").arg(memoryUsage, 0, 'f', 2)
+    return Access::memory(window)->text() == QStringLiteral("MEM: %1%").arg(memoryUsage, 0, 'f', 1)
         && !Access::memory(window)->isHidden();
 }
 

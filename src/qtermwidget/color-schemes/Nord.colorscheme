@@ -1,0 +1,70 @@
+[General]
+Description=Nord
+
+[Background]
+Color=46,52,64
+
+[BackgroundIntense]
+Color=59,66,82
+
+[Foreground]
+Color=216,222,233
+
+[ForegroundIntense]
+Color=236,239,244
+
+; black
+[Color0]
+Color=59,66,82
+
+[Color0Intense]
+Color=76,86,106
+
+; red
+[Color1]
+Color=191,97,106
+
+[Color1Intense]
+Color=208,118,126
+
+; green
+[Color2]
+Color=163,190,140
+
+[Color2Intense]
+Color=181,206,160
+
+; yellow
+[Color3]
+Color=235,203,139
+
+[Color3Intense]
+Color=242,216,164
+
+; blue
+[Color4]
+Color=129,161,193
+
+[Color4Intense]
+Color=150,180,210
+
+; magenta
+[Color5]
+Color=180,142,173
+
+[Color5Intense]
+Color=198,164,192
+
+; cyan
+[Color6]
+Color=136,192,208
+
+[Color6Intense]
+Color=143,188,187
+
+; white
+[Color7]
+Color=229,233,240
+
+[Color7Intense]
+Color=236,239,244

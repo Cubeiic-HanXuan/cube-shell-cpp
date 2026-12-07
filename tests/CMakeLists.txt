@@ -1,5 +1,19 @@
 # Headless smoke tests for the ported qtermwidget library.
 
+# Load actual QRC assets through Qt's SVG renderer and icon engine at multiple DPRs.
+qt_add_executable(svg_icon_resources_test
+    svg_icon_resources_test.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/file_icons.cpp
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
+)
+target_include_directories(svg_icon_resources_test PRIVATE ${CMAKE_SOURCE_DIR}/src/ui)
+target_link_libraries(svg_icon_resources_test PRIVATE Qt6::Widgets Qt6::Svg)
+add_test(NAME svg_icon_resources_test COMMAND svg_icon_resources_test)
+set_tests_properties(svg_icon_resources_test PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    TIMEOUT 30
+)
+
 qt_add_executable(qterm_smoke
     qterm_smoke.cpp
 )
@@ -594,15 +608,32 @@ target_link_libraries(dialog_language_test PRIVATE cube_ui)
 add_test(NAME dialog_language_test COMMAND dialog_language_test)
 set_tests_properties(dialog_language_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# P0 UI 现代化回归：原生标题栏同步、单色线性图标、Launchpad 首页与去彩虹语义状态栏。
+qt_add_executable(p0_ui_modernization_test
+    p0_ui_modernization_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
+)
+target_include_directories(p0_ui_modernization_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/ui
+)
+target_link_libraries(p0_ui_modernization_test PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets cube_ui cube_core
+)
+add_test(NAME p0_ui_modernization_test COMMAND p0_ui_modernization_test)
+set_tests_properties(p0_ui_modernization_test PROPERTIES TIMEOUT 30)
+
 # 关闭确认运行嵌套事件循环：分屏和目标页在用户应答前可能已消失。
 qt_add_executable(session_close_test session_close_test.cpp)
 target_link_libraries(session_close_test PRIVATE cube_ui)
 add_test(NAME session_close_test COMMAND session_close_test)
 set_tests_properties(session_close_test PROPERTIES TIMEOUT 30)
 
-# 文件树筛选/排序共用逻辑（file_browser_common）纯函数单测，无显示环境。
+# 文件树筛选/排序与浏览器界面回归；嵌入应用同款图标，验证真实资源加载。
 qt_add_executable(file_browser_test
     file_browser_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
 )
 target_include_directories(file_browser_test PRIVATE
     ${CMAKE_SOURCE_DIR}/src/core
@@ -880,10 +911,14 @@ set_tests_properties(ai_composer_ui_test PROPERTIES TIMEOUT 60)
 # both the user's files and their OS keychain (including on headless CI).
 qt_add_executable(ai_settings_ui_test ai_settings_ui_test.cpp
     ${CMAKE_SOURCE_DIR}/src/core/ai/AiPreferences.cpp
+    ${CMAKE_SOURCE_DIR}/src/core/util/UiIcons.cpp
+    ${CMAKE_SOURCE_DIR}/src/core/util/BrandIcons.cpp
+    ${CMAKE_SOURCE_DIR}/src/core/util/DesignTokens.cpp
+    ${CMAKE_SOURCE_DIR}/resources/icons/brand_icons.qrc
     ${CMAKE_SOURCE_DIR}/src/ui/dialogs/AiSettingsDialog.cpp)
 target_include_directories(ai_settings_ui_test PRIVATE
     ${CMAKE_SOURCE_DIR}/src/core ${CMAKE_SOURCE_DIR}/src/ui)
-target_link_libraries(ai_settings_ui_test PRIVATE Qt6::Widgets)
+target_link_libraries(ai_settings_ui_test PRIVATE Qt6::Widgets Qt6::Svg)
 add_test(NAME ai_settings_ui_test COMMAND ai_settings_ui_test)
 set_tests_properties(ai_settings_ui_test PROPERTIES TIMEOUT 60)
 if(CUBESHELL_WITH_VOICE)

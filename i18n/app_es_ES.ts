@@ -9053,6 +9053,34 @@ Terminal abierto en CubeShell ”.</translation>
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH sesión ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Escriba ssh user@host para conectar directamente o busque dispositivos guardados</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 o buscar nombre / dirección…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Conectar</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Conexiones recientes</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Atajos de teclado</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Aún no hay conexiones recientes — haga clic en «Añadir configuración» arriba o escriba ssh user@host</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>No se encontraron coincidencias — pulse Intro para iniciar una conexión SSH directa</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

@@ -20,6 +20,7 @@
 
 #include "DataParser.h"
 #include "DesignTokens.h"
+#include "platform/WindowChrome.h"
 
 namespace cubeshell {
 
@@ -380,8 +381,11 @@ void ThemeManager::applyTheme(QApplication *app, Appearance appearance)
 {
     if (!app)
         return;
+    const ThemeColors c = colorsFor(appearance);
     app->setPalette(palette(appearance));
     app->setStyleSheet(styleSheet(appearance));
+    // 同步原生窗口标题栏外观（macOS DarkAqua/Aqua + 透明分割线画布底色；Windows DWM 沉浸式暗色）。
+    WindowChrome::syncApplication(app, appearance == Appearance::Dark, QColor(c.background));
     // 调色板和全局 QSS 都已就位，再通知按变量生成局部样式的控件重算。
     theme::notifyThemeChanged();
 }

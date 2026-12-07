@@ -143,9 +143,9 @@ void NatDialog::populateDevices()
     if (!m_store)
         return;
     QIcon iconSsh;
-    // 对应Python: icon_ssh.addFile(u":icons8-ssh-48.png", QSize(),
+    // 对应Python: icon_ssh.addFile(u":icons8-ssh-48.svg", QSize(),
     //                              QIcon.Mode.Selected, QIcon.State.On)
-    iconSsh.addFile(QStringLiteral(":icons8-ssh-48.png"), QSize(), QIcon::Selected,
+    iconSsh.addFile(QStringLiteral(":icons8-ssh-48.svg"), QSize(), QIcon::Selected,
                     QIcon::On);
     for (const DeviceEntry &e : m_store->devices()) {
         // 对应Python: if device_protocol(dic.get(k)) == "rdp": continue
@@ -302,9 +302,9 @@ void NatDialog::onConnectFinished(bool success, const QString &errorMessage, boo
             }
         }
 
-        // 启动成功（对应Python: icon1.addFile(u":off.png", ...)）
+        // 启动成功（对应Python: icon1.addFile(u":off.svg", ...)）
         QIcon icon1;
-        icon1.addFile(QStringLiteral(":off.png"), QSize(), QIcon::Normal, QIcon::Off);
+        icon1.addFile(QStringLiteral(":off.svg"), QSize(), QIcon::Normal, QIcon::Off);
         m_button->setIcon(icon1);
         m_nat = true;
         natLod(); // 对应Python: try: self.nat_lod() except: pass
@@ -315,9 +315,9 @@ void NatDialog::onConnectFinished(bool success, const QString &errorMessage, boo
             m_manager->stopFrpc();
         FrpConnectWorker::killLocalFrpc(); // 清掉非托管的游离进程
 
-        // 停止成功（对应Python: icon1.addFile(u":open.png", ...)）
+        // 停止成功（对应Python: icon1.addFile(u":open.svg", ...)）
         QIcon icon1;
-        icon1.addFile(QStringLiteral(":open.png"), QSize(), QIcon::Normal, QIcon::Off);
+        icon1.addFile(QStringLiteral(":open.svg"), QSize(), QIcon::Normal, QIcon::Off);
         m_button->setIcon(icon1);
         m_nat = false;
         natLod(); // 对应Python: try: self.nat_lod() except: pass

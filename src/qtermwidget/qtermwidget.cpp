@@ -1276,12 +1276,12 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     QMenu menu(this);
 
     QAction *copyAction =
-        menu.addAction(QIcon(QStringLiteral(":/copy.png")), QCoreApplication::translate("qtermwidget", "复制"));
+        menu.addAction(QIcon(QStringLiteral(":/copy.svg")), QCoreApplication::translate("qtermwidget", "复制"));
     copyAction->setIconVisibleInMenu(true);
     connect(copyAction, &QAction::triggered, this, &QTermWidget::copyClipboard);
 
     QAction *pasteAction =
-        menu.addAction(QIcon(QStringLiteral(":/paste.png")), QCoreApplication::translate("qtermwidget", "粘贴"));
+        menu.addAction(QIcon(QStringLiteral(":/paste.svg")), QCoreApplication::translate("qtermwidget", "粘贴"));
     pasteAction->setIconVisibleInMenu(true);
     bool canPaste = !QApplication::clipboard()->text().isEmpty();
 #ifdef CUBESHELL_PLATFORM_OHOS
@@ -1312,7 +1312,7 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     menu.addSeparator();
 
     QAction *clearAction =
-        menu.addAction(QIcon(QStringLiteral(":/clear.png")), QCoreApplication::translate("qtermwidget", "清屏"));
+        menu.addAction(QIcon(QStringLiteral(":/clear.svg")), QCoreApplication::translate("qtermwidget", "清屏"));
     clearAction->setIconVisibleInMenu(true);
     // 发送 Ctrl+L(\x0c)由 shell 自行清屏并重绘提示符,
     // 避免 clear() 擦空整个缓冲区导致提示符也消失。
@@ -1324,7 +1324,7 @@ void QTermWidget::showContextMenu(const QPoint &pos)
 
     // 切换终端主题 — 子菜单列出所有可用配色方案。
     // 对应 Python show_theme_selector()/apply_theme()。
-    QMenu *themeMenu = menu.addMenu(QIcon(QStringLiteral(":/icons8-bg-48.png")),
+    QMenu *themeMenu = menu.addMenu(QIcon(QStringLiteral(":/icons8-bg-48.svg")),
                                     QCoreApplication::translate("qtermwidget", "切换终端主题"));
     const QStringList schemes = availableColorSchemes();
     for (const QString &name : schemes) {
@@ -1339,7 +1339,7 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     menu.addSeparator();
 
     QAction *aiAction =
-        menu.addAction(QIcon(QStringLiteral(":/icons8-ai-48.png")), QStringLiteral("AI"));
+        menu.addAction(QIcon(QStringLiteral(":/icons8-ai-48.svg")), QStringLiteral("AI"));
     aiAction->setIconVisibleInMenu(true);
     connect(aiAction, &QAction::triggered, this,
             [this] { Q_EMIT aiRequested(); });

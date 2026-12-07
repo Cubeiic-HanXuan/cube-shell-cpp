@@ -1,0 +1,412 @@
+{
+  "Download.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "Edit.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "Localhost.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "Redis.svg": {
+    "source": "Reuses redis_128.svg; same source and license."
+  },
+  "Settings-4.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "Upload.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "addConfig.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "browser.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "clear.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "clickhouse_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "consul_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/consul/consul-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "copy.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "createdirector.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "createfile.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "delConf.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "delete.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "dmdb_128.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "dynamic.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "elasticsearch_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/elasticsearch/elasticsearch-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "etcd_128.svg": {
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/15.0.0/icons/etcd.svg",
+    "adjustments": "Blue etcd gear with outlined gray wordmark."
+  },
+  "export.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "global_proxy_off.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "global_proxy_on.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "grafana_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/grafana/grafana-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "hermes_logo.svg": {
+    "source": "Existing brands/hermes.svg; see brands/README.md and LICENSE-Hermes.txt.",
+    "adjustments": "White backing matches PNG; original upstream black silhouette retained."
+  },
+  "icons-log-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons-rename-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons-toml-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons-unzip-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-ai-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-audio-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-bat-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-bg-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-c-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-claudecode-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-container-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-css-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-db-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-deepseek-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-dmg-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-docker-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-editorconfig-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-env-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-eslintrc-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/eslint/eslint-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-exec-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-fail-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-gif-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-gitignore-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-golang-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-hermes-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-home-48.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "icons8-html-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/html5/html5-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-ini-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-jar-48.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "icons8-java-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/java/java-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-jpg-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-js-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/javascript/javascript-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-json-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-kj-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-kubernetes-48.svg": {
+    "source": "Existing brands/kubernetes.svg; see brands/README.md and LICENSE-CNCF.md."
+  },
+  "icons8-license-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-linux-48.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "icons8-lock-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-md-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-nat-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-optimize-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-png-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-processor-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-properties-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-python-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/python/python-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-react-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/react/react-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-serial-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-settings-40.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-sql-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-ssh-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-success-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-svg-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-swift-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/swift/swift-original.svg",
+    "adjustments": "Removed square background and colored the original bird orange to match PNG."
+  },
+  "icons8-tcp-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-telnet-48.svg": {
+    "source": "Pre-existing user-supplied SVG, preserved byte-for-byte. Its source and license are unchanged."
+  },
+  "icons8-ts-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-txt-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-vuejs-48.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/vuejs/vuejs-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "icons8-windows-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-yaml-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "icons8-zip-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "import.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "jenkins_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/jenkins/jenkins-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "kafka1_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "kafka_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/apachekafka/apachekafka-original-wordmark.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "kibana_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/kibana/kibana-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "kill.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "kingbase_128.svg": {
+    "source": "Local vector reconstruction of the existing kingbase_128.png; original mark, text and palette retained. Original artwork rights unchanged.",
+    "adjustments": "Simplified paths and outlined lettering replace noisy raster contours for clearer small-size rendering."
+  },
+  "logstash_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/logstash/logstash-original.svg",
+    "adjustments": "All original logo paths colored orange to match PNG."
+  },
+  "minio.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "minio_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "minio_256.svg": {
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/15.0.0/icons/minio.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "mongodb_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "mysql_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/mysql/mysql-original-wordmark.svg",
+    "adjustments": "Added pale blue circular backing to match PNG."
+  },
+  "nacos-copy.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "nacos1_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "nacos_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "nginx.svg": {
+    "source": "Existing brands/nginx.svg; see brands/README.md and LICENSE-SimpleIcons.txt.",
+    "adjustments": "Changed green to the original cyan blue."
+  },
+  "nginx_128.svg": {
+    "source": "Reuses brands/nginx.svg; same source and license."
+  },
+  "oceanbase_128.svg": {
+    "source": "Local vector reconstruction of the existing oceanbase_128.png; original mark, text and palette retained. Original artwork rights unchanged.",
+    "adjustments": "Simplified paths and outlined lettering replace noisy raster contours for clearer small-size rendering."
+  },
+  "off.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "on-off.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "open.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "opengauss_128.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "paste.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "permissions-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "postgresql.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "postgresql_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/postgresql/postgresql-original.svg",
+    "adjustments": "Original elephant, fill changed from blue/black to the existing coral red; white details retained."
+  },
+  "redis_128.svg": {
+    "source": "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/redis/redis-original.svg",
+    "adjustments": "Normalized dimensions to 48×48; original palette except ESLint blue, Kafka red, PostgreSQL coral, etcd blue and MinIO crimson to match existing PNGs."
+  },
+  "redis_256.svg": {
+    "source": "Reuses redis_128.svg; same source and license."
+  },
+  "refresh.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "remote.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "remove.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "restart.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "rmqbroker_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "rmqnamesrv_128.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "seata_128.svg": {
+    "source": "Local vector reconstruction of the existing seata_128.png; original mark, text and palette retained. Original artwork rights unchanged.",
+    "adjustments": "Simplified paths and outlined lettering replace noisy raster contours for clearer small-size rendering."
+  },
+  "settings.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "stop.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "tunnel-diode.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  },
+  "xml-48.svg": {
+    "source": "Original vector redraw of the existing PNG; same visual meaning and palette."
+  },
+  "zookeeper1_128.svg": {
+    "source": "Vector contours derived from the existing zookeeper1_128.png with VTracer 0.6.12. Original artwork and palette retained; no embedded raster.",
+    "adjustments": "Removed white matte for kingbase; normalized canvas to 48×48."
+  },
+  "zookeeper_128.svg": {
+    "source": "User-supplied SVG replaced the generated icon during migration; preserved without modifications. Original provenance and licensing remain unchanged."
+  }
+}

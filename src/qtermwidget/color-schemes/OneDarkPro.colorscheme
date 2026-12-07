@@ -1,0 +1,70 @@
+[General]
+Description=OneDarkPro
+
+[Background]
+Color=33,36,43
+
+[BackgroundIntense]
+Color=45,49,58
+
+[Foreground]
+Color=215,220,229
+
+[ForegroundIntense]
+Color=235,239,245
+
+; black
+[Color0]
+Color=40,44,52
+
+[Color0Intense]
+Color=92,99,112
+
+; red
+[Color1]
+Color=224,108,117
+
+[Color1Intense]
+Color=240,136,144
+
+; green
+[Color2]
+Color=152,195,121
+
+[Color2Intense]
+Color=174,214,146
+
+; yellow
+[Color3]
+Color=229,192,123
+
+[Color3Intense]
+Color=240,210,150
+
+; blue
+[Color4]
+Color=97,175,239
+
+[Color4Intense]
+Color=130,196,248
+
+; magenta
+[Color5]
+Color=198,120,221
+
+[Color5Intense]
+Color=216,154,235
+
+; cyan
+[Color6]
+Color=86,182,194
+
+[Color6Intense]
+Color=118,204,214
+
+; white
+[Color7]
+Color=171,178,191
+
+[Color7Intense]
+Color=228,232,240

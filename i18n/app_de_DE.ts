@@ -4745,7 +4745,7 @@ Proxy-Händler Ausgang: %1</translation>
     </message>
     <message>
         <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>Im JMS-Endpunkt fehlt das Feld 'host'</translation>
+        <translation>Im JMS-Endpunkt fehlt das Feld &apos;host&apos;</translation>
     </message>
     <message>
         <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
@@ -9052,6 +9052,34 @@ Sie können nun ein Ordner in File Explorer rechts klicken und wählen
     <message>
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH Sitzung ( %1 @ %2 )</translation>
+    </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>ssh user@host für Direktverbindung eingeben oder gespeicherte Geräte suchen</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 oder Gerätename / Adresse suchen…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Letzte Verbindungen</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Noch keine letzten Verbindungen — klicken Sie oben auf „Konfiguration hinzufügen“ oder geben Sie ssh user@host ein</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Kein passender Eintrag gefunden — Eingabetaste drücken, um eine direkte SSH-Sitzung zu starten</translation>
     </message>
 </context>
 <context>

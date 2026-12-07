@@ -9053,6 +9053,34 @@ Ora puoi fare clic a destra su una cartella in File Explorer e selezionare
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH sessione ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Inserisci ssh user@host per connetterti direttamente o cerca i dispositivi salvati</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 o cerca nome / indirizzo…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Connetti</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Connessioni recenti</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Scorciatoie da tastiera</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Nessuna connessione recente — fai clic su &quot;Aggiungi configurazione&quot; sopra o digita ssh user@host</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Nessun dispositivo corrispondente — premi Invio per avviare una connessione SSH diretta</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

@@ -9125,6 +9125,34 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH sessie ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Voer ssh user@host in om direct te verbinden of zoek opgeslagen apparaten</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 of zoek apparaatnaam / adres…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Recente verbindingen</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Sneltoetsen</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Nog geen recente verbindingen — klik hierboven op &apos;Configuratie toevoegen&apos; of typ ssh user@host</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Geen overeenkomende verbinding gevonden — druk op Enter voor een directe SSH-sessie</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

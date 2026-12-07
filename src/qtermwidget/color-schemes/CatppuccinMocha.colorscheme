@@ -1,0 +1,70 @@
+[General]
+Description=CatppuccinMocha
+
+[Background]
+Color=30,30,46
+
+[BackgroundIntense]
+Color=49,50,68
+
+[Foreground]
+Color=205,214,244
+
+[ForegroundIntense]
+Color=235,240,255
+
+; black (surface1 / surface2)
+[Color0]
+Color=69,71,90
+
+[Color0Intense]
+Color=88,91,112
+
+; red
+[Color1]
+Color=243,139,168
+
+[Color1Intense]
+Color=243,139,168
+
+; green
+[Color2]
+Color=166,227,161
+
+[Color2Intense]
+Color=166,227,161
+
+; yellow
+[Color3]
+Color=249,226,175
+
+[Color3Intense]
+Color=249,226,175
+
+; blue
+[Color4]
+Color=137,180,250
+
+[Color4Intense]
+Color=137,180,250
+
+; magenta (pink)
+[Color5]
+Color=245,194,231
+
+[Color5Intense]
+Color=245,194,231
+
+; cyan (teal)
+[Color6]
+Color=148,226,213
+
+[Color6Intense]
+Color=148,226,213
+
+; white (subtext1 / subtext0)
+[Color7]
+Color=186,194,222
+
+[Color7Intense]
+Color=205,214,244

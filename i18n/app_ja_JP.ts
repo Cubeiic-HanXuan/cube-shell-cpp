@@ -9050,6 +9050,34 @@ File Explorer のフォルダーを右クリックして選択できます。
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH セッション ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>ssh user@host を入力して直接接続、または保存済みデバイスを検索</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 またはデバイス名 / アドレスを検索…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>最近の接続</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>ショートカットキー</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>最近の接続はありません — 上の「設定を追加」をクリックするか ssh user@host を入力して開始します</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>一致する接続履歴が見つかりません — Enter キーで一時的な SSH 接続を開始できます</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

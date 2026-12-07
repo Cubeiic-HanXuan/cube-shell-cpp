@@ -9125,6 +9125,34 @@ You can now right-click a folder in File Explorer and select
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH session (%1@%2)</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Enter ssh user@host to connect directly, or search saved devices</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 or search device name / host…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Connect</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Recent Connections</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Keyboard Shortcuts</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>No recent connections yet — click &quot;Add Configuration&quot; above or type ssh user@host to start</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>No matching saved device found — press Enter to start an ad-hoc SSH session</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

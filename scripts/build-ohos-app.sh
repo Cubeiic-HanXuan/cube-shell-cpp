@@ -169,7 +169,7 @@ if [[ "$DO_HAP" == 1 ]]; then
     # 注入 Qt SVG 支持（libQt6Svg + qsvg 图片插件 + qsvgicon 图标引擎）。
     # qdarktheme 全局 QSS 的复选框/单选框指示器、下拉框箭头、树分支箭头等全部
     # 是 SVG（:/qdarktheme/svg/*.svg），而 harmonydeployqt 只部署了 gif/ico/jpeg
-    # 三个图片插件（应用没直接链接 Qt6Svg，它就不带）。缺了这些，SVG 全部加载
+    # 三个图片插件。品牌 Logo 已直接链接 Qt6Svg；QSS 仍需要图片插件，否则 SVG 加载
     # 失败——复选框看不见但仍可点击，正是「复选框隐形」症状的根因。
     # 与上面第三方库同窗口注入（harmonydeployqt 之后、重打 HAP 之前），
     # 目录布局与 harmonydeployqt 自身部署插件的布局一致（libs/<abi>/<类别>/）。

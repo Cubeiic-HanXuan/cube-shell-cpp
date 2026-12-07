@@ -1601,26 +1601,26 @@ void SftpBrowserWidget::showContextMenu(const QPoint &pos)
         act->setIconVisibleInMenu(true);
         return act;
     };
-    addItem(QStringLiteral(":/Download.png"), tr("下载文件"), &SftpBrowserWidget::downloadSelected);
-    addItem(QStringLiteral(":/Upload.png"), tr("上传文件"), &SftpBrowserWidget::uploadFiles);
-    addItem(QStringLiteral(":/Edit.png"), tr("编辑文本"), &SftpBrowserWidget::editSelected);
+    addItem(QStringLiteral(":/Download.svg"), tr("下载文件"), &SftpBrowserWidget::downloadSelected);
+    addItem(QStringLiteral(":/Upload.svg"), tr("上传文件"), &SftpBrowserWidget::uploadFiles);
+    addItem(QStringLiteral(":/Edit.svg"), tr("编辑文本"), &SftpBrowserWidget::editSelected);
     // 「执行脚本」只在右键点到的那个条目是脚本文件时出现（目录、普通文件、
     // ".." 行都不显示）。刻意不放在首项：首项是"下载文件"，用户对菜单第一项
     // 有肌肉记忆，把"真的会在远端跑起来"的动作摆那儿容易误触。
     if (clicked && !clicked->data(0, kIsUpRole).toBool()
         && looksLikeScript(clicked->text(0), clicked->data(0, kIsDirRole).toBool()))
-        addItem(QStringLiteral(":/icons8-exec-48.png"), tr("执行脚本"),
+        addItem(QStringLiteral(":/icons8-exec-48.svg"), tr("执行脚本"),
                 &SftpBrowserWidget::runScriptSelected);
-    addItem(QStringLiteral(":/createdirector.png"), tr("创建文件夹"), &SftpBrowserWidget::mkdir);
-    addItem(QStringLiteral(":/createfile.png"), tr("创建文件"), &SftpBrowserWidget::createFileHere);
-    addItem(QStringLiteral(":/refresh.png"), tr("刷新"), &SftpBrowserWidget::refresh);
-    addItem(QStringLiteral(":/permissions-48.png"), tr("权限"), &SftpBrowserWidget::showPermissions);
+    addItem(QStringLiteral(":/createdirector.svg"), tr("创建文件夹"), &SftpBrowserWidget::mkdir);
+    addItem(QStringLiteral(":/createfile.svg"), tr("创建文件"), &SftpBrowserWidget::createFileHere);
+    addItem(QStringLiteral(":/refresh.svg"), tr("刷新"), &SftpBrowserWidget::refresh);
+    addItem(QStringLiteral(":/permissions-48.svg"), tr("权限"), &SftpBrowserWidget::showPermissions);
     menu.addSeparator();
-    addItem(QStringLiteral(":/remove.png"), tr("删除"), &SftpBrowserWidget::removeSelected);
-    addItem(QStringLiteral(":/icons-rename-48.png"), tr("重命名"), &SftpBrowserWidget::renameSelected);
+    addItem(QStringLiteral(":/remove.svg"), tr("删除"), &SftpBrowserWidget::removeSelected);
+    addItem(QStringLiteral(":/icons-rename-48.svg"), tr("重命名"), &SftpBrowserWidget::renameSelected);
     menu.addSeparator();
-    addItem(QStringLiteral(":/icons-unzip-48.png"), tr("解压"), &SftpBrowserWidget::decompressSelected);
-    addItem(QStringLiteral(":/icons8-zip-48.png"), tr("新建压缩"), &SftpBrowserWidget::compressSelected);
+    addItem(QStringLiteral(":/icons-unzip-48.svg"), tr("解压"), &SftpBrowserWidget::decompressSelected);
+    addItem(QStringLiteral(":/icons8-zip-48.svg"), tr("新建压缩"), &SftpBrowserWidget::compressSelected);
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }
 

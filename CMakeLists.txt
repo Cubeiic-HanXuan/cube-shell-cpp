@@ -132,6 +132,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     Core
     Gui
     Widgets
+    Svg
     Network
     Concurrent
 )

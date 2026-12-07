@@ -533,7 +533,8 @@ jobs:
           #    platforminputcontexts：输入法前端插件（compose/ibus）。缺失则
           #    QT_IM_MODULE=ibus 的目标机上无法唤起输入法、中文无法输入
           #    （Qt6 已移除 XIM 兜底，不能省）。
-          for p in platforms platformthemes platforminputcontexts imageformats multimedia tls xcbglintegrations; do
+          # iconengines includes qsvgicon, needed for QIcon's scalable SVG rendering.
+          for p in platforms platformthemes platforminputcontexts imageformats iconengines multimedia tls xcbglintegrations; do
             [ -d "$QT_PLUGINS/$p" ] && cp -r "$QT_PLUGINS/$p" dist/bin/plugins/
           done
 

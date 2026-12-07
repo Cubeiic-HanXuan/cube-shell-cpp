@@ -3,6 +3,7 @@
 
 #include "widgets/LiveUiText.h"
 #include "DockerSoftDialog.h"
+#include "util/UiIcons.h"
 #include "util/DesignTokens.h"
 
 #include <QCursor>
@@ -152,7 +153,9 @@ QWidget *DockerSoftDialog::createCard(const CommonServiceInfo &service)
 
     // 创建图标标签（资源缺失时 pixmap 为空，与 Python 一致地留白回退）
     auto *iconLabel = new QLabel(card);
-    const QIcon icon(QStringLiteral(":/%1_128.png").arg(service.key));
+    const QIcon icon = service.key.compare(QStringLiteral("nginx"), Qt::CaseInsensitive) == 0
+        ? uiicon::brandIcon(uiicon::Brand::Nginx)
+        : QIcon(QStringLiteral(":/%1_128.svg").arg(service.key));
     iconLabel->setPixmap(icon.pixmap(60, 60));
     iconLabel->setAlignment(Qt::AlignCenter);
     cardLayout->addWidget(iconLabel);

@@ -52,6 +52,9 @@ set(CORE_SOURCES
     util/DataParser.cpp         # port of function/parse_data.py
     util/ThemeManager.cpp       # port of function/theme.py
     util/DesignTokens.cpp       # 全局设计变量（语义色/圆角/字号），随主题切换
+    util/UiIcons.cpp            # 全局单色线性矢量图标引擎（随主题动态换色）
+    util/BrandIcons.cpp         # 产品与提供商品牌 Logo，保留品牌色
+    ${CMAKE_SOURCE_DIR}/resources/icons/brand_icons.qrc
 
     # --- terminal (命令提示数据层) ---
     terminal/CommandIndex.cpp   # port of function/ssh_prompt_client.py::load_linux_commands + _compute_suggestions
@@ -175,9 +178,15 @@ endif()
 # 对应Python: core/finder_integration.py (platform.system() == 'Darwin' 分支)
 if(APPLE)
     enable_language(OBJCXX)
-    list(APPEND CORE_SOURCES platform/FinderIntegration_mac.mm)
+    list(APPEND CORE_SOURCES
+        platform/FinderIntegration_mac.mm
+        platform/WindowChrome_mac.mm
+    )
 else()
-    list(APPEND CORE_SOURCES platform/FinderIntegration.cpp)
+    list(APPEND CORE_SOURCES
+        platform/FinderIntegration.cpp
+        platform/WindowChrome.cpp
+    )
 endif()
 
 # RDP support is opt-in (see CUBESHELL_WITH_RDP in the top-level CMakeLists).
@@ -215,6 +224,7 @@ target_link_libraries(cube_core PUBLIC
     Qt6::Core
     Qt6::Gui       # ThemeManager (QPalette/QColor)
     Qt6::Widgets   # ThemeManager (QApplication)
+    Qt6::Svg       # BrandIcons renders embedded SVGs at the requested resolution
     Qt6::Network
     Qt6::Concurrent
     qtermwidget

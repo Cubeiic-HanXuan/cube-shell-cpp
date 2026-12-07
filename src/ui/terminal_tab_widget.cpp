@@ -2,12 +2,15 @@
 #include "terminal_tab_widget.h"
 
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include "browser_file_tree.h"
 
 #include <QDragMoveEvent>
 #include <QHBoxLayout>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QStyleOptionTab>
 #include <QTabBar>
 #include <QTimer>
 #include <QToolButton>
@@ -48,36 +51,81 @@ void TabStatusDot::setConnected(bool connected)
 TabCloseButton::TabCloseButton(QWidget *parent)
     : QWidget(parent)
 {
-    // widget 整体 25x16：比 ✕ 字符多 9px 右 margin，让 ✕ 距 tab 右边有缓冲。
+    // widget 整体 25x16：比 16x16 图标区多 9px 右 margin，让关闭按钮距 tab 右缘有缓冲。
     setFixedSize(25, 16);
+    setMouseTracking(true);
+    theme::onThemeChanged(this, [this]() { update(); });
+}
 
-    m_closeLabel = new QLabel(this);
-    m_closeLabel->setFixedSize(16, 16);
-    m_closeLabel->move(0, 0);
-    m_closeLabel->setAlignment(Qt::AlignCenter);
-    m_closeLabel->setText(QStringLiteral("✕"));
-    m_closeLabel->setCursor(Qt::PointingHandCursor);
-    // 红色 hover 只作用在 16x16 的 QLabel 上，不会画到右侧透明留白。
-    theme::bindStyle(m_closeLabel, [](const theme::Tokens &t) {
-        return QStringLiteral(
-            "QLabel {"
-            "    background-color: transparent;"
-            "    color: %1;"
-            "    font-size: 14px;"
-            "    font-weight: bold;"
-            "    border-radius: 3px;"
-            "}"
-            "QLabel:hover {"
-            "    background-color: %2;"
-            "    color: %3;"
-            "}").arg(theme::css(t.muted), theme::css(t.dangerFill), theme::css(t.onFill));
-    });
+void TabCloseButton::setHovered(bool hovered)
+{
+    if (m_hovered == hovered)
+        return;
+    m_hovered = hovered;
+    if (m_hovered)
+        setCursor(Qt::PointingHandCursor);
+    else
+        unsetCursor();
+    update();
+}
+
+void TabCloseButton::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    const theme::Tokens t = theme::tokens();
+    const QRect box = hitRect();
+    if (m_hovered) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(t.dangerFill);
+        p.drawRoundedRect(box, theme::radius::sm, theme::radius::sm);
+    }
+    const QColor stroke = m_hovered ? t.onFill : t.muted;
+    uiicon::fixedIcon(uiicon::Icon::Close, stroke).paint(&p, box.adjusted(2, 2, -2, -2));
+}
+
+void TabCloseButton::moveEvent(QMoveEvent *event)
+{
+    QWidget::moveEvent(event);
+    auto *bar = qobject_cast<QTabBar *>(parentWidget());
+    if (!bar || (bar->shape() != QTabBar::RoundedNorth && bar->shape() != QTabBar::RoundedSouth))
+        return;
+
+    for (int index = 0; index < bar->count(); ++index) {
+        if (bar->tabButton(index, QTabBar::RightSide) != this)
+            continue;
+        QStyleOptionTab option;
+        option.initFrom(bar);
+        option.rect = bar->tabRect(index);
+        option.shape = bar->shape();
+        option.tabIndex = index;
+        option.state.setFlag(QStyle::State_Selected, index == bar->currentIndex());
+        // QSS 的顶部留白会移动文字区域，但 Qt 默认仍按整个 tab 定位按钮。
+        // 移动完整控件，让图标、悬停背景和点击区域一起对齐文字的垂直中心。
+        const QRect textRect = bar->style()->subElementRect(QStyle::SE_TabBarTabText, &option, bar);
+        const int centeredY = textRect.y() + qRound((textRect.height() - height()) / 2.0);
+        if (y() != centeredY)
+            move(x(), centeredY);
+        return;
+    }
+}
+
+void TabCloseButton::mouseMoveEvent(QMouseEvent *event)
+{
+    setHovered(hitRect().contains(event->position().toPoint()));
+    QWidget::mouseMoveEvent(event);
+}
+
+void TabCloseButton::leaveEvent(QEvent *event)
+{
+    setHovered(false);
+    QWidget::leaveEvent(event);
 }
 
 void TabCloseButton::mousePressEvent(QMouseEvent *event)
 {
-    // 只有落在 ✕ 上的点击才算关闭，右侧透明留白透传给标签栏。
-    if (m_closeLabel->geometry().contains(event->position().toPoint())) {
+    // 只有落在左侧 16x16 图标盒上的点击才算关闭，右侧透明留白透传给标签栏。
+    if (event->button() == Qt::LeftButton && hitRect().contains(event->position().toPoint())) {
         emit clicked();
         event->accept();
         return;
@@ -94,7 +142,8 @@ TerminalTabWidget::TerminalTabWidget(QWidget *parent)
 {
     m_newButton = new QToolButton(this);
     m_newButton->setObjectName(QStringLiteral("newLocalTerminalButton"));
-    m_newButton->setText(QStringLiteral("+"));
+    m_newButton->setIcon(uiicon::icon(uiicon::Icon::Plus, uiicon::Role::Muted));
+    m_newButton->setIconSize(QSize(15, 15));
     i18n::bind(m_newButton, [this] {
         m_newButton->setToolTip(tr("新建本机终端"));
     });
@@ -104,19 +153,22 @@ TerminalTabWidget::TerminalTabWidget(QWidget *parent)
     m_newButton->setCursor(Qt::PointingHandCursor);
     m_newButton->setFocusPolicy(Qt::StrongFocus);
     m_newButton->setAutoRaise(true);
-    m_newButton->setStyleSheet(QStringLiteral(
-        "QToolButton#newLocalTerminalButton {"
-        "    padding: 0;"
-        "    margin-top: 2px;"
-//         "    margin: 2;"
-        "    margin-bottom: 0;"
-        "    border: none;"
-        "    border-radius: 2px;"
-        "    font-size: 20px;"
-        "    font-weight: 400;"
-        "}"
-        "QToolButton#newLocalTerminalButton:pressed { background-color: palette(mid); }"
-        "QToolButton#newLocalTerminalButton:focus { border-color: palette(highlight); }"));
+    theme::bindStyle(m_newButton, [](const theme::Tokens &t) {
+        return QStringLiteral(
+            "QToolButton#newLocalTerminalButton {"
+            "    padding: 0;"
+            "    margin-top: 2px;"
+            "    margin-bottom: 0;"
+            "    border: 1px solid transparent;"
+            "    border-radius: %1px;"
+            "    background: transparent;"
+            "}"
+            "QToolButton#newLocalTerminalButton:hover { background-color: %2; }"
+            "QToolButton#newLocalTerminalButton:pressed { background-color: %3; }"
+            "QToolButton#newLocalTerminalButton:focus { border-color: %4; }")
+            .arg(theme::radius::md)
+            .arg(theme::css(t.raised), theme::css(t.accentSoft), theme::css(t.accent));
+    });
     connect(m_newButton, &QToolButton::clicked,
             this, &TerminalTabWidget::newLocalTerminalRequested);
 #ifndef CUBESHELL_WITH_LOCALPTY

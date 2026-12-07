@@ -9050,6 +9050,34 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH 會話 (%1@%2)</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>輸入 ssh user@host 直連，或檢索已儲存設備</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 或搜尋設備名稱 / 位址…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>連線</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>最近連線</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>常用快捷鍵</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>暫無最近連線記錄 — 點擊上方「添加配置」或在輸入框輸入 ssh user@host 即可開始</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>未找到匹配的連線記錄，按 Enter 可直接發起臨時 SSH 連線</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

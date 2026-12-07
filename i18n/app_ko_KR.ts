@@ -9050,6 +9050,34 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH 세션 ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>ssh user@host를 입력하여 바로 연결하거나 저장된 장치를 검색하세요</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 또는 장치 이름 / 주소 검색…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>최근 연결</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>단축키</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>최근 연결 기록이 없습니다 — 위의 &apos;구성 추가&apos;를 클릭하거나 ssh user@host를 입력하여 시작하세요</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>일치하는 연결 기록이 없습니다 — Enter 키를 눌러 임시 SSH 연결을 시작할 수 있습니다</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

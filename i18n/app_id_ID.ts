@@ -9122,6 +9122,34 @@ Sekarang Anda dapat mengklik kanan folder di File Explorer dan pilih
         <source>SSH 会话 (%1@%2)</source>
         <translation>SSH sesi ( %1 @ %2 )</translation>
     </message>
+    <message>
+        <source>输入 ssh user@host 直连，或检索已保存设备</source>
+        <translation>Masukkan ssh user@host untuk terhubung langsung, atau cari perangkat tersimpan</translation>
+    </message>
+    <message>
+        <source>ssh root@192.168.1.10 -p 22 或搜索设备名称 / 地址…</source>
+        <translation>ssh root@192.168.1.10 -p 22 atau cari nama / alamat perangkat…</translation>
+    </message>
+    <message>
+        <source>连接</source>
+        <translation>Hubungkan</translation>
+    </message>
+    <message>
+        <source>最近连接</source>
+        <translation>Koneksi Terbaru</translation>
+    </message>
+    <message>
+        <source>常用快捷键</source>
+        <translation>Pintasan Keyboard</translation>
+    </message>
+    <message>
+        <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
+        <translation>Belum ada koneksi terbaru — klik &quot;Tambah Konfigurasi&quot; di atas atau ketik ssh user@host untuk mulai</translation>
+    </message>
+    <message>
+        <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
+        <translation>Tidak ada perangkat yang cocok — tekan Enter untuk memulai sesi SSH langsung</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>

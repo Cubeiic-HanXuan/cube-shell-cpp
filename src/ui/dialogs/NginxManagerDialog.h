@@ -15,6 +15,7 @@
 
 #include "nginx/NginxConfig.h"
 
+class QAction;
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -88,11 +89,10 @@ private:
     NginxManager *m_manager; // not owned
     QComboBox *m_backendCombo = nullptr;
     QLabel *m_statusLabel = nullptr;
-    QLabel *m_confDirLabel = nullptr;
-    QPushButton *m_confDirBtn = nullptr;
+    QAction *m_confDirBtn = nullptr;
     QPushButton *m_testBtn = nullptr;
-    QPushButton *m_reloadBtn = nullptr;
-    QPushButton *m_binBtn = nullptr;
+    QAction *m_reloadBtn = nullptr;
+    QAction *m_binBtn = nullptr;
     QTreeWidget *m_tree = nullptr; // objectName "treeWidgetNginx"
 
     QList<nginx::SiteView> m_sites;

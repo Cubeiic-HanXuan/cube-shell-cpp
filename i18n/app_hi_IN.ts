@@ -6222,6 +6222,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>ऑपरेशन विफल</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>कंटेनर ऑर्केस्ट्रेशन</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>सेवा नियंत्रण</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>कंटेनर चुनें</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6244,6 +6256,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>स्थापित</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>सेवाएँ खोजें…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>सभी</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>रिफ्रेश करें</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>डेटाबेस</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>संदेश कतारें</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>गेटवे और निगरानी</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>अन्य सेवाएँ</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>स्थापित नहीं</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>सेटअप</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>कोई मेल खाती सेवा नहीं</translation>
     </message>
 </context>
 <context>
@@ -9153,6 +9205,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>कोई मेल खाता रिकॉर्ड नहीं मिला — सीधा SSH कनेक्शन शुरू करने के लिए Enter दबाएं</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>स्थानीय</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9894,6 +9950,14 @@ PuTTY के &quot;प्रत्येक LF में CR के बराब�
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>पुष्टि करें &quot; %1&quot; प्रोफ़ाइल को हटा दिया गया है. इस ऑपरेशन को अस्वीकार नहीं किया जा सकता है.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>सेटअप</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>सेवा नियंत्रण</translation>
     </message>
 </context>
 <context>
@@ -14022,6 +14086,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>सत्रों के बीच कॉपी करने के लिए फ़ाइलों को गंतव्य टैब पर थोड़ी देर रखें, फिर बाईं ओर किसी फ़ोल्डर में छोड़ें।</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>मूल निर्देशिका</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>ताज़ा करें (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>नया फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>छिपी फ़ाइलें दिखाएँ</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>निर्देशिका का पथ</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>पथ दर्ज करें…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+पथ संपादित करने के लिए खाली स्थान पर क्लिक करें (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+पथ संपादित करने के लिए क्लिक करें (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>खोजें…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>टैब के रूप में खोलें</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>अलग विंडो में खोलें</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>स्रोत सत्र डिस्कनेक्ट हो गया</translation>
     </message>
 </context>
 </TS>

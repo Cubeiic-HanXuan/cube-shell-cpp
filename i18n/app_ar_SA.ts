@@ -6226,6 +6226,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>فشلت العملية</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>تنسيق الحاويات</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>التحكم في الخدمة</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>اختر حاوية</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6248,6 +6260,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>تثبيت</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>البحث عن خدمات…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>كلها</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>قواعد البيانات</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>قوائم انتظار الرسائل</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>البوابات والمراقبة</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>خدمات أخرى</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>لا تثبيت</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>إعدادات</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>لا توجد خدمات مطابقة</translation>
     </message>
 </context>
 <context>
@@ -9165,6 +9217,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>لم يتم العثور على سجل مطابق — اضغط على Enter لبدء اتصال SSH مباشر</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>المحلية</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9906,6 +9962,14 @@ LF انخفاض خط واحد؛ فقط CR يعود إلى البداية.الع�
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>تأكيد حذف الملف الشخصي &quot; %1 &quot;؟ لا يمكن إلغاء هذه العملية.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>إعدادات</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>التحكم في الخدمة</translation>
     </message>
 </context>
 <context>
@@ -14034,6 +14098,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>للنسخ بين الجلسات، اسحب الملفات فوق علامة تبويب الوجهة وانتظر لحظة ثم أفلتها في مجلد على اليسار.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>المجلد الأب</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>تحديث (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>مجلد جديد</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>إظهار الملفات المخفية</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>مسار المجلد</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>أدخل المسار…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+انقر على مساحة فارغة لتعديل المسار (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+انقر لتعديل المسار (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>بحث…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>فتح كعلامة تبويب</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>فتح في نافذة منفصلة</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>انقطع اتصال الجلسة المصدر</translation>
     </message>
 </context>
 </TS>

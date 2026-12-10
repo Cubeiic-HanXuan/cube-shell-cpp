@@ -1,8 +1,8 @@
 #include "widgets/LiveUiText.h"
 #include "sftp_transfer_panel.h"
 
-#include <QDialog>
 #include <QFileInfo>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLocale>
@@ -26,10 +26,18 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
     auto *row = new QHBoxLayout;
     m_bar = new QProgressBar(this);
     m_bar->setRange(0, 100);
+    m_bar->setMinimumWidth(0);
+    m_bar->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    m_bar->installEventFilter(this);
     row->addWidget(m_bar, 1);
-    auto *details = new QToolButton(this);
-    i18n::bind(details, [details] { details->setText(tr("传输详情")); });
-    row->addWidget(details);
+    m_details = new QToolButton(this);
+    m_details->setObjectName(QStringLiteral("sftpTransferDetailsToggle"));
+    m_details->setCheckable(true);
+    m_details->setAutoRaise(true);
+    m_details->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_details->setArrowType(Qt::RightArrow);
+    i18n::bind(m_details, [this] { m_details->setText(tr("传输详情")); });
+    row->addWidget(m_details);
     m_cancel = new QToolButton(this);
     i18n::bind(m_cancel, [this] {
         m_cancel->setText(tr("取消"));
@@ -41,37 +49,47 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
     m_summary->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(m_summary);
 
-    m_dialog = new QDialog(this);
-    i18n::bind(m_dialog, [this] { m_dialog->setWindowTitle(tr("SFTP 传输详情")); });
-    m_dialog->resize(760, 360);
-    auto *body = new QVBoxLayout(m_dialog);
-    m_list = new QTreeWidget(m_dialog);
+    m_drawer = new QWidget(this);
+    m_drawer->setObjectName(QStringLiteral("sftpTransferDrawer"));
+    auto *body = new QVBoxLayout(m_drawer);
+    body->setContentsMargins(0, 4, 0, 2);
+    body->setSpacing(4);
+    m_list = new QTreeWidget(m_drawer);
+    m_list->setObjectName(QStringLiteral("sftpTransferList"));
     i18n::bind(m_list, [this] {
         m_list->setHeaderLabels({tr("文件"), tr("方向"), tr("状态"), tr("已传 / 总量"), tr("错误原因")});
     });
     m_list->setRootIsDecorated(false);
     m_list->setUniformRowHeights(true);
     m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    m_list->setColumnWidth(0, 200);
-    m_list->setColumnWidth(3, 160);
-    body->addWidget(m_list);
-    auto *actions = new QHBoxLayout;
-    m_retrySelected = i18n::text(new QPushButton(m_dialog), [] { return tr("重试选中项"); });
-    m_retryAll = i18n::text(new QPushButton(m_dialog), [] { return tr("重试全部失败项"); });
-    m_clear = i18n::text(new QPushButton(m_dialog), [] { return tr("清除记录"); });
-    actions->addWidget(m_retrySelected);
-    actions->addWidget(m_retryAll);
-    actions->addStretch();
-    actions->addWidget(m_clear);
+    m_list->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_list->setMinimumHeight(96);
+    m_list->setMaximumHeight(180);
+    m_list->header()->setStretchLastSection(false);
+    m_list->setColumnWidth(0, 140);
+    m_list->setColumnWidth(1, 65);
+    m_list->setColumnWidth(2, 85);
+    m_list->setColumnWidth(3, 150);
+    m_list->setColumnWidth(4, 200);
+    m_list->header()->moveSection(2, 1); // File and status stay visible in a narrow sidebar.
+    body->addWidget(m_list, 1);
+    auto *actions = new QGridLayout;
+    m_retrySelected = i18n::text(new QPushButton(m_drawer), [] { return tr("重试选中项"); });
+    m_retryAll = i18n::text(new QPushButton(m_drawer), [] { return tr("重试全部失败项"); });
+    m_clear = i18n::text(new QPushButton(m_drawer), [] { return tr("清除记录"); });
+    actions->addWidget(m_retrySelected, 0, 0);
+    actions->addWidget(m_clear, 0, 1);
+    actions->addWidget(m_retryAll, 1, 0, 1, 2);
     body->addLayout(actions);
+    layout->addWidget(m_drawer);
+    m_drawer->hide();
     connect(m_retrySelected, &QPushButton::clicked, this, [this] { retry(true); });
     connect(m_retryAll, &QPushButton::clicked, this, [this] { retry(false); });
     connect(m_clear, &QPushButton::clicked, this, [this] { if (!m_pending) reset(); });
-    connect(details, &QToolButton::clicked, this, [this] {
-        m_dialog->show();
+    connect(m_details, &QToolButton::toggled, this, [this](bool expanded) {
+        m_details->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+        m_drawer->setVisible(expanded);
         render();
-        m_dialog->raise();
-        m_dialog->activateWindow();
     });
     connect(m_cancel, &QToolButton::clicked, this, [this] {
         if (!m_pending || m_cancelling) return;
@@ -103,7 +121,7 @@ SftpTransferPanel::SftpTransferPanel(QWidget *parent) : QWidget(parent)
 void SftpTransferPanel::reset()
 {
     m_timer->stop();
-    m_dialog->hide();
+    m_details->setChecked(false);
     m_list->clear();
     m_tasks.clear();
     m_batchIds.clear();
@@ -208,6 +226,22 @@ void SftpTransferPanel::retry(bool selectedOnly)
     if (!ids.isEmpty()) emit retryRequested(ids);
 }
 
+void SftpTransferPanel::updateProgressFormat()
+{
+    if (m_progressFormat.isEmpty()) return;
+    QString widest = m_progressFormat;
+    widest.replace(QStringLiteral("%p%"), QStringLiteral("100%"));
+    m_bar->setFormat(m_bar->fontMetrics().horizontalAdvance(widest) + 12 <= m_bar->width()
+                         ? m_progressFormat : QStringLiteral("%p%"));
+}
+
+bool SftpTransferPanel::eventFilter(QObject *object, QEvent *event)
+{
+    if (object == m_bar && (event->type() == QEvent::Resize || event->type() == QEvent::FontChange))
+        updateProgressFormat();
+    return QWidget::eventFilter(object, event);
+}
+
 void SftpTransferPanel::render()
 {
     if (m_tasks.isEmpty()) return;
@@ -230,8 +264,11 @@ void SftpTransferPanel::render()
     const int percent = total ? int(100.0 * done / total) : (success == m_batchIds.size() ? 100 : 0);
     m_bar->setRange(0, unknown ? 0 : 100);
     m_bar->setValue(percent);
-    m_bar->setFormat(tr("%p% · %1/%2 项完成").arg(success).arg(m_batchIds.size()));
-    m_bar->setToolTip(tr("已传 %1 / %2").arg(bytes(done), bytes(total)));
+    m_progressFormat = tr("%p% · %1/%2 项完成").arg(success).arg(m_batchIds.size());
+    updateProgressFormat();
+    QString progressText = m_progressFormat;
+    progressText.replace(QStringLiteral("%p%"), QString::number(percent) + QLatin1Char('%'));
+    m_bar->setToolTip(progressText + QLatin1Char('\n') + tr("已传 %1 / %2").arg(bytes(done), bytes(total)));
     const qint64 now = m_clock.elapsed();
     if (now > m_samples.back().first) m_samples.enqueue({now, m_wireBytes});
     while (m_samples.size() > 1 && m_samples[1].first <= now - 4000) m_samples.dequeue();
@@ -249,7 +286,7 @@ void SftpTransferPanel::render()
     m_cancel->setVisible(m_pending > 0);
     m_cancel->setEnabled(!m_cancelling);
     m_clear->setEnabled(!m_pending);
-    if (m_dialog->isVisible()) {
+    if (m_details->isChecked()) {
         const QStringList kinds{tr("上传"), tr("下载"), tr("扫描目录"), tr("创建文件夹")};
         const QStringList states{tr("排队中"), tr("进行中"), tr("已完成"), tr("失败"), tr("已取消")};
         while (m_list->topLevelItemCount() < m_tasks.size()) {
@@ -261,6 +298,7 @@ void SftpTransferPanel::render()
         for (int id : std::as_const(m_dirty)) {
             const auto &t = m_tasks[id];
             auto *item = m_list->topLevelItem(id);
+            item->setText(1, kinds[t.kind]);
             item->setText(2, states[t.state]);
             QString amount = tr("%1 / %2").arg(bytes(t.done), t.total < 0 ? QStringLiteral("—") : bytes(t.total));
             if (t.total > 0)
@@ -269,6 +307,9 @@ void SftpTransferPanel::render()
             item->setToolTip(3, item->text(3));
             item->setText(4, t.error);
             item->setToolTip(4, t.error);
+            item->setToolTip(0, tr("本地：%1\n远端：%2").arg(t.local, t.remote)
+                + QLatin1Char('\n') + states[t.state] + QStringLiteral(" · ") + amount
+                + (t.error.isEmpty() ? QString() : QLatin1Char('\n') + t.error));
         }
         m_dirty.clear();
         bool selected = false;

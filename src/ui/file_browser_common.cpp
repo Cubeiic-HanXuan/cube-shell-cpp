@@ -29,24 +29,32 @@ bool fileMatchesFilter(const QString &name, const QString &needle)
     return needle.isEmpty() || name.contains(needle, Qt::CaseInsensitive);
 }
 
-int applyFileFilter(QTreeWidget *tree, const QString &needle)
+int applyFileFilter(QTreeWidget *tree, const QString &needle, bool showHidden)
 {
     if (!tree)
         return 0;
     const QString n = needle.trimmed();
     // 返回值：该子树里名称自身匹配的条目数。父目录即使自身不匹配，只要
     // 后代有命中也保持可见，否则多层级树会把命中项连同祖先一起藏掉。
-    const std::function<int(QTreeWidgetItem *)> applyToItem =
-        [&](QTreeWidgetItem *item) -> int {
+    const std::function<int(QTreeWidgetItem *, bool)> applyToItem =
+        [&](QTreeWidgetItem *item, bool hiddenAncestor) -> int {
         const bool isUp = item->data(0, kIsUpRole).toBool();
         const bool isPlaceholder = item->data(0, kIsPlaceholderRole).toBool();
+        const bool hidden = hiddenAncestor || (!showHidden && !isUp && !isPlaceholder
+            && (item->data(0, kIsHiddenRole).toBool() || item->text(0).startsWith(QLatin1Char('.'))));
         int childMatches = 0;
         for (int i = 0; i < item->childCount(); ++i)
-            childMatches += applyToItem(item->child(i));
+            childMatches += applyToItem(item->child(i), hidden);
         const bool isEntry = !isUp && !isPlaceholder;
         const bool selfMatch = isEntry && fileMatchesFilter(item->text(0), n);
-        const bool show = n.isEmpty() || selfMatch || childMatches > 0;
+        const bool show = !hidden && (n.isEmpty() || selfMatch || childMatches > 0);
         item->setHidden(!show);
+        if (!show) {
+            item->setSelected(false);
+            if (tree->currentItem() == item)
+                tree->selectionModel()->setCurrentIndex(QModelIndex(), QItemSelectionModel::NoUpdate);
+        }
+        if (hidden) return 0;
         const int ownCount = n.isEmpty() ? int(isEntry) : int(selfMatch);
         return ownCount + childMatches;
     };
@@ -54,7 +62,7 @@ int applyFileFilter(QTreeWidget *tree, const QString &needle)
     for (int i = 0; i < tree->topLevelItemCount(); ++i) {
         QTreeWidgetItem *item = tree->topLevelItem(i);
         const bool isUp = item->data(0, kIsUpRole).toBool();
-        const int matches = applyToItem(item);
+        const int matches = applyToItem(item, false);
         if (n.isEmpty() && isUp)
             item->setHidden(false);
         else if (!n.isEmpty() && isUp)

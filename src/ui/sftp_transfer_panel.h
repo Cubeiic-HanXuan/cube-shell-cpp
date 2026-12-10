@@ -9,7 +9,6 @@
 
 class QTemporaryDir;
 
-class QDialog;
 class QLabel;
 class QProgressBar;
 class QPushButton;
@@ -52,10 +51,14 @@ signals:
     void cancelRequested();
     void retryRequested(const QList<int> &ids);
 
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override;
+
 private:
     void enlist(int id);
     void render();
     void retry(bool selectedOnly);
+    void updateProgressFormat();
     QVector<Task> m_tasks;
     QVector<int> m_batchIds;
     int m_batch = 0, m_pending = 0;
@@ -65,10 +68,12 @@ private:
     QQueue<QPair<qint64, qint64>> m_samples;
     QSet<int> m_dirty;
     QProgressBar *m_bar;
+    QString m_progressFormat;
     QLabel *m_summary;
     QToolButton *m_cancel;
     QTimer *m_timer;
-    QDialog *m_dialog;
+    QToolButton *m_details;
+    QWidget *m_drawer;
     QTreeWidget *m_list;
     QPushButton *m_retrySelected, *m_retryAll, *m_clear;
 };

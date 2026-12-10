@@ -6151,6 +6151,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>Операция не удалась</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Оркестрация контейнеров</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Управление службой</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Выберите контейнер</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6173,6 +6185,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>установка</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Поиск служб…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Все</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Базы данных</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Очереди сообщений</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Шлюзы и мониторинг</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Другие службы</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Не установлены</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Конфигурировать</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Подходящие службы не найдены</translation>
     </message>
 </context>
 <context>
@@ -9084,6 +9136,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Совпадений не найдено — нажмите Enter для запуска прямого SSH-подключения</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Местные</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9825,6 +9881,14 @@ LF Погружается одна линия; только CR возвраща�
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Подтвердить удаление профиля &quot; %1 &quot;? эта операция не может быть отказана.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Конфигурировать</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Управление службой</translation>
     </message>
 </context>
 <context>
@@ -13953,6 +14017,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Чтобы скопировать файлы между сеансами, задержите их над нужной вкладкой и перетащите в папку слева.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Родительский каталог</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Обновить (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Новая папка</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Показать скрытые файлы</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Путь к каталогу</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Введите путь…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Нажмите на свободное место, чтобы изменить путь (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Нажмите, чтобы изменить путь (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Поиск…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Открыть во вкладке</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Открыть в отдельном окне</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Исходный сеанс отключён</translation>
     </message>
 </context>
 </TS>

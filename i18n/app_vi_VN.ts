@@ -6221,6 +6221,18 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
         <source>操作失败</source>
         <translation>Thao tác thất bại</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Điều phối vùng chứa</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Điều khiển dịch vụ</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Chọn vùng chứa</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6243,6 +6255,46 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     <message>
         <source>已安装</source>
         <translation>cài đặt</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Tìm dịch vụ…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Làm mới</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Cơ sở dữ liệu</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Hàng đợi thông điệp</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Cổng và giám sát</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Dịch vụ khác</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Không cài đặt</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>cấu hình</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Không có dịch vụ phù hợp</translation>
     </message>
 </context>
 <context>
@@ -9150,6 +9202,10 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Không tìm thấy kết nối phù hợp — nhấn Enter để mở phiên SSH trực tiếp</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>địa phương</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9891,6 +9947,14 @@ Trở lại nội dung trước?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Chứng nhận xóa hồ sơ &quot; %1 &quot;? hoạt động này không thể bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>cấu hình</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Điều khiển dịch vụ</translation>
     </message>
 </context>
 <context>
@@ -14019,6 +14083,67 @@ Chìa khóa công cộng:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Để sao chép giữa các phiên, giữ tệp trên thẻ đích rồi thả vào thư mục bên trái.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Thư mục cha</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Làm mới (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Thư mục mới</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Hiện tệp ẩn</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Đường dẫn thư mục</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Nhập đường dẫn…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Nhấp vào vùng trống để sửa đường dẫn (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Nhấp để sửa đường dẫn (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Tìm kiếm…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Mở dưới dạng thẻ</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Mở trong cửa sổ riêng</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Phiên nguồn đã ngắt kết nối</translation>
     </message>
 </context>
 </TS>

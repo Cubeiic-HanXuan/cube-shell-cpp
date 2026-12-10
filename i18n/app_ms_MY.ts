@@ -6221,6 +6221,18 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
         <source>操作失败</source>
         <translation>Operasi Gagal</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Orkestrasi kontena</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Kawalan perkhidmatan</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Pilih kontena</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6243,6 +6255,46 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     <message>
         <source>已安装</source>
         <translation>Pemasangan</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Cari perkhidmatan…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Semua</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Muat Semula</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Pangkalan data</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Baris gilir mesej</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Get laluan dan pemantauan</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Perkhidmatan lain</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Tidak dipasang</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Konfigurasi</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Tiada perkhidmatan yang sepadan</translation>
     </message>
 </context>
 <context>
@@ -9150,6 +9202,10 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Tiada rekod sambungan sepadan — tekan Enter untuk memulakan sesi SSH terus</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Lokasi</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9891,6 +9947,14 @@ Kembali ke kandungan terdahulu?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Mengesahkan memadamkan profil &quot; %1 &quot;? operasi ini tidak boleh dibatalkan.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Konfigurasi</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Kawalan perkhidmatan</translation>
     </message>
 </context>
 <context>
@@ -14019,6 +14083,67 @@ Kunci Awam :
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Untuk menyalin antara sesi, tahan fail di atas tab destinasi, kemudian lepaskan ke dalam folder di sebelah kiri.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Direktori induk</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Muat semula (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Folder baharu</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Tunjukkan fail tersembunyi</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Laluan direktori</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Masukkan laluan…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Klik ruang kosong untuk mengedit laluan (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Klik untuk mengedit laluan (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Cari…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Buka sebagai tab</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Buka dalam tetingkap berasingan</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Sesi sumber terputus</translation>
     </message>
 </context>
 </TS>

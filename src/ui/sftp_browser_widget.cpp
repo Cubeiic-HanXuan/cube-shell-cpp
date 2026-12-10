@@ -8,6 +8,7 @@
 #include "browser_file_tree.h"
 #include "sftp_transfer_panel.h"
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 #include <QAction>
 #include <QCheckBox>
@@ -58,6 +59,7 @@
 #include "dialogs/CompressDialog.h"
 #include "editors/TextEditor.h"
 #include "file_browser_common.h"
+#include "file_browser_path_bar.h"
 #include "file_icons.h"
 #include "pane_badge.h"
 
@@ -166,18 +168,17 @@ static QString ownerText(const SftpFileInfo &e)
 SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     : QWidget(parent)
 {
-    // 顶部路径栏：左侧徽章（多分屏时显示序号）+ 路径编辑框 + 右侧筛选开关。
-    // 对应Python: add_line_edit(pwd) 在文件树顶部展示当前目录
+    // 本地/SFTP 共用快捷操作与可编辑面包屑，徽章和筛选仍属于各自面板。
     m_paneBadge = createPaneBadge(this);
-    m_pathEdit = new QLineEdit(this);
-    m_pathEdit->setText(m_cwd);
+    m_pathBar = new FileBrowserPathBar(FileBrowserPathBar::PathKind::Remote, this);
+    m_pathEdit = m_pathBar->editor();
     i18n::bind(m_pathEdit, [this] {
         m_pathEdit->setPlaceholderText(m_homeLookupFailed ? tr("请输入远程目录路径") : tr("正在加载用户目录…"));
     });
 
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
-    m_filterBtn->setIcon(fileFilterIcon(palette()));
+    m_filterBtn->setIcon(uiicon::icon(uiicon::Icon::Search));
     i18n::bind(m_filterBtn, [this] {
         m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
     });
@@ -189,7 +190,7 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     pathLayout->setContentsMargins(0, 0, 0, 0);
     pathLayout->setSpacing(4);
     pathLayout->addWidget(m_paneBadge);
-    pathLayout->addWidget(m_pathEdit, 1);
+    pathLayout->addWidget(m_pathBar, 1);
     pathLayout->addWidget(m_filterBtn);
 
     // 检索框行（默认隐藏）：输入即筛选所有已加载层级，Enter 定位第一个匹配项。
@@ -220,6 +221,7 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     // 目录确定前禁止右键写操作和拖放，路径栏仍可用于手动导航/重试。
     m_tree->setEnabled(false);
     m_filterBtn->setEnabled(false);
+    m_pathBar->setFileActionsEnabled(false);
     m_tree->setColumnCount(5);
     i18n::bind(m_tree, [this] {
         m_tree->setHeaderLabels({tr("文件名"), tr("文件大小"), tr("修改日期"),
@@ -287,7 +289,11 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     layout->addWidget(m_transfers);
     layout->addWidget(m_status);
 
-    connect(m_pathEdit, &QLineEdit::returnPressed, this, &SftpBrowserWidget::onPathEdited);
+    connect(m_pathBar, &FileBrowserPathBar::pathRequested, this, &SftpBrowserWidget::onPathEdited);
+    connect(m_pathBar, &FileBrowserPathBar::upRequested, this, &SftpBrowserWidget::goUp);
+    connect(m_pathBar, &FileBrowserPathBar::refreshRequested, this, &SftpBrowserWidget::refresh);
+    connect(m_pathBar, &FileBrowserPathBar::newFolderRequested, this, &SftpBrowserWidget::mkdir);
+    connect(m_pathBar, &FileBrowserPathBar::hiddenFilesToggled, this, &SftpBrowserWidget::applyFilter);
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &SftpBrowserWidget::onItemDoubleClicked);
     connect(m_tree, &QTreeWidget::itemExpanded, this, &SftpBrowserWidget::onItemExpanded);
     connect(m_tree->header(), &QHeaderView::sectionClicked,
@@ -377,6 +383,7 @@ void SftpBrowserWidget::releaseClient()
     m_dragBatch.reset();
     m_uploadedDirectories.clear();
     m_transfers->reset();
+    m_pathBar->setFileActionsEnabled(false);
 }
 
 // 登记并启动自建 worker 线程：finished 后 deleteLater，QPointer 随删除自动置空；
@@ -519,7 +526,7 @@ void SftpBrowserWidget::setCurrentPath(const QString &path)
     if (!m_sftp) {
         // 连接尚未就绪：记下路径，setClient 时作为初始目录加载。
         m_cwd = clean;
-        m_pathEdit->setText(clean);
+        m_pathBar->setPath(clean);
         return;
     }
     if (clean == m_cwd)
@@ -607,7 +614,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                 if (resolveHome) {
                     // 初始目录失败时允许刷新/手动输入路径，不隐式加载并展示 "/"。
                     setStatusText({QT_TR_NOOP("无法加载用户目录：%1"), errMsg});
-                    m_pathEdit->setText(m_cwd);
+                    m_pathBar->setPath(m_cwd);
                     m_homeLookupFailed = true;
                     m_pathEdit->setPlaceholderText(tr("请输入远程目录路径"));
                     return;
@@ -618,7 +625,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                     // “路径栏 == m_cwd == 树内容”不变量），状态栏给出目标路径
                     // 与失败原因，避免误认旧内容为目标目录。
                     setStatusText({QT_TR_NOOP("加载 %1 失败：%2"), path, errMsg});
-                    m_pathEdit->setText(m_cwd);
+                    m_pathBar->setPath(m_cwd);
                     return;
                 }
                 // 推测性加载（终端 cwd 联动 / 首次加载）失败：这是我们替用户猜的，
@@ -626,7 +633,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                 // 跳板机代理、chroot 过的 sftp 子系统都会这样。
                 qInfo("SFTP: 推测性加载 %s 失败（%s），退回根目录",
                       qPrintable(path), qPrintable(errMsg));
-                m_pathEdit->setText(m_cwd);
+                m_pathBar->setPath(m_cwd);
                 // 退回根目录，让面板落到一个可用的位置，而不是留着陈旧空树。
                 // 已经在试根目录了就别再递归，直接判定这条通道没有文件系统。
                 if (path != QLatin1String("/")) {
@@ -638,7 +645,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                     // 目录（此处 path 恒为 "/"），否则会停在探测失败的旧路径上，
                     // 破坏“路径栏 == m_cwd == 树内容”不变量。
                     m_cwd = path;
-                    m_pathEdit->setText(m_cwd);
+                    m_pathBar->setPath(m_cwd);
                     showUnavailableNotice();
                 } else
                     setStatusText({QT_TR_NOOP("无法列出目录：%1"), errMsg});
@@ -648,7 +655,7 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
             // 而不是让用户对着一棵空树猜。
             if (sftpLooksUnavailable(m_bastionProxied, path, int(entries.size()))) {
                 m_cwd = path;
-                m_pathEdit->setText(m_cwd);
+                m_pathBar->setPath(m_cwd);
                 showUnavailableNotice();
                 return;
             }
@@ -660,9 +667,8 @@ void SftpBrowserWidget::loadPath(const QString &path, LoadReason reason, bool pr
                 m_filterEdit->clear();
             const bool preserveLoadedTree = preserveTree && path == m_cwd;
             m_cwd = path;
-            m_pathEdit->setText(m_cwd);
+            m_pathBar->setPath(m_cwd);
             populate(path, entries, preserveLoadedTree);
-            setStatusText({QT_TR_NOOP("%1 · %2 项"), path, QString::number(entries.size())});
         }, Qt::QueuedConnection);
     });
     startWorker(worker);
@@ -690,6 +696,7 @@ void SftpBrowserWidget::showUnavailableNotice()
     m_filterEdit->clear();
     m_filterBtn->setChecked(false);
     m_filterBtn->setEnabled(false);
+    m_pathBar->setFileActionsEnabled(false);
     m_tree->setUpdatesEnabled(false);
     m_tree->clear();
     // 一行不可选中的说明，占位在原本列目录的地方（Python 侧是 add_line_edit）。
@@ -737,14 +744,13 @@ void SftpBrowserWidget::populate(const QString &path, const SftpFileInfoList &en
     }
 
     populateDirectory(nullptr, path, entries);
-    m_entryCount = int(entries.size());
     // 排序与筛选跨刷新保持，递归应用到所有已经加载的目录。
     sortFileTree(m_tree, m_sortColumn, m_sortOrder);
-    if (!m_filterEdit->text().trimmed().isEmpty())
-        applyFileFilter(m_tree, m_filterEdit->text());
+    applyFilter();
     // 成功列出目录 ⇒ 通道可用，开放文件操作与筛选。
     m_tree->setEnabled(true);
     m_filterBtn->setEnabled(true);
+    m_pathBar->setFileActionsEnabled(true);
     m_tree->setUpdatesEnabled(true);
 }
 
@@ -786,6 +792,7 @@ void SftpBrowserWidget::populateDirectory(QTreeWidgetItem *parent, const QString
         item->setText(4, ownerText(e));
         item->setData(0, kPathRole, fullPath);
         item->setData(0, kIsDirRole, e.isDirectory());
+        item->setData(0, kIsHiddenRole, e.filename.startsWith(QLatin1Char('.')));
         item->setData(0, kModeRole, e.permissions());
         item->setData(0, kSymlinkTargetRole, e.symlinkTarget);
         // 排序用裸值：显示列是格式化文本，直接比字符串会把 "1 GB" 排到 "4.00 KB" 前。
@@ -889,9 +896,7 @@ void SftpBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
             populateDirectory(target, path, entries);
             target->setData(0, kChildrenStateRole, ChildrenLoaded);
             sortFileTree(m_tree, m_sortColumn, m_sortOrder);
-            if (!m_filterEdit->text().trimmed().isEmpty())
-                applyFileFilter(m_tree, m_filterEdit->text());
-            setStatusText({QT_TR_NOOP("%1 · %2 项"), path, QString::number(entries.size())});
+            applyFilter();
         }, Qt::QueuedConnection);
     });
     startWorker(worker);
@@ -947,9 +952,8 @@ void SftpBrowserWidget::refresh()
     loadPath(m_cwd, LoadReason::UserRequested, true);
 }
 
-void SftpBrowserWidget::onPathEdited()
+void SftpBrowserWidget::onPathEdited(const QString &path)
 {
-    const QString path = m_pathEdit->text().trimmed();
     if (path.isEmpty())
         refresh();
     else
@@ -991,12 +995,18 @@ void SftpBrowserWidget::applyFilter()
     if (m_sftpUnavailable)
         return;
     const QString needle = m_filterEdit->text().trimmed();
-    const int visible = applyFileFilter(m_tree, m_filterEdit->text());
+    const int visible = applyFileFilter(m_tree, m_filterEdit->text(), m_pathBar->showsHiddenFiles());
     // 有筛选词时状态栏报匹配数；清空后还原成目录条目计数。
     if (!needle.isEmpty())
         setStatusText({QT_TR_NOOP("%1 · 匹配 %2 项"), m_cwd, QString::number(visible)});
-    else
-        setStatusText({QT_TR_NOOP("%1 · %2 项"), m_cwd, QString::number(m_entryCount)});
+    else {
+        int entries = 0;
+        for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+            const auto *item = m_tree->topLevelItem(i);
+            entries += !item->isHidden() && !item->data(0, kIsUpRole).toBool();
+        }
+        setStatusText({QT_TR_NOOP("%1 · %2 项"), m_cwd, QString::number(entries)});
+    }
 }
 
 // 回车定位：在所有已加载层级中选中第一个可见匹配项，展开其祖先并滚动到
@@ -1405,7 +1415,7 @@ void SftpBrowserWidget::dragTaskFinished(int id)
 void SftpBrowserWidget::sendPreparedDrag()
 {
     const auto batch = std::exchange(m_dragBatch, {});
-    setStatusText({QT_TR_NOOP("%1 · %2 项"), m_cwd, QString::number(m_entryCount)});
+    applyFilter();
     static_cast<BrowserFileTree *>(m_tree)->dragFiles(batch->local, batch->storage);
 }
 

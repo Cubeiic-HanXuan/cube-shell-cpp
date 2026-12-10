@@ -518,10 +518,17 @@ target_link_libraries(terminal_prompt_test PRIVATE
 )
 
 # SFTP 面板「代理端不提供文件浏览」判定（纯逻辑，无网络、无显示）。
-qt_add_executable(sftp_transfer_feedback_test sftp_transfer_feedback_test.cpp)
+qt_add_executable(sftp_transfer_feedback_test sftp_transfer_feedback_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc)
 target_link_libraries(sftp_transfer_feedback_test PRIVATE cube_ui)
 add_test(NAME sftp_transfer_feedback_test COMMAND sftp_transfer_feedback_test)
 set_tests_properties(sftp_transfer_feedback_test PROPERTIES TIMEOUT 30)
+
+qt_add_executable(file_browser_navigation_test file_browser_navigation_test.cpp)
+target_link_libraries(file_browser_navigation_test PRIVATE cube_ui)
+add_test(NAME file_browser_navigation_test COMMAND file_browser_navigation_test)
+set_tests_properties(file_browser_navigation_test PROPERTIES TIMEOUT 30)
 
 qt_add_executable(sftp_browser_test
     sftp_browser_test.cpp
@@ -629,6 +636,16 @@ qt_add_executable(session_close_test session_close_test.cpp)
 target_link_libraries(session_close_test PRIVATE cube_ui)
 add_test(NAME session_close_test COMMAND session_close_test)
 set_tests_properties(session_close_test PROPERTIES TIMEOUT 30)
+
+if(CUBESHELL_WITH_LOCALPROC)
+    qt_add_executable(extension_manager_ui_test extension_manager_ui_test.cpp
+        ${CMAKE_SOURCE_DIR}/resources/translations/app/app_translations.qrc
+        ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+        ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc)
+    target_link_libraries(extension_manager_ui_test PRIVATE cube_ui)
+    add_test(NAME extension_manager_ui_test COMMAND extension_manager_ui_test)
+    set_tests_properties(extension_manager_ui_test PROPERTIES TIMEOUT 45)
+endif()
 
 # 文件树筛选/排序与浏览器界面回归；嵌入应用同款图标，验证真实资源加载。
 qt_add_executable(file_browser_test

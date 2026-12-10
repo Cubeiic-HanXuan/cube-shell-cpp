@@ -6194,6 +6194,18 @@ Right-click empty area and select &apos;Add Configuration&apos; to start</transl
         <source>操作失败</source>
         <translation>Operation Failed</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Container orchestration</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Service controls</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Select a container</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6216,6 +6228,46 @@ Right-click empty area and select &apos;Add Configuration&apos; to start</transl
     <message>
         <source>已安装</source>
         <translation>Installed</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Search services…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>All</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Databases</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Message queues</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Gateways &amp; monitoring</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Other services</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Not installed</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configure</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>No matching services</translation>
     </message>
 </context>
 <context>
@@ -9125,6 +9177,10 @@ You can now right-click a folder in File Explorer and select
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>No matching saved device found — press Enter to start an ad-hoc SSH session</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Local</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9866,6 +9922,14 @@ Rollback to previous content?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Confirm delete profile &quot;%1&quot;? This operation cannot be undone.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configure</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Service controls</translation>
     </message>
 </context>
 <context>
@@ -13994,6 +14058,67 @@ Public Key:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>To copy between sessions, hold the files over the destination tab, then drop them into a folder on the left.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Parent directory</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Refresh (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>New folder</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Show hidden files</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Directory path</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Enter path…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Click empty space to edit the path (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Click to edit the path (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Search…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Open as tab</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Open in separate window</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Source session disconnected</translation>
     </message>
 </context>
 </TS>

@@ -33,6 +33,7 @@ constexpr int kSymlinkTargetRole = Qt::UserRole + 4; // 符号链接目标（仅
 constexpr int kSizeRole = Qt::UserRole + 5;    // 裸字节数 qint64（排序用，显示文本是格式化串）
 constexpr int kMtimeRole = Qt::UserRole + 6;   // 裸修改时间 qint64 秒级 epoch（同上）
 constexpr int kIsPlaceholderRole = Qt::UserRole + 7; // 未加载目录的占位子项
+constexpr int kIsHiddenRole = Qt::UserRole + 8; // 本地隐藏属性 / 远端点文件
 constexpr int kChildrenStateRole = Qt::UserRole + 20; // 本地/SFTP 目录加载状态
 
 enum ChildrenState { ChildrenNotLoaded = 0, ChildrenLoading, ChildrenLoaded };
@@ -44,7 +45,8 @@ bool fileMatchesFilter(const QString &name, const QString &needle);
 // 递归处理所有已加载节点：不匹配项隐藏；目录自身不匹配但后代匹配时保留
 // 该目录，避免把命中项的祖先藏掉。占位项与 ".." 不参与匹配计数。
 // 返回名称自身匹配的条目数（不含仅为命中项保留的祖先目录）。
-int applyFileFilter(QTreeWidget *tree, const QString &needle);
+// showHidden=false excludes the entire hidden subtree, even when a child matches.
+int applyFileFilter(QTreeWidget *tree, const QString &needle, bool showHidden = true);
 
 // ---- 排序 ---------------------------------------------------------------
 // 排序所需的条目裸值快照（显示文本已格式化，不能直接比）。

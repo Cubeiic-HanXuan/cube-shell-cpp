@@ -6222,6 +6222,18 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
         <source>操作失败</source>
         <translation>Bewerking Mislukt</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Containerorkestratie</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Servicebeheer</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Selecteer een container</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6244,6 +6256,46 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     <message>
         <source>已安装</source>
         <translation>geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Services zoeken…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Databases</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Berichtenwachtrijen</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Gateways en bewaking</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Andere services</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Niet geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configureer</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Geen overeenkomende services</translation>
     </message>
 </context>
 <context>
@@ -9153,6 +9205,10 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Geen overeenkomende verbinding gevonden — druk op Enter voor een directe SSH-sessie</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Lokale</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9894,6 +9950,14 @@ Voldoen we terug naar vorige content?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Confirm delete profiel &quot; %1 &quot;? deze operatie kan niet worden ontzegd.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configureer</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Servicebeheer</translation>
     </message>
 </context>
 <context>
@@ -14022,6 +14086,67 @@ De openbare sleutel:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Om bestanden tussen sessies te kopiëren, houdt u ze boven het doeltabblad en sleept u ze naar een map links.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Bovenliggende map</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Vernieuwen (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Nieuwe map</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Verborgen bestanden tonen</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Mappad</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Pad invoeren…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Klik op lege ruimte om het pad te bewerken (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Klik om het pad te bewerken (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Zoeken…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Openen als tabblad</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Openen in apart venster</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Bronsessie verbroken</translation>
     </message>
 </context>
 </TS>

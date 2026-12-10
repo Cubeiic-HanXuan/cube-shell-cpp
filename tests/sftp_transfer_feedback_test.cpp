@@ -4,11 +4,14 @@
 #include "file_browser_common.h"
 #include "ssh/SftpUploaderCore.h"
 #include "ssh/SshClient.h"
+#include "util/ThemeManager.h"
 
 #include <QApplication>
 #include <QDir>
+#include <QDialog>
 #include <QFile>
 #include <QLabel>
+#include <QLineEdit>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -51,23 +54,34 @@ static bool testFeedback()
     auto *bar = p.findChild<QProgressBar *>();
     auto *summary = p.findChild<QLabel *>();
     CHECK(details && all && selected && list && bar && summary);
+    auto *drawer = p.findChild<QWidget *>(QStringLiteral("sftpTransferDrawer"));
+    CHECK(drawer && !drawer->isWindow() && drawer->isHidden());
+    CHECK(p.findChildren<QDialog *>().isEmpty());
+    CHECK(details->isCheckable() && !details->isChecked());
+    const auto refreshDetails = [details] {
+        if (details->isChecked()) details->click();
+        details->click();
+    };
     details->click();
+    CHECK(!drawer->isHidden() && details->arrowType() == Qt::DownArrow);
     CHECK(list->topLevelItemCount() == 2);
-    p.started(first, 20, 40); // 断点并非刚传输的字节
     details->click();
+    CHECK(drawer->isHidden() && details->arrowType() == Qt::RightArrow);
+    p.started(first, 20, 40); // 断点并非刚传输的字节
+    refreshDetails();
     CHECK(bar->value() == 20 && summary->text().endsWith(QStringLiteral("—")));
     QThread::msleep(20);
     p.progress(first, 35, 40);
     p.progress(first, 32, 40); // 多流旧帧到达不能倒退
-    details->click();
+    refreshDetails();
     CHECK(bar->value() == 35 && !summary->text().endsWith(QStringLiteral("—")));
     p.finish(first, P::Succeeded);
     p.started(next, 0, 60);
-    details->click();
+    refreshDetails();
     CHECK(bar->value() == 40);
     p.progress(next, 10, 60);
     p.finish(next, P::Failed, QStringLiteral("disk full"));
-    details->click();
+    refreshDetails();
     CHECK(bar->value() == 50 && list->topLevelItem(1)->text(4) == QStringLiteral("disk full"));
     QList<int> requested;
     QObject::connect(&p, &P::retryRequested, &p, [&](const QList<int> &ids) { requested = ids; });
@@ -76,7 +90,7 @@ static bool testFeedback()
     CHECK(!p.requeue(first) && p.requeue(next) && !p.requeue(next));
     p.started(next, 10, 60);
     p.finish(next, P::Succeeded);
-    details->click();
+    refreshDetails();
     CHECK(bar->value() == 100 && list->topLevelItemCount() == 2 && !all->isEnabled());
 
     int upload = p.add(P::Upload, "/local/x", "/remote/x", 80);
@@ -84,7 +98,7 @@ static bool testFeedback()
     p.started(upload, 0, 80);
     p.progress(upload, 50, 80);
     p.finish(down, P::Cancelled);
-    details->click();
+    refreshDetails();
     CHECK(bar->value() == 50 && !all->isEnabled());
     list->topLevelItem(first)->setSelected(true);
     list->topLevelItem(down)->setSelected(true);
@@ -92,12 +106,115 @@ static bool testFeedback()
     CHECK(requested == QList<int>{down});
     p.finish(upload, P::Succeeded);
     p.reset();
-    CHECK(list->topLevelItemCount() == 0 && p.isHidden());
+    CHECK(list->topLevelItemCount() == 0 && p.isHidden() && drawer->isHidden());
+    CHECK(!details->isChecked());
+
+    // Timed updates keep the summary live while collapsed. Reopening applies
+    // the retained row updates even after the completion timer has stopped.
+    const int last = p.add(P::Download, "/local/last", "/remote/last", 100);
+    p.started(last, 0, 100);
+    p.progress(last, 25, 100);
+    CHECK(until([&] { return bar->value() == 25; }));
+    CHECK(drawer->isHidden() && list->topLevelItemCount() == 0);
+    p.finish(last, P::Failed, QStringLiteral("connection lost"));
+    CHECK(until([&] { return summary->text().contains(QStringLiteral("失败 1")); }));
+    details->click();
+    CHECK(list->topLevelItem(0)->text(4) == QStringLiteral("connection lost"));
+    CHECK(all->isEnabled());
+    button<QPushButton>(p, QStringLiteral("清除记录"))->click();
+    CHECK(p.isHidden() && drawer->isHidden() && !details->isChecked());
     return true;
 }
 
 namespace cubeshell {
 struct SftpTransferFeedbackTest {
+    static bool drawerLayout(QApplication &app)
+    {
+        SftpBrowserWidget w;
+        w.setCurrentPath(QStringLiteral("/home/deploy/projects/cube-shell/releases/current"));
+        SftpFileInfoList entries;
+        for (const QString &name : {QStringLiteral("assets"), QStringLiteral("config"),
+                                   QStringLiteral(".env"), QStringLiteral("README.md"),
+                                   QStringLiteral("release.tar.gz")}) {
+            SftpFileInfo entry;
+            entry.filename = name;
+            entry.mode = name.contains(QLatin1Char('.')) ? 0100644 : 0040755;
+            entry.size = 4096;
+            entry.mtime = 1796688000;
+            entries.append(entry);
+        }
+        w.populate(w.currentPath(), entries);
+        auto *p = w.m_transfers;
+        const int done = p->add(P::Upload, "/local/README.md", "/remote/README.md", 4096);
+        p->finish(done, P::Succeeded);
+        const int failed = p->add(P::Download, "/local/release.tar.gz", "/remote/release.tar.gz", 2048000);
+        p->finish(failed, P::Failed, QStringLiteral("Permission denied"));
+        auto *details = button<QToolButton>(*p, QStringLiteral("传输详情"));
+        auto *drawer = p->findChild<QWidget *>(QStringLiteral("sftpTransferDrawer"));
+        const QString preview = qEnvironmentVariable("CUBESHELL_BROWSER_PREVIEW_DIR");
+        if (!preview.isEmpty()) CHECK(QDir().mkpath(preview));
+        for (auto appearance : {ThemeManager::Appearance::Light, ThemeManager::Appearance::Dark}) {
+            ThemeManager::applyTheme(&app, appearance);
+            for (int pointSize : {12, 16}) {
+                w.setStyleSheet(QStringLiteral("QWidget { font-size: %1pt; }").arg(pointSize));
+                for (int width : {280, 360}) {
+                    w.resize(width, 660);
+                    w.show();
+                    details->setChecked(true);
+                    QCoreApplication::processEvents();
+                    CHECK(w.width() == width && drawer->isVisible());
+                    CHECK(!drawer->isWindow() && w.m_tree->height() >= 160);
+                    CHECK(drawer->width() <= w.width());
+                    auto *progress = p->findChild<QProgressBar *>();
+                    CHECK(progress->fontMetrics().horizontalAdvance(progress->text()) <= progress->width());
+                    for (auto *button : drawer->findChildren<QPushButton *>()) {
+                        const QRect bounds(button->mapTo(drawer, QPoint()), button->size());
+                        CHECK(drawer->rect().contains(bounds));
+                    }
+                    if (!preview.isEmpty()) {
+                        const QString name = QStringLiteral("/sftp-%1-%2pt-%3.png")
+                            .arg(ThemeManager::appearanceToString(appearance)).arg(pointSize).arg(width);
+                        CHECK(w.grab().save(preview + name));
+                    }
+                    const int expandedTreeHeight = w.m_tree->height();
+                    details->click();
+                    CHECK(until([&] { return drawer->isHidden() && w.m_tree->height() > expandedTreeHeight; }));
+                }
+            }
+        }
+        return true;
+    }
+
+    static bool hiddenRemoteEntries()
+    {
+        SftpBrowserWidget w;
+        w.setCurrentPath(QStringLiteral("/srv/project"));
+        SftpFileInfo visible, hidden, directory;
+        visible.filename = QStringLiteral("visible.txt");
+        hidden.filename = QStringLiteral(".secret");
+        directory.filename = QStringLiteral(".config");
+        directory.mode = 0040755;
+        w.populate(w.currentPath(), {visible, hidden, directory});
+        auto *toggle = w.findChild<QToolButton *>(QStringLiteral("fileBrowserHiddenFiles"));
+        CHECK(toggle && toggle->isChecked() && toggle->isEnabled());
+        auto *folder = w.findDirectoryItem(QStringLiteral("/srv/project/.config"));
+        CHECK(folder);
+        w.populateDirectory(folder, QStringLiteral("/srv/project/.config"), {visible});
+        folder->setData(0, kChildrenStateRole, ChildrenLoaded);
+        w.m_tree->setCurrentItem(folder->child(0));
+        toggle->click();
+        CHECK(folder->isHidden() && folder->child(0)->isHidden());
+        CHECK(w.m_tree->selectedItems().isEmpty());
+        w.m_filterEdit->setText(QStringLiteral("visible"));
+        CHECK(w.m_status->toolTip().endsWith(QStringLiteral("匹配 1 项")));
+        w.populate(w.currentPath(), {visible, hidden, directory}, true);
+        CHECK(folder->isHidden() && folder->child(0)->isHidden());
+        toggle->click();
+        CHECK(!folder->isHidden() && !folder->child(0)->isHidden());
+        CHECK(w.m_status->toolTip().endsWith(QStringLiteral("匹配 2 项")));
+        return true;
+    }
+
     static bool cancelDuringScan()
     {
         QTemporaryDir local;
@@ -229,7 +346,9 @@ int main(int argc, char **argv)
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QStandardPaths::setTestModeEnabled(true);
     QApplication app(argc, argv);
-    if (!testFeedback() || !SftpTransferFeedbackTest::cancelDuringScan()) return 1;
+    if (!testFeedback() || !SftpTransferFeedbackTest::hiddenRemoteEntries()
+        || !SftpTransferFeedbackTest::cancelDuringScan()) return 1;
+    if (!SftpTransferFeedbackTest::drawerLayout(app)) return 1;
     if (app.arguments().contains(QStringLiteral("--loopback")) && !SftpTransferFeedbackTest::loopback()) return 1;
     qInfo() << "SFTP transfer feedback checks passed";
     return 0;

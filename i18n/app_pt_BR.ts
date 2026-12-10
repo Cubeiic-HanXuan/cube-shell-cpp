@@ -6222,6 +6222,18 @@ Clique em direita no espaço vazio e selecione &apos;Add Configuration&apos; par
         <source>操作失败</source>
         <translation>Operação Falhou</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Orquestração de contêineres</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Controle do serviço</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Selecione um contêiner</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6244,6 +6256,46 @@ Clique em direita no espaço vazio e selecione &apos;Add Configuration&apos; par
     <message>
         <source>已安装</source>
         <translation>Instalado</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Pesquisar serviços…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Todos os</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Bancos de dados</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Filas de mensagens</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Gateways e monitoramento</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Outros serviços</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Não instalado</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configuração</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Nenhum serviço correspondente</translation>
     </message>
 </context>
 <context>
@@ -9153,6 +9205,10 @@ Agora você pode clicar direito em uma pasta no File Explorer e selecionar
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Nenhum dispositivo correspondente — pressione Enter para iniciar uma sessão SSH avulsa</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Localidade</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9894,6 +9950,14 @@ Voltar para o conteúdo anterior?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Confirm delete o perfil &quot; %1 &quot;? esta operação não pode ser desativada.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configuração</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Controle do serviço</translation>
     </message>
 </context>
 <context>
@@ -14022,6 +14086,67 @@ A chave pública:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Para copiar entre sessões, mantenha os arquivos sobre a aba de destino e solte-os em uma pasta à esquerda.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Diretório pai</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Atualizar (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Nova pasta</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Mostrar arquivos ocultos</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Caminho do diretório</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Digite um caminho…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Clique no espaço vazio para editar o caminho (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Clique para editar o caminho (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Pesquisar…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Abrir como aba</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Abrir em janela separada</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Sessão de origem desconectada</translation>
     </message>
 </context>
 </TS>

@@ -6149,6 +6149,18 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>操作失败</source>
         <translation>작업 실패</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>컨테이너 오케스트레이션</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>서비스 제어</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>컨테이너 선택</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6171,6 +6183,46 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>已安装</source>
         <translation>설치된</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>서비스 검색…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>모든</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>데이터베이스</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>메시지 큐</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>게이트웨이 및 모니터링</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>기타 서비스</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>설치되지 않음</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>일치하는 서비스가 없습니다</translation>
     </message>
 </context>
 <context>
@@ -9078,6 +9130,10 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>일치하는 연결 기록이 없습니다 — Enter 키를 눌러 임시 SSH 연결을 시작할 수 있습니다</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>현지</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9819,6 +9875,14 @@ PuTTY의 &quot;LF 마다 CR의 영향&quot;과 동등합니다.</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>확인 삭제 프로필 &quot; %1 &quot;?이 작업은 무시할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>서비스 제어</translation>
     </message>
 </context>
 <context>
@@ -13947,6 +14011,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>다른 세션으로 복사하려면 파일을 대상 탭 위에 잠시 올려 둔 뒤 왼쪽 폴더에 놓으세요.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>상위 디렉터리</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>새로 고침(F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>새 폴더</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>숨김 파일 표시</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>디렉터리 경로</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>경로 입력…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+빈 공간을 클릭하여 경로 편집(Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+클릭하여 경로 편집(Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>검색…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>탭으로 열기</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>별도 창에서 열기</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>원본 세션 연결이 끊어졌습니다</translation>
     </message>
 </context>
 </TS>

@@ -33,7 +33,7 @@ namespace cubeshell {
 ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
 {
     i18n::bind(this, [this] { setWindowTitle(tr("远程进程管理")); });
-    setMinimumSize(800, 500);
+    setMinimumSize(420, 320);
     resize(1240, 720);
     setModal(false);
     auto *layout = new QVBoxLayout(this);
@@ -48,6 +48,7 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     searchRow->addWidget(i18n::text(new sessionui::ElidedLabel({}, this), [] { return tr("点击表头排序 · 选择行查看完整详情"); }), 1);
     layout->addLayout(searchRow);
     auto *findShortcut = new QShortcut(QKeySequence::Find, this);
+    findShortcut->setContext(Qt::WidgetWithChildrenShortcut);
     connect(findShortcut, &QShortcut::activated, this, [this]() { m_search->setFocus(); m_search->selectAll(); });
     m_search->setToolTip(tr("按文字匹配所有字段，支持完整命令行和文件路径。%1 定位搜索框。")
                             .arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)));
@@ -80,7 +81,7 @@ ProcessManagerDialog::ProcessManagerDialog(QWidget *parent) : QDialog(parent)
     m_table->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     m_table->verticalHeader()->hide();
     m_table->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    m_table->verticalHeader()->setDefaultSectionSize(qMax(26, fontMetrics().height() + 10));
+    m_table->verticalHeader()->setDefaultSectionSize(qMax(34, fontMetrics().height() + 12));
     auto *header = m_table->horizontalHeader();
     header->setSectionResizeMode(QHeaderView::Interactive);
     header->setMinimumSectionSize(48);
@@ -181,7 +182,7 @@ void ProcessManagerDialog::changeEvent(QEvent *event)
         emit m_model->headerDataChanged(Qt::Horizontal, 0, ProcessTableModel::ColumnCount - 1);
     }
     if (event->type() == QEvent::FontChange && m_table)
-        m_table->verticalHeader()->setDefaultSectionSize(qMax(26, fontMetrics().height() + 10));
+        m_table->verticalHeader()->setDefaultSectionSize(qMax(34, fontMetrics().height() + 12));
 }
 
 void ProcessManagerDialog::releaseExecutor()

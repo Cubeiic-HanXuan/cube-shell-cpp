@@ -6222,6 +6222,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>הפעולה נכשלה</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>תזמור קונטיינרים</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>בקרת שירות</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>בחירת קונטיינר</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6244,6 +6256,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>מותקן</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>חיפוש שירותים…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>כל</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>רענן</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>מסדי נתונים</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>תורי הודעות</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>שערים וניטור</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>שירותים אחרים</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>לא מותקן</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>הגדרה</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>אין שירותים תואמים</translation>
     </message>
 </context>
 <context>
@@ -9153,6 +9205,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>לא נמצא התקן תואם — הקש Enter כדי להתחיל חיבור SSH ישיר</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>מקומי</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9894,6 +9950,14 @@ LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכש�
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>אישור מחיקת פרופיל &quot; %1 &quot;?הפעולה הזו לא יכולה להימנע.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>הגדרה</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>בקרת שירות</translation>
     </message>
 </context>
 <context>
@@ -14022,6 +14086,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>כדי להעתיק בין הפעלות, יש להחזיק את הקבצים מעל לשונית היעד ואז לשחרר אותם בתיקייה משמאל.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>תיקיית אב</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>רענון (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>תיקייה חדשה</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>הצגת קבצים מוסתרים</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>נתיב התיקייה</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>הזנת נתיב…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+לחיצה על שטח ריק לעריכת הנתיב (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+לחיצה לעריכת הנתיב (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>חיפוש…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>פתיחה בלשונית</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>פתיחה בחלון נפרד</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>חיבור הפעלת המקור נותק</translation>
     </message>
 </context>
 </TS>

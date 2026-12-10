@@ -6221,6 +6221,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>การดำเนินการล้มเหลว</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>การจัดการคอนเทนเนอร์</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>ควบคุมบริการ</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>เลือกคอนเทนเนอร์</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6243,6 +6255,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>ติดตั้ง</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>ค้นหาบริการ…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>ทั้งหมด</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>รีเฟรช</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>ฐานข้อมูล</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>คิวข้อความ</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>เกตเวย์และการตรวจสอบ</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>บริการอื่น ๆ</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>ไม่ติดตั้ง</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>ไม่พบบริการที่ตรงกัน</translation>
     </message>
 </context>
 <context>
@@ -9150,6 +9202,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>ไม่พบรายการที่ตรงกัน — กด Enter เพื่อเริ่มการเชื่อมต่อ SSH ชั่วคราวได้ทันที</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>ภูมิภาค</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9891,6 +9947,14 @@ Rollback ไปยังเนื้อหาก่อนหน้า?</translat
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>ตรวจสอบการลบโปรไฟล์ &quot; %1 &quot;? การดําเนินการนี้ไม่สามารถลบได้</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>ควบคุมบริการ</translation>
     </message>
 </context>
 <context>
@@ -14019,6 +14083,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>หากต้องการคัดลอกข้ามเซสชัน ให้ลากไฟล์ค้างไว้เหนือแท็บปลายทาง แล้ววางในโฟลเดอร์ด้านซ้าย</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>ไดเรกทอรีแม่</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>รีเฟรช (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>โฟลเดอร์ใหม่</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>แสดงไฟล์ที่ซ่อน</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>พาธไดเรกทอรี</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>ป้อนพาธ…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+คลิกพื้นที่ว่างเพื่อแก้ไขพาธ (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+คลิกเพื่อแก้ไขพาธ (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>ค้นหา…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>เปิดเป็นแท็บ</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>เปิดในหน้าต่างแยก</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>เซสชันต้นทางถูกตัดการเชื่อมต่อ</translation>
     </message>
 </context>
 </TS>

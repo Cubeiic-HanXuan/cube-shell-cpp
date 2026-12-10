@@ -46,6 +46,7 @@ struct LaunchpadP0TestAccess {
     static void recordRecent(MainWindow &w, const QString &id) { w.recordRecentDevice(id); }
     static QStringList recentIds(MainWindow &w) { return w.m_recentDeviceIds; }
     static QWidget *home(MainWindow &w) { return w.m_homePage; }
+    static QGridLayout *recentGrid(MainWindow &w) { return w.m_recentGrid; }
     static QGridLayout *hints(MainWindow &w) { return w.m_homeHintLayout; }
     static QDockWidget *aiDock(MainWindow &w) { return w.m_aiDock; }
     static QAction *aiAction(MainWindow &w) { return w.m_aiToolbarAction; }
@@ -353,9 +354,37 @@ static void testToolbarLaunchpadAndStatusBar()
     CHECK(Access::mem(window)->isHidden());
 }
 
+static void testRecentCardSpacingOnStartup()
+{
+    const QStringList ids{QStringLiteral("ssh-1"), QStringLiteral("ssh-2"), QStringLiteral("ssh-3")};
+    DeviceConfigStore store;
+    for (const QString &id : ids)
+        store.addDevice(makeDev(id, id, QStringLiteral("192.0.2.1")));
+    CHECK(store.saveJson(GlobalState::configFilePath(QStringLiteral("devices.json"))));
+    QSettings().setValue(QStringLiteral("dashboard/recent_device_ids"), ids);
+
+    MainWindow window;
+    window.show();
+    QApplication::processEvents();
+
+    auto *grid = Access::recentGrid(window);
+    auto *upper = grid->itemAtPosition(0, 0);
+    auto *lower = grid->itemAtPosition(1, 0);
+    CHECK(upper && lower && upper->widget() && lower->widget());
+    if (upper && lower && upper->widget() && lower->widget()) {
+        const int gap = lower->widget()->y() - upper->widget()->geometry().bottom() - 1;
+        CHECK(gap >= 10);
+    }
+}
+
 int main(int argc, char **argv)
 {
     qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
+#ifdef Q_OS_MACOS
+    // 离屏平台默认使用 Fusion；原生按钮的布局边距只在 macOS 样式下生效。
+    if (!qEnvironmentVariableIsSet("QT_STYLE_OVERRIDE"))
+        qputenv("QT_STYLE_OVERRIDE", QByteArrayLiteral("macOS"));
+#endif
     QTemporaryDir tmp;
     if (!tmp.isValid())
         return 1;
@@ -388,6 +417,7 @@ int main(int argc, char **argv)
     testChromeAndIcons(app);
     testBrandIcons(app);
     testToolbarLaunchpadAndStatusBar();
+    testRecentCardSpacingOnStartup();
 
     if (failures == 0)
         qDebug() << "p0_ui_modernization_test: all checks passed";

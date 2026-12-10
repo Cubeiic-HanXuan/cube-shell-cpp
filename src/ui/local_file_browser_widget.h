@@ -24,6 +24,7 @@ class QEvent;
 namespace cubeshell {
 
 struct LocalCopyJob;
+class FileBrowserPathBar;
 
 class LocalFileBrowserWidget : public QWidget {
     Q_OBJECT
@@ -55,7 +56,7 @@ signals:
 private slots:
     void goUp();
     void goHome();
-    void onPathEdited();
+    void onPathEdited(const QString &path);
     void onItemDoubleClicked(QTreeWidgetItem *item, int column);
     void onItemExpanded(QTreeWidgetItem *item);
     // 表头点击排序：同列切换升降序，换列重置为升序（与 SFTP 面板一致）。
@@ -110,7 +111,7 @@ private:
     bool eventFilter(QObject *obj, QEvent *event) override;
 
     QTreeWidget *m_tree = nullptr;
-    QLineEdit *m_pathEdit = nullptr;
+    FileBrowserPathBar *m_pathBar = nullptr;
     QLabel *m_paneBadge = nullptr;     // 路径栏左侧的分屏序号圆角徽章
     QToolButton *m_filterBtn = nullptr; // 路径栏右侧的筛选开关（弹出/收起检索框）
     QWidget *m_filterBar = nullptr;    // 检索框所在行（默认隐藏）

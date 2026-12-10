@@ -6149,6 +6149,18 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>操作失败</source>
         <translation>操作失敗</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>容器編排</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>服務控制</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>請選擇容器</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6171,6 +6183,46 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>已安装</source>
         <translation>已安裝</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>搜尋服務…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>重新整理</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>資料庫</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>訊息佇列</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>閘道與監控</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>其他服務</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>未安裝</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>沒有符合的服務</translation>
     </message>
 </context>
 <context>
@@ -9078,6 +9130,10 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>未找到匹配的連線記錄，按 Enter 可直接發起臨時 SSH 連線</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>本機</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9819,6 +9875,14 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>確定刪除配置文件「%1」？此操作不可撤銷。</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>服務控制</translation>
     </message>
 </context>
 <context>
@@ -13947,6 +14011,67 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>跨工作階段複製：按住檔案，在目標分頁上停留，再拖入左側目錄。</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>上層目錄</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>重新整理（F5）</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>新增資料夾</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>顯示隱藏檔案</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>目錄路徑</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>輸入路徑…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+按一下空白處編輯路徑（Ctrl+L）</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+按一下編輯路徑（Ctrl+L）</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>搜尋…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>以分頁開啟</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>在獨立視窗開啟</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>來源工作階段已中斷</translation>
     </message>
 </context>
 </TS>

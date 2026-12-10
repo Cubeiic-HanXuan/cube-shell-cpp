@@ -6149,6 +6149,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>操作失敗</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>コンテナオーケストレーション</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>サービス操作</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>コンテナを選択</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6171,6 +6183,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>インストール</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>サービスを検索…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>すべての</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>データベース</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>メッセージキュー</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>ゲートウェイ・監視</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>その他のサービス</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>インストールされていない</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>一致するサービスがありません</translation>
     </message>
 </context>
 <context>
@@ -9078,6 +9130,10 @@ File Explorer のフォルダーを右クリックして選択できます。
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>一致する接続履歴が見つかりません — Enter キーで一時的な SSH 接続を開始できます</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>地元</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9819,6 +9875,14 @@ PuTTYの「LF に CR を含む」に等しい。</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>プロフィール「%1」を削除することを確認する? この操作は無効にならない。</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>サービス操作</translation>
     </message>
 </context>
 <context>
@@ -13947,6 +14011,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>別のセッションにコピーするには、ファイルを目的のタブにかざしてから左側のフォルダーにドロップします。</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>親ディレクトリ</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>更新（F5）</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>新しいフォルダー</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>隠しファイルを表示</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>ディレクトリのパス</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>パスを入力…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+空白部分をクリックしてパスを編集（Ctrl+L）</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+クリックしてパスを編集（Ctrl+L）</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>検索…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>タブとして開く</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>別ウィンドウで開く</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>元のセッションが切断されました</translation>
     </message>
 </context>
 </TS>

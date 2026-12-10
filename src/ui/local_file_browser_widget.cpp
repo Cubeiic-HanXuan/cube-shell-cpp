@@ -1,5 +1,7 @@
 #include "widgets/LiveUiText.h"
 #include "local_file_browser_widget.h"
+#include "file_browser_path_bar.h"
+#include "util/UiIcons.h"
 
 #include <QCoreApplication>
 
@@ -117,13 +119,13 @@ LocalFileBrowserWidget::~LocalFileBrowserWidget()
 LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     : QWidget(parent)
 {
-    // 顶部路径栏：左侧徽章（多分屏时显示序号）+ 路径编辑框 + 右侧筛选开关。
+    // 本地/SFTP 共用快捷操作与可编辑面包屑。
     m_paneBadge = createPaneBadge(this);
-    m_pathEdit = new QLineEdit(this);
+    m_pathBar = new FileBrowserPathBar(FileBrowserPathBar::PathKind::Local, this);
 
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
-    m_filterBtn->setIcon(fileFilterIcon(palette()));
+    m_filterBtn->setIcon(uiicon::icon(uiicon::Icon::Search));
     i18n::bind(m_filterBtn, [this] {
         m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
     });
@@ -135,7 +137,7 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     pathLayout->setContentsMargins(0, 0, 0, 0);
     pathLayout->setSpacing(4);
     pathLayout->addWidget(m_paneBadge);
-    pathLayout->addWidget(m_pathEdit, 1);
+    pathLayout->addWidget(m_pathBar, 1);
     pathLayout->addWidget(m_filterBtn);
 
     // 检索框行（默认隐藏）：输入即筛选所有已加载层级，Enter 定位第一个匹配项。
@@ -219,7 +221,11 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     layout->addWidget(m_filterBar);
     layout->addWidget(m_tree, 1);
 
-    connect(m_pathEdit, &QLineEdit::returnPressed, this, &LocalFileBrowserWidget::onPathEdited);
+    connect(m_pathBar, &FileBrowserPathBar::pathRequested, this, &LocalFileBrowserWidget::onPathEdited);
+    connect(m_pathBar, &FileBrowserPathBar::upRequested, this, &LocalFileBrowserWidget::goUp);
+    connect(m_pathBar, &FileBrowserPathBar::refreshRequested, this, &LocalFileBrowserWidget::refresh);
+    connect(m_pathBar, &FileBrowserPathBar::newFolderRequested, this, &LocalFileBrowserWidget::createDirHere);
+    connect(m_pathBar, &FileBrowserPathBar::hiddenFilesToggled, this, &LocalFileBrowserWidget::applyFilter);
     connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &LocalFileBrowserWidget::onItemDoubleClicked);
     connect(m_tree, &QTreeWidget::itemExpanded, this, &LocalFileBrowserWidget::onItemExpanded);
     connect(m_tree->header(), &QHeaderView::sectionClicked,
@@ -249,7 +255,7 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
 
 void LocalFileBrowserWidget::setRootPath(const QString &path)
 {
-    const QString clean = QDir::cleanPath(path);
+    const QString clean = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
     if (clean.isEmpty() || !QFileInfo(clean).isDir())
         return;
     // 同一路径的重复同步/刷新保留已展开分支；切换到新根目录才重建整棵树。
@@ -257,7 +263,7 @@ void LocalFileBrowserWidget::setRootPath(const QString &path)
     if (!preserveTree && !m_filterEdit->text().isEmpty())
         m_filterEdit->clear();
     m_rootPath = clean;
-    m_pathEdit->setText(clean);
+    m_pathBar->setPath(clean);
     populate(preserveTree);
 }
 
@@ -294,8 +300,7 @@ void LocalFileBrowserWidget::populate(bool preserveTree)
 
     populateDirectory(nullptr, m_rootPath);
     sortFileTree(m_tree, m_sortColumn, m_sortOrder);
-    if (!m_filterEdit->text().trimmed().isEmpty())
-        applyFileFilter(m_tree, m_filterEdit->text());
+    applyFilter();
     m_tree->setUpdatesEnabled(true);
 }
 
@@ -336,6 +341,7 @@ void LocalFileBrowserWidget::populateDirectory(QTreeWidgetItem *parent, const QS
         item->setText(4, ownerText(fi));
         item->setData(0, kPathRole, fi.absoluteFilePath());
         item->setData(0, kIsDirRole, fi.isDir());
+        item->setData(0, kIsHiddenRole, fi.isHidden());
         item->setData(0, kSizeRole, fi.size());
         item->setData(0, kMtimeRole, fi.lastModified().toSecsSinceEpoch());
         item->setIcon(0, iconForFile(fi.fileName(), fi.isDir()));
@@ -368,8 +374,7 @@ void LocalFileBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
     populateDirectory(item, item->data(0, kPathRole).toString());
     item->setData(0, kChildrenStateRole, ChildrenLoaded);
     sortFileTree(m_tree, m_sortColumn, m_sortOrder);
-    if (!m_filterEdit->text().trimmed().isEmpty())
-        applyFileFilter(m_tree, m_filterEdit->text());
+    applyFilter();
 }
 
 // 文件操作目标：选中目录就是该目录，选中文件就是其父目录，空白回落到树根。
@@ -427,13 +432,11 @@ void LocalFileBrowserWidget::goHome()
     setRootPath(QDir::homePath());
 }
 
-void LocalFileBrowserWidget::onPathEdited()
+void LocalFileBrowserWidget::onPathEdited(const QString &path)
 {
-    const QString path = m_pathEdit->text().trimmed();
     if (!path.isEmpty())
         setRootPath(path);
-    else
-        m_pathEdit->setText(m_rootPath);
+    m_pathBar->setPath(m_rootPath);
 }
 
 // 表头点击：同列再点切换升降序，换列从升序开始（文件管理器惯例）。
@@ -468,7 +471,7 @@ void LocalFileBrowserWidget::setFilterBarVisible(bool on)
 
 void LocalFileBrowserWidget::applyFilter()
 {
-    applyFileFilter(m_tree, m_filterEdit->text());
+    applyFileFilter(m_tree, m_filterEdit->text(), m_pathBar->showsHiddenFiles());
 }
 
 // 回车定位所有已加载层级中的首个匹配项，展开其祖先并滚动到该节点。

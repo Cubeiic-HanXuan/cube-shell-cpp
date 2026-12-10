@@ -54,6 +54,7 @@ class KubeManagerDialog;
 class NginxManager;
 class NginxManagerDialog;
 class ProcessManagerDialog;
+class ManagerPage;
 class NatDialog;
 class FrpManager;
 class SshAiAgent;
@@ -262,6 +263,7 @@ private:
 
     friend struct RemoteMonitorReconnectTestAccess;
     friend struct SessionCloseTestAccess;
+    friend struct ExtensionManagerUiTestAccess;
     friend struct DashboardTabDragTestAccess;
     friend struct LaunchpadP0TestAccess;
     // --- 远程监控（状态栏 8 项指标） ---
@@ -401,8 +403,16 @@ private:
     // docker exec / kubectl exec 共用的「命令送进当前活动终端」助手
     // （命令已带 \n 结尾；Windows ConPTY 需要 \r 才能执行）。
     // 对应Python: cube-shell.py:3767-3785 terminal.sendText
-    void sendCommandToActiveTerminal(const QString &command);
+    void sendManagerCommand(QDialog *dialog, const QString &command, bool remote);
 #endif
+
+    QWidget *managerSource(QDialog *dialog) const;
+    void prepareManagerPage(QDialog *dialog);
+    bool activateManagerPage(QDialog *dialog);
+    void showManagerPage(QDialog *dialog);
+    void setManagerDetached(ManagerPage *page, bool detached);
+    void closeManagerPage(ManagerPage *page);
+    QHash<QDialog *, ManagerPage *> m_managerPages;
 
     void onBastionConnect(const BastionConnectParams &params);
 
@@ -461,6 +471,9 @@ private:
     DockerManager *m_dockerManager = nullptr;
     DockerManagerDialog *m_dockerManagerDialog = nullptr;
     DockerSoftDialog *m_dockerSoftDialog = nullptr;
+    DockerManager *m_dockerCatalogManager = nullptr;
+    QPointer<CommandExecutor> m_dockerCatalogExecutor;
+    QPointer<SshSessionTab> m_dockerCatalogSession;
     // DockerManager 侧持裸指针；QPointer 守卫会话销毁后的悬垂 executor。
     QPointer<CommandExecutor> m_dockerExecutor;
 

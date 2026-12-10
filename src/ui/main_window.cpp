@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "widgets/ManagerPage.h"
 #include "widgets/LiveUiText.h"
 #include "widgets/MessageLabel.h"
 
@@ -265,6 +266,22 @@ MainWindow::~MainWindow()
     m_aiAgents.clear();
     qDeleteAll(agents); // stop workers before their tabs/executors are destroyed
     if (m_plainChatWorker) m_plainChatWorker->stop();
+    if (m_processManagerDialog)
+        m_processManagerDialog->setClient(nullptr);
+#ifdef CUBESHELL_WITH_LOCALPROC
+    // Join manager jobs while the source sessions/executors still exist.
+    for (auto *executor : findChildren<CommandExecutor *>())
+        if (executor->property("managerExecutor").toBool())
+            executor->cancel();
+    delete m_dockerManager;
+    m_dockerManager = nullptr;
+    delete m_dockerCatalogManager;
+    m_dockerCatalogManager = nullptr;
+    delete m_kubeManager;
+    m_kubeManager = nullptr;
+    delete m_nginxManager;
+    m_nginxManager = nullptr;
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -816,8 +833,7 @@ QWidget *MainWindow::createHomePage()
     m_recentContainer = new QWidget(center);
     m_recentGrid = new QGridLayout(m_recentContainer);
     m_recentGrid->setContentsMargins(0, 0, 0, 0);
-    m_recentGrid->setHorizontalSpacing(10);
-    m_recentGrid->setVerticalSpacing(8);
+    m_recentGrid->setSpacing(10);
     m_recentGrid->setColumnStretch(0, 1);
     m_recentGrid->setColumnStretch(1, 1);
     recentSection->addWidget(m_recentContainer);
@@ -995,6 +1011,8 @@ void MainWindow::refreshDashboard()
 
         auto *card = new QPushButton(m_recentContainer);
         card->setObjectName(QStringLiteral("recentConnectionButton"));
+        // macOS 原生按钮的布局矩形比可见边框小，按完整卡片排布才能留足行距。
+        card->setAttribute(Qt::WA_LayoutUsesWidgetRect);
         card->setCursor(Qt::PointingHandCursor);
         card->setMinimumHeight(54);
         card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -1177,7 +1195,8 @@ void MainWindow::populateHomeHints(const QList<QPair<const char *, QAction *>> &
 void MainWindow::decorateSessionTab(QTabWidget *tabs, int index)
 {
     QTabBar *bar = tabs->tabBar();
-    bar->setTabButton(index, QTabBar::LeftSide, new TabStatusDot(bar));
+    if (!qobject_cast<ManagerPage *>(tabs->widget(index)))
+        bar->setTabButton(index, QTabBar::LeftSide, new TabStatusDot(bar));
 
     auto *closeBtn = new TabCloseButton(bar);
     QWidget *page = tabs->widget(index);
@@ -2901,8 +2920,27 @@ void MainWindow::importDevices()
 void MainWindow::closeTabIn(QTabWidget *tabs, int index)
 {
     QWidget *w = tabs->widget(index);
+    if (!w)
+        return;
+    if (auto *page = qobject_cast<ManagerPage *>(w)) {
+        closeManagerPage(page);
+        return;
+    }
     if (w && w == m_homePage)
         return;   // 首页常驻，不可关闭
+    for (auto *page : m_managerPages)
+        if (page->source() == w)
+            page->setSourceAvailable(false);
+#ifdef CUBESHELL_WITH_LOCALPROC
+    // Workers retain an executor snapshot. Keep it (and its shared SshClient)
+    // alive until managers have joined their jobs, even after the tab is gone.
+    for (auto *executor : w->findChildren<CommandExecutor *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (executor->property("managerExecutor").toBool()) {
+            executor->cancel();
+            executor->setParent(this);
+        }
+    }
+#endif
     // 先断底层 socket 再安排销毁：左侧 SFTP 浏览器的 deleteLater 先于 tab 执行，
     // 其析构要取消并 join 传输线程。socket 还活着时，走主 session 通道的传输流
     // 只能靠 EAGAIN 轮询看取消标志（每轮最长 5s），可能打穿 join 预算、
@@ -2920,12 +2958,25 @@ void MainWindow::closeTabIn(QTabWidget *tabs, int index)
     }
 #ifdef CUBESHELL_WITH_LOCALPROC
     // 会话标签被关闭：其 dockerExecutor 将随之销毁，先从 Docker 后端撤下。
-    if (m_dockerManager && m_dockerExecutor && m_dockerExecutor->parent() == w) {
+    if (m_dockerManager && m_dockerExecutor && managerSource(m_dockerManagerDialog) == w) {
         m_dockerManager->setRemoteExecutor(nullptr);
         m_dockerExecutor = nullptr;
     }
+    if (m_dockerCatalogSession == w) {
+        m_dockerCatalogManager->setRemoteExecutor(nullptr);
+        m_dockerCatalogExecutor = nullptr;
+        m_dockerSoftDialog->setEnabled(false);
+    }
+    if (m_kubeManager && m_kubeExecutor && managerSource(m_kubeManagerDialog) == w) {
+        m_kubeManager->stopPodLogs();
+        for (const auto &forward : m_kubeManager->portForwards())
+            m_kubeManager->stopPortForward(forward.id);
+        m_kubeManager->setRemoteExecutor(nullptr);
+        m_kubeManager->setExecutorFactory(nullptr);
+        m_kubeExecutor = nullptr;
+    }
     // 同理撤下该会话的 nginx executor。
-    if (m_nginxManager && m_nginxExecutor && m_nginxExecutor->parent() == w) {
+    if (m_nginxManager && m_nginxExecutor && managerSource(m_nginxManagerDialog) == w) {
         m_nginxManager->setRemoteExecutor(nullptr);
         m_nginxExecutor = nullptr;
     }
@@ -3384,6 +3435,10 @@ void MainWindow::pruneEmptyPanes()
         TerminalTabWidget *pane = m_panes[i];
         if (pane->count() == 0) {
             m_panes.removeAt(i);
+            // deleteLater leaves the old pane alive for another event turn.
+            // A manager can be docked again before that deletion is delivered.
+            if (m_activePane == pane)
+                setActivePane(m_panes.first());
             // 从 splitter 树中摘下。QSplitter 没有 removeWidget()，
             // 标准做法是 setParent(nullptr)——先 hide 避免它短暂
             // 变成顶层窗口而闪一下。
@@ -3834,7 +3889,8 @@ void MainWindow::updateLeftPanel(QTabWidget *pane)
     // 首页，焦点仍属新分屏），那样会取错页面导致设备列表不显示。
     QTabWidget *tabs = pane ? pane : activeTabWidget();
     QWidget *page = tabs ? tabs->currentWidget() : nullptr;
-    QWidget *browser = page ? m_tabBrowsers.value(page) : nullptr;
+    auto *managerPage = qobject_cast<ManagerPage *>(page);
+    QWidget *browser = m_tabBrowsers.value(managerPage ? managerPage->source() : page);
     if (!browser) {
         m_leftSwitcher->setVisible(false);
         m_browserStack->setVisible(false);
@@ -4298,6 +4354,30 @@ void MainWindow::openSshSessionWithCommand(const DeviceEntry &stub, const QStrin
                 m_tabBrowsers.insert(tab, browser);
             }
         }
+        for (auto *page : m_managerPages)
+            if (page->source() == tab)
+                page->setSourceAvailable(true);
+#ifdef CUBESHELL_WITH_LOCALPROC
+        if (m_dockerManagerDialog && managerSource(m_dockerManagerDialog) == tab) {
+            ensureDockerManager();
+            m_dockerManagerDialog->refreshInfo();
+        }
+        if (m_dockerCatalogSession == tab && m_dockerCatalogManager) {
+            m_dockerCatalogExecutor = new CommandExecutor(tab->terminal()->sshClient(), tab);
+            m_dockerCatalogExecutor->setProperty("managerExecutor", true);
+            m_dockerCatalogManager->setRemoteExecutor(m_dockerCatalogExecutor);
+            m_dockerSoftDialog->setEnabled(true);
+            m_dockerSoftDialog->refreshInfo();
+        }
+        if (m_kubeManagerDialog && managerSource(m_kubeManagerDialog) == tab) {
+            ensureKubeManager();
+            m_kubeManagerDialog->refreshInfo();
+        }
+        if (m_nginxManagerDialog && managerSource(m_nginxManagerDialog) == tab) {
+            ensureNginxManager();
+            m_nginxManagerDialog->refreshInfo();
+        }
+#endif
         // 对话框可以在重连过程中保持打开：按新 SshClient 重建执行器，不复用旧对象。
         if (m_processSession == tab && m_processManagerDialog) {
             m_processManagerDialog->setClient(tab->terminal()->sshClient());
@@ -4342,17 +4422,33 @@ void MainWindow::openSshSessionWithCommand(const DeviceEntry &stub, const QStrin
             }
         }
 #ifdef CUBESHELL_WITH_LOCALPROC
+        if (m_kubeManager && m_kubeExecutor && m_kubeExecutor->parent() == tab) {
+            m_kubeManager->stopPodLogs();
+            for (const auto &forward : m_kubeManager->portForwards())
+                m_kubeManager->stopPortForward(forward.id);
+            m_kubeManager->setRemoteExecutor(nullptr);
+            m_kubeManager->setExecutorFactory(nullptr);
+            m_kubeExecutor = nullptr;
+        }
         // Docker 后端若正用着该会话的 executor，撤下避免悬垂
         // （DockerManager 持裸指针，凭 QPointer 判归属）。
         if (m_dockerManager && m_dockerExecutor && m_dockerExecutor->parent() == tab) {
             m_dockerManager->setRemoteExecutor(nullptr);
             m_dockerExecutor = nullptr;
         }
+        if (m_dockerCatalogSession == tab && m_dockerCatalogManager) {
+            m_dockerCatalogManager->setRemoteExecutor(nullptr);
+            m_dockerCatalogExecutor = nullptr;
+            m_dockerSoftDialog->setEnabled(false);
+        }
         if (m_nginxManager && m_nginxExecutor && m_nginxExecutor->parent() == tab) {
             m_nginxManager->setRemoteExecutor(nullptr);
             m_nginxExecutor = nullptr;
         }
 #endif
+        for (auto *page : m_managerPages)
+            if (page->source() == tab)
+                page->setSourceAvailable(false);
         // 断开旧执行器但保留标签归属，便于该标签重连成功后自动重新绑定。
         if (m_processSession == tab && m_processManagerDialog)
             m_processManagerDialog->setClient(nullptr);
@@ -4886,7 +4982,7 @@ void MainWindow::ensureDockerManager()
     if (!m_dockerManager)
         m_dockerManager = new DockerManager(this);
 
-    auto *session = qobject_cast<SshSessionTab *>(activeTabWidget()->currentWidget());
+    auto *session = qobject_cast<SshSessionTab *>(managerSource(m_dockerManagerDialog));
     std::shared_ptr<SshClient> client;
     if (session && session->terminal())
         client = session->terminal()->sshClient();
@@ -4900,26 +4996,51 @@ void MainWindow::ensureDockerManager()
     // 每个会话复用同一个 executor（随 session tab 销毁，QPointer 自动失效）。
     auto *executor = session->findChild<CommandExecutor *>(
         QStringLiteral("dockerExecutor"));
+    if (executor && executor->client() != client.get()) {
+        executor->cancel();
+        executor->setObjectName(QStringLiteral("retiredManagerExecutor"));
+        executor = nullptr;
+    }
     if (!executor) {
-        executor = new CommandExecutor(client.get(), session);
+        executor = new CommandExecutor(client, session);
         executor->setObjectName(QStringLiteral("dockerExecutor"));
+        executor->setProperty("managerExecutor", true);
     }
     m_dockerExecutor = executor;
     m_dockerManager->setRemoteExecutor(executor);
     m_dockerManager->setRemoteUser(session->device().username);
 }
 
-// docker exec / kubectl exec 共用的转发：命令字符串送进当前活动标签页的终端
+// docker exec / kubectl exec 共用的转发：命令送进管理页记录的来源终端
 // （命令已带 \n 结尾；Windows ConPTY 需要 \r 才能执行）。
 // 对应Python: cube-shell.py:3767-3785 terminal.sendText
-void MainWindow::sendCommandToActiveTerminal(const QString &command)
+void MainWindow::sendManagerCommand(QDialog *dialog, const QString &command, bool remote)
 {
-    QWidget *w = activeTabWidget()->currentWidget();
-    QTermWidget *term = qobject_cast<QTermWidget *>(w);
-    if (!term && w)
-        term = w->findChild<QTermWidget *>();
+    if (!dialog || !dialog->isEnabled())
+        return;
+    QWidget *source = managerSource(dialog);
+    auto *session = qobject_cast<SshSessionTab *>(source);
+    QTermWidget *term = nullptr;
+    if (remote) {
+        if (!session || !session->terminal() || !session->terminal()->sshClient()
+            || !session->terminal()->sshClient()->isConnected())
+            return;
+        term = session->terminal()->terminal();
+    } else {
+        // A local kubectl/nginx command must run in a local shell even when the
+        // manager was opened from an SSH tab and then switched to Local.
+        term = qobject_cast<QTermWidget *>(source);
+#ifdef CUBESHELL_WITH_LOCALPTY
+        if (!term) {
+            openLocalTerminalAtPath(QString(), command);
+            return;
+        }
+#endif
+    }
     if (!term)
         return;
+    if (auto *pane = paneOf(source))
+        pane->setCurrentWidget(source);
 #ifdef Q_OS_WIN
     QString cmd = command;
     if (cmd.endsWith(QLatin1Char('\n')))
@@ -4928,34 +5049,57 @@ void MainWindow::sendCommandToActiveTerminal(const QString &command)
 #else
     term->sendText(command);
 #endif
+    term->setFocus();
 }
 
 // 对应Python: cube-shell.py:1039-1045 showDockerManagerDialog
 void MainWindow::showDockerManager()
 {
+    if (activateManagerPage(m_dockerManagerDialog))
+        return;
+    prepareManagerPage(m_dockerManagerDialog);
     ensureDockerManager();
     if (!m_dockerManagerDialog) {
         m_dockerManagerDialog = new DockerManagerDialog(m_dockerManager, this);
         // docker exec / docker logs 命令转发到当前标签页的终端执行。
         connect(m_dockerManagerDialog, &DockerManagerDialog::terminalCommandRequested,
-                this, &MainWindow::sendCommandToActiveTerminal);
+                this, [this](const QString &command) {
+                    sendManagerCommand(m_dockerManagerDialog, command, m_dockerManager->isRemote());
+                });
     }
     // Python 仅在 isConnected 时刷新（cube-shell.py:1041-1042）；这里无论
     // 是否连接都刷新——未设 executor 时后端直接回空列表，对话框显示
     // "没有可用的docker容器" 占位行，既避免残留上一会话的过期容器列表，
     // 也不让首次打开时呈现空白树。
     m_dockerManagerDialog->refreshInfo();
-    m_dockerManagerDialog->show();
-    m_dockerManagerDialog->raise();
-    m_dockerManagerDialog->activateWindow();
+    showManagerPage(m_dockerManagerDialog);
 }
 
 // 对应Python: cube-shell.py:1069-1077 showDockerSoftDialog
 void MainWindow::showDockerSoft()
 {
-    ensureDockerManager();
+    if (m_dockerSoftDialog && m_dockerSoftDialog->isVisible()) {
+        m_dockerSoftDialog->raise();
+        m_dockerSoftDialog->activateWindow();
+        return;
+    }
+    // The catalog may be opened for another server while a manager tab remains
+    // open. Its Compose editor must never change that tab's backend.
+    if (!m_dockerCatalogManager)
+        m_dockerCatalogManager = new DockerManager(this);
+    m_dockerCatalogSession = qobject_cast<SshSessionTab *>(managerSource(nullptr));
+    const auto client = m_dockerCatalogSession && m_dockerCatalogSession->terminal()
+        ? m_dockerCatalogSession->terminal()->sshClient() : std::shared_ptr<SshClient>();
+    m_dockerCatalogExecutor = client
+        ? new CommandExecutor(client, m_dockerCatalogSession) : nullptr;
+    if (m_dockerCatalogExecutor)
+        m_dockerCatalogExecutor->setProperty("managerExecutor", true);
+    m_dockerCatalogManager->setRemoteExecutor(m_dockerCatalogExecutor);
+    m_dockerCatalogManager->setRemoteUser(m_dockerCatalogSession
+        ? m_dockerCatalogSession->device().username : QString());
     if (!m_dockerSoftDialog)
-        m_dockerSoftDialog = new DockerSoftDialog(m_dockerManager, this);
+        m_dockerSoftDialog = new DockerSoftDialog(m_dockerCatalogManager, this);
+    m_dockerSoftDialog->setEnabled(true);
     // 每次显示前都刷新。对应Python: cube-shell.py:1071-1074
     m_dockerSoftDialog->refreshInfo();
     m_dockerSoftDialog->show();
@@ -5026,7 +5170,7 @@ void MainWindow::ensureKubeManager()
     }
 
     // 远程后端上下文：活动标签页是已连接的 SSH 会话才可用。
-    auto *session = qobject_cast<SshSessionTab *>(activeTabWidget()->currentWidget());
+    auto *session = qobject_cast<SshSessionTab *>(managerSource(m_kubeManagerDialog));
     std::shared_ptr<SshClient> client;
     if (session && session->terminal())
         client = session->terminal()->sshClient();
@@ -5035,9 +5179,15 @@ void MainWindow::ensureKubeManager()
         // 每个会话复用同一个 executor（随 session tab 销毁，QPointer 自动失效）。
         auto *executor = session->findChild<CommandExecutor *>(
             QStringLiteral("kubeExecutor"));
+        if (executor && executor->client() != client.get()) {
+            executor->cancel();
+            executor->setObjectName(QStringLiteral("retiredManagerExecutor"));
+            executor = nullptr;
+        }
         if (!executor) {
-            executor = new CommandExecutor(client.get(), session);
+            executor = new CommandExecutor(client, session);
             executor->setObjectName(QStringLiteral("kubeExecutor"));
+            executor->setProperty("managerExecutor", true);
         }
         m_kubeExecutor = executor;
         m_kubeManager->setRemoteExecutor(executor);
@@ -5049,7 +5199,7 @@ void MainWindow::ensureKubeManager()
             if (!guard || !guard->terminal())
                 return nullptr;
             std::shared_ptr<SshClient> c = guard->terminal()->sshClient();
-            return c ? new CommandExecutor(c.get()) : nullptr;
+            return c ? new CommandExecutor(c) : nullptr;
         });
     } else {
         // 本机后端，或选了远程但会话已断开 → 强制回本机并落盘。
@@ -5093,12 +5243,17 @@ void MainWindow::onKubeBackendChanged(bool useRemote)
 
 void MainWindow::showKubeManager()
 {
+    if (activateManagerPage(m_kubeManagerDialog))
+        return;
+    prepareManagerPage(m_kubeManagerDialog);
     if (!m_kubeManagerDialog) {
         ensureKubeManager(); // manager 必须先建（持久化恢复在里面）
         m_kubeManagerDialog = new KubeManagerDialog(m_kubeManager, this);
         // kubectl exec 命令转发到当前标签页的终端执行（与 docker 共用助手）。
         connect(m_kubeManagerDialog, &KubeManagerDialog::terminalCommandRequested,
-                this, &MainWindow::sendCommandToActiveTerminal);
+                this, [this](const QString &command) {
+                    sendManagerCommand(m_kubeManagerDialog, command, m_kubeManager->isRemote());
+                });
         connect(m_kubeManagerDialog, &KubeManagerDialog::backendChangeRequested,
                 this, &MainWindow::onKubeBackendChanged);
         // kubeconfig 选择/清除：按当前生效后端分别持久化 + 立即生效。
@@ -5115,9 +5270,7 @@ void MainWindow::showKubeManager()
     }
     ensureKubeManager(); // 每次显示前刷新后端上下文（对齐 ensureDockerManager 语义）
     m_kubeManagerDialog->refreshInfo();
-    m_kubeManagerDialog->show();
-    m_kubeManagerDialog->raise();
-    m_kubeManagerDialog->activateWindow();
+    showManagerPage(m_kubeManagerDialog);
 }
 
 // ---------------------------------------------------------------------------
@@ -5150,7 +5303,7 @@ void MainWindow::ensureNginxManager()
             settings.value(QStringLiteral("nginx/preferRemoteBackend"), false).toBool();
     }
 
-    auto *session = qobject_cast<SshSessionTab *>(activeTabWidget()->currentWidget());
+    auto *session = qobject_cast<SshSessionTab *>(managerSource(m_nginxManagerDialog));
     std::shared_ptr<SshClient> client;
     if (session && session->terminal())
         client = session->terminal()->sshClient();
@@ -5158,9 +5311,15 @@ void MainWindow::ensureNginxManager()
     if (client && m_nginxUseRemoteBackend) {
         auto *executor = session->findChild<CommandExecutor *>(
             QStringLiteral("nginxExecutor"));
+        if (executor && executor->client() != client.get()) {
+            executor->cancel();
+            executor->setObjectName(QStringLiteral("retiredManagerExecutor"));
+            executor = nullptr;
+        }
         if (!executor) {
-            executor = new CommandExecutor(client.get(), session);
+            executor = new CommandExecutor(client, session);
             executor->setObjectName(QStringLiteral("nginxExecutor"));
+            executor->setProperty("managerExecutor", true);
         }
         m_nginxExecutor = executor;
         m_nginxManager->setRemoteExecutor(executor);
@@ -5202,12 +5361,17 @@ void MainWindow::onNginxBackendChanged(bool useRemote)
 
 void MainWindow::showNginxManager()
 {
+    if (activateManagerPage(m_nginxManagerDialog))
+        return;
+    prepareManagerPage(m_nginxManagerDialog);
     if (!m_nginxManagerDialog) {
         ensureNginxManager(); // manager 必须先建（持久化恢复在里面）
         m_nginxManagerDialog = new NginxManagerDialog(m_nginxManager, this);
         // systemctl status nginx / tail -f 等命令转发到当前终端（同 Docker/Kube）。
         connect(m_nginxManagerDialog, &NginxManagerDialog::terminalCommandRequested,
-                this, &MainWindow::sendCommandToActiveTerminal);
+                this, [this](const QString &command) {
+                    sendManagerCommand(m_nginxManagerDialog, command, m_nginxManager->isRemote());
+                });
         connect(m_nginxManagerDialog, &NginxManagerDialog::backendChangeRequested,
                 this, &MainWindow::onNginxBackendChanged);
         // 配置目录按当前生效后端持久化 + 立即生效。
@@ -5230,9 +5394,7 @@ void MainWindow::showNginxManager()
     }
     ensureNginxManager(); // 每次显示前刷新后端上下文
     m_nginxManagerDialog->refreshInfo();
-    m_nginxManagerDialog->show();
-    m_nginxManagerDialog->raise();
-    m_nginxManagerDialog->activateWindow();
+    showManagerPage(m_nginxManagerDialog);
 }
 
 // 对应Python: cube-shell.py::showNATDialog + _ensure_nat_dialog
@@ -5251,10 +5413,102 @@ void MainWindow::showNatDialog()
 }
 #endif // CUBESHELL_WITH_LOCALPROC
 
+QWidget *MainWindow::managerSource(QDialog *dialog) const
+{
+    if (auto *page = m_managerPages.value(dialog))
+        return page->source();
+    QWidget *current = activeTabWidget() ? activeTabWidget()->currentWidget() : nullptr;
+    if (auto *page = qobject_cast<ManagerPage *>(current))
+        return page->source();
+    return current == m_homePage ? nullptr : current;
+}
+
+void MainWindow::prepareManagerPage(QDialog *dialog)
+{
+    if (auto *page = m_managerPages.value(dialog)) {
+        QWidget *source = managerSource(nullptr);
+        auto *pane = paneOf(source);
+        page->setSource(source, pane ? pane->tabText(pane->indexOf(source)) : tr("本机"));
+    }
+}
+
+bool MainWindow::activateManagerPage(QDialog *dialog)
+{
+    auto *page = m_managerPages.value(dialog);
+    if (!page || (!paneOf(page) && !page->isVisible()))
+        return false;
+    if (auto *pane = paneOf(page))
+        pane->setCurrentWidget(page);
+    page->raise();
+    page->activateWindow();
+    return true;
+}
+
+void MainWindow::showManagerPage(QDialog *dialog)
+{
+    auto *page = m_managerPages.value(dialog);
+    if (!page) {
+        QWidget *source = managerSource(dialog);
+        auto *pane = paneOf(source);
+        const QString name = pane ? pane->tabText(pane->indexOf(source)) : tr("本机");
+        page = new ManagerPage(dialog, this);
+        page->setSource(source, name);
+        m_managerPages.insert(dialog, page);
+        connect(page, &ManagerPage::presentationChangeRequested, this, [this, page] {
+            setManagerDetached(page, !page->isDetached());
+        });
+        connect(page, &ManagerPage::closeRequested, this, [this, page] { closeManagerPage(page); });
+        connect(page, &QWidget::windowTitleChanged, this, [this, page](const QString &title) {
+            if (auto *pane = paneOf(page))
+                pane->setTabText(pane->indexOf(page), title);
+        });
+    }
+    setManagerDetached(page, page->isDetached());
+}
+
+void MainWindow::setManagerDetached(ManagerPage *page, bool detached)
+{
+    QPointer<QTabWidget> previous = paneOf(page);
+    if (previous)
+        previous->removeTab(previous->indexOf(page));
+    page->hide();
+    page->setParent(this, detached ? Qt::Window : Qt::Widget);
+    page->setDetached(detached);
+    if (detached) {
+        page->resize(1000, 680);
+    } else {
+        auto *target = previous ? previous.data() : activeTabWidget();
+        const int index = target->addTab(page, page->windowIcon(), page->windowTitle());
+        decorateSessionTab(target, index);
+        target->setCurrentIndex(index);
+    }
+    page->reveal();
+    page->raise();
+    if (detached)
+        page->activateWindow();
+    pruneEmptyPanes();
+    updateLeftPanel();
+    updateWindowTitle();
+}
+
+void MainWindow::closeManagerPage(ManagerPage *page)
+{
+    if (auto *pane = paneOf(page))
+        pane->removeTab(pane->indexOf(page));
+    page->hide();
+    page->setParent(this, Qt::Widget);
+    pruneEmptyPanes();
+    updateLeftPanel();
+    updateWindowTitle();
+}
+
 // 对应Python: cube-shell.py:1390-1399 showProcessManagerDialog
 void MainWindow::showProcessManager()
 {
-    auto *session = qobject_cast<SshSessionTab *>(activeTabWidget()->currentWidget());
+    if (activateManagerPage(m_processManagerDialog))
+        return;
+    prepareManagerPage(m_processManagerDialog);
+    auto *session = qobject_cast<SshSessionTab *>(managerSource(m_processManagerDialog));
     const auto client = session && session->terminal()
         ? session->terminal()->sshClient() : std::shared_ptr<SshClient>();
     if (!m_processManagerDialog)
@@ -5262,9 +5516,7 @@ void MainWindow::showProcessManager()
     m_processSession = session;
     m_processManagerDialog->setClient(client);
     m_processManagerDialog->refresh();
-    m_processManagerDialog->show();
-    m_processManagerDialog->raise();
-    m_processManagerDialog->activateWindow();
+    showManagerPage(m_processManagerDialog);
 }
 
 } // namespace cubeshell

@@ -1,215 +1,187 @@
-// DockerSoftDialog.cpp — see DockerSoftDialog.h.
-// 对应Python: cube-shell.py:1047-1077 + 4807-4908 + 6396-6458
-
-#include "widgets/LiveUiText.h"
 #include "DockerSoftDialog.h"
+#include "widgets/FlowLayout.h"
+#include "widgets/LiveUiText.h"
 #include "util/UiIcons.h"
 #include "util/DesignTokens.h"
-
-#include <QCursor>
-#include <QGridLayout>
-#include <QHBoxLayout>
-#include <QIcon>
-#include <QLabel>
-#include <QPushButton>
-#include <QScrollArea>
-#include <QTextBrowser>
-#include <QVBoxLayout>
-
 #include "docker/ComposeYaml.h"
 #include "editors/DockerComposeEditor.h"
+#include <QComboBox>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QVBoxLayout>
 
 namespace cubeshell {
-
-namespace {
-
-// 安装 / 已安装按钮的尺寸。填充色不在这里写：分别走设计变量的 Primary /
-// Success 变体（原先照抄 Python 的 #007BFF / #00f260，亮绿底白字几乎看不清）。
-const char *const kActionButtonGeometry =
-    "QPushButton { border-radius: 5px; padding: 8px 16px; }";
-
-// 对应Python: function/util.py:288-295 clear_grid_layout（递归清空子布局）
-void clearLayoutRecursive(QLayout *layout)
-{
-    while (QLayoutItem *item = layout->takeAt(0)) {
-        if (QWidget *w = item->widget()) {
-            w->deleteLater();
-        } else if (QLayout *child = item->layout()) {
-            clearLayoutRecursive(child); // 递归清空子布局
-        }
-        delete item;
-    }
-}
-
-} // namespace
-
 DockerSoftDialog::DockerSoftDialog(DockerManager *manager, QWidget *parent)
-    : QDialog(parent)
-    , m_manager(manager)
+    : QDialog(parent), m_manager(manager)
 {
-    // 对应Python: cube-shell.py:1052-1055
     i18n::bind(this, [this] { setWindowTitle(tr("常用容器安装")); });
-    setMinimumSize(800, 550);
-    setModal(false);
-
-    // 对应Python: cube-shell.py:1057-1064（外层 VBox + 内容 QGridLayout）
+    resize(960, 640);
+    setMinimumSize(280, 300);
     auto *layout = new QVBoxLayout(this);
-    auto *contentWidget = new QWidget(this);
-    m_grid = new QGridLayout(contentWidget);
-    m_grid->setContentsMargins(4, 4, 4, 4);
-    layout->addWidget(contentWidget);
-
-    // 信号来自工作线程，显式 QueuedConnection（见 DockerManager.h 线程模型）
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+    auto *toolbar = new FlowLayout;
+    m_search = new QLineEdit(this);
+    m_search->setObjectName(QStringLiteral("catalogSearch"));
+    m_search->setClearButtonEnabled(true);
+    m_search->setMinimumWidth(220);
+    i18n::bind(m_search, [this] { m_search->setPlaceholderText(tr("搜索服务…")); });
+    toolbar->addWidget(m_search);
+    m_category = new QComboBox(this);
+    m_category->setObjectName(QStringLiteral("catalogCategory"));
+    for (int i = 0; i < 5; ++i)
+        m_category->addItem(QString(), i);
+    i18n::bind(m_category, [this] {
+        m_category->setItemText(0, tr("全部"));
+        for (int i = 1; i < 5; ++i)
+            m_category->setItemText(i, categoryText(i));
+    });
+    toolbar->addWidget(m_category);
+    auto *refresh = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
+    refresh->setAutoDefault(false);
+    toolbar->addWidget(refresh);
+    connect(refresh, &QPushButton::clicked, this, &DockerSoftDialog::refreshInfo);
+    layout->addLayout(toolbar);
+    m_message = new QLabel(this);
+    m_message->setObjectName(QStringLiteral("catalogMessage"));
+    m_message->setWordWrap(true);
+    m_message->setAlignment(Qt::AlignCenter);
+    theme::setTone(m_message, theme::Tone::Muted);
+    layout->addWidget(m_message);
+    m_scroll = new QScrollArea(this);
+    m_scroll->setFrameShape(QFrame::NoFrame);
+    m_scroll->setWidgetResizable(true);
+    m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *content = new QWidget;
+    m_cards = new FlowLayout(content, 12, 200, 240);
+    content->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    m_scroll->setWidget(content);
+    layout->addWidget(m_scroll, 1);
+    connect(m_search, &QLineEdit::textChanged, this, &DockerSoftDialog::applyFilter);
+    connect(m_category, &QComboBox::currentIndexChanged, this, &DockerSoftDialog::applyFilter);
     connect(m_manager, &DockerManager::commonContainersReady,
             this, &DockerSoftDialog::onCommonContainersReady, Qt::QueuedConnection);
+    i18n::bind(this, [this] { applyFilter(); });
 }
-
-// 对应Python: cube-shell.py:4807-4838 refresh_docker_common_containers
+int DockerSoftDialog::category(const QString &key)
+{
+    static const QStringList databases = {"redis", "postgresql", "mysql", "dmdb", "kingbase", "opengauss", "oceanbase", "clickhouse", "mongodb", "elasticsearch"};
+    static const QStringList queues = {"kafka", "rmqnamesrv", "rmqbroker", "rmq", "rabbitmq"};
+    static const QStringList gateways = {"nginx", "grafana", "kibana", "logstash", "consul", "etcd", "nacos", "zookeeper"};
+    const QString lower = key.toLower();
+    return databases.contains(lower) ? 1 : queues.contains(lower) ? 2 : gateways.contains(lower) ? 3 : 4;
+}
+QString DockerSoftDialog::categoryText(int value)
+{
+    switch (value) {
+    case 1: return tr("数据库");
+    case 2: return tr("消息队列");
+    case 3: return tr("网关监控");
+    default: return tr("其他服务");
+    }
+}
 void DockerSoftDialog::refreshInfo()
 {
-    clearGrid();
-
-    // 显示加载状态（qss 照抄 4824 行）
-    auto *loadingLabel = new QLabel(tr("正在加载常用容器信息..."));
-    loadingLabel->setAlignment(Qt::AlignCenter);
-    loadingLabel->setStyleSheet(QStringLiteral("font-size: 16px;"));
-    theme::setTone(loadingLabel, theme::Tone::Muted);
-    m_grid->addWidget(loadingLabel);
-
-    // 对应Python: CommonContainersThread(ssh_conn, abspath('docker-compose-full.yml'))
+    if (m_loading)
+        return;
+    m_loading = true;
+    applyFilter();
     m_manager->checkCommonContainers(ComposeYaml::defaultComposeFullPath());
 }
-
-// 对应Python: cube-shell.py:4840-4908 update_common_containers_ui
-void DockerSoftDialog::onCommonContainersReady(
-    const QList<cubeshell::CommonServiceInfo> &services, bool hasDocker)
+void DockerSoftDialog::onCommonContainersReady(const QList<CommonServiceInfo> &services, bool hasDocker)
 {
-    clearGrid();
-
-    if (hasDocker) {
-        // 每行最多四个小块 (原文是8，注释写每行最多四个但变量是8，保留原逻辑)
-        const int maxColumns = 8;
-
-        // 创建滚动区域
-        auto *scrollArea = new QScrollArea();
-        scrollArea->setWidgetResizable(true);                          // 允许内容自适应大小
-        scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn); // 始终显示垂直滚动条
-
-        // 创建滚动内容容器
-        auto *scrollContent = new QWidget();
-        scrollArea->setWidget(scrollContent);
-
-        // 使用网格布局管理滚动内容
-        auto *gridLayout = new QGridLayout(scrollContent);
-        gridLayout->setContentsMargins(0, 0, 0, 0); // 设置布局边距
-        gridLayout->setHorizontalSpacing(2);        // 设置水平间距
-        gridLayout->setVerticalSpacing(2);          // 设置垂直间距
-
-        // 将滚动区域添加到原布局位置（替换原来的gridLayout_7）
-        m_grid->addWidget(scrollArea);
-
-        // 遍历列表创建小块
-        for (int index = 0; index < services.size(); ++index) {
-            const int row = index / maxColumns;
-            const int col = index % maxColumns;
-
-            // 创建外层容器
-            auto *containerWidget = new QWidget();
-            containerWidget->setFixedSize(95, 143); // 固定每个小块的尺寸
-            auto *containerLayout = new QVBoxLayout(containerWidget);
-            containerLayout->setContentsMargins(0, 0, 0, 0); // 移除内边距
-
-            // 创建自定义组件
-            containerLayout->addWidget(createCard(services.at(index)));
-
-            // 添加到网格布局
-            gridLayout->addWidget(containerWidget, row, col);
-        }
-    } else {
-        // 对应Python: cube-shell.py:4891-4908 else 分支（文案照抄）
-        auto *containerWidget = new QWidget();
-        auto *containerLayout = new QVBoxLayout();
-        containerWidget->setLayout(containerLayout);
-        containerLayout->setContentsMargins(0, 0, 0, 0); // 去掉布局的内边距
-
-        auto *textBrowser = new QTextBrowser(containerWidget);
-        textBrowser->append(QStringLiteral("\n"));
-        textBrowser->append(QStringLiteral("\n"));
-        textBrowser->append(QStringLiteral("\n"));
-        textBrowser->append(tr("服务器还没有安装docker容器"));
-        // 设置内容居中对齐
-        textBrowser->setAlignment(Qt::AlignCenter);
-
-        containerLayout->addWidget(textBrowser);
-        m_grid->addWidget(containerWidget);
+    m_loading = false;
+    m_hasDocker = hasDocker;
+    while (auto *item = m_cards->takeAt(0)) {
+        delete item->widget();
+        delete item;
     }
+    for (const auto &service : services)
+        m_cards->addWidget(createCard(service));
+    applyFilter();
 }
-
-// 对应Python: cube-shell.py:6396-6454 CustomWidget.__init__
 QWidget *DockerSoftDialog::createCard(const CommonServiceInfo &service)
 {
-    auto *card = new QWidget();
-    auto *cardLayout = new QVBoxLayout(card);
-
-    // 创建图标标签（资源缺失时 pixmap 为空，与 Python 一致地留白回退）
+    auto *card = new QFrame;
+    card->setObjectName(QStringLiteral("serviceCard"));
+    card->setProperty("serviceKey", service.key);
+    card->setProperty("searchText", service.key + QLatin1Char(' ') + service.description);
+    card->setProperty("category", category(service.key));
+    card->setToolTip(service.description);
+    card->setMinimumWidth(200);
+    card->setMaximumWidth(240);
+    theme::bindStyle(card, [](const theme::Tokens &t) {
+        return QStringLiteral("QFrame#serviceCard { background: %1; border: 1px solid %2; border-radius: 8px; }")
+            .arg(theme::css(t.surface), theme::css(t.border));
+    });
+    auto *layout = new QVBoxLayout(card);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+    auto *heading = new QHBoxLayout;
     auto *iconLabel = new QLabel(card);
-    const QIcon icon = service.key.compare(QStringLiteral("nginx"), Qt::CaseInsensitive) == 0
-        ? uiicon::brandIcon(uiicon::Brand::Nginx)
+    QIcon icon = service.key == QLatin1String("nginx") ? uiicon::brandIcon(uiicon::Brand::Nginx)
         : QIcon(QStringLiteral(":/%1_128.svg").arg(service.key));
-    iconLabel->setPixmap(icon.pixmap(60, 60));
-    iconLabel->setAlignment(Qt::AlignCenter);
-    cardLayout->addWidget(iconLabel);
-
-    // 创建按钮布局
-    auto *buttonLayout = new QHBoxLayout();
-
-    if (!service.has) {
-        // 安装按钮
-        auto *installButton = new QPushButton(tr("安装"), card);
-        installButton->setCursor(QCursor(Qt::PointingHandCursor));
-        connect(installButton, &QPushButton::clicked,
-                this, &DockerSoftDialog::openComposeEditor);
-        installButton->setStyleSheet(QString::fromUtf8(kActionButtonGeometry));
-        theme::setVariant(installButton, theme::Variant::Primary);
-        buttonLayout->addWidget(installButton);
-    } else {
-        // 已安装按钮
-        auto *installButton = new QPushButton(tr("已安装"), card);
-        installButton->setCursor(QCursor(Qt::PointingHandCursor));
-        // 按钮是禁用的（只表示状态）。实心变体的禁用态是灰的，看不出"已装好"，
-        // 所以单独给一个成功色淡底。
-        theme::bindStyle(installButton, [](const theme::Tokens &t) {
-            return QStringLiteral(
-                       "QPushButton, QPushButton:disabled {"
-                       " border-radius: 5px; padding: 8px 16px;"
-                       " background-color: %1; border: 1px solid %2; color: %3; }")
-                .arg(theme::css(theme::mix(t.surface, t.success, 0.14)),
-                     theme::css(theme::mix(t.border, t.success, 0.45)), theme::css(t.success));
-        });
-        installButton->setDisabled(true);
-        buttonLayout->addWidget(installButton);
-    }
-
-    cardLayout->addLayout(buttonLayout);
-
-    // 这里原先给 card 设了一段照抄 Python 的 QSS，但那段文本本身无法解析
-    //（"border - radius"、"5 px"），两边都不生效，已删除。
+    if (icon.isNull())
+        icon = uiicon::brandIcon(uiicon::Brand::Docker);
+    iconLabel->setPixmap(icon.pixmap(40, 40));
+    iconLabel->setFixedSize(40, 40);
+    heading->addWidget(iconLabel);
+    auto *name = new QLabel(service.key, card);
+    name->setTextFormat(Qt::PlainText);
+    name->setWordWrap(true);
+    auto font = name->font();
+    font.setBold(true);
+    name->setFont(font);
+    heading->addWidget(name, 1);
+    layout->addLayout(heading);
+    auto *description = new QLabel(card);
+    description->setWordWrap(true);
+    theme::setTone(description, theme::Tone::Muted);
+    i18n::bind(description, [description, value = category(service.key)] { description->setText(categoryText(value)); });
+    layout->addWidget(description);
+    auto *status = new QLabel(card);
+    i18n::bind(status, [status, installed = service.has] { status->setText(installed ? tr("已安装") : tr("未安装")); });
+    theme::bindStyle(status, [installed = service.has](const theme::Tokens &t) {
+        const auto color = installed ? t.success : t.muted;
+        return QStringLiteral("QLabel { border-radius: 9px; padding: 3px 8px; background: %1; color: %2; }")
+            .arg(theme::css(theme::mix(t.surface, color, 0.12)), theme::css(color));
+    });
+    layout->addWidget(status, 0, Qt::AlignLeft);
+    auto *action = new QPushButton(card);
+    action->setObjectName(QStringLiteral("serviceAction"));
+    action->setAutoDefault(false);
+    i18n::bind(action, [action, installed = service.has] { action->setText(installed ? tr("配置") : tr("安装")); });
+    theme::setVariant(action, service.has ? theme::Variant::Default : theme::Variant::Primary);
+    action->setEnabled(m_hasDocker);
+    connect(action, &QPushButton::clicked, this, [this, key = service.key] {
+        auto *editor = new DockerComposeEditor(m_manager, this);
+        editor->setWindowFlag(Qt::Window);
+        editor->setAttribute(Qt::WA_DeleteOnClose);
+        editor->openService(key);
+        editor->show();
+    });
+    layout->addWidget(action);
     return card;
 }
-
-// 对应Python: cube-shell.py:6456-6458 container_orchestration —— 每次点击
-// 新建一个编辑器窗口；C++ 侧无 GC，用 WA_DeleteOnClose 在关闭时回收。
-void DockerSoftDialog::openComposeEditor()
+void DockerSoftDialog::applyFilter()
 {
-    auto *compose = new DockerComposeEditor(m_manager);
-    compose->setAttribute(Qt::WA_DeleteOnClose);
-    compose->show();
+    int visible = 0;
+    for (int i = 0; i < m_cards->count(); ++i) {
+        auto *card = m_cards->itemAt(i)->widget();
+        const bool match = (!m_category->currentIndex() || card->property("category").toInt() == m_category->currentData().toInt())
+            && card->property("searchText").toString().contains(m_search->text().trimmed(), Qt::CaseInsensitive);
+        card->setVisible(match);
+        visible += match;
+    }
+    m_scroll->setVisible(!m_loading && visible > 0);
+    m_message->setText(m_loading ? tr("正在加载常用容器信息...")
+        : !m_hasDocker ? tr("服务器还没有安装docker容器") : tr("没有匹配的服务"));
+    m_message->setVisible(m_loading || !m_hasDocker || !visible);
+    m_cards->invalidate();
+    m_scroll->widget()->updateGeometry();
 }
-
-// 对应Python: util.clear_grid_layout(self.ui.gridLayout_7)
-void DockerSoftDialog::clearGrid()
-{
-    clearLayoutRecursive(m_grid);
 }
-
-} // namespace cubeshell

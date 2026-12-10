@@ -211,7 +211,13 @@ void DockerComposeEditor::onComposeLoaded(const QString &yamlText)
         config.insert(QStringLiteral("networks"), QVariantMap());
     }
     m_config = config;
+    m_loaded = true;
     updateServicesTree();
+
+    if (!m_requestedService.isEmpty()) {
+        openService(m_requestedService);
+        return;
+    }
 
     // 默认选择第一个服务
     if (m_servicesTree->topLevelItemCount() > 0) {
@@ -219,6 +225,26 @@ void DockerComposeEditor::onComposeLoaded(const QString &yamlText)
         m_servicesTree->setCurrentItem(firstItem);
         onServiceSelected(firstItem);
     }
+}
+
+void DockerComposeEditor::openService(const QString &name)
+{
+    m_requestedService = name;
+    if (!m_loaded)
+        return;
+    QVariantMap services = m_config.value(QStringLiteral("services")).toMap();
+    if (!services.contains(name)) {
+        const auto templates = ComposeYaml::loadComposeServices(ComposeYaml::defaultComposeFullPath());
+        for (const auto &entry : templates) {
+            if (entry.name == name) {
+                services.insert(name, entry.config);
+                m_config.insert(QStringLiteral("services"), services);
+                updateServicesTree();
+                break;
+            }
+        }
+    }
+    selectServiceByName(name);
 }
 
 // 对应Python: update_service_config 的成功提示（1006-1010 行），

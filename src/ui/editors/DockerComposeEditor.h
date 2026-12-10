@@ -34,6 +34,7 @@ class DockerComposeEditor : public QWidget {
 public:
     // manager 不被本窗口持有，须比窗口存活更久。
     explicit DockerComposeEditor(DockerManager *manager, QWidget *parent = nullptr);
+    void openService(const QString &name);
 
 protected:
     // 关闭时停止日志流。对应Python: closeEvent（894-903 行）
@@ -58,6 +59,8 @@ private:
 
     DockerManager *m_manager;          // not owned
     QVariantMap m_config;              // 对应Python: self.config（compose 全文）
+    QString m_requestedService;
+    bool m_loaded = false;
 
     QTreeWidget *m_servicesTree = nullptr;
     QWidget *m_configWidget = nullptr; // 右侧当前配置部件（初始为占位 QWidget）

@@ -6178,6 +6178,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>Operation Failed</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Ενορχήστρωση κοντέινερ</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Έλεγχος υπηρεσίας</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Επιλέξτε κοντέινερ</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6200,6 +6212,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>εγκατεστημένο</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Αναζήτηση υπηρεσιών…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Όλοι</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Βάσεις δεδομένων</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Ουρές μηνυμάτων</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Πύλες και παρακολούθηση</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Άλλες υπηρεσίες</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Δεν εγκαταστάθηκε</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Επεξεργασία</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Δεν βρέθηκαν αντίστοιχες υπηρεσίες</translation>
     </message>
 </context>
 <context>
@@ -9109,6 +9161,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Δεν βρέθηκε αντίστοιχη εγγραφή — πατήστε Enter για απευθείας σύνδεση SSH</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Τοπική</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9850,6 +9906,14 @@ LF Μία γραμμή κατεβαίνει, μόνο CR επιστρέφει σ
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Επιβεβαιώστε να διαγράψετε το προφίλ &quot; %1 &quot;; Αυτή η λειτουργία δεν μπορεί να απορριφθεί.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Επεξεργασία</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Έλεγχος υπηρεσίας</translation>
     </message>
 </context>
 <context>
@@ -13978,6 +14042,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Για αντιγραφή μεταξύ συνεδριών, κρατήστε τα αρχεία πάνω από την καρτέλα προορισμού και αφήστε τα σε έναν φάκελο στα αριστερά.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Γονικός κατάλογος</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Ανανέωση (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Νέος φάκελος</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Εμφάνιση κρυφών αρχείων</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Διαδρομή καταλόγου</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Εισαγωγή διαδρομής…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Κάντε κλικ σε κενό χώρο για επεξεργασία της διαδρομής (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Κάντε κλικ για επεξεργασία της διαδρομής (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Αναζήτηση…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Άνοιγμα ως καρτέλα</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Άνοιγμα σε ξεχωριστό παράθυρο</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Η αρχική συνεδρία αποσυνδέθηκε</translation>
     </message>
 </context>
 </TS>

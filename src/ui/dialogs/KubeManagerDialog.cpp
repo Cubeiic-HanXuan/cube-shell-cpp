@@ -2,6 +2,9 @@
 // 对应 docs/Kubernetes功能实现方案.md §5；结构对齐 dialogs/DockerManagerDialog.cpp。
 
 #include "widgets/LiveUiText.h"
+#include "widgets/FlowLayout.h"
+#include "widgets/ManagerUi.h"
+#include "util/UiIcons.h"
 #include "KubeManagerDialog.h"
 
 #include <QCoreApplication>
@@ -303,13 +306,15 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     , m_manager(manager)
 {
     i18n::bind(this, [this] { setWindowTitle(tr("Kubernetes 集群管理")); });
-    setMinimumSize(960, 560);
+    setMinimumSize(360, 320);
+    resize(1000, 640);
+    setWindowIcon(uiicon::brandIcon(uiicon::Brand::Kubernetes));
     setModal(false);
 
     auto *layout = new QVBoxLayout(this);
 
     // --- 顶部工具条：后端 / 上下文 / 命名空间 / 刷新 ---
-    auto *topBar = new QHBoxLayout();
+    auto *topBar = new FlowLayout;
     m_backendCombo = new QComboBox(this);
     m_backendCombo->addItem(QString());
     i18n::bind(m_backendCombo, [this] {
@@ -317,8 +322,8 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     });
     // 远程项文本较长（"当前 SSH 会话 (user@host)"）：按内容自适应 + 最小宽度
     // 兜底，否则被同排下拉挤压、当前值显示成省略号。
-    m_backendCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    m_backendCombo->setMinimumWidth(200);
+    m_backendCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_backendCombo->setMinimumContentsLength(12);
     m_contextCombo = new QComboBox(this);
     m_contextCombo->setMinimumWidth(180);
     m_namespaceCombo = new QComboBox(this);
@@ -334,8 +339,11 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     topBar->addWidget(m_namespaceCombo);
     topBar->addWidget(refreshBtn);
     topBar->addWidget(m_kubeconfigBtn);
-    topBar->addStretch();
+
     layout->addLayout(topBar);
+
+    auto *search = managerui::searchField(this);
+    layout->addWidget(search);
 
     // --- 资源树 ---
     m_tree = new QTreeWidget(this);
@@ -351,7 +359,7 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     m_tree->setColumnWidth(ColName, 320);
     m_tree->setColumnWidth(ColStatus, 160);
     // 轻微留白提升可读性（局部 QSS 只作用本树，不影响全局 qdarktheme）。
-    m_tree->setStyleSheet(QStringLiteral("QTreeWidget::item { padding: 2px 2px; }"));
+    managerui::configureTree(m_tree, search);
     connect(m_tree, &QTreeWidget::customContextMenuRequested,
             this, &KubeManagerDialog::onTreeContextMenu);
     layout->addWidget(m_tree);
@@ -779,6 +787,8 @@ void KubeManagerDialog::addRowItem(const cubeshell::KubeResourceRow &row,
 bool KubeManagerDialog::selectedRef(cubeshell::KubeObjectRef *refOut) const
 {
     QTreeWidgetItem *item = m_tree->currentItem();
+    if (item && item->isHidden())
+        return false;
     if (!item)
         return false;
     const QVariant data = item->data(ColName, kRefRole);

@@ -7,8 +7,8 @@
 // A lazy-loading tree of the remote file system backed by SftpClient over an
 // already-open SshClient. The path bar identifies the tree's root directory;
 // expanding or double-clicking a directory loads only that node's children,
-// leaving every other loaded branch visible. All operations remain on the
-// context menu. Listing runs on worker threads so the UI stays responsive
+// leaving every other loaded branch visible. Navigation actions are also
+// available in the path bar. Listing runs on worker threads so the UI stays responsive
 // (SftpClient serializes libssh2 internally).
 
 #include <QHash>
@@ -37,6 +37,7 @@ namespace cubeshell {
 class SshClient;
 class SftpUploaderCore;
 class SftpTransferPanel;
+class FileBrowserPathBar;
 
 class SftpBrowserWidget : public QWidget {
     Q_OBJECT
@@ -130,7 +131,7 @@ private slots:
     void removeSelected();
     void uploadFiles();
     void downloadSelected();
-    void onPathEdited();
+    void onPathEdited(const QString &path);
     // 表头点击排序：同列切换升降序，换列重置为升序。
     void onHeaderSectionClicked(int logical);
     // 筛选栏显隐（路径栏右侧筛选按钮 toggled）。打开即聚焦，关闭即清空还原。
@@ -236,6 +237,7 @@ private:
     void retryTransfers(const QList<int> &ids);
     void cancelTransfers();
 
+    FileBrowserPathBar *m_pathBar = nullptr;
     QLineEdit *m_pathEdit = nullptr;
     QLabel *m_paneBadge = nullptr;     // 路径栏左侧的分屏序号圆角徽章
     QToolButton *m_filterBtn = nullptr; // 路径栏右侧的筛选开关（弹出/收起检索框）
@@ -249,8 +251,6 @@ private:
 
     // 空表示尚未确定初始目录，不能把未知路径当成服务器根目录展示。
     QString m_cwd;
-    // 最近一次成功加载的目录条目数（不含 ".."）：状态栏在筛选开关间还原计数用。
-    int m_entryCount = 0;
     // 表头排序状态（跨目录保持；默认按文件名升序，与原 ls 风格预排序一致）。
     int m_sortColumn = 0;
     Qt::SortOrder m_sortOrder = Qt::AscendingOrder;

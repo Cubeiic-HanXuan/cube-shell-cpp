@@ -6223,6 +6223,18 @@ Enter 发送，Shift+Enter 换行</source>
         <source>操作失败</source>
         <translation>Операція не вдалася</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Оркестрація контейнерів</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Керування службою</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Виберіть контейнер</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6245,6 +6257,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>已安装</source>
         <translation>встановлено</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Пошук служб…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Всі</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Бази даних</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Черги повідомлень</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Шлюзи та моніторинг</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Інші служби</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Не встановлено</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Конфігурація</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Відповідних служб не знайдено</translation>
     </message>
 </context>
 <context>
@@ -9156,6 +9208,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Збігів не знайдено — натисніть Enter для прямого SSH-підключення</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Місцеві</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9897,6 +9953,14 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Повернути видаляти профіль &quot; %1 &quot;?Ця операція не може бути скасована.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Конфігурація</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Керування службою</translation>
     </message>
 </context>
 <context>
@@ -14025,6 +14089,67 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Щоб скопіювати файли між сеансами, затримайте їх над цільовою вкладкою й перетягніть до папки ліворуч.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Батьківський каталог</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Оновити (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Нова папка</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Показати приховані файли</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Шлях до каталогу</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Введіть шлях…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Натисніть на вільне місце, щоб змінити шлях (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Натисніть, щоб змінити шлях (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Пошук…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Відкрити у вкладці</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Відкрити в окремому вікні</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Вихідний сеанс відключено</translation>
     </message>
 </context>
 </TS>

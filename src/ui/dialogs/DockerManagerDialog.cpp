@@ -5,6 +5,10 @@
 //           + cube-shell.py:5221-5362 Docker 操作流程（标记/局部刷新/删除行）
 
 #include "widgets/LiveUiText.h"
+#include "widgets/FlowLayout.h"
+#include "widgets/ManagerUi.h"
+#include "editors/DockerComposeEditor.h"
+#include <QToolButton>
 #include "DockerManagerDialog.h"
 
 #include <QCoreApplication>
@@ -77,10 +81,62 @@ DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent
 {
     // 对应Python: cube-shell.py:1012-1016 窗口参数（非模态 900x500）
     i18n::bind(this, [this] { setWindowTitle(tr("Docker 容器管理")); });
-    setMinimumSize(900, 500);
+    setMinimumSize(360, 300);
+    resize(960, 600);
+    setWindowIcon(uiicon::brandIcon(uiicon::Brand::Docker));
     setModal(false);
 
     auto *layout = new QVBoxLayout(this);
+
+    auto *toolbar = new QHBoxLayout;
+    auto *compose = i18n::text(new QPushButton(this), [] { return tr("容器编排"); });
+    compose->setAutoDefault(false);
+    compose->setObjectName(QStringLiteral("dockerCompose"));
+    theme::setVariant(compose, theme::Variant::Primary);
+    connect(compose, &QPushButton::clicked, this, [this] {
+        auto *editor = new DockerComposeEditor(m_manager, this);
+        editor->setWindowFlag(Qt::Window);
+        editor->setAttribute(Qt::WA_DeleteOnClose);
+        editor->show();
+    });
+    toolbar->addWidget(compose);
+    auto *search = managerui::searchField(this);
+    toolbar->addWidget(search, 1);
+    auto *refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
+    refreshBtn->setAutoDefault(false);
+    connect(refreshBtn, &QPushButton::clicked, this, &DockerManagerDialog::refreshInfo);
+    toolbar->addWidget(refreshBtn);
+    layout->addLayout(toolbar);
+    auto *controls = new FlowLayout;
+    auto *status = new QLabel(this);
+    status->setObjectName(QStringLiteral("dockerSelectionStatus"));
+    managerui::statusPill(status, false);
+    controls->addWidget(status);
+    auto *service = new QToolButton(this);
+    service->setObjectName(QStringLiteral("dockerServiceControls"));
+    service->setPopupMode(QToolButton::InstantPopup);
+    i18n::bind(service, [service] { service->setText(tr("服务控制")); });
+    auto *serviceMenu = new QMenu(service);
+    for (const auto &operation : {QStringLiteral("start"), QStringLiteral("stop"), QStringLiteral("restart")}) {
+        auto *action = serviceMenu->addAction(operationDisplayName(operation));
+        i18n::bind(service, [action, operation] { action->setText(operationDisplayName(operation)); });
+        connect(action, &QAction::triggered, this, [this, operation] {
+            auto *item = m_tree->currentItem();
+            if (!item || item->isHidden() || !m_manager->isRemote() || item->data(ColIcon, kPlaceholderRole).toBool())
+                return;
+            QStringList ids;
+            if (!item->text(ColId).isEmpty())
+                ids.append(item->text(ColId));
+            for (int i = 0; i < item->childCount(); ++i)
+                if (!item->child(i)->isHidden())
+                    ids.append(item->child(i)->text(ColId));
+            if (!ids.isEmpty())
+                startDockerOperation(operation, ids);
+        });
+    }
+    service->setMenu(serviceMenu);
+    controls->addWidget(service);
+    layout->addLayout(controls);
 
     // 对应Python: cube-shell.py:1018-1025 QTreeWidget treeWidgetDocker
     m_tree = new QTreeWidget(this);
@@ -95,13 +151,19 @@ DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent
             this, &DockerManagerDialog::onTreeContextMenu);
     layout->addWidget(m_tree);
 
-    // 对应Python: cube-shell.py:1027-1032 底部右对齐"刷新"按钮
-    auto *btnLayout = new QHBoxLayout();
-    auto *refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
-    connect(refreshBtn, &QPushButton::clicked, this, &DockerManagerDialog::refreshInfo);
-    btnLayout->addStretch();
-    btnLayout->addWidget(refreshBtn);
-    layout->addLayout(btnLayout);
+    managerui::configureTree(m_tree, search);
+    auto updateStatus = [this, status, service] {
+        auto *item = m_tree->currentItem();
+        const bool valid = item && !item->isHidden() && !item->data(ColIcon, kPlaceholderRole).toBool();
+        service->setEnabled(valid && m_manager->isRemote());
+        const QString state = valid ? item->text(ColState) : QString();
+        status->setText(valid ? (state.isEmpty() ? item->text(ColIcon) : QStringLiteral("● ") + state) : tr("请选择容器"));
+        managerui::statusPill(status, state.compare(QLatin1String("running"), Qt::CaseInsensitive) == 0);
+    };
+    connect(m_tree, &QTreeWidget::currentItemChanged, this, updateStatus, Qt::QueuedConnection);
+    connect(m_tree->model(), &QAbstractItemModel::dataChanged, this, updateStatus, Qt::QueuedConnection);
+    connect(m_tree->model(), &QAbstractItemModel::modelReset, this, updateStatus, Qt::QueuedConnection);
+    i18n::bind(status, updateStatus);
 
     // Manager 信号来自工作线程 —— 显式 QueuedConnection。
     connect(m_manager, &DockerManager::groupedContainersUpdated,
@@ -259,7 +321,7 @@ void DockerManagerDialog::onTreeContextMenu(const QPoint &position)
         QStringList containerIds;
         for (int i = 0; i < item->childCount(); ++i) {
             const QString containerId = item->child(i)->text(ColId);
-            if (!containerId.isEmpty())
+            if (!containerId.isEmpty() && !item->child(i)->isHidden())
                 containerIds.append(containerId);
         }
 

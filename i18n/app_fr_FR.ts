@@ -6150,6 +6150,18 @@ Cliquez droit sur la zone vide et sélectionnez « Ajouter Configuration » pour
         <source>操作失败</source>
         <translation>Opération échouée</translation>
     </message>
+    <message>
+        <source>容器编排</source>
+        <translation>Orchestration des conteneurs</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Contrôle du service</translation>
+    </message>
+    <message>
+        <source>请选择容器</source>
+        <translation>Sélectionnez un conteneur</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DockerSoftDialog</name>
@@ -6172,6 +6184,46 @@ Cliquez droit sur la zone vide et sélectionnez « Ajouter Configuration » pour
     <message>
         <source>已安装</source>
         <translation>Installé</translation>
+    </message>
+    <message>
+        <source>搜索服务…</source>
+        <translation>Rechercher des services…</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>数据库</source>
+        <translation>Bases de données</translation>
+    </message>
+    <message>
+        <source>消息队列</source>
+        <translation>Files de messages</translation>
+    </message>
+    <message>
+        <source>网关监控</source>
+        <translation>Passerelles et supervision</translation>
+    </message>
+    <message>
+        <source>其他服务</source>
+        <translation>Autres services</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Pas installé</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configurer</translation>
+    </message>
+    <message>
+        <source>没有匹配的服务</source>
+        <translation>Aucun service correspondant</translation>
     </message>
 </context>
 <context>
@@ -9081,6 +9133,10 @@ Vous pouvez cliquer à droite sur un dossier dans File Explorer et sélectionner
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
         <translation>Aucun appareil correspondant — appuyez sur Entrée pour lancer une session SSH directe</translation>
     </message>
+    <message>
+        <source>本机</source>
+        <translation>Locaux</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::MarkdownView</name>
@@ -9822,6 +9878,14 @@ Retour au contenu précédent ?</translation>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
         <translation>Confirm supprime le profil « %1 » ? Cette opération ne peut être annulée.</translation>
+    </message>
+    <message>
+        <source>配置</source>
+        <translation>Configurer</translation>
+    </message>
+    <message>
+        <source>服务控制</source>
+        <translation>Contrôle du service</translation>
     </message>
 </context>
 <context>
@@ -13950,6 +14014,67 @@ La clé publique :
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Pour copier entre sessions, maintenez les fichiers sur l’onglet cible, puis déposez-les dans un dossier à gauche.</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::FileBrowserPathBar</name>
+    <message>
+        <source>上级目录</source>
+        <translation>Dossier parent</translation>
+    </message>
+    <message>
+        <source>刷新（F5）</source>
+        <translation>Actualiser (F5)</translation>
+    </message>
+    <message>
+        <source>新建文件夹</source>
+        <translation>Nouveau dossier</translation>
+    </message>
+    <message>
+        <source>显示隐藏文件</source>
+        <translation>Afficher les fichiers cachés</translation>
+    </message>
+    <message>
+        <source>目录路径</source>
+        <translation>Chemin du dossier</translation>
+    </message>
+    <message>
+        <source>输入路径…</source>
+        <translation>Saisir un chemin…</translation>
+    </message>
+    <message>
+        <source>%1
+点击空白处编辑路径（Ctrl+L）</source>
+        <translation>%1
+Cliquer dans un espace vide pour modifier le chemin (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>%1
+点击编辑路径（Ctrl+L）</source>
+        <translation>%1
+Cliquer pour modifier le chemin (Ctrl+L)</translation>
+    </message>
+</context>
+<context>
+    <name>ManagerUi</name>
+    <message>
+        <source>搜索…</source>
+        <translation>Rechercher…</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::ManagerPage</name>
+    <message>
+        <source>作为标签页打开</source>
+        <translation>Ouvrir dans un onglet</translation>
+    </message>
+    <message>
+        <source>弹出独立窗口</source>
+        <translation>Ouvrir dans une fenêtre séparée</translation>
+    </message>
+    <message>
+        <source>来源会话已断开</source>
+        <translation>Session source déconnectée</translation>
     </message>
 </context>
 </TS>

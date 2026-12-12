@@ -19,6 +19,7 @@
 #include <QJsonObject>
 #include <QList>
 #include <QMutex>
+#include <QObject>
 #include <QString>
 #include <QStringList>
 
@@ -26,6 +27,7 @@
 // DeviceEntry：跳板机凭据快照就是一串它（见 setJumpHostCatalog）。
 // 反向不成立——DeviceConfigStore.h 不认识 GlobalState，所以没有循环包含。
 #include "DeviceConfigStore.h"
+#include "TerminalThemePreference.h"
 
 namespace cubeshell {
 
@@ -69,7 +71,8 @@ inline constexpr const char SSH_KILL_WIN[] = "taskkill /im ssh.exe /t /f";
 } // namespace vars
 
 // Application-wide state singleton (theme json mirrors util.THEME).
-class GlobalState {
+class GlobalState : public QObject {
+    Q_OBJECT
 public:
     static GlobalState &instance();
 
@@ -107,7 +110,8 @@ public:
 
     // Load theme.json into memory; remembers the path for saveTheme().
     // 对应Python: function/theme.py::MainWindow._load_current_settings (读取部分)
-    bool loadTheme(const QString &themeJsonPath, QString *errorOut = nullptr);
+    bool loadTheme(const QString &themeJsonPath, QString *errorOut = nullptr,
+                   const QString &firstRunTemplate = {});
     // Persist the in-memory theme back to the loaded path (indent, UTF-8).
     // 对应Python: function/theme.py::MainWindow._set_appearance (写回部分)
     bool saveTheme(QString *errorOut = nullptr) const;
@@ -138,10 +142,12 @@ public:
     // 仅更新字号(滚轮缩放)。对应Python: util.THEME['font_size'] = size
     void setFontSize(int pointSize);
 
-    // 终端配色方案名 (theme.json 的 "terminal_theme")，默认 "Ubuntu"。
-    // 对应Python: cube-shell.py — (util.THEME or {}).get("terminal_theme", "Ubuntu")
+    // 终端实际配色，以及设置页和右键菜单共用的持久化入口。
     QString terminalTheme() const;
     void setTerminalTheme(const QString &name);
+    TerminalThemePreference terminalThemePreference() const;
+    bool saveAppearance(const QString &mode, const QString &appearance,
+                        const TerminalThemePreference &terminal, QString *errorOut = nullptr);
 
     // 终端回滚行数 (theme.json 的 "scrollback_lines")，默认 10000。
     // 查日志/搜索历史都吃这个缓冲：太小则 tail 几屏后就翻不回去，也搜不到。
@@ -252,6 +258,9 @@ public:
     int sftpListFontSize() const;
     void setSftpListFontSize(int pointSize);
 
+signals:
+    void terminalThemeChanged(const QString &scheme);
+
 private:
     GlobalState() = default;
 
@@ -266,6 +275,7 @@ private:
     // 不必担心递归：每个访问器都是"取锁 → 单次 value()/insert() → 放锁"，
     // 彼此不互相调用。theme() 按值返回（COW 复制很便宜），拿到副本后就与锁无关。
     mutable QMutex m_themeMutex;
+    mutable QMutex m_themeSaveMutex;
     QJsonObject m_theme;
     QString m_themePath;
     // 全局代理口令。刻意**不**放进 m_theme——saveTheme() 会把 m_theme 整个写盘。

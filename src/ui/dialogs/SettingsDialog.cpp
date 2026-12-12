@@ -9,6 +9,7 @@
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFontComboBox>
+#include <QFontDatabase>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -21,11 +22,15 @@
 #include <QSpinBox>
 #include <QScrollArea>
 #include <QStackedWidget>
+#include <QStyleHints>
 #include <QVBoxLayout>
 
 #include "AiSettingsDialog.h"
 #include "LanguageManager.h"
 #include "config/GlobalState.h"
+#include "qtermwidget.h"
+#include "Session.h"
+#include "TerminalDisplay.h"
 #include "util/ThemeManager.h"
 
 namespace cubeshell {
@@ -145,6 +150,22 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     connect(m_appearanceMode, &QComboBox::currentIndexChanged, this, [this](int) {
         ThemeManager::applyTheme(qApp, resolvedAppearance(selectedAppearanceMode()));
     });
+    connect(m_terminalThemeMode, &QComboBox::currentIndexChanged, this, &SettingsDialog::updateTerminalPreview);
+    connect(m_terminalPreset, &QComboBox::currentIndexChanged, this, [this] {
+        if (!m_terminalThemeMode->currentData().toBool()) {
+            m_hasFixedPresetChoice = true;
+            updateTerminalPreview();
+        }
+    });
+    theme::onThemeChanged(this, [this] { updateTerminalPreview(); });
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+        const QString appearance = resolvedAppearance(selectedAppearanceMode());
+        if (isVisible() && theme::tokens().dark != (appearance == QLatin1String("dark")))
+            ThemeManager::applyTheme(qApp, appearance);
+    });
+#endif
+    updateTerminalPreview();
 }
 
 void SettingsDialog::setCurrentPage(Page page)
@@ -216,6 +237,56 @@ void SettingsDialog::buildAppearancePage()
     }
     unifyFieldWidth(m_appearanceMode);
     themeForm->addRow(tr("界面主题"), m_appearanceMode);
+
+    m_terminalThemeMode = new QComboBox(host);
+    m_terminalThemeMode->setObjectName(QStringLiteral("terminalThemeMode"));
+    m_terminalThemeMode->addItem(tr("跟随界面"), true);
+    m_terminalThemeMode->addItem(tr("固定方案"), false);
+    m_terminalThemeMode->setAccessibleName(tr("终端配色"));
+    m_terminalPreset = new QComboBox(host);
+    m_terminalPreset->setObjectName(QStringLiteral("terminalPreset"));
+    m_terminalPreset->setAccessibleName(tr("固定方案"));
+    for (const QString &name : QTermWidget::availableColorSchemes())
+        m_terminalPreset->addItem(QTermWidget::colorSchemeDisplayName(name), name);
+    addFullTextToolTip(m_terminalPreset);
+    m_followedPreset = new QLabel(host);
+    theme::setTone(m_followedPreset, theme::Tone::Muted);
+    auto *paletteFields = new QHBoxLayout;
+    paletteFields->addWidget(m_terminalThemeMode);
+    paletteFields->addWidget(m_terminalPreset, 1);
+    paletteFields->addWidget(m_followedPreset, 1);
+    themeForm->addRow(tr("终端配色"), paletteFields);
+
+    m_terminalPreview = new QTermWidget(0, host);
+    m_terminalPreview->setObjectName(QStringLiteral("terminalThemePreview"));
+    m_terminalPreview->setFocusProxy(nullptr);
+    m_terminalPreview->setFocusPolicy(Qt::NoFocus);
+    m_terminalPreview->terminalDisplay()->setFocusPolicy(Qt::NoFocus);
+    m_terminalPreview->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_terminalPreview->setTerminalSizeHint(false);
+    m_terminalPreview->setHistorySize(0);
+    m_terminalPreview->setMargin(8);
+    const auto &state = GlobalState::instance();
+    QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!state.fontFamily().isEmpty())
+        font.setFamily(state.fontFamily());
+    font.setPointSize(qBound(8, state.fontSize(), 40));
+    m_terminalPreview->setTerminalFont(font);
+    m_terminalPreview->setFixedHeight(4 * m_terminalPreview->terminalDisplay()->fontHeight() + 16);
+    m_terminalPreview->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    // A resize can reflow the screen and clear selection. Repaint the sample
+    // at the new grid size using terminal output only; no shell is started.
+    connect(m_terminalPreview->session(), &Konsole::Session::terminalSizeApplied,
+            m_terminalPreview, [preview = m_terminalPreview] {
+        static const QByteArray sample = "\033[?25l\033[2J\033[H$ tail deploy.log\r\n"
+                                         "\033[32mINFO\033[0m  connected\r\n"
+                                         "\033[33mWARN\033[0m  retry scheduled\r\n"
+                                         "      release.log";
+        preview->session()->onReceiveBlock(sample.constData(), sample.size());
+        preview->setSelectionStart(3, 6);
+        preview->setSelectionEnd(3, 16);
+    });
+    themeForm->addRow(m_terminalPreview);
     auto *tip = new QLabel(tr("选中即可实时预览，点“确定”后应用并保存。"), host);
     tip->setWordWrap(true);
     theme::setTone(tip, theme::Tone::Muted);
@@ -463,6 +534,25 @@ QString SettingsDialog::resolvedAppearance(const QString &mode) const
     return ThemeManager::resolveAppearanceMode(mode, m_originalAppearance);
 }
 
+TerminalThemePreference SettingsDialog::selectedTerminalTheme() const
+{
+    if (m_terminalThemeMode->currentData().toBool())
+        return {};
+    return {m_terminalPreset->currentData().toString()};
+}
+
+void SettingsDialog::updateTerminalPreview()
+{
+    const bool follow = m_terminalThemeMode->currentData().toBool();
+    m_terminalPreset->setVisible(!follow);
+    m_followedPreset->setVisible(follow);
+    const QString name = selectedTerminalTheme().schemeFor(resolvedAppearance(selectedAppearanceMode()));
+    if (follow && !m_hasFixedPresetChoice)
+        m_terminalPreset->setCurrentIndex(m_terminalPreset->findData(name));
+    m_followedPreset->setText(QTermWidget::colorSchemeDisplayName(name));
+    m_terminalPreview->setColorScheme(name);
+}
+
 void SettingsDialog::setProxyDeviceCatalog(const QList<ProxyDeviceItem> &devices)
 {
     // excludeId 留空：全局代理不属于任何设备，没有"自己"要排除。
@@ -491,6 +581,15 @@ void SettingsDialog::loadCurrentSettings()
     if (modeIdx < 0)   // 存的是 "system" 但这个 Qt 版本不支持 → 落到当前外观
         modeIdx = m_appearanceMode->findData(m_originalAppearance);
     m_appearanceMode->setCurrentIndex(qMax(0, modeIdx));
+
+    const auto terminal = state.terminalThemePreference();
+    m_hasFixedPresetChoice = !terminal.fixedScheme.isEmpty();
+    m_terminalThemeMode->setCurrentIndex(m_terminalThemeMode->findData(terminal.fixedScheme.isEmpty()));
+    const QString scheme = terminal.schemeFor(m_originalAppearance);
+    // Preserve custom file paths and temporarily unavailable saved schemes.
+    if (m_terminalPreset->findData(scheme) < 0)
+        m_terminalPreset->addItem(scheme, scheme);
+    m_terminalPreset->setCurrentIndex(m_terminalPreset->findData(scheme));
 
     const int langIdx = m_language->findData(LanguageManager::instance().currentLanguage());
     if (langIdx >= 0)
@@ -609,8 +708,16 @@ void SettingsDialog::accept()
     const QString appearanceMode = selectedAppearanceMode();
     const QString appearance = resolvedAppearance(appearanceMode);
     const bool appearanceDirty = appearance != state.appearance();
-    state.setAppearanceMode(appearanceMode);
-    state.setAppearance(appearance);
+    const TerminalThemePreference terminal = selectedTerminalTheme();
+    if (appearanceDirty || appearanceMode != state.appearanceMode()
+        || terminal.fixedScheme != state.terminalThemePreference().fixedScheme) {
+        QString error;
+        if (!state.saveAppearance(appearanceMode, appearance, terminal, &error)) {
+            setCurrentPage(Page::Appearance);
+            QMessageBox::warning(this, windowTitle(), tr("保存设置失败: %1").arg(error));
+            return;
+        }
+    }
     ThemeManager::applyTheme(qApp, appearance);
 
     const QString family = m_fontFamily->currentFont().family();
@@ -695,9 +802,9 @@ void SettingsDialog::accept()
 // Cancel/Esc：撤销主题实时预览，恢复打开对话框时的外观。
 void SettingsDialog::reject()
 {
-    const QString previewed = resolvedAppearance(selectedAppearanceMode());
-    if (previewed != m_originalAppearance)
-        ThemeManager::applyTheme(qApp, m_originalAppearance);
+    const QString committed = GlobalState::instance().appearance();
+    if (theme::tokens().dark != (committed == QLatin1String("dark")))
+        ThemeManager::applyTheme(qApp, committed);
     QDialog::reject();
 }
 

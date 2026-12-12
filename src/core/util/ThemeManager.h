@@ -21,6 +21,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "config/TerminalThemePreference.h"
+
 class QApplication;
 
 namespace cubeshell {
@@ -62,7 +64,7 @@ public:
     QString fontFamily() const { return m_fontFamily; }       // "font"
     int fontSize() const { return m_fontSize; }               // "font_size"
     Appearance appearance() const { return m_appearance; }    // "appearance"
-    QString terminalTheme() const { return m_terminalTheme; } // "terminal_theme"
+    QString terminalTheme() const { return m_terminalTheme.schemeFor(appearanceToString(m_appearance)); }
     QString themeColor() const { return m_themeColor; }       // "theme_color"
     QString language() const { return m_language; }           // "language"
     QString version() const { return m_version; }             // "version"
@@ -97,7 +99,7 @@ private:
     QString m_themeColor = QStringLiteral("#000000");
     Appearance m_appearance = Appearance::Dark;
     int m_fontSize = 14;
-    QString m_terminalTheme = QStringLiteral("Tango");
+    TerminalThemePreference m_terminalTheme;
     QString m_language = QStringLiteral("zh_CN");
     QString m_version;
     QJsonObject m_raw; // 保留未知键，写回时不丢失

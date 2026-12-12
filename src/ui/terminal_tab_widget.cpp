@@ -234,8 +234,9 @@ bool TerminalTabWidget::eventFilter(QObject *watched, QEvent *event)
         case QEvent::DragEnter:
         case QEvent::DragMove: {
             auto *drag = static_cast<QDragMoveEvent *>(event);
-            if (BrowserFileTree::localFiles(drag->mimeData()).isEmpty()) break;
-            QWidget *page = widget(tabBar()->tabAt(drag->position().toPoint()));
+            if (!BrowserFileTree::hasFileSelection(drag)) break;
+            const bool rightButton = drag->buttons().testFlag(Qt::RightButton);
+            QWidget *page = rightButton ? nullptr : widget(tabBar()->tabAt(drag->position().toPoint()));
             if (page != m_dragHoverPage) {
                 m_dragHoverPage = page;
                 m_dragHoverTimer->stop();
@@ -243,7 +244,7 @@ bool TerminalTabWidget::eventFilter(QObject *watched, QEvent *event)
             }
             // Navigation only. Releasing over the tab must never claim a file was copied.
             drag->setDropAction(Qt::IgnoreAction);
-            drag->accept();
+            drag->setAccepted(!rightButton);
             return true;
         }
         case QEvent::DragLeave:

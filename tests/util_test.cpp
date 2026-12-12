@@ -256,7 +256,7 @@ static void testThemeManager()
     CHECK(mgr.fontFamily() == QStringLiteral("Monaco"));
     CHECK(mgr.fontSize() == 14);
     CHECK(mgr.appearance() == ThemeManager::Appearance::Dark);
-    CHECK(mgr.terminalTheme() == QStringLiteral("Tango"));
+    CHECK(mgr.terminalTheme() == QStringLiteral("OneDarkPro"));
     CHECK(mgr.language() == QStringLiteral("zh_CN"));
 
     // 枚举/查询接口
@@ -301,7 +301,7 @@ static void testThemeManager()
     CHECK(reloaded.fontFamily() == QStringLiteral("Menlo"));
     CHECK(reloaded.fontSize() == 16);
     // 原有键不丢失（格式保持不变）
-    CHECK(reloaded.terminalTheme() == QStringLiteral("Tango"));
+    CHECK(reloaded.terminalTheme() == QStringLiteral("CatppuccinLatte"));
 }
 
 int main(int argc, char *argv[])

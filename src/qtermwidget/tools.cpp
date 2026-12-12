@@ -80,7 +80,7 @@ QStringList getColorSchemesDirs()
 {
     QStringList rval;
 
-    // 1. 编进二进制的 qrc 资源（前缀 "/color-schemes"，见 qtermwidget_res.qrc）。
+    // 1. 编进二进制的 qrc 资源（前缀 "/color-schemes"，由 CMake 枚举预设目录）。
     //    QDir 可直接枚举 qrc 路径，QFile/QSettings 也能读 ":/..."。这是鸿蒙 HAP
     //    （无可探测 resources/ 目录）下唯一可靠的来源，桌面平台同样可用作兜底。
     //    仅在确实有文件时采用，避免 qrc 未挂到可执行目标时产生一个空目录命中。

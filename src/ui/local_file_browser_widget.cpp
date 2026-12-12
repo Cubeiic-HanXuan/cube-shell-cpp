@@ -163,7 +163,7 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
         if (!dst.isDir() || !dst.isWritable()) return false;
         for (const auto &path : paths) {
             const QFileInfo src(path);
-            if (!src.exists() || src.fileName().isEmpty() || src.dir() == QDir(target)
+            if (!src.exists() || src.fileName().isEmpty()
                 || isRecursiveCopy(path, target)) return false;
         }
         return true;

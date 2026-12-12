@@ -12288,6 +12288,18 @@ Modify once and all devices using it will be updated. Devices can also configure
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Language changed. Restart the application for all changes to take effect.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Follow appearance</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Fixed scheme</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Terminal colours</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12629,6 +12641,10 @@ Modify once and all devices using it will be updated. Devices can also configure
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Skipped items already at the destination: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Prepare to drag to the system file manager</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13916,6 +13932,18 @@ Public Key:
         <source>切换终端主题</source>
         <translation>Change Terminal Theme</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>This session only</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Use default scheme</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Set as default</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14058,6 +14086,20 @@ Public Key:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>To copy between sessions, hold the files over the destination tab, then drop them into a folder on the left.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Items already in the destination folder will stay in place.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Copy the selection (%1) to this folder?
+%2</translation>
     </message>
 </context>
 <context>

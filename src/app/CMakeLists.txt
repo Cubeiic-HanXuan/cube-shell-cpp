@@ -20,11 +20,7 @@ qt_add_executable(cube-shell
     # 与 FrequentlyUsedCommands::defaultPath()。同样挂在可执行目标上。
     ${CMAKE_SOURCE_DIR}/conf/conf.qrc
 
-    # 终端资源：把 src/qtermwidget/color-schemes/ 与 kb-layouts/ 编进二进制
-    #（前缀 "/color-schemes"、"/kb-layouts"，见该 qrc 注释）。鸿蒙 HAP 无可探测
-    # 的 resources/ 目录，主题/右键切主题依赖配色（问题2/3 的根因），方向键等
-    # 特殊键依赖 keytab 键盘翻译表，都必须随二进制分发。
-    # 同样挂在可执行目标上，避开静态库里 Q_INIT_RESOURCE 被链接器丢弃的问题。
+    # 内嵌键盘布局。终端色板由 qtermwidget 从 color-schemes/ 自动收集。
     ${CMAKE_SOURCE_DIR}/src/qtermwidget/qtermwidget_res.qrc
 )
 

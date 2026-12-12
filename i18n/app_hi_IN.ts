@@ -12316,6 +12316,18 @@ ID: %3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Language settings changed, please restart the application to take effect.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>इंटरफ़ेस के अनुसार</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>निश्चित रंग योजना</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>टर्मिनल के रंग</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12657,6 +12669,10 @@ ID: %3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>गंतव्य पर पहले से मौजूद आइटम छोड़ दिए गए: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>सिस्टम फ़ाइल प्रबंधक में खींचने के लिए तैयार करें</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13944,6 +13960,18 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>切换终端主题</source>
         <translation>टर्मिनल विषय परिवर्तन</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>केवल इस सत्र में</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>डिफ़ॉल्ट रंग योजना इस्तेमाल करें</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>डिफ़ॉल्ट के रूप में सेट करें</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14086,6 +14114,20 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>सत्रों के बीच कॉपी करने के लिए फ़ाइलों को गंतव्य टैब पर थोड़ी देर रखें, फिर बाईं ओर किसी फ़ोल्डर में छोड़ें।</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>कॉपी करें</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>जो आइटम पहले से गंतव्य फ़ोल्डर में हैं, वे वहीं रहेंगे।</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>चुने गए आइटम (%1) इस फ़ोल्डर में कॉपी करें?
+%2</translation>
     </message>
 </context>
 <context>

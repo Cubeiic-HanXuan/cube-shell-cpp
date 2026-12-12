@@ -12241,6 +12241,18 @@ ID：%3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>語言設定已變更，請重新啟動應用程式以完整套用。</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>跟隨介面</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>固定配色</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>終端機配色</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12582,6 +12594,10 @@ ID：%3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>已略過目的地的同名項目：%1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>準備拖曳至系統檔案管理員</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13869,6 +13885,18 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
         <source>切换终端主题</source>
         <translation>切換終端主題</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>僅此工作階段</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>使用預設配色</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>設為預設</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14011,6 +14039,20 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>跨工作階段複製：按住檔案，在目標分頁上停留，再拖入左側目錄。</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>已在目標資料夾中的項目會保留在原位。</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>要將以下 %1 個項目複製到這個資料夾嗎？
+%2</translation>
     </message>
 </context>
 <context>

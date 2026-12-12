@@ -12313,6 +12313,18 @@ Thay đổi một lần và tất cả các thiết bị sử dụng nó sẽ đ
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Cài đặt ngôn ngữ đã thay đổi, vui lòng khởi động lại ứng dụng.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Theo giao diện</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Bảng màu cố định</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Màu thiết bị đầu cuối</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12654,6 +12666,10 @@ Thay đổi một lần và tất cả các thiết bị sử dụng nó sẽ đ
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Đã bỏ qua các mục trùng tên ở đích: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Chuẩn bị để kéo vào trình quản lý tệp của hệ thống</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13941,6 +13957,18 @@ Chìa khóa công cộng:
         <source>切换终端主题</source>
         <translation>Thay đổi Terminal Theme</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Chỉ phiên hiện tại</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Dùng bảng màu mặc định</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Đặt làm mặc định</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14083,6 +14111,20 @@ Chìa khóa công cộng:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Để sao chép giữa các phiên, giữ tệp trên thẻ đích rồi thả vào thư mục bên trái.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Sao chép</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Các mục đã có trong thư mục đích sẽ được giữ nguyên tại chỗ.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Sao chép %1 mục đã chọn vào thư mục này?
+%2</translation>
     </message>
 </context>
 <context>

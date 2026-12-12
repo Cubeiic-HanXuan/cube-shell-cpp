@@ -3,7 +3,8 @@
     "font": "Monaco",
     "font_size": 14,
     "language": "zh_CN",
-    "terminal_theme": "Tango",
+    "terminal_theme": "OneDarkPro",
+    "terminal_theme_mode": "follow",
     "theme": "rrt",
     "theme_color": "#000000"
 }

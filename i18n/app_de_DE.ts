@@ -12244,6 +12244,18 @@ Accept-new-Modus speichelt ruhig neue Schlüssel, aber die Reaktionen verändert
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Spracheinstellungen geändert, bitte starten Sie die Anwendung neu.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Oberfläche folgen</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Festes Farbschema</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Terminalfarben</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12585,6 +12597,10 @@ Accept-new-Modus speichelt ruhig neue Schlüssel, aber die Reaktionen verändert
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Am Ziel bereits vorhandene Einträge übersprungen: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Für das Ziehen in den Dateimanager vorbereiten</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13872,6 +13888,18 @@ Die öffentliche Schlüssel:
         <source>切换终端主题</source>
         <translation>Änderung des Terminals</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Nur diese Sitzung</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Standardfarbschema verwenden</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Als Standard festlegen</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14014,6 +14042,20 @@ Die öffentliche Schlüssel:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Zum Kopieren zwischen Sitzungen die Dateien über den Zielreiter ziehen, kurz warten und in einem Ordner links ablegen.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Elemente, die sich bereits im Zielordner befinden, bleiben an ihrem Platz.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Auswahl (%1) in diesen Ordner kopieren?
+%2</translation>
     </message>
 </context>
 <context>

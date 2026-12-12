@@ -10,15 +10,43 @@
 #include <QStyle>
 #include <QDropEvent>
 #include <QFileInfo>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPointer>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
+#include <utility>
 
 namespace cubeshell {
+
+struct BrowserFileTree::Selection {
+    QStringList paths;
+    QList<RemoteDragFile> remote;
+    QPointer<BrowserFileTree> source;
+    quint64 session = 0;
+    PreparedExport prepared;
+
+    bool isCurrent() const {
+        return remote.isEmpty() || (source && source->m_session == session && source->isEnabled());
+    }
+    QStringList localPaths() const { return remote.isEmpty() ? paths : prepared.local; }
+};
+
+struct BrowserFileTree::RemoteMimeData final : QMimeData {
+    Selection selection;
+    RemoteMimeData() { setData(QStringLiteral("application/x-cubeshell-remote-files"), "1"); }
+};
+
+static QList<QUrl> fileUrls(const QStringList &paths)
+{
+    QList<QUrl> urls;
+    for (const auto &path : paths) urls << QUrl::fromLocalFile(path);
+    return urls;
+}
 
 BrowserFileTree::BrowserFileTree(QWidget *parent) : QTreeWidget(parent)
 {
@@ -29,6 +57,8 @@ BrowserFileTree::BrowserFileTree(QWidget *parent) : QTreeWidget(parent)
     setDragDropMode(DragDrop);
     setDefaultDropAction(Qt::CopyAction);
     setDropIndicatorShown(false); // a model insertion line isn't a filesystem destination
+    // Some platforms show the context menu during the press.
+    connect(this, &QWidget::customContextMenuRequested, this, [this] { m_leftDragArmed = false; });
 }
 
 // Finder/Explorer do not acknowledge when they have finished reading the URLs.
@@ -62,42 +92,121 @@ QStringList BrowserFileTree::localFiles(const QMimeData *mime)
 
 void BrowserFileTree::mousePressEvent(QMouseEvent *event)
 {
-    ++m_gesture;
+    m_leftDragArmed = event->button() == Qt::LeftButton && event->buttons() == Qt::LeftButton;
+#ifdef Q_OS_MACOS
+    // A physical Control-click is also a context click on macOS.
+    const auto control = QCoreApplication::testAttribute(Qt::AA_MacDontSwapCtrlAndMeta)
+        ? Qt::ControlModifier : Qt::MetaModifier;
+    if (event->modifiers().testFlag(control))
+        m_leftDragArmed = false;
+#endif
     QTreeWidget::mousePressEvent(event);
+}
+
+void BrowserFileTree::mouseMoveEvent(QMouseEvent *event)
+{
+    if (event->buttons() != Qt::LeftButton)
+        m_leftDragArmed = false;
+    if (!m_leftDragArmed && event->buttons() != Qt::NoButton) {
+        event->accept();
+        return;
+    }
+    QTreeWidget::mouseMoveEvent(event);
 }
 
 void BrowserFileTree::mouseReleaseEvent(QMouseEvent *event)
 {
-    ++m_gesture; // a later press in another window is not the original pending drag
+    m_leftDragArmed = false;
     QTreeWidget::mouseReleaseEvent(event);
+}
+
+std::unique_ptr<QMimeData> BrowserFileTree::selectionMimeData()
+{
+    Selection selected;
+    QHash<QString, QTreeWidgetItem *> byPath;
+    for (auto *item : selectedItems()) {
+        const QString path = item->data(0, kPathRole).toString();
+        if (!path.isEmpty() && !item->data(0, kIsUpRole).toBool()
+            && !item->data(0, kIsPlaceholderRole).toBool()) {
+            selected.paths << path;
+            byPath.insert(path, item);
+        }
+    }
+    selected.paths = pruneNestedPaths(selected.paths);
+    if (selected.paths.isEmpty()) return {};
+    if (!downloadSelection) {
+        auto mime = std::make_unique<QMimeData>();
+        mime->setUrls(fileUrls(selected.paths));
+        return mime;
+    }
+
+    selected.source = this;
+    selected.session = m_session;
+    for (const auto &path : std::as_const(selected.paths)) {
+        const auto *item = byPath.value(path);
+        selected.remote.append({path, item->text(0), item->data(0, kSizeRole).toLongLong(),
+                                item->data(0, kIsDirRole).toBool()});
+    }
+    auto mime = std::make_unique<RemoteMimeData>();
+    if (m_prepared.storage && m_prepared.paths == selected.paths) {
+        selected.prepared = m_prepared;
+        mime->setUrls(fileUrls(m_prepared.local));
+    }
+    mime->selection = std::move(selected);
+    return mime;
+}
+
+void BrowserFileTree::clearPreparedExport()
+{
+    if (!m_prepared.storage) return;
+    m_prepared = {};
+    if (externalDragReadyChanged) externalDragReadyChanged(false);
+}
+
+void BrowserFileTree::prepareExternalDrag()
+{
+    auto mime = selectionMimeData();
+    auto *remote = dynamic_cast<RemoteMimeData *>(mime.get());
+    if (!remote || !remote->selection.isCurrent()) return;
+    const auto request = ++m_prepareRequest;
+    const auto &selection = remote->selection;
+    clearPreparedExport();
+    downloadSelection(selection.remote, [self = QPointer(this), paths = selection.paths, request]
+                      (const QStringList &local, DragFilesLease storage) {
+        if (!self || request != self->m_prepareRequest || local.isEmpty() || !storage) return;
+        self->m_prepared = {paths, local, std::move(storage)};
+        QTimer::singleShot(std::chrono::minutes(2), self, [self, request] {
+            if (self->m_prepareRequest == request) self->clearPreparedExport();
+        });
+        if (self->externalDragReadyChanged) self->externalDragReadyChanged(true);
+    });
 }
 
 void BrowserFileTree::startDrag(Qt::DropActions)
 {
-    QStringList paths;
-    for (auto *item : selectedItems()) {
-        const QString path = item->data(0, kPathRole).toString();
-        if (!path.isEmpty() && !item->data(0, kIsUpRole).toBool()
-            && !item->data(0, kIsPlaceholderRole).toBool()) paths << path;
+    if (!m_leftDragArmed) return;
+    m_leftDragArmed = false;
+    auto mime = selectionMimeData();
+    if (!mime) return;
+    if (auto *remote = dynamic_cast<RemoteMimeData *>(mime.get())) {
+        const auto &selection = remote->selection;
+        const auto &first = selection.remote.first();
+        if (selection.prepared.storage) clearPreparedExport();
+        execFileDrag(std::move(mime), first.name, selection.remote.size(), first.isDirectory, selection.prepared.storage);
+    } else {
+        const auto paths = localFiles(mime.get());
+        const QFileInfo first(paths.first());
+        execFileDrag(std::move(mime), first.fileName(), paths.size(), first.isDir());
     }
-    m_origins = pruneNestedPaths(paths);
-    if (m_origins.isEmpty()) return;
-    if (exportSelection) exportSelection(m_origins);
-    else dragFiles(m_origins);
 }
 
-void BrowserFileTree::dragFiles(const QStringList &files, DragFilesLease lease)
+void BrowserFileTree::execFileDrag(std::unique_ptr<QMimeData> mime, const QString &name, int count,
+                                   bool isDirectory, DragFilesLease lease)
 {
-    if (files.isEmpty()) return;
-    auto *mime = new QMimeData;
-    QList<QUrl> urls;
-    for (const auto &file : files) urls << QUrl::fromLocalFile(file);
-    mime->setUrls(urls);
     auto *drag = new QDrag(this);
-    drag->setMimeData(mime);
-    const QString name = QFileInfo(files.first()).fileName();
+    drag->setMimeData(mime.release());
     const QString label = fontMetrics().elidedText(name, Qt::ElideMiddle, 180)
-        + (files.size() > 1 ? QStringLiteral("  +%1").arg(files.size()-1) : QString());
+        + (count > 1 ? QStringLiteral("  +%1").arg(count-1) : QString());
     const int h = fontMetrics().height() + 10;
     const QSize size(fontMetrics().horizontalAdvance(label) + h + 14, h);
     QPixmap pix(size * devicePixelRatioF());
@@ -108,7 +217,7 @@ void BrowserFileTree::dragFiles(const QStringList &files, DragFilesLease lease)
     p.setPen(Qt::NoPen);
     p.setBrush(palette().highlight());
     p.drawRoundedRect(QRect(QPoint(), size), 5, 5);
-    style()->standardIcon(QFileInfo(files.first()).isDir() ? QStyle::SP_DirIcon : QStyle::SP_FileIcon)
+    style()->standardIcon(isDirectory ? QStyle::SP_DirIcon : QStyle::SP_FileIcon)
         .paint(&p, QRect(4, 3, h-6, h-6));
     p.setFont(font());
     p.setPen(palette().highlightedText().color());
@@ -117,7 +226,7 @@ void BrowserFileTree::dragFiles(const QStringList &files, DragFilesLease lease)
     drag->setPixmap(pix);
     drag->setHotSpot(QPoint(0, 0));
     m_receivedByBrowser = false;
-    m_lease = lease;
+    m_dragMime = drag->mimeData();
     QPointer<BrowserFileTree> alive(this);
     const auto result = drag->exec(Qt::CopyAction, Qt::CopyAction);
     bool mayHaveExternalReader = result == Qt::CopyAction;
@@ -133,25 +242,54 @@ void BrowserFileTree::dragFiles(const QStringList &files, DragFilesLease lease)
         if (marker.open(QIODevice::WriteOnly | QIODevice::NewOnly)) lease->setAutoRemove(false);
         QTimer::singleShot(std::chrono::hours(24), qApp, [lease] { lease->remove(); });
     }
-    if (alive) m_lease.reset();
+    if (alive) m_dragMime.clear();
 }
 
-bool BrowserFileTree::resolve(QDropEvent *event, QStringList &files)
+bool BrowserFileTree::rejectRightButtonDrag(QDropEvent *event)
 {
-    files = localFiles(event->mimeData());
+    // External drops can report NoButton after release. Remember a right button
+    // seen on entry or while hovering until the next drag enters the tree.
+    m_rightButtonDrop |= event->buttons().testFlag(Qt::RightButton);
+    if (!m_rightButtonDrop) return false;
+    stopAutoScroll();
+    clearFeedback();
+    event->ignore();
+    return true;
+}
+
+BrowserFileTree::Selection BrowserFileTree::selectionFrom(const QDropEvent *event)
+{
+    // A platform plugin can wrap the MIME object. For a drag from our own tree,
+    // read the original object. An external MIME marker alone cannot identify a session.
+    auto *source = dynamic_cast<BrowserFileTree *>(event->source());
+    const QMimeData *mime = source && source->m_dragMime ? source->m_dragMime.data() : event->mimeData();
+    if (auto *remote = dynamic_cast<const RemoteMimeData *>(mime)) return remote->selection;
+    Selection selected;
+    selected.paths = localFiles(mime);
+    return selected;
+}
+
+bool BrowserFileTree::hasFileSelection(const QDropEvent *event)
+{
+    const auto files = selectionFrom(event);
+    return !files.paths.isEmpty() && files.isCurrent();
+}
+
+bool BrowserFileTree::resolve(QDropEvent *event, const Selection &files)
+{
     auto *row = itemAt(event->position().toPoint());
     if (row && !row->data(0, kIsDirRole).toBool()) row = row->parent();
     const QString target = row ? row->data(0, kPathRole).toString()
                                : rootDirectory ? rootDirectory() : QString();
-    bool ok = isEnabled() && receiveFiles && !target.isEmpty() && !files.isEmpty()
+    bool ok = isEnabled() && !m_copyPrompt && receiveFiles && !target.isEmpty()
+        && !files.paths.isEmpty() && files.isCurrent()
         && event->possibleActions().testFlag(Qt::CopyAction);
-    if (ok && event->source() == this) {
-        for (const auto &path : m_origins) {
-            if (path == target || QFileInfo(path).path() == target
-                || target.startsWith(path + '/')) { ok = false; break; }
+    if (ok && (event->source() == this || files.source == this)) {
+        for (const auto &path : files.paths) {
+            if (path == target || target.startsWith(path + '/')) { ok = false; break; }
         }
     }
-    if (ok && canReceive) ok = canReceive(files, target);
+    if (ok && canReceive) ok = canReceive(files.localPaths(), target);
     if (ok) {
         m_target = target;
         m_row = indexFromItem(row);
@@ -167,18 +305,21 @@ bool BrowserFileTree::resolve(QDropEvent *event, QStringList &files)
 
 void BrowserFileTree::dragEnterEvent(QDragEnterEvent *event)
 {
-    QStringList files;
+    m_rightButtonDrop = false;
+    if (rejectRightButtonDrag(event)) return;
+    const auto files = selectionFrom(event);
     // Accept entering even over an invalid row so the pointer can travel to a valid one.
-    if (!resolve(event, files) && !files.isEmpty() && event->possibleActions().testFlag(Qt::CopyAction))
+    if (!resolve(event, files) && !files.paths.isEmpty() && files.isCurrent()
+        && event->possibleActions().testFlag(Qt::CopyAction))
         event->accept();
 }
 void BrowserFileTree::dragMoveEvent(QDragMoveEvent *event)
 {
-    QStringList files;
+    if (rejectRightButtonDrag(event)) return;
     // Let QTreeView run its native edge scrolling and hover-to-expand timers;
     // its model drop decision is then replaced by the filesystem decision.
     QTreeWidget::dragMoveEvent(event);
-    resolve(event, files);
+    resolve(event, selectionFrom(event));
 }
 void BrowserFileTree::clearFeedback()
 {
@@ -194,15 +335,84 @@ void BrowserFileTree::dragLeaveEvent(QDragLeaveEvent *event)
 }
 void BrowserFileTree::dropEvent(QDropEvent *event)
 {
-    QStringList files;
     stopAutoScroll();
     setState(NoState);
+    if (rejectRightButtonDrag(event)) return;
+    auto files = selectionFrom(event);
     if (!resolve(event, files)) return;
     const QString target = m_target;
     clearFeedback();
-    QPointer<BrowserFileTree> source = dynamic_cast<BrowserFileTree *>(event->source());
-    if (!receiveFiles(files, target, source ? source->m_lease : DragFilesLease{})) event->ignore();
-    else if (source) source->m_receivedByBrowser = true;
+    if (files.source) files.source->m_receivedByBrowser = true;
+    files.paths = pruneNestedPaths(files.paths);
+    confirmCopy(files, target);
+}
+
+void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
+{
+    Selection pending;
+    pending.source = files.source;
+    pending.session = files.session;
+    pending.prepared.storage = files.prepared.storage;
+    const bool remote = !files.remote.isEmpty();
+    const bool sameFilesystem = remote ? files.source == this : !downloadSelection;
+    QStringList names;
+    for (qsizetype i = 0; i < files.paths.size(); ++i) {
+        const auto &path = files.paths.at(i);
+        const QFileInfo info(path);
+        names << (remote ? files.remote.at(i).name : info.fileName());
+        if (sameFilesystem && (remote ? info.path() == target : info.dir() == QDir(target))) continue;
+        pending.paths << path;
+        if (remote) pending.remote << files.remote.at(i);
+        if (files.prepared.storage) pending.prepared.local << files.prepared.local.at(i);
+    }
+
+    const QString copyText = QCoreApplication::translate("BrowserFileTree", "复制");
+    const QString destination = describeDirectory ? describeDirectory(target) : target;
+    const QString inPlaceText = QCoreApplication::translate("BrowserFileTree", "已在目标文件夹的项目将保留在原位。");
+    const bool allInPlace = pending.paths.isEmpty();
+    const QString question = allInPlace ? inPlaceText + '\n' + destination
+        : QCoreApplication::translate("BrowserFileTree", "将以下 %1 项复制到此文件夹？\n%2")
+              .arg(files.paths.size()).arg(destination);
+    auto *box = new QMessageBox(QMessageBox::Question, copyText, question, QMessageBox::Cancel, this);
+    m_copyPrompt = box;
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setTextFormat(Qt::PlainText);
+    QString details = summarizeFileNames(names);
+    if (!allInPlace && pending.paths.size() != files.paths.size()) details += "\n\n" + inPlaceText;
+    box->setInformativeText(details);
+    auto *copy = allInPlace ? box->addButton(QMessageBox::Ok) : box->addButton(copyText, QMessageBox::AcceptRole);
+    box->setDefaultButton(QMessageBox::Cancel);
+    box->setEscapeButton(QMessageBox::Cancel);
+    connect(box, &QDialog::finished, this, [this, box, copy, files = std::move(pending), target](int) {
+        if (m_copyPrompt != box) return;
+        m_copyPrompt.clear();
+        if (box->clickedButton() != copy || files.paths.isEmpty() || !isEnabled() || !files.isCurrent() || !receiveFiles
+            || (canReceive && !canReceive(files.localPaths(), target))) return;
+        if (files.remote.isEmpty() || files.prepared.storage) {
+            receiveFiles(files.localPaths(), target, files.prepared.storage);
+            return;
+        }
+        // Staging can outlive either tab. Bind the write to the receiving session
+        // and directory the user saw in the confirmation.
+        files.source->downloadSelection(files.remote,
+            [dest = QPointer(this), session = m_session, target](const QStringList &paths, DragFilesLease storage) {
+                if (dest && dest->m_session == session && dest->isEnabled() && !paths.isEmpty()
+                    && dest->receiveFiles && (!dest->canReceive || dest->canReceive(paths, target)))
+                    dest->receiveFiles(paths, target, std::move(storage));
+            });
+    });
+    box->open();
+}
+
+void BrowserFileTree::invalidateSession()
+{
+    ++m_session;
+    ++m_prepareRequest;
+    m_prepared = {};
+    if (!m_copyPrompt) return;
+    auto *box = m_copyPrompt.data();
+    m_copyPrompt.clear();
+    box->reject();
 }
 
 void BrowserFileTree::paintEvent(QPaintEvent *event)

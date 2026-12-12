@@ -160,10 +160,15 @@ public:
 
     // 对应C++: void setColorScheme(const QString& origName)
     void setColorScheme(const QString &origName);
+    QString colorScheme() const { return m_colorScheme; }
+    void setDefaultColorScheme(const QString &name);
+    // Empty clears the session override and resumes following the default.
+    void setSessionColorScheme(const QString &name);
     // 对应 Python getAvailableColorSchemes()。
     QStringList getAvailableColorSchemes() const;
     // 对应C++: static QStringList availableColorSchemes()
     static QStringList availableColorSchemes();
+    static QString colorSchemeDisplayName(const QString &name);
     // 对应C++: static void addCustomColorSchemeDir(const QString& custom_dir)
     static void addCustomColorSchemeDir(const QString &customDir);
 
@@ -364,9 +369,9 @@ Q_SIGNALS:
     // Ctrl/Cmd+滚轮缩放后的新字号 — 供上层同步到主题配置。
     // 对应Python: cube-shell.py::zoom_in/zoom_out 中 util.THEME['font_size'] 的更新
     void fontSizeChanged(int pointSize);
-    // 右键菜单切换终端配色后的新方案名 — 供上层持久化并广播到其它已打开终端。
-    // 对应Python: cube-shell.py::apply_theme 中 util.THEME['terminal_theme'] 的更新
+    // Interactive selection in this terminal.
     void colorSchemeChanged(const QString &name);
+    void defaultColorSchemeRequested(const QString &name);
     // 同步扩展本次右键菜单；menu 仅在此次调用/显示期间有效，不可排队使用。
     void contextMenuAboutToShow(QMenu *menu);
 
@@ -417,6 +422,9 @@ private:
     void updateMatchCount();
 
     std::unique_ptr<TermWidgetImpl> m_impl;
+    QString m_colorScheme;
+    QString m_defaultColorScheme;
+    bool m_hasSessionColorScheme = false;
     QVBoxLayout *m_layout = nullptr;
     Konsole::SearchBar *m_searchBar = nullptr;
 

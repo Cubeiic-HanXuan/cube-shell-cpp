@@ -12313,6 +12313,18 @@ Mengubah sekali dan semua peranti yang menggunakannya akan dikemas kini. peranti
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Language settings changed, please restart the application to take effect.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Ikut penampilan</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Skema tetap</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Warna terminal</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12654,6 +12666,10 @@ Mengubah sekali dan semua peranti yang menggunakannya akan dikemas kini. peranti
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Item yang sudah wujud di destinasi dilangkau: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Sediakan untuk diseret ke pengurus fail sistem</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13941,6 +13957,18 @@ Kunci Awam :
         <source>切换终端主题</source>
         <translation>Perubahan tema terminal</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Sesi ini sahaja</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Gunakan skema lalai</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Tetapkan sebagai lalai</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14083,6 +14111,20 @@ Kunci Awam :
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Untuk menyalin antara sesi, tahan fail di atas tab destinasi, kemudian lepaskan ke dalam folder di sebelah kiri.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Salin</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Item yang sudah berada dalam folder destinasi akan kekal di tempat asal.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Salin %1 item yang dipilih ke folder ini?
+%2</translation>
     </message>
 </context>
 <context>

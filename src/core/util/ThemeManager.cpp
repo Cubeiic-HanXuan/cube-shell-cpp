@@ -133,8 +133,7 @@ bool ThemeManager::load(const QString &themeJsonPath, QString *errorOut)
 
     m_theme = data.value(QStringLiteral("theme")).toString(m_theme);
     m_themeColor = data.value(QStringLiteral("theme_color")).toString(m_themeColor);
-    m_terminalTheme =
-        data.value(QStringLiteral("terminal_theme")).toString(m_terminalTheme);
+    m_terminalTheme = TerminalThemePreference::fromJson(data);
     m_language = data.value(QStringLiteral("language")).toString(m_language);
     m_version = data.value(QStringLiteral("version")).toString(m_version);
     return true;
@@ -155,7 +154,7 @@ bool ThemeManager::save(QString *errorOut) const
     data.insert(QStringLiteral("theme_color"), m_themeColor);
     data.insert(QStringLiteral("appearance"), appearanceToString(m_appearance));
     data.insert(QStringLiteral("font_size"), m_fontSize);
-    data.insert(QStringLiteral("terminal_theme"), m_terminalTheme);
+    m_terminalTheme.writeTo(data);
     data.insert(QStringLiteral("language"), m_language);
     if (!m_version.isEmpty())
         data.insert(QStringLiteral("version"), m_version);

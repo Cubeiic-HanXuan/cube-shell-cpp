@@ -130,19 +130,21 @@ QStringList GlobalState::hardenConfigPermissions()
 //
 // 文件 I/O 刻意在锁外做，只有最后写回成员那一下持锁：读一个 JSON 文件可能耗上
 // 毫秒级，持锁做它会让并发建连的工作线程（要读 ssh_timeout / 全局代理）跟着卡。
-bool GlobalState::loadTheme(const QString &themeJsonPath, QString *errorOut)
+bool GlobalState::loadTheme(const QString &themeJsonPath, QString *errorOut, const QString &firstRunTemplate)
 {
     QFile f(themeJsonPath);
+    if (!f.exists() && !firstRunTemplate.isEmpty())
+        f.setFileName(firstRunTemplate);
     if (!f.open(QIODevice::ReadOnly)) {
         // File does not exist yet — initialize with sensible defaults
         // (matches Python conf/theme.json structure).
-        const QJsonObject defaults{
+        QJsonObject defaults{
             {QStringLiteral("appearance"), QStringLiteral("dark")},
             {QStringLiteral("font"), QStringLiteral("Monaco")},
             {QStringLiteral("font_size"), 14},
             {QStringLiteral("language"), QStringLiteral("zh_CN")},
-            {QStringLiteral("terminal_theme"), QStringLiteral("Ubuntu")},
         };
+        TerminalThemePreference{}.writeTo(defaults);
         QMutexLocker lock(&m_themeMutex);
         // Always remember the target path so saveTheme() can create the file
         // later even if the file does not yet exist (first-run scenario).
@@ -168,16 +170,8 @@ bool GlobalState::loadTheme(const QString &themeJsonPath, QString *errorOut)
 
 // 对应Python: function/theme.py::MainWindow._set_appearance (util.write_json 部分, indent=4)
 //
-// 同 loadTheme：先在锁内取一份快照，写盘在锁外做。
-bool GlobalState::saveTheme(QString *errorOut) const
+static bool writeThemeFile(const QString &path, const QJsonObject &snapshot, QString *errorOut)
 {
-    QString path;
-    QJsonObject snapshot;
-    {
-        QMutexLocker lock(&m_themeMutex);
-        path = m_themePath;
-        snapshot = m_theme;
-    }
     if (path.isEmpty()) {
         if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "no theme file loaded");
         return false;
@@ -189,12 +183,22 @@ bool GlobalState::saveTheme(QString *errorOut) const
     }
     // QJsonDocument::Indented ≈ Python json.dump(indent=4); both remain
     // mutually parseable regardless of indentation width.
-    f.write(QJsonDocument(snapshot).toJson(QJsonDocument::Indented));
-    if (!f.commit()) {
+    const QByteArray json = QJsonDocument(snapshot).toJson(QJsonDocument::Indented);
+    if (f.write(json) != json.size() || !f.commit()) {
         if (errorOut) *errorOut = QCoreApplication::translate("GlobalState", "commit failed for %1").arg(path);
         return false;
     }
     return true;
+}
+
+bool GlobalState::saveTheme(QString *errorOut) const
+{
+    QMutexLocker writer(&m_themeSaveMutex);
+    QMutexLocker lock(&m_themeMutex);
+    const QString path = m_themePath;
+    const QJsonObject snapshot = m_theme;
+    lock.unlock();
+    return writeThemeFile(path, snapshot, errorOut);
 }
 
 QJsonObject GlobalState::theme() const
@@ -223,7 +227,16 @@ QString GlobalState::appearance() const
 void GlobalState::setAppearance(const QString &appearance)
 {
     QMutexLocker lock(&m_themeMutex);
-    m_theme.insert(QStringLiteral("appearance"), appearance.toLower());
+    const QString next = appearance.toLower();
+    if (m_theme.value(QStringLiteral("appearance")).toString() == next)
+        return;
+    const auto terminal = TerminalThemePreference::fromJson(m_theme);
+    m_theme.insert(QStringLiteral("appearance"), next);
+    if (terminal.fixedScheme.isEmpty()) {
+        terminal.writeTo(m_theme);
+        lock.unlock();
+        emit terminalThemeChanged(terminal.schemeFor(next));
+    }
 }
 
 QString GlobalState::appearanceMode() const
@@ -286,18 +299,50 @@ void GlobalState::setFontSize(int pointSize)
     m_theme.insert(QStringLiteral("font_size"), pointSize);
 }
 
-// 对应Python: cube-shell.py — (util.THEME or {}).get("terminal_theme", "Ubuntu")
 QString GlobalState::terminalTheme() const
 {
     QMutexLocker lock(&m_themeMutex);
-    const QString t = m_theme.value(QStringLiteral("terminal_theme")).toString();
-    return t.isEmpty() ? QStringLiteral("Ubuntu") : t;
+    return TerminalThemePreference::fromJson(m_theme).schemeFor(
+        m_theme.value(QStringLiteral("appearance")).toString());
+}
+
+TerminalThemePreference GlobalState::terminalThemePreference() const
+{
+    QMutexLocker lock(&m_themeMutex);
+    return TerminalThemePreference::fromJson(m_theme);
 }
 
 void GlobalState::setTerminalTheme(const QString &name)
 {
     QMutexLocker lock(&m_themeMutex);
-    m_theme.insert(QStringLiteral("terminal_theme"), name);
+    TerminalThemePreference{name}.writeTo(m_theme);
+    const QString scheme = m_theme.value(QStringLiteral("terminal_theme")).toString();
+    lock.unlock();
+    emit terminalThemeChanged(scheme);
+}
+
+bool GlobalState::saveAppearance(const QString &mode, const QString &appearance,
+                                 const TerminalThemePreference &terminal, QString *errorOut)
+{
+    QJsonObject changes{{QStringLiteral("appearance_mode"), mode},
+                        {QStringLiteral("appearance"), appearance}};
+    terminal.writeTo(changes);
+    {
+        QMutexLocker writer(&m_themeSaveMutex);
+        QMutexLocker lock(&m_themeMutex);
+        const QString path = m_themePath;
+        QJsonObject snapshot = m_theme;
+        for (auto it = changes.begin(); it != changes.end(); ++it)
+            snapshot.insert(it.key(), it.value());
+        lock.unlock();
+        if (!writeThemeFile(path, snapshot, errorOut))
+            return false;
+        lock.relock();
+        for (auto it = changes.begin(); it != changes.end(); ++it)
+            m_theme.insert(it.key(), it.value());
+    }
+    emit terminalThemeChanged(terminal.schemeFor(appearance));
+    return true;
 }
 
 // C++ 侧新增键；Python 版读不到该键时按自己的默认走，互不影响。

@@ -615,6 +615,13 @@ target_link_libraries(dialog_language_test PRIVATE cube_ui)
 add_test(NAME dialog_language_test COMMAND dialog_language_test)
 set_tests_properties(dialog_language_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+qt_add_executable(terminal_theme_ui_test terminal_theme_ui_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/translations/app/app_translations.qrc
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc)
+target_link_libraries(terminal_theme_ui_test PRIVATE cube_ui)
+add_test(NAME terminal_theme_ui_test COMMAND terminal_theme_ui_test)
+set_tests_properties(terminal_theme_ui_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
 # P0 UI 现代化回归：原生标题栏同步、单色线性图标、Launchpad 首页与去彩虹语义状态栏。
 qt_add_executable(p0_ui_modernization_test
     p0_ui_modernization_test.cpp

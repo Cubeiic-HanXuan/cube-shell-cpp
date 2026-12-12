@@ -9,14 +9,18 @@
 //     目录甩到文件后面，还顺带破坏严格弱序）。
 
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDebug>
-#include <QDragMoveEvent>
-#ifdef Q_OS_MACOS
 #include <QDrag>
-#include <QProcess>
+#include <QDragMoveEvent>
 #include <QTimer>
+#ifdef Q_OS_MACOS
+#include <QProcess>
 #endif
 #include <QMimeData>
+#include <QMessageBox>
+#include <QMouseEvent>
+#include <QPushButton>
 #include <QTabBar>
 #include <QThread>
 #include "browser_file_tree.h"
@@ -539,6 +543,121 @@ static void testLocalCopyIntoRefreshesTree()
     CHECK(browser.findChildren<QProgressDialog *>().isEmpty());
 }
 
+static QMessageBox *copyPrompt(QWidget &owner)
+{
+    for (auto *box : owner.findChildren<QMessageBox *>())
+        if (box->isVisible()) return box;
+    return nullptr;
+}
+
+static void testFileDragButtons()
+{
+    BrowserFileTree tree(nullptr);
+    tree.setContextMenuPolicy(Qt::CustomContextMenu);
+    auto *item = new QTreeWidgetItem(&tree, {"file.txt"});
+    const QString path = QStringLiteral("/source/file.txt");
+    item->setData(0, kPathRole, path);
+    tree.setCurrentItem(item);
+    tree.show();
+    QApplication::processEvents();
+
+    int downloads = 0;
+    tree.downloadSelection = [&](const QList<RemoteDragFile> &, DragFilesReady) { ++downloads; };
+    QWidget *view = tree.viewport();
+    const QPoint start = tree.visualItemRect(item).center();
+    const QPoint end = start + QPoint(QApplication::startDragDistance() + 5, 0);
+    const auto send = [&](QEvent::Type type, QPoint pos, Qt::MouseButton changed,
+                          Qt::MouseButtons held, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+        QMouseEvent event(type, pos, view->mapToGlobal(pos), changed, held, mods);
+        QApplication::sendEvent(view, &event);
+    };
+    const auto moveAndRelease = [&](Qt::MouseButton held) {
+        QTimer::singleShot(0, &tree, &QDrag::cancel);
+        send(QEvent::MouseMove, start + QPoint(1, 0), Qt::NoButton, held);
+        send(QEvent::MouseMove, end, Qt::NoButton, held);
+        send(QEvent::MouseButtonRelease, end, held, Qt::NoButton);
+    };
+    send(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+    moveAndRelease(Qt::RightButton);
+    CHECK(!tree.findChild<QDrag *>() && downloads == 0);
+    // The initiating press determines the gesture even if later motion reports LeftButton.
+    send(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+    moveAndRelease(Qt::LeftButton);
+    CHECK(!tree.findChild<QDrag *>() && downloads == 0);
+
+    int menus = 0;
+    QObject::connect(&tree, &QWidget::customContextMenuRequested, [&](const QPoint &pos) {
+        CHECK(tree.itemAt(pos) == item);
+        ++menus;
+    });
+    // A platform can request the context menu during a primary press (e.g. a long press).
+    send(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+    QContextMenuEvent menu(QContextMenuEvent::Mouse, start, view->mapToGlobal(start));
+    QApplication::sendEvent(view, &menu);
+    CHECK(menus == 1);
+    moveAndRelease(Qt::LeftButton);
+    CHECK(!tree.findChild<QDrag *>() && downloads == 0);
+#ifdef Q_OS_MACOS
+    // Ctrl-click also opens the context menu if the backend delivers a primary-button press.
+    send(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton, Qt::MetaModifier);
+    moveAndRelease(Qt::LeftButton);
+    CHECK(!tree.findChild<QDrag *>() && downloads == 0);
+#endif
+    send(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+    QTimer::singleShot(0, &tree, &QDrag::cancel);
+    send(QEvent::MouseMove, start + QPoint(1, 0), Qt::NoButton, Qt::LeftButton);
+    send(QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+    auto *drag = tree.findChild<QDrag *>();
+    CHECK(drag && !drag->mimeData()->hasUrls() && downloads == 0);
+    send(QEvent::MouseButtonRelease, end, Qt::LeftButton, Qt::NoButton);
+
+    // External sources can release the button before Qt delivers the drop.
+    tree.rootDirectory = [] { return QStringLiteral("/destination"); };
+    int copies = 0;
+    tree.receiveFiles = [&](const QStringList &, const QString &, DragFilesLease) { ++copies; return true; };
+    QMimeData mime;
+    mime.setUrls({QUrl::fromLocalFile(path)});
+    const auto enter = [&](Qt::MouseButton button) {
+        QDragEnterEvent event(start, Qt::CopyAction, &mime, button, Qt::NoModifier);
+        QApplication::sendEvent(view, &event);
+        return event.isAccepted();
+    };
+    const auto drop = [&](Qt::MouseButton button) {
+        QDropEvent event(start, Qt::CopyAction, &mime, button, Qt::NoModifier);
+        QApplication::sendEvent(view, &event);
+        return event.isAccepted();
+    };
+    CHECK(!enter(Qt::RightButton));
+    CHECK(tree.highlightedDirectory().isEmpty());
+    CHECK(!drop(Qt::NoButton));
+    CHECK(enter(Qt::LeftButton));
+    QDragMoveEvent mixed(start, Qt::CopyAction, &mime, Qt::LeftButton | Qt::RightButton, Qt::NoModifier);
+    QApplication::sendEvent(view, &mixed);
+    CHECK(!mixed.isAccepted() && tree.highlightedDirectory().isEmpty());
+    CHECK(!drop(Qt::NoButton));
+    CHECK(enter(Qt::LeftButton));
+    CHECK(!drop(Qt::RightButton));
+    CHECK(copies == 0 && !copyPrompt(tree));
+    for (const auto key : {Qt::Key_Return, Qt::Key_Escape}) {
+        CHECK(enter(Qt::LeftButton) && drop(Qt::NoButton));
+        auto *box = copyPrompt(tree);
+        CHECK(box && copies == 0);
+        if (!box) return;
+        CHECK(box->defaultButton() == box->button(QMessageBox::Cancel));
+        CHECK(box->escapeButton() == box->button(QMessageBox::Cancel));
+        QKeyEvent dismiss(QEvent::KeyPress, key, Qt::NoModifier);
+        QApplication::sendEvent(box, &dismiss);
+        QElapsedTimer timer;
+        timer.start();
+        while (copyPrompt(tree) && timer.elapsed() < 1000) { // Qt animates the Escape button.
+            QApplication::processEvents();
+            QThread::msleep(1);
+        }
+        CHECK(!copyPrompt(tree));
+        CHECK(copies == 0);
+    }
+}
+
 // Exercise the viewport event route (not just a path helper): the indicated folder
 // must also be where a multi-file Copy lands, even with a different row selected.
 static void testBrowserFileDrops()
@@ -582,10 +701,31 @@ static void testBrowserFileDrops()
     QDragLeaveEvent leave;
     QApplication::sendEvent(vp, &leave);
     CHECK(tree->highlightedDirectory().isEmpty());
-    QApplication::sendEvent(vp, &enter);
-    QDropEvent drop(childPos, actions, &mime, Qt::LeftButton, Qt::ShiftModifier);
-    QApplication::sendEvent(vp, &drop);
-    CHECK(drop.isAccepted() && drop.dropAction() == Qt::CopyAction && tree->highlightedDirectory().isEmpty());
+    const auto dropFiles = [&] {
+        QApplication::sendEvent(vp, &enter);
+        QDropEvent drop(childPos, actions, &mime, Qt::LeftButton, Qt::ShiftModifier);
+        QApplication::sendEvent(vp, &drop);
+        CHECK(drop.isAccepted() && drop.dropAction() == Qt::CopyAction && tree->highlightedDirectory().isEmpty());
+        return copyPrompt(panel);
+    };
+    auto *box = dropFiles();
+    CHECK(box);
+    if (!box) return;
+    CHECK(box->textFormat() == Qt::PlainText && box->text().contains(folder) && box->text().contains('2'));
+    CHECK(box->informativeText().split('\n') == (QStringList{"source", "a b.txt"}));
+    CHECK(!QFileInfo::exists(folder + "/source") && !QFileInfo::exists(folder + "/a b.txt"));
+    box->close();
+    QApplication::processEvents();
+    CHECK(!copyPrompt(panel) && !QFileInfo::exists(folder + "/source") && !QFileInfo::exists(folder + "/a b.txt"));
+    box = dropFiles();
+    CHECK(box);
+    if (!box) return;
+    for (auto *button : box->buttons()) {
+        if (box->buttonRole(button) == QMessageBox::AcceptRole) {
+            button->click();
+            break;
+        }
+    }
     QElapsedTimer timer;
     timer.start();
     while (!QFileInfo::exists(folder + "/a b.txt") && timer.elapsed() < 5000)
@@ -594,6 +734,19 @@ static void testBrowserFileDrops()
     CHECK(readFile(folder + "/source/.hidden") == "nested content" && QDir(folder + "/source/empty").exists());
     CHECK(!QFileInfo::exists(root + "/a b.txt"));
     CHECK(!tree->canReceive({root}, folder));
+    // Dropping a file back in its own directory must still explain the result on release.
+    mime.setUrls({QUrl::fromLocalFile(folder + "/hover-me")});
+    QDragEnterEvent sameEnter(folderPos, actions, &mime, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(vp, &sameEnter);
+    QDropEvent sameDrop(folderPos, actions, &mime, Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(vp, &sameDrop);
+    box = copyPrompt(panel);
+    CHECK(sameDrop.isAccepted() && box && box->text().contains(folder) && box->text().contains("保留在原位"));
+    if (!box) return;
+    CHECK(box->defaultButton() == box->button(QMessageBox::Cancel) && box->informativeText() == "hover-me");
+    const auto originals = QDir(folder).entryList(QDir::AllEntries | QDir::Hidden);
+    box->button(QMessageBox::Ok)->click();
+    CHECK(readFile(folder + "/hover-me") == "existing" && QDir(folder).entryList(QDir::AllEntries | QDir::Hidden) == originals);
     mime.setUrls({QUrl("https://example.invalid/a")});
     QDragEnterEvent invalid(childPos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(vp, &invalid);
@@ -611,8 +764,23 @@ static int publishStagedDrag(const QString &root)
     if (!lease->isValid() || !writeFile(path, "remote payload")) return 1;
 
     BrowserFileTree tree(nullptr);
+    auto *item = new QTreeWidgetItem(&tree, {QFileInfo(path).fileName()});
+    item->setData(0, kPathRole, "/remote/test");
+    tree.setCurrentItem(item);
+    tree.downloadSelection = [&](const QList<RemoteDragFile> &, DragFilesReady ready) { ready({path}, lease); };
+    tree.prepareExternalDrag();
+    tree.show();
+    QApplication::processEvents();
+    auto *view = tree.viewport();
+    const QPoint pos = tree.visualItemRect(item).center();
+    const auto mouse = [&](QEvent::Type type, QPoint at, Qt::MouseButton button) {
+        QMouseEvent event(type, at, view->mapToGlobal(at), button, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(view, &event);
+    };
     QTimer::singleShot(0, &tree, &QDrag::cancel);
-    tree.dragFiles({path}, std::move(lease)); // no in-app receiver; IgnoreAction
+    mouse(QEvent::MouseButtonPress, pos, Qt::LeftButton);
+    mouse(QEvent::MouseMove, pos + QPoint(1, 0), Qt::NoButton);
+    mouse(QEvent::MouseMove, pos + QPoint(QApplication::startDragDistance() + 5, 0), Qt::NoButton);
     // QDrag schedules its own deletion; sample the MIME payload before processing events.
     auto *drag = tree.findChild<QDrag *>();
     if (!drag || drag->mimeData()->urls().size() != 1) return 1;
@@ -648,10 +816,17 @@ static void testFileDragTabHover()
     QApplication::processEvents();
     QWidget *hovered = nullptr;
     QObject::connect(&tabs, &TerminalTabWidget::fileDragHovered, [&](QWidget *page) { hovered = page; });
-    QMimeData files;
-    files.setUrls({QUrl::fromLocalFile(QDir::tempPath())});
+    BrowserFileTree remote(nullptr);
+    remote.downloadSelection = [](const QList<RemoteDragFile> &, DragFilesReady) { CHECK(false); };
+    auto *item = new QTreeWidgetItem(&remote, {"file"});
+    item->setData(0, kPathRole, "/remote/file");
+    remote.setCurrentItem(item);
+    auto files = remote.selectionMimeData();
     const QPoint pos = tabs.tabBar()->tabRect(1).center();
-    QDragEnterEvent enter(pos, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+    QDragEnterEvent right(pos, Qt::CopyAction, files.get(), Qt::RightButton, Qt::NoModifier);
+    QApplication::sendEvent(tabs.tabBar(), &right);
+    CHECK(!right.isAccepted());
+    QDragEnterEvent enter(pos, Qt::CopyAction, files.get(), Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(tabs.tabBar(), &enter);
     QElapsedTimer timer;
     timer.start();
@@ -660,7 +835,7 @@ static void testFileDragTabHover()
         QThread::msleep(2);
     }
     CHECK(hovered == two);
-    QDropEvent drop(pos, Qt::CopyAction, &files, Qt::LeftButton, Qt::NoModifier);
+    QDropEvent drop(pos, Qt::CopyAction, files.get(), Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(tabs.tabBar(), &drop);
     CHECK(!drop.isAccepted()); // a tab navigates, never silently consumes a file
 }
@@ -708,6 +883,7 @@ int main(int argc, char *argv[])
 {
     // sortFileTree/applyFileFilter 要建 QTreeWidget，需要 QApplication；
     // offscreen 平台保证无头 CI 可跑（与其他 widget 相关单测同款）。
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
 #ifdef Q_OS_MACOS
     if (app.arguments().size() == 3 && app.arguments().at(1) == "--publish-staged-drag")
@@ -726,6 +902,7 @@ int main(int argc, char *argv[])
     testLocalLazyLoadingTree();
     testLocalCopyPlanning();
     testPruneNestedPaths();
+    testFileDragButtons();
     testBrowserFileDrops();
     testFileDragTabHover();
     testLocalCopyIntoRefreshesTree();

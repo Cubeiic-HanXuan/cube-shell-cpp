@@ -50,6 +50,13 @@ endif()
 
 add_library(qtermwidget STATIC ${QTERMWIDGET_SOURCES})
 
+# The top-level scheme files are the catalog for both desktop bundles and
+# resource-only deployments. Qt carries the resource object to final consumers.
+set(scheme_dir "${CMAKE_CURRENT_SOURCE_DIR}/color-schemes")
+file(GLOB terminal_presets CONFIGURE_DEPENDS "${scheme_dir}/*.colorscheme")
+qt_add_resources(qtermwidget terminal_presets
+    PREFIX "/color-schemes" BASE "${scheme_dir}" FILES ${terminal_presets})
+
 # Windows 走 ConPTY（CreatePseudoConsole 位于 kernel32.lib，MSVC 默认链接，
 # 无需额外 target_link_libraries）；其余平台继续使用 KPty 系列实现。
 if(WIN32 AND CUBESHELL_WITH_LOCALPTY)

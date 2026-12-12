@@ -12313,6 +12313,18 @@ Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrı
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Language settings changed, please restart the application to take effect.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Görünümü izle</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Sabit şema</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Terminal renkleri</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12654,6 +12666,10 @@ Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrı
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Hedefte zaten bulunan öğeler atlandı: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Sistem dosya yöneticisine sürüklemek için hazırla</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13941,6 +13957,18 @@ Halk Anahtarı :
         <source>切换终端主题</source>
         <translation>Terminal Konusu Değişimi</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Yalnızca bu oturum</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Varsayılan şemayı kullan</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Varsayılan olarak ayarla</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14083,6 +14111,20 @@ Halk Anahtarı :
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Oturumlar arasında kopyalamak için dosyaları hedef sekmenin üzerinde bekletip soldaki bir klasöre bırakın.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Kopyala</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Hedef klasörde bulunan öğeler yerinde kalacak.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Seçilen öğeler (%1) bu klasöre kopyalansın mı?
+%2</translation>
     </message>
 </context>
 <context>

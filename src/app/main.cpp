@@ -103,12 +103,11 @@ private:
 };
 #endif // CUBESHELL_PLATFORM_OHOS
 
-// theme.json 查找：用户配置目录优先，其次工程 conf/（与 Python 侧共用一份）。
-// 对应Python: function/util.py 里 THEME 的加载路径
-QString locateThemeJson()
+// First-run seed only. A developer checkout and an installed app both save
+// edits to the per-user theme.json.
+QString locateThemeTemplate()
 {
     const QStringList candidates = {
-        cubeshell::GlobalState::configFilePath(QStringLiteral("theme.json")),
         QDir::currentPath() + QStringLiteral("/conf/theme.json"),
         QCoreApplication::applicationDirPath() + QStringLiteral("/conf/theme.json"),
         // cpp/build/bin/xx.app/Contents/MacOS → 工程根/conf
@@ -119,8 +118,7 @@ QString locateThemeJson()
         if (QFileInfo::exists(path))
             return QFileInfo(path).absoluteFilePath();
     }
-    // 不存在时仍返回配置目录路径（saveTheme 落在这里）。
-    return candidates.first();
+    return {};
 }
 
 // 命令行里找 jms:// / ssh:// / cubeshell:// URL（含 -url 标志形式）。
@@ -195,7 +193,8 @@ int main(int argc, char *argv[])
     // 1. 配置加载（theme.json → GlobalState 单例）。
     // 对应Python: util.THEME 的初始化
     cubeshell::GlobalState &state = cubeshell::GlobalState::instance();
-    state.loadTheme(locateThemeJson());
+    state.loadTheme(cubeshell::GlobalState::configFilePath(QStringLiteral("theme.json")),
+                    nullptr, locateThemeTemplate());
 
     // 1b. 收敛含凭据配置文件的权限到 0600。
     // 必须在这里做而不是只在写出时做：历史版本按 umask 建出来的是 0644，

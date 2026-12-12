@@ -597,6 +597,7 @@ void QTermWidget::setColorScheme(const QString &origName)
         return;
     }
 
+    m_colorScheme = cs->name();
     ColorEntry colorTable[TABLE_COLORS];
     cs->getColorTable(colorTable);
     m_impl->m_terminalDisplay->setColorTable(colorTable);
@@ -609,9 +610,38 @@ void QTermWidget::setColorScheme(const QString &origName)
     }
 }
 
+void QTermWidget::setDefaultColorScheme(const QString &name)
+{
+    if (m_defaultColorScheme == name)
+        return;
+    m_defaultColorScheme = name;
+    if (!m_hasSessionColorScheme)
+        setColorScheme(name);
+}
+
+void QTermWidget::setSessionColorScheme(const QString &name)
+{
+    m_hasSessionColorScheme = !name.isEmpty();
+    setColorScheme(m_hasSessionColorScheme ? name : m_defaultColorScheme);
+    Q_EMIT colorSchemeChanged(m_colorScheme);
+}
+
 QStringList QTermWidget::getAvailableColorSchemes() const
 {
     return availableColorSchemes();
+}
+
+static QString schemeId(const QString &nameOrPath)
+{
+    return nameOrPath.endsWith(QLatin1String(".colorscheme"))
+               ? QFileInfo(nameOrPath).completeBaseName() : nameOrPath;
+}
+
+QString QTermWidget::colorSchemeDisplayName(const QString &name)
+{
+    const QString id = schemeId(name);
+    const auto *scheme = ColorSchemeManager::instance()->findColorScheme(id);
+    return scheme && !scheme->description().isEmpty() ? scheme->description() : id;
 }
 
 QStringList QTermWidget::availableColorSchemes()
@@ -623,6 +653,7 @@ QStringList QTermWidget::availableColorSchemes()
     for (const ColorScheme *cs : allSchemes) {
         ret.append(cs->name());
     }
+    ret.sort(Qt::CaseInsensitive);
     return ret;
 }
 
@@ -1326,14 +1357,35 @@ void QTermWidget::showContextMenu(const QPoint &pos)
     // 对应 Python show_theme_selector()/apply_theme()。
     QMenu *themeMenu = menu.addMenu(QIcon(QStringLiteral(":/icons8-bg-48.svg")),
                                     QCoreApplication::translate("qtermwidget", "切换终端主题"));
+    QMenu *sessionMenu = themeMenu->addMenu(QCoreApplication::translate("qtermwidget", "仅当前会话"));
+    QMenu *defaultMenu = nullptr;
+    const QString defaultId = schemeId(m_defaultColorScheme);
+    connect(sessionMenu, &QMenu::triggered, this, [this](QAction *action) {
+        setSessionColorScheme(action->data().toString());
+    });
+    if (!m_defaultColorScheme.isEmpty()) {
+        QAction *inherit = sessionMenu->addAction(QCoreApplication::translate("qtermwidget", "使用默认方案"));
+        inherit->setCheckable(true);
+        inherit->setChecked(!m_hasSessionColorScheme);
+        sessionMenu->addSeparator();
+        defaultMenu = themeMenu->addMenu(QCoreApplication::translate("qtermwidget", "设为默认"));
+        connect(defaultMenu, &QMenu::triggered, this, [this](QAction *action) {
+            Q_EMIT defaultColorSchemeRequested(action->data().toString());
+        });
+    }
     const QStringList schemes = availableColorSchemes();
     for (const QString &name : schemes) {
-        QAction *schemeAction = themeMenu->addAction(name);
-        connect(schemeAction, &QAction::triggered, this, [this, name] {
-            setColorScheme(name);
-            // 通知上层持久化到 theme.json（否则重启后还原）并同步其它终端。
-            Q_EMIT colorSchemeChanged(name);
-        });
+        const QString title = colorSchemeDisplayName(name);
+        QAction *local = sessionMenu->addAction(title);
+        local->setData(name);
+        local->setCheckable(true);
+        local->setChecked(name == m_colorScheme);
+        if (defaultMenu) {
+            QAction *action = defaultMenu->addAction(title);
+            action->setData(name == defaultId ? m_defaultColorScheme : name);
+            action->setCheckable(true);
+            action->setChecked(name == defaultId);
+        }
     }
 
     menu.addSeparator();

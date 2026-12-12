@@ -12247,6 +12247,18 @@ ID: %3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Настройки языка изменены, перезапустите приложение.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Как в интерфейсе</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Фиксированная схема</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Цвета терминала</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12588,6 +12600,10 @@ ID: %3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Пропущены элементы, уже существующие в папке назначения: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Подготовить для перетаскивания в файловый менеджер</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13875,6 +13891,18 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>切换终端主题</source>
         <translation>Изменение терминала</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Только для этого сеанса</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Использовать схему по умолчанию</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Сделать схемой по умолчанию</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14017,6 +14045,20 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Чтобы скопировать файлы между сеансами, задержите их над нужной вкладкой и перетащите в папку слева.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Элементы, которые уже находятся в папке назначения, останутся на месте.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Скопировать выбранные элементы (%1) в эту папку?
+%2</translation>
     </message>
 </context>
 <context>

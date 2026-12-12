@@ -12316,6 +12316,18 @@ Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. appara
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>Taalinstellingen gewijzigd, start de applicatie opnieuw op.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Vormgeving volgen</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Vast kleurenschema</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Terminalkleuren</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12657,6 +12669,10 @@ Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. appara
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Items die al op de bestemming staan, zijn overgeslagen: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Voorbereiden om naar de bestandsbeheerder te slepen</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13944,6 +13960,18 @@ De openbare sleutel:
         <source>切换终端主题</source>
         <translation>Terminal Theme wijzigen</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Alleen deze sessie</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Standaardkleurenschema gebruiken</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Als standaard instellen</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14086,6 +14114,20 @@ De openbare sleutel:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Om bestanden tussen sessies te kopiëren, houdt u ze boven het doeltabblad en sleept u ze naar een map links.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Kopiëren</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Items die al in de doelmap staan, blijven op hun plaats.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>De selectie (%1) naar deze map kopiëren?
+%2</translation>
     </message>
 </context>
 <context>

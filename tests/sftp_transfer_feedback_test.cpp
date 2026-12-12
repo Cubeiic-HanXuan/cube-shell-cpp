@@ -2,6 +2,7 @@
 #include "sftp_browser_widget.h"
 #include "sftp_transfer_panel.h"
 #include "file_browser_common.h"
+#include "local_file_browser_widget.h"
 #include "ssh/SftpUploaderCore.h"
 #include "ssh/SshClient.h"
 #include "util/ThemeManager.h"
@@ -9,9 +10,12 @@
 #include <QApplication>
 #include <QDir>
 #include <QDialog>
+#include <QDropEvent>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <QMimeData>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -20,6 +24,7 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QUuid>
+#include <QUrl>
 
 using namespace cubeshell;
 using P = SftpTransferPanel;
@@ -40,6 +45,28 @@ template<class F> static bool until(F ready)
         QThread::msleep(3);
     }
     return ready();
+}
+
+static QMessageBox *dropOn(QTreeWidget *tree, const QMimeData *mime, const QPoint &pos)
+{
+    QDragEnterEvent enter(pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(tree->viewport(), &enter);
+    QDropEvent drop(pos, Qt::CopyAction, mime, Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(tree->viewport(), &drop);
+    if (drop.isAccepted())
+        for (auto *box : tree->findChildren<QMessageBox *>())
+            if (box->isVisible()) return box;
+    return nullptr;
+}
+
+static bool clickCopy(QMessageBox *prompt)
+{
+    for (auto *button : prompt->buttons())
+        if (prompt->buttonRole(button) == QMessageBox::AcceptRole) {
+            button->click();
+            return true;
+        }
+    return false;
 }
 
 static bool testFeedback()
@@ -128,6 +155,113 @@ static bool testFeedback()
 
 namespace cubeshell {
 struct SftpTransferFeedbackTest {
+    static bool deferredRemoteDrag()
+    {
+        QTemporaryDir local;
+        CHECK(local.isValid());
+        SftpBrowserWidget source;
+        source.setCurrentPath("/remote");
+        source.setClient(std::make_shared<SshClient>());
+        SftpFileInfo folder, hidden;
+        folder.filename = "project";
+        folder.mode = 0040755;
+        hidden.filename = ".profile";
+        hidden.mode = 0100644;
+        source.populate("/remote", {folder});
+        auto *tree = static_cast<BrowserFileTree *>(source.m_tree);
+        auto *row = source.findDirectoryItem("/remote/project");
+        CHECK(row);
+        source.populateDirectory(row, "/remote/project", {hidden});
+        tree->setCurrentItem(row);
+        row->child(0)->setSelected(true);
+        auto mime = tree->selectionMimeData();
+        CHECK(mime && !mime->hasUrls());
+        for (const auto &format : mime->formats()) mime->data(format); // a native hover may query every format
+
+        LocalFileBrowserWidget dest;
+        dest.setRootPath(local.path());
+        dest.resize(400, 300);
+        dest.show();
+        source.show();
+        QApplication::processEvents();
+        auto *target = dynamic_cast<BrowserFileTree *>(dest.findChild<QTreeWidget *>());
+        CHECK(target);
+        const QPoint pos = target->viewport()->rect().bottomRight() - QPoint(3, 3);
+        const auto idle = [&] {
+            return source.m_transfers->isHidden() && source.m_downloadQueue.isEmpty()
+                && source.m_currentDownload < 0 && source.m_dragDownloads.isEmpty()
+                && !QFileInfo::exists(local.filePath("project"));
+        };
+        QDragEnterEvent enter(pos, Qt::CopyAction, mime.get(), Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(target->viewport(), &enter);
+        QDragMoveEvent hover(pos, Qt::CopyAction, mime.get(), Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(target->viewport(), &hover);
+        CHECK(hover.isAccepted() && idle());
+        QDragLeaveEvent leave;
+        QApplication::sendEvent(target->viewport(), &leave);
+        CHECK(idle());
+        CHECK(!dropOn(tree, mime.get(), tree->visualItemRect(row).center()) && idle());
+        const QPoint originalDir = tree->viewport()->rect().bottomRight() - QPoint(3, 3);
+        auto *same = dropOn(tree, mime.get(), originalDir);
+        CHECK(same && same->defaultButton() == same->button(QMessageBox::Cancel) && idle());
+        CHECK(same->text().contains("/remote") && same->text().contains("保留在原位") && same->informativeText() == "project");
+        CHECK(clickCopy(same) && idle());
+        QMimeData foreign;
+        for (const auto &format : mime->formats()) foreign.setData(format, mime->data(format));
+        CHECK(!dropOn(target, &foreign, pos) && idle());
+        auto *prompt = dropOn(target, mime.get(), pos);
+        CHECK(prompt && prompt->defaultButton() == prompt->button(QMessageBox::Cancel));
+        CHECK(prompt->informativeText() == "project" && prompt->text().contains(local.path()) && idle());
+        prompt->button(QMessageBox::Cancel)->click();
+        CHECK(idle());
+        prompt = dropOn(target, mime.get(), pos);
+        CHECK(prompt && idle());
+        tree->clearSelection();
+        mime.reset(); // The native drag and original selection can both be gone before the user decides.
+        CHECK(clickCopy(prompt));
+        CHECK(source.m_currentDownload == 0 && source.m_dragDownloads.size() == 1);
+        CHECK(source.m_transfers->task(0).kind == P::Scan && source.m_transfers->task(0).remote == "/remote/project");
+        source.setClient(nullptr);
+        CHECK(!QFileInfo::exists(local.filePath("project")));
+        return true;
+    }
+
+    static bool remoteDragSessionChanges()
+    {
+        BrowserFileTree source(nullptr);
+        auto *item = new QTreeWidgetItem(&source, {"file.txt"});
+        item->setData(0, kPathRole, "/source/file.txt");
+        source.setCurrentItem(item);
+        int downloads = 0, writes = 0;
+        DragFilesReady finish;
+        source.downloadSelection = [&](const QList<RemoteDragFile> &, DragFilesReady ready) {
+            ++downloads;
+            finish = std::move(ready);
+        };
+        SftpBrowserWidget receiver;
+        receiver.setCurrentPath("/dest");
+        receiver.setClient(std::make_shared<SshClient>());
+        receiver.populate("/dest", {});
+        receiver.show();
+        QApplication::processEvents();
+        auto *dest = static_cast<BrowserFileTree *>(receiver.m_tree);
+        dest->receiveFiles = [&](const QStringList &, const QString &, DragFilesLease) { ++writes; return true; };
+        const QPoint pos = dest->viewport()->rect().bottomRight() - QPoint(3, 3);
+        auto mime = source.selectionMimeData();
+        auto *prompt = dropOn(dest, mime.get(), pos);
+        CHECK(prompt);
+        source.invalidateSession();
+        CHECK(clickCopy(prompt) && downloads == 0 && writes == 0);
+        mime = source.selectionMimeData();
+        prompt = dropOn(dest, mime.get(), pos);
+        CHECK(prompt && clickCopy(prompt) && downloads == 1 && finish);
+        receiver.setClient(std::make_shared<SshClient>());
+        receiver.populate("/dest", {});
+        finish({"/staged/file.txt"}, {});
+        CHECK(writes == 0);
+        return true;
+    }
+
     static bool drawerLayout(QApplication &app)
     {
         SftpBrowserWidget w;
@@ -215,6 +349,38 @@ struct SftpTransferFeedbackTest {
         return true;
     }
 
+    static bool disconnectDuringDropConfirmation()
+    {
+        QTemporaryDir source;
+        CHECK(source.isValid());
+        SftpBrowserWidget w;
+        w.resize(480, 360);
+        w.show();
+        QApplication::processEvents();
+        const QString folder = QStringLiteral("/reports");
+        w.setCurrentPath(folder);
+        auto client = std::make_shared<SshClient>(); // No SSH session or socket.
+        client->setUsername(QStringLiteral("fixture"));
+        client->setHost(QStringLiteral("127.0.0.1"), 2222);
+        w.setClient(client);
+        w.populate(folder, {});
+        auto *view = w.m_tree->viewport();
+        const QPoint pos = view->rect().bottomRight() - QPoint(3, 3);
+        QMimeData mime;
+        mime.setUrls({QUrl::fromLocalFile(source.path())});
+        QDragEnterEvent enter(pos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(view, &enter);
+        QDropEvent drop(pos, Qt::CopyAction, &mime, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(view, &drop);
+        QPointer<QMessageBox> prompt = w.findChild<QMessageBox *>();
+        CHECK(drop.isAccepted() && prompt && prompt->isVisible());
+        CHECK(prompt->text().contains(QStringLiteral("sftp://fixture@127.0.0.1:2222/reports")));
+        CHECK(w.m_activeUploads.isEmpty() && w.m_downloadQueue.isEmpty());
+        w.setClient(nullptr);
+        CHECK(!prompt || !prompt->isVisible());
+        return true;
+    }
+
     static bool cancelDuringScan()
     {
         QTemporaryDir local;
@@ -291,22 +457,23 @@ struct SftpTransferFeedbackTest {
         w.dispatchNextDownload();
         CHECK(until([&]{return p->task(3).state == P::Succeeded && p->task(4).state == P::Succeeded;}));
         CHECK(QDir(empty).exists() && QFileInfo(local.filePath("again")).size() == payload.size());
-        // Prepare real outbound URLs, including empty files, empty folders and a
-        // legal sibling named "a.part". Copy the entire batch to another session.
+        // Copy a directory to a second session through the actual drop and confirmation.
         CHECK(sftp->writeFile(base + "/a.part", "not a sidecar", error));
         CHECK(sftp->writeFile(base + "/zero", {}, error));
+        CHECK(sftp->writeFile(base + "/.profile", "hidden", error));
         w.setCurrentPath(w.currentPath());
         w.refresh();
         CHECK(until([&] {return w.findDirectoryItem(base) != nullptr;}));
         w.m_tree->setCurrentItem(w.findDirectoryItem(base));
-        w.prepareDrag({base});
-        CHECK(until([&] {return w.m_dragBatch && w.m_dragBatch->pending.isEmpty();}));
-        auto batch = w.m_dragBatch;
-        const QString staged = batch->local.first();
-        CHECK(QDir(staged + "/empty").exists() && QFileInfo::exists(staged + "/zero"));
-        QFile sidecar(staged + "/a.part");
-        CHECK(sidecar.open(QIODevice::ReadOnly) && sidecar.readAll() == "not a sidecar");
-        sidecar.close();
+        const int before = downloaded.size();
+        auto mime = static_cast<BrowserFileTree *>(w.m_tree)->selectionMimeData();
+        CHECK(mime && !mime->hasUrls() && w.m_dragDownloads.isEmpty());
+        w.show();
+        QApplication::processEvents();
+        const QPoint origin = w.m_tree->viewport()->rect().bottomRight() - QPoint(3, 3);
+        auto *inPlace = dropOn(w.m_tree, mime.get(), origin);
+        CHECK(inPlace && inPlace->text().contains("保留在原位") && clickCopy(inPlace));
+        CHECK(w.m_currentDownload == -1 && downloaded.size() == before);
         auto other = std::make_shared<SshClient>();
         other->setHost("127.0.0.1", quint16(port));
         other->setUsername("fixture");
@@ -319,13 +486,23 @@ struct SftpTransferFeedbackTest {
         receiver.m_uploader->setMetadataDir(local.filePath("receiver-meta"));
         const QString target = base + "-target";
         CHECK(sftp->mkdir(target, 0700, &error));
+        receiver.setCurrentPath(target);
+        receiver.show();
+        CHECK(until([&] { return receiver.currentPath() == target; }));
         const QString copy = target + '/' + QFileInfo(base).fileName();
-        CHECK(receiver.receiveDrop(batch->local, target, batch->storage));
-        batch.reset();
-        w.m_dragBatch.reset(); // source no longer owns the temporary URLs
-        CHECK(until([&] { return !QFileInfo::exists(staged); }));
-        CHECK(receiver.m_sftp->readFile(copy + "/a", error) == payload);
+        const QPoint pos = receiver.m_tree->viewport()->rect().bottomRight() - QPoint(3, 3);
+        auto *prompt = dropOn(receiver.m_tree, mime.get(), pos);
+        CHECK(prompt && prompt->text().contains(target) && downloaded.size() == before && w.m_dragDownloads.isEmpty());
+        prompt->button(QMessageBox::Cancel)->click();
+        prompt = dropOn(receiver.m_tree, mime.get(), pos);
+        CHECK(prompt && w.m_currentDownload == -1 && clickCopy(prompt));
+        CHECK(w.m_dragDownloads.contains(w.m_currentDownload));
+        const QString staged = w.m_dragDownloads.value(w.m_currentDownload)->storage->path();
+        mime.reset();
+        CHECK(until([&] { return downloaded.size() == before + 6 && receiver.m_sftp->readFile(copy + "/a", error) == payload; }));
+        CHECK(until([&] { return w.m_dragDownloads.isEmpty() && !QFileInfo::exists(staged); }));
         CHECK(receiver.m_sftp->readFile(copy + "/a.part", error) == "not a sidecar");
+        CHECK(receiver.m_sftp->readFile(copy + "/.profile", error) == "hidden");
         SftpFileInfo info;
         CHECK(until([&] { return receiver.m_sftp->stat(copy + "/empty", info, error) && info.isDirectory(); }));
         CHECK(receiver.m_sftp->stat(copy + "/zero", info, error) && info.size == 0);
@@ -347,6 +524,8 @@ int main(int argc, char **argv)
     QStandardPaths::setTestModeEnabled(true);
     QApplication app(argc, argv);
     if (!testFeedback() || !SftpTransferFeedbackTest::hiddenRemoteEntries()
+        || !SftpTransferFeedbackTest::deferredRemoteDrag() || !SftpTransferFeedbackTest::remoteDragSessionChanges()
+        || !SftpTransferFeedbackTest::disconnectDuringDropConfirmation()
         || !SftpTransferFeedbackTest::cancelDuringScan()) return 1;
     if (!SftpTransferFeedbackTest::drawerLayout(app)) return 1;
     if (app.arguments().contains(QStringLiteral("--loopback")) && !SftpTransferFeedbackTest::loopback()) return 1;

@@ -211,7 +211,22 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     auto *tree = new BrowserFileTree(this);
     m_tree = tree;
     tree->rootDirectory = [this] { return m_cwd; };
-    tree->exportSelection = [this](const QStringList &paths) { prepareDrag(paths); };
+    tree->describeDirectory = [this](const QString &dir) {
+        QUrl url;
+        url.setScheme(QStringLiteral("sftp"));
+        url.setHost(m_client->host());
+        url.setUserName(m_client->username());
+        if (m_client->port() != 22) url.setPort(m_client->port());
+        url.setPath(dir);
+        return url.toDisplayString();
+    };
+    tree->downloadSelection = [this](const QList<RemoteDragFile> &files, DragFilesReady deliver) {
+        stageSelection(files, std::move(deliver));
+    };
+    tree->externalDragReadyChanged = [this](bool ready) {
+        if (ready) setStatusText({QT_TR_NOOP("文件已就绪，再次拖动即可复制")});
+        else applyFilter();
+    };
     tree->canReceive = [this](const QStringList &, const QString &) {
         return m_uploader && !m_sftpUnavailable && !m_transfers->cancelling();
     };
@@ -327,6 +342,8 @@ SftpBrowserWidget::~SftpBrowserWidget()
 
 void SftpBrowserWidget::releaseClient()
 {
+    // Drag snapshots, open confirmations and pending deliveries belong to this connection.
+    static_cast<BrowserFileTree *>(m_tree)->invalidateSession();
     // 先让旧信号/排队回调失效，再停任务。disconnect 不能撤销已投递的信号，
     // 所以各回调还要检查它捕获的这一代关停标志。
     m_shuttingDown->store(true);
@@ -380,7 +397,7 @@ void SftpBrowserWidget::releaseClient()
     m_downloadQueue.clear();
     m_currentDownload = -1;
     m_scanCancel.reset();
-    m_dragBatch.reset();
+    m_dragDownloads.clear();
     m_uploadedDirectories.clear();
     m_transfers->reset();
     m_pathBar->setFileActionsEnabled(false);
@@ -432,8 +449,9 @@ void SftpBrowserWidget::setClient(std::shared_ptr<SshClient> client)
             const bool cancelled = m_transfers->cancelling() || error == QLatin1String("cancelled");
             const auto state = ok ? SftpTransferPanel::Succeeded
                 : cancelled ? SftpTransferPanel::Cancelled : SftpTransferPanel::Failed;
-            if (ok && m_transfers->task(m_currentDownload).temporaryExport
-                && !QFile::rename(m_dragBatch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)), m_transfers->task(m_currentDownload).local)) {
+            const auto batch = m_dragDownloads.value(m_currentDownload);
+            if (ok && batch
+                && !QFile::rename(batch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)), m_transfers->task(m_currentDownload).local)) {
                 m_transfers->finish(m_currentDownload, SftpTransferPanel::Failed, tr("无法拖出：%1").arg(path));
             } else {
                 m_transfers->finish(m_currentDownload, state, state == SftpTransferPanel::Failed ? error : QString());
@@ -1340,41 +1358,27 @@ static bool safeLocalName(const QString &name)
     return true;
 }
 
-void SftpBrowserWidget::prepareDrag(const QStringList &paths)
+void SftpBrowserWidget::stageSelection(const QList<RemoteDragFile> &files, DragFilesReady deliver)
 {
-    if (!m_sftp || m_sftpUnavailable || m_transfers->cancelling() || paths.isEmpty()) return;
-    auto *tree = static_cast<BrowserFileTree *>(m_tree);
-    if (m_dragBatch && !m_dragBatch->pending.isEmpty()) return;
-    if (m_dragBatch && m_dragBatch->remote == paths && !m_dragBatch->failed) {
-        sendPreparedDrag();
-        return;
-    }
+    if (!m_sftp || m_sftpUnavailable || m_transfers->cancelling() || files.isEmpty()) return;
     auto batch = std::make_shared<DragBatch>();
-    batch->remote = paths;
-    batch->gesture = tree->gesture();
+    batch->deliver = std::move(deliver);
     batch->storage = BrowserFileTree::newExportDirectory();
     if (!batch->storage || !batch->storage->isValid()) {
         setStatusText({QT_TR_NOOP("无法拖出：%1"), QStandardPaths::writableLocation(QStandardPaths::CacheLocation)});
         return;
     }
-    QHash<QString, QTreeWidgetItem *> selection;
-    for (auto *item : tree->selectedItems()) selection.insert(item->data(0, kPathRole).toString(), item);
-    for (const auto &path : paths) {
-        auto *item = selection.value(path);
-        // Trust the entry name, not a basename sliced off an untrusted server path.
-        const QString name = item ? item->text(0) : QString();
+    for (const auto &file : files) {
         const QString dir = batch->storage->filePath(QString::number(batch->local.size()));
-        if (!safeLocalName(name) || !QDir().mkdir(dir)) {
-            setStatusText({QT_TR_NOOP("无法拖出：%1"), path});
+        if (!safeLocalName(file.name) || !QDir().mkdir(dir)) {
+            setStatusText({QT_TR_NOOP("无法拖出：%1"), file.path});
             return;
         }
-        batch->local << QDir(dir).filePath(name);
+        batch->local << QDir(dir).filePath(file.name);
     }
-    m_dragBatch = batch;
-    for (int i = 0; i < paths.size(); ++i) {
-        auto *row = selection.value(paths[i]);
-        enqueueDownload(paths[i], batch->local[i], row->data(0, kSizeRole).toLongLong(),
-                        row->data(0, kIsDirRole).toBool(), true);
+    for (qsizetype i = 0; i < files.size(); ++i) {
+        const auto &file = files.at(i);
+        enqueueDownload(file.path, batch->local.at(i), file.size, file.isDirectory, batch);
     }
     setStatusText({QT_TR_NOOP("正在准备拖出文件，可在传输面板取消…")});
     dispatchNextDownload();
@@ -1382,41 +1386,21 @@ void SftpBrowserWidget::prepareDrag(const QStringList &paths)
 
 void SftpBrowserWidget::dragTaskFinished(int id)
 {
-    auto batch = m_dragBatch;
-    if (!batch || !batch->pending.remove(id)) return;
+    const auto batch = m_dragDownloads.take(id);
+    if (!batch) return;
     if (m_transfers->task(id).state != SftpTransferPanel::Succeeded) batch->failed = true;
-    if (!batch->pending.isEmpty()) return;
+    if (--batch->pending > 0) return;
     if (batch->failed) {
         setStatusText({QT_TR_NOOP("未拖出文件，请查看传输详情")});
-        m_dragBatch.reset();
         return;
     }
-    // Do not enter the native drag loop inside a transfer-finished signal; let the
-    // queue advance first. If the user released the button, the next drag reuses the batch.
-    QTimer::singleShot(0, this, [this, batch] {
-        if (m_dragBatch != batch) return;
-        auto *tree = static_cast<BrowserFileTree *>(m_tree);
-        if (isVisible() && tree->gesture() == batch->gesture && QApplication::mouseButtons().testFlag(Qt::LeftButton))
-            sendPreparedDrag();
-        else {
-            setStatusText({QT_TR_NOOP("文件已就绪，再次拖动即可复制")});
-            // Only reuse the snapshot for the immediate retry, not a drag hours later.
-            std::weak_ptr<DragBatch> ready = batch;
-            QTimer::singleShot(std::chrono::minutes(2), this, [this, ready] {
-                if (m_dragBatch && ready.lock() == m_dragBatch) {
-                    m_dragBatch.reset();
-                    applyFilter();
-                }
-            });
-        }
+    // Leave the transfer panel's finish signal before handing files to a receiver
+    // (a local collision prompt may itself run an event loop).
+    QTimer::singleShot(0, this, [this, connection = m_shuttingDown, batch] {
+        if (connection->load()) return;
+        applyFilter();
+        batch->deliver(batch->local, batch->storage);
     });
-}
-
-void SftpBrowserWidget::sendPreparedDrag()
-{
-    const auto batch = std::exchange(m_dragBatch, {});
-    applyFilter();
-    static_cast<BrowserFileTree *>(m_tree)->dragFiles(batch->local, batch->storage);
 }
 
 // 下载：支持批量。单选文件保持"另存为"行为不变；多选时选目标文件夹，
@@ -1451,11 +1435,15 @@ void SftpBrowserWidget::downloadSelected()
     dispatchNextDownload();
 }
 
-void SftpBrowserWidget::enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory, bool dragExport)
+void SftpBrowserWidget::enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory,
+                                        const std::shared_ptr<DragBatch> &batch)
 {
     const int id = m_transfers->add(directory ? SftpTransferPanel::Scan : SftpTransferPanel::Download,
-                                    local, remote, size, dragExport);
-    if (dragExport) m_dragBatch->pending.insert(id);
+                                    local, remote, size, bool(batch));
+    if (batch) {
+        m_dragDownloads.insert(id, batch);
+        ++batch->pending;
+    }
     m_downloadQueue.enqueue(id);
 }
 
@@ -1469,7 +1457,8 @@ void SftpBrowserWidget::dispatchNextDownload()
     else if (t.temporaryExport) {
         // Keep resumable .part/.meta sidecars outside the exported directory; legal
         // sibling names like report.part must not collide with transfer bookkeeping.
-        m_sftp->download(t.remote, m_dragBatch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)));
+        const auto batch = m_dragDownloads.value(m_currentDownload);
+        m_sftp->download(t.remote, batch->storage->filePath(QStringLiteral("incoming-%1").arg(m_currentDownload)));
     } else m_sftp->download(t.remote, t.local);
 }
 
@@ -1493,18 +1482,18 @@ void SftpBrowserWidget::scanDirectory(int id)
         QMetaObject::invokeMethod(self, [self, id, files = std::move(files), connection, cancel] {
             if (connection->load()) return;
             auto *panel = self->m_transfers;
+            const auto batch = self->m_dragDownloads.value(id);
             QString rootError;
             if (!cancel->load()) {
                 for (const auto &file : files) {
                     if (file.scanError.isEmpty()) {
-                        self->enqueueDownload(file.remote, file.local, file.size, false, panel->task(id).temporaryExport);
+                        self->enqueueDownload(file.remote, file.local, file.size, false, batch);
                     } else if (file.remote == panel->task(id).remote) {
                         rootError = file.scanError;
                     } else {
                         // 只重试列举失败的子目录，不会重新下载成功的兄弟分支。
-                        const bool staged = panel->task(id).temporaryExport;
-                        int child = panel->add(SftpTransferPanel::Scan, file.local, file.remote, 0, staged);
-                        if (staged) self->m_dragBatch->pending.insert(child);
+                        int child = panel->add(SftpTransferPanel::Scan, file.local, file.remote, 0, bool(batch));
+                        if (batch) batch->failed = true;
                         panel->finish(child, SftpTransferPanel::Failed, file.scanError);
                     }
                 }
@@ -1612,6 +1601,9 @@ void SftpBrowserWidget::showContextMenu(const QPoint &pos)
         return act;
     };
     addItem(QStringLiteral(":/Download.svg"), tr("下载文件"), &SftpBrowserWidget::downloadSelected);
+    auto *prepare = menu.addAction(tr("准备拖出到系统文件管理器"), static_cast<BrowserFileTree *>(m_tree),
+                                   &BrowserFileTree::prepareExternalDrag);
+    prepare->setEnabled(!selectedRemotePaths().isEmpty() && !m_transfers->cancelling());
     addItem(QStringLiteral(":/Upload.svg"), tr("上传文件"), &SftpBrowserWidget::uploadFiles);
     addItem(QStringLiteral(":/Edit.svg"), tr("编辑文本"), &SftpBrowserWidget::editSelected);
     // 「执行脚本」只在右键点到的那个条目是脚本文件时出现（目录、普通文件、

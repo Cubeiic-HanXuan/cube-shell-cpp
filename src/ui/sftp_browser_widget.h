@@ -1,5 +1,6 @@
 #pragma once
 
+#include "browser_file_tree.h"
 #include "util/UiMessage.h"
 
 // SftpBrowserWidget.h — remote file browser panel (SFTP).
@@ -214,23 +215,24 @@ private:
     std::shared_ptr<std::atomic<bool>> m_scanCancel;
     struct DownloadTask { QString remote, local; qint64 size; QString scanError; };
     friend struct SftpTransferFeedbackTest;
-    void enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory = false, bool dragExport = false);
+    struct DragBatch;
+    void enqueueDownload(const QString &remote, const QString &local, qint64 size, bool directory = false,
+                         const std::shared_ptr<DragBatch> &batch = {});
     void dispatchNextDownload();
     void scanDirectory(int id);
     static void collectDownloadRecursive(SftpClient *sftp, const QString &remoteDir,
                                          const QString &localDir, QList<DownloadTask> &out,
                                          const std::atomic<bool> &cancel);
     struct DragBatch {
-        std::shared_ptr<QTemporaryDir> storage;
-        QStringList remote, local;
-        QSet<int> pending;
-        quint64 gesture = 0;
+        DragFilesLease storage;
+        QStringList local;
+        DragFilesReady deliver;
+        int pending = 0;
         bool failed = false;
     };
-    std::shared_ptr<DragBatch> m_dragBatch;
-    void prepareDrag(const QStringList &paths);
+    QHash<int, std::shared_ptr<DragBatch>> m_dragDownloads;
+    void stageSelection(const QList<RemoteDragFile> &files, DragFilesReady deliver);
     void dragTaskFinished(int id);
-    void sendPreparedDrag();
     bool receiveDrop(const QStringList &paths, const QString &target, std::shared_ptr<QTemporaryDir> lease);
     void enqueueUpload(const QString &local, const QString &remote, std::shared_ptr<QTemporaryDir> lease = {});
     void submitUpload(int id);

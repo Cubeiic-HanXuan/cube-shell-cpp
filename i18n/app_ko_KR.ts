@@ -12241,6 +12241,18 @@ ID: %3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>언어 설정이 변경되었습니다. 재시작하세요.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>화면 테마 따르기</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>고정 색 구성표</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>터미널 색상</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12582,6 +12594,10 @@ ID: %3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>대상 위치에 같은 이름이 있어 건너뛴 항목: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>시스템 파일 관리자로 드래그할 준비</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13869,6 +13885,18 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>切换终端主题</source>
         <translation>Terminal Theme 변경</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>현재 세션에만 적용</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>기본 색 구성표 사용</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>기본값으로 설정</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14011,6 +14039,20 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>다른 세션으로 복사하려면 파일을 대상 탭 위에 잠시 올려 둔 뒤 왼쪽 폴더에 놓으세요.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>대상 폴더에 이미 있는 항목은 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>선택한 항목 %1개를 이 폴더에 복사할까요?
+%2</translation>
     </message>
 </context>
 <context>

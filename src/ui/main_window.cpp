@@ -4209,20 +4209,16 @@ void MainWindow::openLocalTerminalAtPath(const QString &path, const QString &com
 QTermWidget *MainWindow::openLocalTerminalAt(const QString &startDir)
 {
     const bool hasDir = !startDir.isEmpty() && QFileInfo(startDir).isDir();
-    auto *term = new QTermWidget(hasDir ? 0 : 1, this);   // startnow=1 -> run the shell immediately
-    if (hasDir) {
+    auto *term = new QTermWidget(0, this);
+    if (hasDir)
         term->setWorkingDirectory(startDir);
-        term->startShellProgram();
-    }
     QFont font(GlobalState::instance().fontFamily(), GlobalState::instance().fontSize());
     if (font.family().isEmpty())
         font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     term->setTerminalFont(font);
-    // 从 theme.json 读取终端配色方案(对应 Python current_theme_name)
-    term->setColorScheme(GlobalState::instance().terminalTheme());
-    // 右键菜单切换配色后：持久化到 theme.json 并同步到所有已打开终端。
-    connect(term, &QTermWidget::colorSchemeChanged, this,
-            [this](const QString &name) { applyTerminalThemeEverywhere(name, this); });
+    // Session::run derives COLORFGBG from the palette at shell startup.
+    bindTerminalTheme(term);
+    term->startShellProgram();
     // 回滚缓冲行数（同时决定“查找”能检索到多久以前的输出）。
     term->setHistorySize(GlobalState::instance().scrollbackLines());
     // 右键菜单"AI" → 切换 AI 助手面板。

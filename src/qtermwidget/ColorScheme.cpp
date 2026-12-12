@@ -17,6 +17,7 @@
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QSet>
 
 #include "tools.h"
 
@@ -290,13 +291,12 @@ qreal ColorScheme::opacity() const { return _opacity; }
 void ColorScheme::read(const QString &fileName)
 {
     QSettings settings(fileName, QSettings::IniFormat);
-    settings.beginGroup(QStringLiteral("General"));
-
+    // QSettings maps the INI [General] section to the root. Also accept
+    // the literal group written as [%General] by QSettings clients.
     _description = settings.value(QStringLiteral("Description"),
-                                  QStringLiteral("Un-named Color Scheme")).toString();
-    _opacity = settings.value(QStringLiteral("Opacity"), qreal(1.0)).toReal();
-
-    settings.endGroup();
+                                  settings.value(QStringLiteral("General/Description"))).toString();
+    _opacity = settings.value(QStringLiteral("Opacity"),
+                              settings.value(QStringLiteral("General/Opacity"), 1.0)).toReal();
 
     for (int i = 0; i < TABLE_COLORS; i++)
         readColorEntry(&settings, i);
@@ -445,7 +445,7 @@ bool ColorSchemeManager::loadColorScheme(const QString &filePath)
 
     QFileInfo info(filePath);
 
-    const QString schemeName = info.baseName();
+    const QString schemeName = info.completeBaseName();
 
     ColorScheme *scheme = new ColorScheme();
     scheme->setName(schemeName);
@@ -473,11 +473,16 @@ bool ColorSchemeManager::loadColorScheme(const QString &filePath)
 QStringList ColorSchemeManager::listColorSchemes()
 {
     QStringList ret;
+    QSet<QString> seen;
     const QStringList dirs = getColorSchemesDirs();
     for (const QString &schemeDir : dirs) {
         const QStringList fileNames = QDir(schemeDir).entryList(QStringList(QStringLiteral("*.colorscheme")));
-        for (const QString &fileName : fileNames)
-            ret.append(schemeDir + QLatin1Char('/') + fileName);
+        for (const QString &fileName : fileNames) {
+            if (!seen.contains(fileName)) {
+                seen.insert(fileName);
+                ret.append(QDir(schemeDir).filePath(fileName));
+            }
+        }
     }
     return ret;
 }

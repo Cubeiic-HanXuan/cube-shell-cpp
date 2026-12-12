@@ -12313,6 +12313,18 @@ ID: %3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>การตั้งค่าภาษาถูกเปลี่ยนแล้ว กรุณารีสตาร์ทแอปพลิเคชัน</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>ตามลักษณะที่แสดง</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>ชุดสีคงที่</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>สีเทอร์มินัล</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12654,6 +12666,10 @@ ID: %3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>ข้ามรายการที่มีชื่อซ้ำในปลายทาง: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>เตรียมไฟล์เพื่อลากไปยังตัวจัดการไฟล์ของระบบ</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13941,6 +13957,18 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>切换终端主题</source>
         <translation>เปลี่ยนหัวข้อปลายทาง</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>เฉพาะเซสชันนี้</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>ใช้ชุดสีเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>ตั้งเป็นค่าเริ่มต้น</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14083,6 +14111,20 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>หากต้องการคัดลอกข้ามเซสชัน ให้ลากไฟล์ค้างไว้เหนือแท็บปลายทาง แล้ววางในโฟลเดอร์ด้านซ้าย</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>คัดลอก</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>รายการที่อยู่ในโฟลเดอร์ปลายทางอยู่แล้วจะยังคงอยู่ที่เดิม</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>คัดลอก %1 รายการที่เลือกไปยังโฟลเดอร์นี้หรือไม่
+%2</translation>
     </message>
 </context>
 <context>

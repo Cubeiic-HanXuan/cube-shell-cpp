@@ -12316,6 +12316,18 @@ ID: %3
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>הגדרות השפה שונו, אנא הפעל מחדש את היישום.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>בהתאם למראה הממשק</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>ערכת צבעים קבועה</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>צבעי המסוף</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12657,6 +12669,10 @@ ID: %3
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>דולגו פריטים שכבר קיימים ביעד: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>הכנת הקבצים לגרירה אל מנהל הקבצים של המערכת</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13944,6 +13960,18 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>切换终端主题</source>
         <translation>שינויים בטרמינל</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>להפעלה זו בלבד</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>שימוש בערכת ברירת המחדל</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>הגדרה כברירת מחדל</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14086,6 +14114,20 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>כדי להעתיק בין הפעלות, יש להחזיק את הקבצים מעל לשונית היעד ואז לשחרר אותם בתיקייה משמאל.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>העתק</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>פריטים שכבר נמצאים בתיקיית היעד יישארו במקומם.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>להעתיק את הפריטים שנבחרו (%1) לתיקייה זו?
+%2</translation>
     </message>
 </context>
 <context>

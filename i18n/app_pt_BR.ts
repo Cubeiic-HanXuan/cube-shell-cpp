@@ -12316,6 +12316,18 @@ Modificar uma vez e todos os dispositivos que o utilizam serão atualizados. dis
         <source>语言设置已更改，请重启应用程序以生效。</source>
         <translation>As configurações de idioma foram alteradas. Reinicie o aplicativo para que tenham efeito.</translation>
     </message>
+    <message>
+        <source>跟随界面</source>
+        <translation>Seguir a aparência</translation>
+    </message>
+    <message>
+        <source>固定方案</source>
+        <translation>Esquema fixo</translation>
+    </message>
+    <message>
+        <source>终端配色</source>
+        <translation>Cores do terminal</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SettingsPanel</name>
@@ -12657,6 +12669,10 @@ Modificar uma vez e todos os dispositivos que o utilizam serão atualizados. dis
     <message>
         <source>已跳过目标位置的同名项：%1</source>
         <translation>Itens já existentes no destino foram ignorados: %1</translation>
+    </message>
+    <message>
+        <source>准备拖出到系统文件管理器</source>
+        <translation>Preparar para arrastar para o gerenciador de arquivos</translation>
     </message>
     <message>
         <source>文件已就绪，再次拖动即可复制</source>
@@ -13944,6 +13960,18 @@ A chave pública:
         <source>切换终端主题</source>
         <translation>Mudança do Terminal</translation>
     </message>
+    <message>
+        <source>仅当前会话</source>
+        <translation>Somente nesta sessão</translation>
+    </message>
+    <message>
+        <source>使用默认方案</source>
+        <translation>Usar o esquema padrão</translation>
+    </message>
+    <message>
+        <source>设为默认</source>
+        <translation>Definir como padrão</translation>
+    </message>
 </context>
 <context>
     <name>session_recorder</name>
@@ -14086,6 +14114,20 @@ A chave pública:
     <message>
         <source>跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。</source>
         <translation>Para copiar entre sessões, mantenha os arquivos sobre a aba de destino e solte-os em uma pasta à esquerda.</translation>
+    </message>
+    <message>
+        <source>复制</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>已在目标文件夹的项目将保留在原位。</source>
+        <translation>Os itens que já estão na pasta de destino permanecerão no mesmo lugar.</translation>
+    </message>
+    <message>
+        <source>将以下 %1 项复制到此文件夹？
+%2</source>
+        <translation>Copiar a seleção (%1) para esta pasta?
+%2</translation>
     </message>
 </context>
 <context>

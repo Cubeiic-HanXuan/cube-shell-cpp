@@ -19,15 +19,18 @@ class QCheckBox;
 class QComboBox;
 class QFontComboBox;
 class QLineEdit;
+class QLabel;
 class QFormLayout;
 class QListWidget;
 class QSpinBox;
 class QStackedWidget;
 class QVBoxLayout;
+class QTermWidget;
 
 namespace cubeshell {
 
 class AiSettingsWidget;
+struct TerminalThemePreference;
 
 class SettingsDialog : public QDialog {
     Q_OBJECT
@@ -93,6 +96,8 @@ private:
     // 在页面里追加一个带小标题的表单分组。
     QFormLayout *addSection(QVBoxLayout *pageLayout, const QString &title);
     void buildAppearancePage();
+    void updateTerminalPreview();
+    TerminalThemePreference selectedTerminalTheme() const;
     void buildTerminalPage();
     void buildConnectionPage();
     void buildSessionLogPage();
@@ -109,6 +114,11 @@ private:
     QListWidget *m_nav = nullptr;         // 左侧分类导航
     QStackedWidget *m_pages = nullptr;    // 右侧页面，顺序与 Page 一致
     QComboBox *m_appearanceMode = nullptr; // 跟随系统 / 深色 / 浅色（选中即实时预览）
+    QComboBox *m_terminalThemeMode = nullptr;
+    QComboBox *m_terminalPreset = nullptr;
+    QLabel *m_followedPreset = nullptr;
+    QTermWidget *m_terminalPreview = nullptr;
+    bool m_hasFixedPresetChoice = false;
     QComboBox *m_language = nullptr;      // LanguageManager 支持列表
     QFontComboBox *m_fontFamily = nullptr;
     QSpinBox *m_fontSize = nullptr;

@@ -72,9 +72,18 @@ public:
 
     // --- CLI ---
 
+    struct CliResult {
+        bool ok = false;
+        int exitCode = -1;
+        QString stdoutText;
+        QString stderrText;
+    };
+
     // Run `hermes <args>` and return stdout (blocking, worker-thread safe).
     // 对应Python: LocalBackend.exec_cli / RemoteBackend.exec_cli
     QString execCli(const QStringList &args, int timeoutMs = kDefaultTimeoutMs);
+    // 带退出码与标准错误的结构化版本，供需要向用户反馈 CLI 失败原因的界面使用。
+    CliResult execCliDetailed(const QStringList &args, int timeoutMs = kDefaultTimeoutMs);
 
     // Resolved path of the local `hermes` executable (bare "hermes" if not
     // found). For callers that need to drive a long-running CLI command with

@@ -10,6 +10,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QSizePolicy>
+#include <QStyle>
 
 namespace cubeshell {
 
@@ -116,6 +117,11 @@ void StatusBoxItem::setClickable(bool clickable)
     if (m_clickable == clickable)
         return;
     m_clickable = clickable;
+    setProperty("clickable", clickable);
+    if (QStyle *s = style()) {
+        s->unpolish(this);
+        s->polish(this);
+    }
     if (m_clickable)
         setCursor(Qt::PointingHandCursor);
     else

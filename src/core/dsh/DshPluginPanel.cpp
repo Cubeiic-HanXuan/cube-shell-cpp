@@ -12,9 +12,13 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
+#include <QtConcurrent>
+
+#include "util/DesignTokens.h"
 
 namespace cubeshell {
 
@@ -28,10 +32,17 @@ DshPluginPanel::DshPluginPanel(DshManager *manager, QWidget *parent)
             this, &DshPluginPanel::onPluginOpFinished);
 }
 
+DshPluginPanel::~DshPluginPanel()
+{
+    for (QFuture<void> &f : m_futures)
+        f.waitForFinished();
+}
+
 void DshPluginPanel::buildUi()
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
+    root->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                             theme::spacing::md, theme::spacing::md);
     root->setSpacing(8);
 
     // --- 顶部：profile 选择 + bundles 摘要 ---
@@ -80,7 +91,9 @@ void DshPluginPanel::buildUi()
     });
     opLay->addWidget(m_packageEdit, 1);
     m_installBtn = i18n::text(new QPushButton(this), [] { return tr("安装插件"); });
+    theme::setVariant(m_installBtn, theme::Variant::Primary);
     m_removeBtn = i18n::text(new QPushButton(this), [] { return tr("卸载所选"); });
+    theme::setVariant(m_removeBtn, theme::Variant::Danger);
     opLay->addWidget(m_installBtn);
     opLay->addWidget(m_removeBtn);
     root->addWidget(opBox);
@@ -109,26 +122,41 @@ QString DshPluginPanel::currentProfile() const
 
 void DshPluginPanel::refresh()
 {
-    // 重列 profile，尽量保持当前选择。
+    // 异步扫盘列举 profile，避免阻塞 GUI 线程；通过代次丢弃过期回调。
+    for (int i = m_futures.size() - 1; i >= 0; --i) {
+        if (m_futures.at(i).isFinished())
+            m_futures.removeAt(i);
+    }
+    const quint64 gen = ++m_refreshGen;
     const QString keep = currentProfile();
-    const QStringList profiles = DshManager::listProfiles();
-    {
-        // 阻断信号，避免填充过程触发多次 reloadPlugins。
-        const QSignalBlocker blocker(m_profileCombo);
-        m_profileCombo->clear();
-        m_profileCombo->addItems(profiles);
-        if (!keep.isEmpty()) {
-            const int idx = m_profileCombo->findText(keep);
-            if (idx >= 0)
-                m_profileCombo->setCurrentIndex(idx);
-        }
-    }
-    if (profiles.isEmpty()) {
-        m_bundlesLabel->setText(
-            tr("未发现任何 profile（%1）。可先安装插件创建，例如 tui。")
-                .arg(DshManager::profilesDir()));
-    }
-    reloadPlugins();
+    m_refreshBtn->setEnabled(false);
+    QPointer<DshPluginPanel> guard(this);
+    m_futures.append(QtConcurrent::run([guard, gen, keep]() {
+        const QStringList profiles = DshManager::listProfiles();
+        const QString dir = DshManager::profilesDir();
+        if (!guard)
+            return;
+        QMetaObject::invokeMethod(guard, [guard, gen, keep, profiles, dir]() {
+            if (!guard || guard->m_refreshGen != gen)
+                return;
+            guard->m_refreshBtn->setEnabled(!guard->m_manager->isPluginBusy());
+            {
+                const QSignalBlocker blocker(guard->m_profileCombo);
+                guard->m_profileCombo->clear();
+                guard->m_profileCombo->addItems(profiles);
+                if (!keep.isEmpty()) {
+                    const int idx = guard->m_profileCombo->findText(keep);
+                    if (idx >= 0)
+                        guard->m_profileCombo->setCurrentIndex(idx);
+                }
+            }
+            if (profiles.isEmpty()) {
+                guard->m_bundlesLabel->setText(
+                    tr("未发现任何 profile（%1）。可先安装插件创建，例如 tui。").arg(dir));
+            }
+            guard->reloadPlugins();
+        }, Qt::QueuedConnection);
+    }));
 }
 
 void DshPluginPanel::reloadPlugins()
@@ -141,18 +169,32 @@ void DshPluginPanel::reloadPlugins()
         return;
     }
 
-    const QStringList bundles = DshManager::profileBundles(profile);
-    m_bundlesLabel->setText(bundles.isEmpty()
-                                ? tr("bundles: （无）")
-                                : tr("bundles: %1").arg(bundles.join(QStringLiteral(", "))));
-
-    const QList<DshManager::PluginInfo> plugins = DshManager::listPlugins(profile);
-    m_table->setRowCount(plugins.size());
-    for (int i = 0; i < plugins.size(); ++i) {
-        m_table->setItem(i, 0, new QTableWidgetItem(plugins.at(i).name));
-        m_table->setItem(i, 1, new QTableWidgetItem(plugins.at(i).version));
+    for (int i = m_futures.size() - 1; i >= 0; --i) {
+        if (m_futures.at(i).isFinished())
+            m_futures.removeAt(i);
     }
-    onSelectionChanged();
+    const quint64 gen = ++m_pluginGen;
+    QPointer<DshPluginPanel> guard(this);
+    m_futures.append(QtConcurrent::run([guard, gen, profile]() {
+        const QStringList bundles = DshManager::profileBundles(profile);
+        const QList<DshManager::PluginInfo> plugins = DshManager::listPlugins(profile);
+        if (!guard)
+            return;
+        QMetaObject::invokeMethod(guard, [guard, gen, bundles, plugins]() {
+            if (!guard || guard->m_pluginGen != gen)
+                return;
+            guard->m_bundlesLabel->setText(
+                bundles.isEmpty()
+                    ? tr("bundles: （无）")
+                    : tr("bundles: %1").arg(bundles.join(QStringLiteral(", "))));
+            guard->m_table->setRowCount(plugins.size());
+            for (int i = 0; i < plugins.size(); ++i) {
+                guard->m_table->setItem(i, 0, new QTableWidgetItem(plugins.at(i).name));
+                guard->m_table->setItem(i, 1, new QTableWidgetItem(plugins.at(i).version));
+            }
+            guard->onSelectionChanged();
+        }, Qt::QueuedConnection);
+    }));
 }
 
 void DshPluginPanel::onProfileChanged(int)

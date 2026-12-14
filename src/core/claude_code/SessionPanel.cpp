@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 #include "claude_code/SessionDetailPanel.h"
 #include "claude_code/SessionWidgets.h"
+#include "util/DesignTokens.h"
 
 #include <QAction>
 #include <QEvent>
@@ -278,19 +279,20 @@ void SessionPanel::buildUi()
     });
     applyTheme();
     updateMetrics();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
 }
-// 主题变化时重新取应用配色；紧凑行高由字体计算，不使用固定像素高度裁切大字体。
+// 主题变化时重新取 DesignTokens 配色；圆角统一收敛至 radius::{sm,md,lg}。
 void SessionPanel::applyTheme()
 {
     using namespace sessionui;
-    const auto c = colors(QApplication::palette());
+    const theme::Tokens t = theme::tokens();
     const auto sheet = QStringLiteral(
         "QWidget#sessionListPage { background:%1; }"
         "QLabel#sessionListTitle { color:%2; background:transparent; }"
-        "QLabel#sessionListCount { color:%3; background:%4; border-radius:8px; padding:3px 8px; }"
+        "QLabel#sessionListCount { color:%3; background:%4; border-radius:%9px; padding:3px 8px; }"
         "QLabel#sessionListStatus { color:%3; background:transparent; }"
-        "QTreeWidget#sessionTree { background:%1; color:%2; border:1px solid %5; border-radius:8px; }"
-        "QLineEdit#sessionSearch, QComboBox#sessionGrouping { background:%4; color:%2; border:1px solid %5; border-radius:7px; }"
+        "QTreeWidget#sessionTree { background:%1; color:%2; border:1px solid %5; border-radius:%10px; }"
+        "QLineEdit#sessionSearch, QComboBox#sessionGrouping { background:%4; color:%2; border:1px solid %5; border-radius:%9px; }"
         "QLineEdit#sessionSearch { padding:5px 8px; }"
         "QComboBox#sessionGrouping { padding:5px 32px 5px 12px; }"
         "QComboBox#sessionGrouping::drop-down { subcontrol-origin:padding; subcontrol-position:top right; width:26px; margin:0; border:0; }"
@@ -298,15 +300,17 @@ void SessionPanel::applyTheme()
         "QComboBox#sessionGrouping QAbstractItemView::item { padding:6px 10px; min-height:1.5em; }"
         "QComboBox#sessionGrouping:hover { border-color:%3; }"
         "QLineEdit#sessionSearch:focus, QComboBox#sessionGrouping:focus { border-color:%7; }"
-        "QPushButton { background:%4; color:%2; border:1px solid %5; border-radius:7px; padding:5px 12px; }"
+        "QPushButton { background:%4; color:%2; border:1px solid %5; border-radius:%9px; padding:5px 12px; }"
         "QPushButton:hover { background:%8; border-color:%3; }"
         "QPushButton:pressed { background:%6; } QPushButton:focus { border-color:%7; }"
         "QPushButton:disabled { color:%3; border-color:%5; background:%1; }")
-        .arg(css(c.canvas), css(c.text), css(c.muted), css(c.surface), css(c.border), css(c.accentSoft), css(c.accent), css(c.raised));
+        .arg(theme::css(t.canvas), theme::css(t.text), theme::css(t.muted), theme::css(t.surface),
+             theme::css(t.border), theme::css(t.accentSoft), theme::css(t.accent), theme::css(t.raised))
+        .arg(theme::radius::md).arg(theme::radius::lg);
     if (m_listPage->styleSheet() != sheet) m_listPage->setStyleSheet(sheet);
-    m_searchIcon->setIcon(icon(Glyph::Search, c.muted));
-    m_btnRefresh->setIcon(icon(Glyph::Refresh, c.muted));
-    m_resume->setIcon(icon(Glyph::Play, c.accent));
+    m_searchIcon->setIcon(icon(Glyph::Search, t.muted));
+    m_btnRefresh->setIcon(icon(Glyph::Refresh, t.muted));
+    m_resume->setIcon(icon(Glyph::Play, t.accent));
     m_tree->viewport()->update();
 }
 void SessionPanel::updateMetrics()

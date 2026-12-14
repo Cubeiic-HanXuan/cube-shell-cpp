@@ -78,6 +78,7 @@ private slots:
 private:
     void showPlaceholderRow(const QString &text);
     void rebuildTree();
+    void recolorTree();
     const nginx::SiteView *selectedSite() const;
     void beginEdit(const QString &path, bool isNew);
     void openEditor(const QString &path, const QString &text, bool isNew);

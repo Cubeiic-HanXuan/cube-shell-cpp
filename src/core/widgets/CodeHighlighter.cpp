@@ -10,7 +10,7 @@ CodeHighlighter::CodeHighlighter(QTextDocument *document, const Colors &c,
                                  const QString &language, bool markdown)
     : QSyntaxHighlighter(document), m_language(language.toLower()), m_markdown(markdown)
 {
-    // 语法色统一取设计变量；深浅仍由调用方传入的底色决定，与原先一致。
+    // 语法色统一取设计变量；初次渲染沿用传入的底色明暗，切主题时随全局 DesignTokens 实时刷新。
     const theme::Tokens t = theme::tokensFor(c.canvas.lightness() < 128);
     m_keyword = t.synKeyword;
     m_string = t.synString;
@@ -18,6 +18,19 @@ CodeHighlighter::CodeHighlighter(QTextDocument *document, const Colors &c,
     m_comment = c.muted;
     m_symbol = t.synSymbol;
     m_error = c.error;
+    theme::onThemeChanged(this, [this]() { refreshPalette(); });
+}
+
+void CodeHighlighter::refreshPalette()
+{
+    const theme::Tokens t = theme::tokens();
+    m_keyword = t.synKeyword;
+    m_string = t.synString;
+    m_number = t.synNumber;
+    m_comment = t.muted;
+    m_symbol = t.synSymbol;
+    m_error = t.danger;
+    rehighlight();
 }
 
 void CodeHighlighter::highlightBlock(const QString &text)

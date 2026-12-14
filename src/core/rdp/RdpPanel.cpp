@@ -3,6 +3,7 @@
 
 #include "widgets/LiveUiText.h"
 #include "widgets/MessageLabel.h"
+#include "util/DesignTokens.h"
 #include "RdpPanel.h"
 
 #include <QCheckBox>
@@ -230,13 +231,21 @@ RdpPanel::RdpPanel(QWidget *parent)
         tr("把远端剪贴板里的文件传回本机临时目录，完成后可在文件管理器里粘贴"));
     m_fetchFilesButton->setVisible(false);
 
-    // 按钮不收焦点：面板是 StrongFocus 的（键鼠要转发给远端），按钮抢了焦点后
-    // 空格/回车会打在按钮上而不是远程桌面。
+    // 按钮与控制条不参与 Tab 焦点链：面板是 StrongFocus 的（键鼠要转发给远端），
+    // 若分辨率下拉框留在 Tab 链上，会话内按 Tab 会把焦点抢离远程桌面。
     for (QPushButton *b : {m_applyButton, m_connectButton, m_disconnectButton,
                            m_fetchFilesButton})
         b->setFocusPolicy(Qt::NoFocus);
     m_fitCheck->setFocusPolicy(Qt::NoFocus);
     m_clipboardSyncCheck->setFocusPolicy(Qt::NoFocus);
+    m_resolutionCombo->setFocusPolicy(Qt::ClickFocus);
+    if (QLineEdit *resEdit = m_resolutionCombo->lineEdit()) {
+        resEdit->setFocusPolicy(Qt::ClickFocus);
+        connect(resEdit, &QLineEdit::returnPressed, this, [this]() {
+            if (m_client && m_client->state() == RdpClient::State::Connected)
+                setFocus();
+        });
+    }
 
     m_statusLabel = new i18n::MessageLabel(staticMetaObject, this);
     m_statusLabel->setMessage(QT_TR_NOOP("未连接"));
@@ -576,6 +585,9 @@ void RdpPanel::onStateChanged(RdpClient::State state)
 {
     switch (state) {
     case RdpClient::State::Connecting: {
+        m_hasError = false;
+        theme::setTone(m_statusLabel, theme::Tone::Default);
+        m_statusLabel->setToolTip(QString());
         const RdpSettings settings = m_client->settings();
         if (m_reconnecting)
             m_statusLabel->setMessage({QT_TR_NOOP("正在以 %1 重连 %2…"), formatResolution(QSize(settings.width, settings.height)), settings.host});
@@ -584,6 +596,9 @@ void RdpPanel::onStateChanged(RdpClient::State state)
         break;
     }
     case RdpClient::State::Connected:
+        m_hasError = false;
+        theme::setTone(m_statusLabel, theme::Tone::Default);
+        m_statusLabel->setToolTip(QString());
         updateConnectedStatus();
         // 连接前复制的东西也要能粘：通道刚起来，把当前系统剪贴板补公告一次。
         pushLocalClipboard();
@@ -601,7 +616,11 @@ void RdpPanel::onStateChanged(RdpClient::State state)
         break;
     case RdpClient::State::Disconnected:
         if (!m_reconnecting) {
-            m_statusLabel->setMessage({QT_TR_NOOP("未连接")});
+            if (!m_hasError) {
+                theme::setTone(m_statusLabel, theme::Tone::Default);
+                m_statusLabel->setToolTip(QString());
+                m_statusLabel->setMessage({QT_TR_NOOP("未连接")});
+            }
             m_formPanel->setVisible(true);   // 断开/失败后恢复表单以便重连
             m_repaintTimer->stop();
             // 定时器已停：等布局稳定后按恢复后的画布尺寸重缩最后一帧
@@ -634,11 +653,21 @@ void RdpPanel::onStateChanged(RdpClient::State state)
 
 void RdpPanel::onError(const QString &message)
 {
-    // 对应Python: _on_connection_error（未连上时把错误展示在画面区域）
-    m_statusLabel->setMessage({QT_TR_NOOP("连接错误")});
+    // 对应Python: _on_connection_error（未连上时把错误展示在画面区域；
+    // 已收到帧时同样在状态栏保留完整错误原因，避免被后续 Disconnected 覆盖成"未连接"）。
+    m_hasError = true;
+    theme::setTone(m_statusLabel, theme::Tone::Danger);
+    const QString detail = message.trimmed();
+    if (detail.isEmpty()) {
+        m_statusLabel->setMessage({QT_TR_NOOP("连接错误")});
+        m_statusLabel->setToolTip(QString());
+    } else {
+        m_statusLabel->setMessage(tr("连接错误") + QStringLiteral(": ") + detail);
+        m_statusLabel->setToolTip(detail);
+    }
     if (!m_hasFrame)
         m_canvas->setText(tr("RDP 连接失败：\n")
-                          + (message.isEmpty() ? tr("未知错误") : message));
+                          + (detail.isEmpty() ? tr("未知错误") : detail));
 }
 
 void RdpPanel::onFrameUpdated(const QImage &frame)
@@ -828,16 +857,31 @@ void RdpPanel::sendKey(QKeyEvent *e, bool isPressed)
     }
 }
 
+bool RdpPanel::focusNextPrevChild(bool next)
+{
+    // 已连接且处于远程画面模式时，阻止 Qt 将 Tab / Shift+Tab 挪给控制条子控件，
+    // 确保 Tab 键完整转发至远程 Windows 会话。
+    if (m_client && m_client->state() == RdpClient::State::Connected
+        && (!m_formPanel || !m_formPanel->isVisible())) {
+        return false;
+    }
+    return QWidget::focusNextPrevChild(next);
+}
+
 void RdpPanel::keyPressEvent(QKeyEvent *event)
 {
     // 对应Python: keyPressEvent (lines 850-851)
     sendKey(event, true);
+    if (m_client && m_client->state() == RdpClient::State::Connected)
+        event->accept();
 }
 
 void RdpPanel::keyReleaseEvent(QKeyEvent *event)
 {
     // 对应Python: keyReleaseEvent (lines 853-854)
     sendKey(event, false);
+    if (m_client && m_client->state() == RdpClient::State::Connected)
+        event->accept();
 }
 
 // ---------------------------------------------------------------------------

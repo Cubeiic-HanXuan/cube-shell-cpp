@@ -1,6 +1,7 @@
 #include "ssh_terminal_widget.h"
 
 #include "util/DesignTokens.h"
+#include "widgets/LiveUiText.h"
 
 #include <QDebug>
 #include <QFileDialog>
@@ -84,16 +85,15 @@ SshTerminalWidget::SshTerminalWidget(const DeviceEntry &device, QWidget *parent)
     overlayLayout->addWidget(m_reconnectReasonLabel);
 
     auto *buttonLayout = new QHBoxLayout();
-    auto *reconnectBtn = new QPushButton(tr("重新连接"), m_reconnectOverlay);
-    auto *closeBtn = new QPushButton(tr("关闭标签页"), m_reconnectOverlay);
+    auto *reconnectBtn = i18n::text(new QPushButton(m_reconnectOverlay), [] { return tr("重新连接"); });
+    theme::setVariant(reconnectBtn, theme::Variant::Primary);
+    auto *closeBtn = i18n::text(new QPushButton(m_reconnectOverlay), [] { return tr("关闭标签页"); });
     buttonLayout->addWidget(reconnectBtn);
     buttonLayout->addWidget(closeBtn);
     overlayLayout->addLayout(buttonLayout);
 
     connect(reconnectBtn, &QPushButton::clicked, this, &SshTerminalWidget::reconnect);
-    connect(closeBtn, &QPushButton::clicked, this, [this]() {
-        emit connectionFailed(tr("用户关闭了已断开的标签页"));
-    });
+    connect(closeBtn, &QPushButton::clicked, this, &SshTerminalWidget::closeRequested);
 }
 
 // 析构时等待连接 worker 退出的上限：m_pendingClient->shutdownSocket() 之后

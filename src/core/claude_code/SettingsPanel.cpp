@@ -5,11 +5,13 @@
 #include "claude_code/SettingsPanel.h"
 
 #include "claude_code/ClaudeCodeBackend.h"
+#include "util/DesignTokens.h"
 #include "util/UiIcons.h"
 
 #include <QComboBox>
 #include <QEvent>
 #include <QFormLayout>
+#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
@@ -18,6 +20,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QTextEdit>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -48,12 +51,25 @@ SettingsPanel::SettingsPanel(ClaudeCodeBackend *backend, QWidget *parent)
 // 对应Python: SettingsWidget._init_ui（行 72-172）
 void SettingsPanel::buildUi()
 {
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(12);
+    auto *outerLayout = new QVBoxLayout(this);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+    outerLayout->setSpacing(theme::spacing::sm);
+
+    // 表单区外包 QScrollArea，小窗口下可顺畅滚动，底部操作栏固定常驻。
+    auto *scroll = new QScrollArea(this);
+    scroll->setObjectName(QStringLiteral("claudeSettingsScroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    auto *content = new QWidget(scroll);
+    auto *layout = new QVBoxLayout(content);
+    layout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                               theme::spacing::md, theme::spacing::md);
+    layout->setSpacing(theme::spacing::md);
 
     // --- 模型配置 ---
-    auto *modelGroup = new QGroupBox(this);
+    auto *modelGroup = new QGroupBox(content);
     i18n::bind(modelGroup, [modelGroup] { modelGroup->setTitle(tr("模型配置")); });
     auto *modelLayout = new QFormLayout(modelGroup);
 
@@ -73,7 +89,7 @@ void SettingsPanel::buildUi()
     layout->addWidget(modelGroup);
 
     // --- 模型提供商 ---
-    auto *providerGroup = new QGroupBox(this);
+    auto *providerGroup = new QGroupBox(content);
     i18n::bind(providerGroup, [providerGroup] { providerGroup->setTitle(tr("模型提供商")); });
     auto *providerLayout = new QFormLayout(providerGroup);
 
@@ -108,7 +124,7 @@ void SettingsPanel::buildUi()
     layout->addWidget(providerGroup);
 
     // --- 权限配置 ---
-    auto *permGroup = new QGroupBox(this);
+    auto *permGroup = new QGroupBox(content);
     i18n::bind(permGroup, [permGroup] { permGroup->setTitle(tr("权限配置")); });
     auto *permLayout = new QFormLayout(permGroup);
 
@@ -127,7 +143,7 @@ void SettingsPanel::buildUi()
     layout->addWidget(permGroup);
 
     // --- 提示词配置 ---
-    auto *promptGroup = new QGroupBox(this);
+    auto *promptGroup = new QGroupBox(content);
     i18n::bind(promptGroup, [promptGroup] { promptGroup->setTitle(tr("提示词配置")); });
     auto *promptLayout = new QVBoxLayout(promptGroup);
 
@@ -141,10 +157,18 @@ void SettingsPanel::buildUi()
     promptLayout->addWidget(m_promptEdit);
 
     layout->addWidget(promptGroup);
+    layout->addStretch();
+    scroll->setWidget(content);
+    outerLayout->addWidget(scroll, 1);
 
-    // --- 操作按钮 ---
+    // --- 底部常驻操作栏 ---
     auto *btnLayout = new QHBoxLayout;
-    btnLayout->addStretch();
+    btnLayout->setContentsMargins(theme::spacing::md, 0,
+                                  theme::spacing::md, theme::spacing::md);
+    m_statusLabel = new QLabel(this);
+    m_statusLabel->setObjectName(QStringLiteral("claudeSettingsStatus"));
+    theme::setTone(m_statusLabel, theme::Tone::Muted);
+    btnLayout->addWidget(m_statusLabel, 1);
 
     m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("加载设置"); });
     connect(m_refreshBtn, &QPushButton::clicked,
@@ -152,11 +176,11 @@ void SettingsPanel::buildUi()
     btnLayout->addWidget(m_refreshBtn);
 
     m_saveBtn = i18n::text(new QPushButton(this), [] { return tr("保存设置"); });
+    theme::setVariant(m_saveBtn, theme::Variant::Primary);
     connect(m_saveBtn, &QPushButton::clicked, this, &SettingsPanel::onSave);
     btnLayout->addWidget(m_saveBtn);
 
-    layout->addLayout(btnLayout);
-    layout->addStretch();
+    outerLayout->addLayout(btnLayout);
     alignFormFields();
 }
 
@@ -190,10 +214,20 @@ void SettingsPanel::alignFormFields()
 void SettingsPanel::changeEvent(QEvent *event)
 {
     QWidget::changeEvent(event);
-    if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange) {
-        // 等子控件完成字体/样式更新，再按实际字体度量重新对齐。
+    if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange
+        || event->type() == QEvent::LanguageChange) {
+        // 等子控件完成字体/样式/译文更新，再按实际度量重新对齐。
         QTimer::singleShot(0, this, &SettingsPanel::alignFormFields);
     }
+}
+
+void SettingsPanel::updateBusyButtons()
+{
+    const bool busy = m_loadPending || m_savePending;
+    if (m_refreshBtn)
+        m_refreshBtn->setEnabled(!busy);
+    if (m_saveBtn)
+        m_saveBtn->setEnabled(!busy);
 }
 
 // 对应Python: refresh / _load_settings（行 178-193）
@@ -204,10 +238,14 @@ void SettingsPanel::refresh()
 
 void SettingsPanel::loadSettings()
 {
-    if (!m_backend || m_loadPending)
+    if (!m_backend || m_loadPending || m_savePending)
         return;
     m_loadPending = true;
-    m_refreshBtn->setEnabled(false);
+    updateBusyButtons();
+    if (m_statusLabel) {
+        theme::setTone(m_statusLabel, theme::Tone::Muted);
+        m_statusLabel->setText(tr("正在加载设置..."));
+    }
     m_backend->refreshSettings();
 }
 
@@ -215,9 +253,13 @@ void SettingsPanel::loadSettings()
 void SettingsPanel::onSettingsLoaded(const QJsonObject &settings)
 {
     m_loadPending = false;
-    m_refreshBtn->setEnabled(true);
+    updateBusyButtons();
     m_settingsData = settings;
     populateUi(settings);
+    if (m_statusLabel) {
+        theme::setTone(m_statusLabel, theme::Tone::Muted);
+        m_statusLabel->setText(settings.isEmpty() ? tr("当前暂无已保存的设置") : QString());
+    }
 }
 
 // 对应Python: _populate_ui（行 203-278）
@@ -356,11 +398,15 @@ void SettingsPanel::onSave()
         QMessageBox::warning(this, tr("警告"), tr("未连接后端"));
         return;
     }
-    if (m_savePending)
+    if (m_savePending || m_loadPending)
         return;
     const QJsonObject settings = buildSettingsJson();
     m_savePending = true;
-    m_saveBtn->setEnabled(false);
+    updateBusyButtons();
+    if (m_statusLabel) {
+        theme::setTone(m_statusLabel, theme::Tone::Muted);
+        m_statusLabel->setText(tr("正在保存设置..."));
+    }
     m_backend->saveSettings(settings);
 }
 
@@ -476,10 +522,18 @@ QJsonObject SettingsPanel::buildSettingsJson() const
 void SettingsPanel::onSettingsSaved(bool ok, const QString &message)
 {
     m_savePending = false;
-    m_saveBtn->setEnabled(true);
+    updateBusyButtons();
     if (ok) {
+        if (m_statusLabel) {
+            theme::setTone(m_statusLabel, theme::Tone::Success);
+            m_statusLabel->setText(tr("设置已保存"));
+        }
         QMessageBox::information(this, tr("成功"), tr("设置已保存"));
     } else {
+        if (m_statusLabel) {
+            theme::setTone(m_statusLabel, theme::Tone::Danger);
+            m_statusLabel->setText(tr("保存设置失败: %1").arg(message));
+        }
         QMessageBox::critical(this, tr("错误"),
                               tr("保存设置失败: %1").arg(message));
     }

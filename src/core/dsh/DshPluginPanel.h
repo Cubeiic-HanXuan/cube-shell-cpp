@@ -14,7 +14,9 @@
 // 插件列表读 <DSH_HOME>/profiles/<p>/package.json 的 dependencies（同步、无子进程）；
 // 安装/卸载走 DshManager 的异步 QProcess。
 
+#include <QFuture>
 #include <QList>
+#include <QVector>
 #include <QWidget>
 
 #include "dsh/DshManager.h"
@@ -33,6 +35,7 @@ class DshPluginPanel : public QWidget {
 public:
     // manager 不被本页持有，须比本页存活更久（由 DshPanel 提供）。
     explicit DshPluginPanel(DshManager *manager, QWidget *parent = nullptr);
+    ~DshPluginPanel() override;
 
 public slots:
     // 重新列举 profile 与当前 profile 的插件（Tab 激活时由容器调用）。
@@ -63,6 +66,9 @@ private:
     QPushButton *m_removeBtn = nullptr;
     QPushButton *m_refreshBtn = nullptr;
     QPlainTextEdit *m_logView = nullptr;
+    quint64 m_refreshGen = 0;
+    quint64 m_pluginGen = 0;
+    QVector<QFuture<void>> m_futures;
 };
 
 } // namespace cubeshell

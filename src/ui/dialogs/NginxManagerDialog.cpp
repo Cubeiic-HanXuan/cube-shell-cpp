@@ -222,6 +222,7 @@ NginxManagerDialog::NginxManagerDialog(NginxManager *manager, QWidget *parent)
                 if (m_logViewer)
                     m_logViewer->showText(title, text);
             }, Qt::QueuedConnection);
+    theme::onThemeChanged(this, [this]() { recolorTree(); });
 
     setConfDirDisplay(m_manager->confDir());
     refreshInfo();
@@ -361,6 +362,24 @@ void NginxManagerDialog::rebuildTree()
         disabledRoot->setHidden(true);
 
     m_tree->expandAll();
+}
+
+void NginxManagerDialog::recolorTree()
+{
+    const theme::Tokens t = theme::tokens();
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        QTreeWidgetItem *top = m_tree->topLevelItem(i);
+        if (top->childCount() == 0 && top->data(ColName, kSiteIndexRole).toInt() < 0) {
+            top->setForeground(ColName, QBrush(t.muted));
+            continue;
+        }
+        for (int j = 0; j < top->childCount(); ++j) {
+            QTreeWidgetItem *child = top->child(j);
+            const int idx = child->data(ColName, kSiteIndexRole).toInt();
+            if (idx >= 0 && idx < m_sites.size() && !m_sites.at(idx).parseOk)
+                child->setForeground(ColStatus, QBrush(t.danger));
+        }
+    }
 }
 
 const nginx::SiteView *NginxManagerDialog::selectedSite() const

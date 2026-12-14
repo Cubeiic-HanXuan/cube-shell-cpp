@@ -150,8 +150,9 @@ QString HermesBackend::shellQuote(const QString &s) const
 // ---------------------------------------------------------------------------
 
 // 对应Python: LocalBackend.exec_cli / RemoteBackend.exec_cli
-QString HermesBackend::execCli(const QStringList &args, int timeoutMs)
+HermesBackend::CliResult HermesBackend::execCliDetailed(const QStringList &args, int timeoutMs)
 {
+    CliResult out;
     if (m_executor) {
         QStringList quoted;
         for (const QString &a : args)
@@ -159,19 +160,36 @@ QString HermesBackend::execCli(const QStringList &args, int timeoutMs)
                            ? shellQuote(a) : a);
         const QString cmd = QStringLiteral("hermes ") + quoted.join(QLatin1Char(' '));
         const ExecResult res = m_executor->exec(cmd, false, timeoutMs);
-        return res.stdoutText;
+        out.ok = res.ok();
+        out.exitCode = res.exitCode;
+        out.stdoutText = res.stdoutText;
+        out.stderrText = res.stderrText.isEmpty() ? res.errorMessage : res.stderrText;
+        return out;
     }
 
     QProcess proc;
     proc.start(findHermesBin(), args);
-    if (!proc.waitForStarted(5000))
-        return QString();
+    if (!proc.waitForStarted(5000)) {
+        out.stderrText = proc.errorString();
+        return out;
+    }
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
-        return QString();
+        out.stderrText = QStringLiteral("command timed out");
+        return out;
     }
-    return QString::fromUtf8(proc.readAllStandardOutput());
+    out.exitCode = proc.exitCode();
+    out.ok = (proc.exitStatus() == QProcess::NormalExit && out.exitCode == 0);
+    out.stdoutText = QString::fromUtf8(proc.readAllStandardOutput());
+    out.stderrText = QString::fromUtf8(proc.readAllStandardError());
+    return out;
+}
+
+QString HermesBackend::execCli(const QStringList &args, int timeoutMs)
+{
+    const CliResult res = execCliDetailed(args, timeoutMs);
+    return res.stdoutText;
 }
 
 // ---------------------------------------------------------------------------

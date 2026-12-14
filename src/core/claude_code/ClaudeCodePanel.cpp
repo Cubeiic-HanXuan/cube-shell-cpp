@@ -10,6 +10,7 @@
 #include "claude_code/SettingsPanel.h"
 #include "claude_code/SkillsPanel.h"
 #include "claude_code/StatusPanel.h"
+#include "util/DesignTokens.h"
 // QPointer<CommandExecutor> 需要完整类型
 #include "ssh/CommandExecutor.h"
 
@@ -39,7 +40,8 @@ ClaudeCodePanel::ClaudeCodePanel(QWidget *parent)
 void ClaudeCodePanel::buildUi()
 {
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                               theme::spacing::md, theme::spacing::md);
 
     // 顶部：连接模式选择
     auto *topLayout = new QHBoxLayout;

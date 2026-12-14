@@ -20,6 +20,8 @@
 //
 // 凭据在 <DSH_HOME>/.credentials.yaml，属敏感文件，本页不读取也不展示。
 
+#include <QFuture>
+#include <QVector>
 #include <QWidget>
 
 #include "dsh/DshManager.h"
@@ -36,6 +38,7 @@ class DshSettingsPanel : public QWidget {
     Q_OBJECT
 public:
     explicit DshSettingsPanel(DshManager *manager, QWidget *parent = nullptr);
+    ~DshSettingsPanel() override;
 
 public slots:
     // 从磁盘重新载入 settings.yaml（Tab 激活时由容器调用）。
@@ -62,6 +65,8 @@ private:
     QPushButton *m_saveBtn = nullptr;
     QPushButton *m_reloadBtn = nullptr;
     bool m_dirty = false;
+    quint64 m_refreshGen = 0;
+    QVector<QFuture<void>> m_futures;
 };
 
 } // namespace cubeshell

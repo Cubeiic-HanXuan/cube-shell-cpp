@@ -16,6 +16,8 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include "util/DesignTokens.h"
+
 namespace cubeshell {
 
 SnippetsDialog::SnippetsDialog(QWidget *parent)
@@ -205,17 +207,36 @@ bool SnippetsDialog::editSnippet(Snippet *s, bool isNew)
     form->addRow(tr("内容："), body);
     form->addRow(QString(), newline);
 
+    auto *errLabel = new QLabel(&dlg);
+    errLabel->setObjectName(QStringLiteral("snippetFormError"));
+    errLabel->setWordWrap(true);
+    theme::setTone(errLabel, theme::Tone::Danger);
+    errLabel->setVisible(false);
+    form->addRow(QString(), errLabel);
+
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    if (QPushButton *okBtn = bb->button(QDialogButtonBox::Ok))
+        theme::setVariant(okBtn, theme::Variant::Primary);
+    // 关闭前在对话框内校验：必填项为空时原地提示并聚焦，保留用户已填内容。
+    connect(bb, &QDialogButtonBox::accepted, &dlg, [&dlg, name, body, errLabel, this]() {
+        if (name->text().trimmed().isEmpty() || body->toPlainText().isEmpty()) {
+            errLabel->setText(tr("名称和内容不能为空。"));
+            errLabel->setVisible(true);
+            if (name->text().trimmed().isEmpty())
+                name->setFocus();
+            else
+                body->setFocus();
+            return;
+        }
+        dlg.accept();
+    });
+    connect(name, &QLineEdit::textChanged, errLabel, &QWidget::hide);
+    connect(body, &QPlainTextEdit::textChanged, errLabel, &QWidget::hide);
     connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     form->addRow(bb);
 
     if (dlg.exec() != QDialog::Accepted)
         return false;
-    if (name->text().trimmed().isEmpty() || body->toPlainText().isEmpty()) {
-        QMessageBox::warning(this, tr("片段"), tr("名称和内容不能为空。"));
-        return false;
-    }
     s->name = name->text().trimmed();
     s->group = group->text().trimmed();
     s->shortcut = shortcut->keySequence().toString();

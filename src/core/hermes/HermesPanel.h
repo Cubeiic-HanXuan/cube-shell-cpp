@@ -27,19 +27,21 @@
 class QCheckBox;
 class QComboBox;
 class QFrame;
-class QGridLayout;
 class QLabel;
 class QLineEdit;
 class QListWidget;
 class QPlainTextEdit;
 class QPushButton;
+class QSplitter;
 class QTabWidget;
 class QTableWidget;
 class QTextEdit;
+class QToolButton;
 
 namespace cubeshell {
 
 class CommandExecutor;
+class FlowLayout;
 class HermesBackend;
 
 class HermesPanel : public QWidget {
@@ -98,20 +100,19 @@ private slots:
 
 private:
     void buildUi();
+    void setupCursors();
+    void appendLog(const QString &text);
+    void setLogDrawerExpanded(bool expanded);
     const HermesCronJob *selectedJob() const;
 
-    // --- gateway tab helpers --- 对应Python: gateway_widget.GatewayWidget
-    // 一次性为 PLATFORMS 全表建卡(3 列网格) 对应Python: _build_platform_cards
-    void buildPlatformCards(QGridLayout *grid, QWidget *parent);
-    // 对应Python: _create_platform_card
+    // --- gateway tab helpers ---
+    // 使用 FlowLayout 自适应排布平台卡片，展开单项配置表单不再撑爆同行高度。
+    void buildPlatformCards(FlowLayout *flow, QWidget *parent);
     QFrame *createPlatformCard(const cubeshell::GatewayPlatform &platform,
                                QWidget *parent);
-    // 对应Python: _update_cards_from_config
     void updateCardsFromConfig(
         const QList<cubeshell::GatewayPlatformConfig> &configs);
-    // 对应Python: _set_status_pending
     void setGatewayStatusPending(const QString &text);
-    // 对应Python: _append_log(网关页独立的"操作日志"区域)
     void appendGatewayLog(const QString &text);
 
     // 对应Python: gateway_widget.GatewayWidget._platform_cards 的一项
@@ -155,8 +156,6 @@ private:
     QLabel *m_gatewayStatusLabel = nullptr;
     QPushButton *m_gatewayStartBtn = nullptr;
     QPushButton *m_gatewayStopBtn = nullptr;
-    // 网关页独立日志 对应Python: gateway_widget._log_text
-    QTextEdit *m_gatewayLogText = nullptr;
     // platform_id -> 卡片控件 / 表单展开状态
     // 对应Python: _platform_cards / _expanded
     QMap<QString, GatewayCard> m_gatewayCards;
@@ -165,8 +164,12 @@ private:
     QListWidget *m_skillList = nullptr;
     QTextEdit *m_skillContent = nullptr;
     QLineEdit *m_skillNameEdit = nullptr;
-    // shared log
+    // shared collapsible log drawer
+    QSplitter *m_splitter = nullptr;
+    QWidget *m_logDrawer = nullptr;
+    QToolButton *m_logToggleBtn = nullptr;
     QTextEdit *m_logView = nullptr;
+    bool m_logExpanded = false;
 };
 
 } // namespace cubeshell

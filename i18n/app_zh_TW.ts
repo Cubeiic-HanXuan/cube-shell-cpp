@@ -2071,7 +2071,7 @@
         <translation>第%1章 失敗了</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
+        <source>TOML parse error at line %1: missing '='</source>
         <translation>TOML 行 %1 錯誤:錯過的“=”</translation>
     </message>
     <message>
@@ -2086,11 +2086,11 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
+        <source>The file '%1' was not found.</source>
         <translation>文件“%1” 未找到。</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
+        <source>The file '%1' is not a valid JSON file: %2</source>
         <translation>“文件”%1“不是有效的。 JSON 文件: %2</translation>
     </message>
     <message>
@@ -2357,7 +2357,7 @@
         <translation>未找到地址: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
         <translation>zip 命令未找到. 請安裝 zip (例如,‘apt install zip’ 或‘yum install zip’)。</translation>
     </message>
     <message>
@@ -2455,7 +2455,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>無效 JSON 在 %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
+        <source>missing "treeData" in %1</source>
         <translation>缺失的“樹日”在%1</translation>
     </message>
     <message>
@@ -3009,13 +3009,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[無法建立本機終端機：shell 啟動失敗 (%1)]<byte value="xd"/>
-[目前平台可能不允許應用程式透過 fork/exec 啟動本機程序]<byte value="xd"/>
+        <translation><byte value="xd" />
+[無法建立本機終端機：shell 啟動失敗 (%1)]<byte value="xd" />
+[目前平台可能不允許應用程式透過 fork/exec 啟動本機程序]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3038,8 +3038,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>確定要貼上這段文字嗎？</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;出口是 &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;暫停&lt;/a&gt; 按壓 Ctrl+S印刷 &lt;b&gt;Ctrl+Q&lt;/b&gt; 要重復。&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;出口是 &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;暫停&lt;/a&gt; 按壓 Ctrl+S印刷 &lt;b&gt;Ctrl+Q&lt;/b&gt; 要重復。&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3165,24 +3165,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>文件結尾: 塊未閉合</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>第 %1 行: 多餘的 &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>第 %1 行: 多餘的 '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>第 %1 行: 意外的 &apos;%2&apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>第 %1 行: 意外的 '%2'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>第 %1 行: 指令 '%2' 缺少 ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>第 %1 行: 指令 &apos;%2&apos; 未結束</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>第 %1 行: 指令 '%2' 未結束</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3785,8 +3785,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>freerdp_context_new 失敗</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP 主機地址為空（原始值：&quot;%1&quot;）</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP 主機地址為空（原始值："%1"）</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3802,9 +3802,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-主機名解析失敗：實際送入解析器的地址為 &quot;%1&quot;，請確認它是純主機名或 IP。</translation>
+主機名解析失敗：實際送入解析器的地址為 "%1"，請確認它是純主機名或 IP。</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -4739,27 +4739,27 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS 加載 JSON 不是對象</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
+        <source>JMS 'endpoint'/'token' is not an object</source>
         <translation>JMS“終點”/“標誌”不是對象</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
+        <source>JMS endpoint missing 'host'</source>
         <translation>JMS 缺席的終點“主人”</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
+        <source>JMS token missing 'id' or 'value'</source>
         <translation>JMS 缺少“ID”或“值”的標誌</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
+        <source>JMS endpoint 'port' is not a number</source>
         <translation>JMS 終點“端口”不是一個數字</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
+        <source>JMS 'asset' is not an object</source>
         <translation>JMS“資產”不是對象</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
+        <source>JMS legacy 'port' is not a number</source>
         <translation>JMS 遺產“港口”不是一個數字</translation>
     </message>
     <message>
@@ -4795,7 +4795,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>不是一隻小狗: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
+        <source>Missing 'path' parameter in cubeshell URL</source>
         <translation>迷失的“路”參數在 cubeshell URL</translation>
     </message>
     <message>
@@ -5171,6 +5171,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>請選擇私鑰文件。</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>連接埠必須是 1-65535 之間的數字。</translation>
     </message>
 </context>
 <context>
@@ -6503,6 +6507,10 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>提示：tui 並非內建。若尚未安裝，請在終端機執行 %1。</translation>
     </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>更多 ▾</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6930,6 +6938,26 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>无法定位 Hermes 主目录</source>
         <translation>無法定位 Hermes 主目錄</translation>
     </message>
+    <message>
+        <source>加载中...</source>
+        <translation>載入中...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>暫無 Profile</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>無符合結果</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>執行中...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>命令執行失敗（退出碼 %1）</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7323,6 +7351,22 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>（共 %1 字符，已截斷顯示）</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>使用者</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>助手</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>工具</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>系統</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7433,6 +7477,10 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>网关状态：已停止</source>
         <translation>網關狀態：已停止</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>清空日誌</translation>
     </message>
 </context>
 <context>
@@ -7644,8 +7692,8 @@ Enter 發送，Shift+Enter 換行</translation>
         <translation>&lt;p&gt;首次連接 &lt;b&gt;%1&lt;/b&gt;。&lt;/p&gt;&lt;p&gt;請核對此指紋與服務器上 &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; 的指紋一致後再接受。&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;主機密鑰指紋：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;主機密鑰指紋：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -9272,8 +9320,8 @@ Enter 發送，Shift+Enter 換行</translation>
         <translation>確認刪除</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>確定要刪除 MCP Server &quot;%1&quot; 嗎？</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>確定要刪除 MCP Server "%1" 嗎？</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9290,6 +9338,18 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>保存 MCP 配置失敗: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>正在載入 MCP 設定...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>正在儲存 MCP 設定...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>目前作用域暫無 MCP Server，點擊「新增」建立</translation>
     </message>
 </context>
 <context>
@@ -9519,28 +9579,28 @@ Enter 發送，Shift+Enter 換行</translation>
         <translation>已連接 %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;協商已關閉</translation>
+        <source>　协商已关闭</source>
+        <translation>　協商已關閉</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;服務端回顯</translation>
+        <source>　服务端回显</source>
+        <translation>　服務端回顯</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;自動登錄：等待提示</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　自動登錄：等待提示</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;自動登錄：已發用戶名</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　自動登錄：已發用戶名</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;自動登錄：已發密碼</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　自動登錄：已發密碼</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;錄制中：%1</translation>
+        <source>　录制中：%1</source>
+        <translation>　錄制中：%1</translation>
     </message>
 </context>
 <context>
@@ -11062,8 +11122,8 @@ PID: %2</translation>
         <translation>串口多行發送 — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
-        <translation>目標串口：%1&#x3000;發送換行：%2</translation>
+        <source>目标串口：%1　发送换行：%2</source>
+        <translation>目標串口：%1　發送換行：%2</translation>
     </message>
     <message>
         <source>逐行粘贴</source>
@@ -11122,8 +11182,8 @@ PID: %2</translation>
         <translation>繼續</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
-        <translation>已發送 %1 / %2 行&#x3000;%3</translation>
+        <source>已发送 %1 / %2 行　%3</source>
+        <translation>已發送 %1 / %2 行　%3</translation>
     </message>
     <message>
         <source>串口已连接</source>
@@ -11243,8 +11303,8 @@ PID: %2</translation>
         <translation>已連接 %1 @%2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;錄制中：%1</translation>
+        <source>　录制中：%1</source>
+        <translation>　錄制中：%1</translation>
     </message>
 </context>
 <context>
@@ -11276,8 +11336,8 @@ unless-stopped: 除非手動停止，否則總是重啓</translation>
         <translation>重啓策略:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>例如: nginx -g &apos;daemon off;&apos;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>例如: nginx -g 'daemon off;'</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12351,6 +12411,18 @@ ID：%3
     <message>
         <source>保存设置失败: %1</source>
         <translation>保存設置失敗: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>正在載入設定...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>目前暫無已儲存的設定</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>正在儲存設定...</translation>
     </message>
 </context>
 <context>
@@ -13493,8 +13565,8 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
         <translation>正在更新 Claude Code...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>正在打開終端安裝 Claude Code，安裝完成後請點擊&quot;刷新狀態&quot;...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>正在打開終端安裝 Claude Code，安裝完成後請點擊"刷新狀態"...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13773,6 +13845,22 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>文檔已修改，關閉前是否保存？</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 下一個 · %2 上一個</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>上一個 (%1)</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>下一個 (%1)</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>跳轉到指定行 (%1)</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -14015,7 +14103,7 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>不儲存</translation>
     </message>
 </context>

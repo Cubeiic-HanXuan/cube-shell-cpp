@@ -1,6 +1,7 @@
 #include "file_icons.h"
 
-#include <QFileIconProvider>
+#include "util/UiIcons.h"
+
 #include <QHash>
 #include <QVector>
 
@@ -18,6 +19,11 @@ static QHash<QString, QString> makeExtIconMap()
         {QStringLiteral(".go"), QStringLiteral(":/icons8-golang-48.svg")},
         {QStringLiteral(".c"), QStringLiteral(":/icons8-c-48.svg")},
         {QStringLiteral(".cpp"), QStringLiteral(":/icons8-c-48.svg")},
+        {QStringLiteral(".cs"), QStringLiteral(":/icons8-cs-48.svg")},
+        {QStringLiteral(".csproj"), QStringLiteral(":/icons8-csproj-48.svg")},
+        {QStringLiteral(".resx"), QStringLiteral(":/icons8-csproj-48.svg")},
+        {QStringLiteral(".sln"), QStringLiteral(":/icons8-csproj-48.svg")},
+        {QStringLiteral(".dll"), QStringLiteral(":/icons8-dll-48.svg")},
         {QStringLiteral(".js"), QStringLiteral(":/icons8-js-48.svg")},
         {QStringLiteral(".vue"), QStringLiteral(":/icons8-vuejs-48.svg")},
         {QStringLiteral(".html"), QStringLiteral(":/icons8-html-48.svg")},
@@ -62,10 +68,9 @@ static QHash<QString, QString> makeExtIconMap()
 
 QIcon iconForFile(const QString &name, bool isDir, bool isSymlink, quint32 mode)
 {
-    // 目录：系统默认文件夹图标（带缓存）。
-    // 对应Python: util.get_default_folder_icon（QFileIconProvider.Folder）
+    // 目录：统一使用主题自适应的语义线性文件夹图标，消除与扁平 SVG 文件图标的风格割裂。
     if (isDir) {
-        static const QIcon folderIcon = QFileIconProvider().icon(QFileIconProvider::IconType::Folder);
+        static const QIcon folderIcon = uiicon::icon(uiicon::Icon::Folder, uiicon::Role::Semantic);
         return folderIcon;
     }
 
@@ -118,8 +123,8 @@ QIcon iconForFile(const QString &name, bool isDir, bool isSymlink, quint32 mode)
         return icon;
     }
 
-    // 3) 兜底：系统默认文件图标。对应Python: QFileIconProvider.IconType.File
-    static const QIcon defaultFileIcon = QFileIconProvider().icon(QFileIconProvider::IconType::File);
+    // 3) 兜底：统一线性文档图标，与目录/文件图标体系保持一致。
+    static const QIcon defaultFileIcon = uiicon::icon(uiicon::Icon::FileText, uiicon::Role::Muted);
     return defaultFileIcon;
 }
 

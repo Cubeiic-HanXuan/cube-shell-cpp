@@ -53,6 +53,7 @@ struct Tokens {
     QColor accentHover;
     QColor accentPressed;
     QColor accentSoft;    // 主色的淡底（选中行、标签底）
+    QColor focusRing;     // 键盘焦点高亮描边/光环色
 
     // --- 语义色：用于文字、图标、细描边（已按当前底色调过对比度）---
     QColor success;
@@ -112,6 +113,15 @@ inline constexpr int md = 6;
 inline constexpr int lg = 10;
 } // namespace radius
 
+// 间距（px）：全应用统一 4px 基准栅格。
+namespace spacing {
+inline constexpr int xs = 4;
+inline constexpr int sm = 8;
+inline constexpr int md = 12;
+inline constexpr int lg = 16;
+inline constexpr int xl = 24;
+} // namespace spacing
+
 // 字号（px）：caption 用于辅助说明，body 为正文，title 为小标题。
 namespace fontPx {
 inline constexpr int caption = 11;
@@ -124,8 +134,8 @@ inline constexpr int title = 16;
 enum class Tone { Default, Muted, Success, Warning, Danger, Info, Accent };
 void setTone(QWidget *widget, Tone tone);
 
-// 按钮的实心变体（同样走动态属性 + 全局 QSS）。
-enum class Variant { Default, Primary, Success, Danger };
+// 按钮变体（同样走动态属性 + 全局 QSS）。
+enum class Variant { Default, Primary, Secondary, Ghost, Success, Danger };
 void setVariant(QWidget *button, Variant variant);
 
 // setTone / setVariant 依赖的全局 QSS 片段。由 ThemeManager::styleSheet 追加到

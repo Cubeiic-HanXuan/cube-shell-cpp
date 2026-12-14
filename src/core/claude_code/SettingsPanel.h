@@ -10,6 +10,7 @@
 #include "ai/AiPreferences.h"
 
 class QComboBox;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 class QTextEdit;
@@ -40,6 +41,7 @@ private slots:
 private:
     void buildUi();
     void alignFormFields();
+    void updateBusyButtons();
     void loadSettings();
     // 对应Python: _populate_ui（settings dict → UI 控件）
     void populateUi(const QJsonObject &settings);
@@ -62,6 +64,7 @@ private:
     QComboBox *m_modeCombo = nullptr;
     QLineEdit *m_allowedToolsEdit = nullptr;
     QTextEdit *m_promptEdit = nullptr;
+    QLabel *m_statusLabel = nullptr;
     QPushButton *m_refreshBtn = nullptr;
     QPushButton *m_saveBtn = nullptr;
 };

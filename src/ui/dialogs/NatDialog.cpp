@@ -25,6 +25,7 @@
 #include "config/DeviceConfigStore.h"
 #include "forwarder/FrpConnectWorker.h"
 #include "forwarder/FrpManager.h"
+#include "util/UiIcons.h"
 
 Q_LOGGING_CATEGORY(natDialogLog, "cubeshell.ui.nat")
 
@@ -142,11 +143,7 @@ void NatDialog::populateDevices()
 {
     if (!m_store)
         return;
-    QIcon iconSsh;
-    // 对应Python: icon_ssh.addFile(u":icons8-ssh-48.svg", QSize(),
-    //                              QIcon.Mode.Selected, QIcon.State.On)
-    iconSsh.addFile(QStringLiteral(":icons8-ssh-48.svg"), QSize(), QIcon::Selected,
-                    QIcon::On);
+    const QIcon iconSsh = uiicon::icon(uiicon::Icon::ProtocolSsh, uiicon::Role::Semantic);
     for (const DeviceEntry &e : m_store->devices()) {
         // 对应Python: if device_protocol(dic.get(k)) == "rdp": continue
         //
@@ -302,10 +299,8 @@ void NatDialog::onConnectFinished(bool success, const QString &errorMessage, boo
             }
         }
 
-        // 启动成功（对应Python: icon1.addFile(u":off.svg", ...)）
-        QIcon icon1;
-        icon1.addFile(QStringLiteral(":off.svg"), QSize(), QIcon::Normal, QIcon::Off);
-        m_button->setIcon(icon1);
+        // 启动成功
+        m_button->setIcon(uiicon::icon(uiicon::Icon::Power, uiicon::Role::Success));
         m_nat = true;
         natLod(); // 对应Python: try: self.nat_lod() except: pass
         QMessageBox::information(hostWindow(), tr("完成"), tr("FRP 内网穿透已成功启动！"));
@@ -315,10 +310,8 @@ void NatDialog::onConnectFinished(bool success, const QString &errorMessage, boo
             m_manager->stopFrpc();
         FrpConnectWorker::killLocalFrpc(); // 清掉非托管的游离进程
 
-        // 停止成功（对应Python: icon1.addFile(u":open.svg", ...)）
-        QIcon icon1;
-        icon1.addFile(QStringLiteral(":open.svg"), QSize(), QIcon::Normal, QIcon::Off);
-        m_button->setIcon(icon1);
+        // 停止成功
+        m_button->setIcon(uiicon::icon(uiicon::Icon::Power, uiicon::Role::Muted));
         m_nat = false;
         natLod(); // 对应Python: try: self.nat_lod() except: pass
     }

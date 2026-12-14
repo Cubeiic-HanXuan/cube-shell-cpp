@@ -231,53 +231,49 @@ void SessionDetailPanel::buildUi()
         if (m_searchBar->isVisible()) m_searchBar->hide(); else emit backRequested();
     });
     applyTheme();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
 }
-// 使用共享配色刷新页头 / 页尾、时间线和目录；图标也需重绘，否则深浅主题切换后仍留旧颜色。
+// 使用 DesignTokens 刷新页头 / 页尾、时间线和目录；收敛圆角至 sm/md/lg，主按钮复用 Variant::Primary。
 void SessionDetailPanel::applyTheme()
 {
     const auto c = colors(QApplication::palette());
-    const theme::Tokens t = theme::tokens(QApplication::palette());
-    // 恢复按钮是实心主色块配 onFill 文字：深色主题的主色太亮，白字对比度不足 3:1，
-    // 与全局 QSS 的 primary 变体一样压暗一档再打底。
-    const QColor resumeFill = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.28) : t.accent;
+    const theme::Tokens t = theme::tokens();
+    if (m_resume)
+        theme::setVariant(m_resume, theme::Variant::Primary);
     const auto sheet = QStringLiteral(
         "QWidget#sessionDetail { background:%1; color:%2; }"
         "QFrame#sessionHeader { background:%1; border:0; border-bottom:1px solid %3; }"
         "QFrame#sessionFooter { background:%1; border:0; border-top:1px solid %3; }"
         "QFrame#sessionDirectoryPanel { background:%4; border:0; border-left:1px solid %3; }"
-        "QFrame#sessionProjectChip { background:%4; border:1px solid %3; border-radius:7px; }"
-        "QFrame#sessionSegments { background:%4; border:0; border-radius:9px; }"
+        "QFrame#sessionProjectChip { background:%4; border:1px solid %3; border-radius:%9px; }"
+        "QFrame#sessionSegments { background:%4; border:0; border-radius:%10px; }"
         "QLabel { background:transparent; border:0; color:%2; }"
         "QLabel#sessionMetadata, QLabel#sessionStatus { color:%5; }"
-        "QLabel#sessionDirectoryCount { background:%6; color:%7; border-radius:8px; padding:2px 7px; }"
+        "QLabel#sessionDirectoryCount { background:%6; color:%7; border-radius:%9px; padding:2px 7px; }"
         "QListWidget#sessionDirectory { background:transparent; border:0; outline:0; }"
-        "QToolButton[sessionSegment=\"true\"] { background:transparent; color:%5; border:1px solid transparent; border-radius:6px; padding:3px 7px; }"
+        "QToolButton[sessionSegment=\"true\"] { background:transparent; color:%5; border:1px solid transparent; border-radius:%9px; padding:3px 7px; }"
         "QToolButton[sessionSegment=\"true\"]:hover { background:%6; color:%2; }"
         "QToolButton[sessionSegment=\"true\"]:checked { background:%6; color:%2; font-weight:bold; }"
         "QToolButton[sessionSegment=\"true\"]:focus { border-color:%7; }"
-        "QToolButton#sessionFailures { background:transparent; color:%8; border:1px solid transparent; padding:3px 6px; border-radius:6px; }"
+        "QToolButton#sessionFailures { background:transparent; color:%8; border:1px solid transparent; padding:3px 6px; border-radius:%9px; }"
         "QToolButton#sessionFailures:hover, QToolButton#sessionFailures:checked { background:%6; }"
         "QToolButton#sessionFailures:focus { border-color:%8; }"
-        "QPushButton#sessionResume { border:1px solid transparent; border-radius:8px; background:%9; color:%10; font-weight:bold; padding:7px 17px; }"
-        "QPushButton#sessionResume:hover { border-color:%10; }"
-        "QPushButton#sessionResume:focus { border-color:%2; }"
-        "QPushButton#sessionResume:pressed { background:%5; }"
-        "QPushButton#sessionResume:disabled { background:%3; color:%5; }"
-        "QPushButton#sessionLatest { background:%4; border:1px solid %3; border-radius:8px; color:%2; padding:4px 12px; }"
+        "QPushButton#sessionResume { border-radius:%9px; font-weight:bold; padding:7px 17px; }"
+        "QPushButton#sessionLatest { background:%4; border:1px solid %3; border-radius:%9px; color:%2; padding:4px 12px; }"
         "QPushButton#sessionLatest:hover { background:%6; } QPushButton#sessionLatest:focus { border-color:%7; }")
-        .arg(css(c.canvas), css(c.text), css(c.border), css(c.surface), css(c.muted), css(c.accentSoft), css(c.accent), css(c.error),
-             css(resumeFill))
-        .arg(css(t.onFill)); // 一次 arg 最多 9 个参数，%10 单独接一段
+        .arg(theme::css(t.canvas), theme::css(t.text), theme::css(t.border), theme::css(t.surface),
+             theme::css(t.muted), theme::css(t.accentSoft), theme::css(t.accent), theme::css(t.danger))
+        .arg(theme::radius::md).arg(theme::radius::lg);
     if (styleSheet() != sheet) setStyleSheet(sheet);
     if (m_resume) m_resume->setIcon(icon(Glyph::Play, t.onFill));
     for (auto *button : m_header->findChildren<QToolButton *>()) {
         if (button->property("sessionGlyph").isValid()) styleIconButton(button, c);
     }
-    if (auto *folder = findChild<QLabel *>(QStringLiteral("sessionProjectIcon"))) folder->setPixmap(icon(Glyph::Folder, c.muted).pixmap(16, 16));
-    if (auto *latest = findChild<QPushButton *>(QStringLiteral("sessionLatest"))) latest->setIcon(icon(Glyph::Down, c.text));
+    if (auto *folder = findChild<QLabel *>(QStringLiteral("sessionProjectIcon"))) folder->setPixmap(icon(Glyph::Folder, t.muted).pixmap(16, 16));
+    if (auto *latest = findChild<QPushButton *>(QStringLiteral("sessionLatest"))) latest->setIcon(icon(Glyph::Down, t.text));
     if (m_timeline) m_timeline->applyTheme();
     if (m_directory) m_directory->viewport()->update();
-    if (auto *mark = findChild<QLabel *>(QStringLiteral("sessionMark"))) mark->setPixmap(icon(Glyph::Cube, c.accent).pixmap(24, 24));
+    if (auto *mark = findChild<QLabel *>(QStringLiteral("sessionMark"))) mark->setPixmap(icon(Glyph::Cube, t.accent).pixmap(24, 24));
 }
 void SessionDetailPanel::changeEvent(QEvent *event)
 {

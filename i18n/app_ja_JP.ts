@@ -2071,8 +2071,8 @@
         <translation>%1 失敗</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML ライン %1 でパルスエラー : 欠けている &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML ライン %1 でパルスエラー : 欠けている '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2086,11 +2086,11 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
+        <source>The file '%1' was not found.</source>
         <translation>「%1」のファイルは見つかりませんでした。</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
+        <source>The file '%1' is not a valid JSON file: %2</source>
         <translation>「ファイル」%1「有効ではない」 JSON ファイル: %2</translation>
     </message>
     <message>
@@ -2357,7 +2357,7 @@
         <translation>見つかりません: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
         <translation>zip コマンドは見つかりません. zip をインストールしてください(例えば、「apt install zip」または「yum install zip」)。</translation>
     </message>
     <message>
@@ -2455,7 +2455,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>無効 JSON in %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
+        <source>missing "treeData" in %1</source>
         <translation>失われた「TreeData」%1</translation>
     </message>
     <message>
@@ -3009,13 +3009,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[ターミナルを作成できない:シェルスタートが失敗した(%1 )]<byte value="xd"/>
-[現在のプラットフォームでは、フォーク/execのローカルプロセスを許可することはできません]<byte value="xd"/>
+        <translation><byte value="xd" />
+[ターミナルを作成できない:シェルスタートが失敗した(%1 )]<byte value="xd" />
+[現在のプラットフォームでは、フォーク/execのローカルプロセスを許可することはできません]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3038,8 +3038,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>このテキストを貼り付けますか？</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;出力は、 &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;停止&lt;/a&gt; プレッシャーによって Ctrl+Sプレス &lt;b&gt;Ctrl+Q&lt;/b&gt; 再現する。&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;出力は、 &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;停止&lt;/a&gt; プレッシャーによって Ctrl+Sプレス &lt;b&gt;Ctrl+Q&lt;/b&gt; 再現する。&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3165,23 +3165,23 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>終了日:ブロックが閉鎖されていない</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 ライン: 過剰な &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 ライン: 過剰な '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
+        <source>第 %1 行: 意外的 '%2'</source>
         <translation>%1 ライン: 不幸な「%2」</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
         <translation>%1 ライン: 指示「 %2 欠如」; あるいは「{ 」</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
         <translation>%1 ライン: 指示「 %2 行方不明」。</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
         <translation>ライン %1 : 指示「%2」は終了しない</translation>
     </message>
     <message>
@@ -3785,8 +3785,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>freerdp_context 作成に失敗</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP ホストアドレスは空っぽです(オリジナル値: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP ホストアドレスは空っぽです(オリジナル値: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3802,7 +3802,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
 ホストネーム解像度が失敗した:解像度に渡されたアドレスは「%1「純粋なホスト名であることを確認してください。 IP.</translation>
     </message>
@@ -4739,27 +4739,27 @@ FreeRDPをインストールするには、完全な体験: brew install freerdp
         <translation>JMS 負荷 JSON は対象ではない</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
+        <source>JMS 'endpoint'/'token' is not an object</source>
         <translation>JMS 「エンドポイント」/「トークン」は対象ではない</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
+        <source>JMS endpoint missing 'host'</source>
         <translation>JMS エンドポイント「ホスト」の欠席</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
+        <source>JMS token missing 'id' or 'value'</source>
         <translation>JMS トークン「ID」または「価値」が欠けている</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
+        <source>JMS endpoint 'port' is not a number</source>
         <translation>JMS 端点「ポート」は数字ではない</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
+        <source>JMS 'asset' is not an object</source>
         <translation>JMS「資産」は物体ではない</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
+        <source>JMS legacy 'port' is not a number</source>
         <translation>JMS 遺産「ポート」は数字ではない</translation>
     </message>
     <message>
@@ -4795,7 +4795,7 @@ FreeRDPをインストールするには、完全な体験: brew install freerdp
         <translation>キューブシェルではない: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
+        <source>Missing 'path' parameter in cubeshell URL</source>
         <translation>キューブシェルで行方不明の「道」パラメーター URL</translation>
     </message>
     <message>
@@ -5171,6 +5171,10 @@ Xshell や XSftp などのツールをリモートサーバー管理に置き換
     <message>
         <source>请选择私钥文件。</source>
         <translation>プライベートキーファイルを選択してください。</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>ポートは 1〜65535 の数値で指定してください。</translation>
     </message>
 </context>
 <context>
@@ -6503,6 +6507,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>tui プロファイルは同梱されていません。未インストールの場合は、ターミナルで %1 を実行してください。</translation>
     </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>その他 ▾</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6930,6 +6938,26 @@ Enter 发送，Shift+Enter 换行</source>
         <source>无法定位 Hermes 主目录</source>
         <translation>Hermes メインディレクトリの位置を確認できない</translation>
     </message>
+    <message>
+        <source>加载中...</source>
+        <translation>読み込み中...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Profile はまだありません</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>一致する結果がありません</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>実行中...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>コマンドの実行に失敗しました（終了コード %1）</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7323,6 +7351,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(合計 %1 キャラクター, トルク ディスプレイ)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>ユーザー</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>アシスタント</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>ツール</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>システム</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7433,6 +7477,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>网关状态：已停止</source>
         <translation>ゲートウェイ:停止</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>ログをクリア</translation>
     </message>
 </context>
 <context>
@@ -7644,8 +7692,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;最初の接続 &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;この指紋が一つに合っていることを確認してください。 &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; 受け入れる前にサーバーに&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;キー指紋:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;キー指紋:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8644,7 +8692,7 @@ kubectl をインストールするか、別のバックエンドに切り替え
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>デバイス &quot; %1 &quot; 見つかりません</translation>
+        <translation>デバイス " %1 " 見つかりません</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -9272,7 +9320,7 @@ File Explorer のフォルダーを右クリックして選択できます。
         <translation>削除の確認</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
         <translation>MCP サーバー「%1」を削除することを確認します。</translation>
     </message>
     <message>
@@ -9290,6 +9338,18 @@ File Explorer のフォルダーを右クリックして選択できます。
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>MCPを保存できなかった 確認: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>MCP 設定を読み込み中...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>MCP 設定を保存中...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>このスコープには MCP Server がありません。「追加」から作成してください。</translation>
     </message>
 </context>
 <context>
@@ -9519,28 +9579,28 @@ PuTTYの「LF に CR を含む」に等しい。</translation>
         <translation>%1 に接続</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;交渉障害者</translation>
+        <source>　协商已关闭</source>
+        <translation>　交渉障害者</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo オプション</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo オプション</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: すぐに待つ</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: すぐに待つ</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: ユーザー名送信</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: ユーザー名送信</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;自動ログイン: パスワードを送信</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　自動ログイン: パスワードを送信</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;レコーディング: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　レコーディング: %1</translation>
     </message>
 </context>
 <context>
@@ -11062,7 +11122,7 @@ PID: %2</translation>
         <translation>シリアル マルチライン 送信 — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>ターゲット シリアル ポート: %1 送信 ライン 終了: %2</translation>
     </message>
     <message>
@@ -11122,7 +11182,7 @@ PID: %2</translation>
         <translation>続く</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 ライン 送信 %3</translation>
     </message>
     <message>
@@ -11243,8 +11303,8 @@ PuTTYの「CRのLF」に等しい。</translation>
         <translation>%1 @ %2 %3 に接続</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;レコーディング: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　レコーディング: %1</translation>
     </message>
 </context>
 <context>
@@ -11276,8 +11336,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>政策再開:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>例: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>例: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12352,6 +12412,18 @@ ID: %3
         <source>保存设置失败: %1</source>
         <translation>設定を保存できなかった: %1</translation>
     </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>設定を読み込み中...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>保存された設定はまだありません</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>設定を保存中...</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpBrowserWidget</name>
@@ -13278,7 +13350,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>デバイス &quot; %1 &quot; 見つかりません</translation>
+        <translation>デバイス " %1 " 見つかりません</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13493,7 +13565,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>Claude コードの更新</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
         <translation>Claudeコードをインストールするためのターミナルの開設. インストールが完了した後、「リフレッシュステータス」をクリックします。</translation>
     </message>
     <message>
@@ -13773,6 +13845,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>文書は変更され、閉鎖前に保存されていますか?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 次の · %2 前の</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>前回の試合(%1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>次の試合(%1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>指定線へのジャンプ(%1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -14015,7 +14103,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>保存しない</translation>
     </message>
 </context>

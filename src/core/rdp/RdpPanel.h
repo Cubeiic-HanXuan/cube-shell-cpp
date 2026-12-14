@@ -90,6 +90,7 @@ public:
     static bool shouldAutoFetch(qint64 totalBytes, bool sizeUnknown);
 
 protected:
+    bool focusNextPrevChild(bool next) override;
     void resizeEvent(QResizeEvent *event) override;
     // 面板重新可见时补推一次本机剪贴板快照（隐藏期间不监听，见 .cpp）。
     void showEvent(QShowEvent *event) override;
@@ -190,6 +191,8 @@ private:
     // 重连中（onApplyResolutionClicked 的断开→连接之间）：抑制 Disconnected
     // 分支把凭据表单闪出来。
     bool m_reconnecting = false;
+    // 最近一次断连是否伴随错误：用于在随后的 Disconnected 状态里保留错误文案与 tooltip。
+    bool m_hasError = false;
 
     // --- 帧渲染管线（对应Python: _repaint_timer + _buffer + _flush_frame） ---
     QTimer *m_repaintTimer = nullptr;

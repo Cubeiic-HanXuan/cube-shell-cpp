@@ -20,6 +20,7 @@
 
 #include "config/DeviceConfigStore.h"
 #include "ssh/SshCopyIdWorker.h"
+#include "util/DesignTokens.h"
 
 namespace cubeshell {
 
@@ -300,17 +301,34 @@ bool SshKeyManagerDialog::promptGenerate(SshKeyGenParams *params, QString *name)
     form->addRow(tr("私钥口令："), passEdit);
     form->addRow(tr("确认口令："), pass2Edit);
 
+    auto *errLabel = new QLabel(&dlg);
+    errLabel->setObjectName(QStringLiteral("sshKeyFormError"));
+    errLabel->setWordWrap(true);
+    theme::setTone(errLabel, theme::Tone::Danger);
+    errLabel->setVisible(false);
+    form->addRow(QString(), errLabel);
+
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    if (QPushButton *okBtn = bb->button(QDialogButtonBox::Ok))
+        theme::setVariant(okBtn, theme::Variant::Primary);
+    // 关闭前在对话框内校验：口令不一致时原地提示并聚焦，保留用户已填字段。
+    connect(bb, &QDialogButtonBox::accepted, &dlg, [&dlg, passEdit, pass2Edit, errLabel, this]() {
+        if (passEdit->text() != pass2Edit->text()) {
+            errLabel->setText(tr("两次输入的口令不一致。"));
+            errLabel->setVisible(true);
+            pass2Edit->setFocus();
+            pass2Edit->selectAll();
+            return;
+        }
+        dlg.accept();
+    });
+    connect(passEdit, &QLineEdit::textChanged, errLabel, &QWidget::hide);
+    connect(pass2Edit, &QLineEdit::textChanged, errLabel, &QWidget::hide);
     connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     form->addRow(bb);
 
     if (dlg.exec() != QDialog::Accepted)
         return false;
-    if (passEdit->text() != pass2Edit->text()) {
-        QMessageBox::warning(this, tr("生成密钥对"), tr("两次输入的口令不一致。"));
-        return false;
-    }
 
     // 归一化类型：ECDSA 的具体曲线由 sizeCombo 决定。
     QString type = typeCombo->currentData().toString();

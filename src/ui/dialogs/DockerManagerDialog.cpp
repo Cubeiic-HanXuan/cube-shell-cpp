@@ -63,16 +63,6 @@ QString operationDisplayName(const QString &op)
     return op;
 }
 
-// 对应Python: cube-shell.py:3712-3719 tree_menu.setStyleSheet
-const char *kMenuQss = R"(
-                QMenu::item {
-                    padding-left: 5px;  /* 调整图标和文字之间的间距 */
-                }
-                QMenu::icon {
-                    padding-right: 0px; /* 设置图标右侧的间距 */
-                }
-            )";
-
 } // namespace
 
 DockerManagerDialog::DockerManagerDialog(DockerManager *manager, QWidget *parent)
@@ -294,18 +284,16 @@ void DockerManagerDialog::onTreeContextMenu(const QPoint &position)
 
     auto *menu = new QMenu(this);
     connect(menu, &QMenu::aboutToHide, menu, &QObject::deleteLater);
-    menu->setStyleSheet(QString::fromUtf8(kMenuQss));
 
-    // 对应Python: cube-shell.py:3720-3736 五个动作 + 分隔线
-    auto *actionStop = new QAction(QIcon(QStringLiteral(":/stop.svg")), tr("停止"), menu);
+    auto *actionStop = new QAction(uiicon::icon(uiicon::Icon::Stop), tr("停止"), menu);
     actionStop->setIconVisibleInMenu(true);
-    auto *actionRestart = new QAction(QIcon(QStringLiteral(":/restart.svg")), tr("重启"), menu);
+    auto *actionRestart = new QAction(uiicon::icon(uiicon::Icon::Restart), tr("重启"), menu);
     actionRestart->setIconVisibleInMenu(true);
-    auto *actionRemove = new QAction(QIcon(QStringLiteral(":/remove.svg")), tr("删除"), menu);
+    auto *actionRemove = new QAction(uiicon::icon(uiicon::Icon::Trash, uiicon::Role::Danger), tr("删除"), menu);
     actionRemove->setIconVisibleInMenu(true);
-    auto *actionTerminal = new QAction(QIcon(QStringLiteral(":/icons8-linux-48.svg")), tr("终端"), menu);
+    auto *actionTerminal = new QAction(uiicon::icon(uiicon::Icon::ProtocolSsh), tr("终端"), menu);
     actionTerminal->setIconVisibleInMenu(true);
-    auto *actionLogs = new QAction(QIcon(QStringLiteral(":/icons-log-48.svg")), tr("日志"), menu);
+    auto *actionLogs = new QAction(uiicon::icon(uiicon::Icon::FileText), tr("日志"), menu);
     actionLogs->setIconVisibleInMenu(true);
 
     menu->addAction(actionStop);

@@ -9,6 +9,7 @@
 #include "util/DesignTokens.h"
 
 #include <QDialogButtonBox>
+#include <QFontDatabase>
 #include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
@@ -238,10 +239,11 @@ void ProfileConfigDialog::buildUi()
     // 按钮:保存 / 重新加载 / 关闭
     auto *buttonBox = new QDialogButtonBox(this);
     m_saveBtn = i18n::text(buttonBox->addButton(QString(), QDialogButtonBox::AcceptRole), [] { return tr("保存"); });
-    m_reloadBtn = buttonBox->addButton(tr("重新加载"),
-                                       QDialogButtonBox::ResetRole);
-    m_closeBtn = buttonBox->addButton(tr("关闭"),
-                                      QDialogButtonBox::RejectRole);
+    theme::setVariant(m_saveBtn, theme::Variant::Primary);
+    m_reloadBtn = i18n::text(buttonBox->addButton(QString(), QDialogButtonBox::ResetRole), [] { return tr("重新加载"); });
+    m_closeBtn = i18n::text(buttonBox->addButton(QString(), QDialogButtonBox::RejectRole), [] { return tr("关闭"); });
+    for (QPushButton *b : {m_saveBtn, m_reloadBtn, m_closeBtn})
+        b->setCursor(Qt::PointingHandCursor);
     connect(m_saveBtn, &QPushButton::clicked,
             this, &ProfileConfigDialog::onSaveClicked);
     connect(m_reloadBtn, &QPushButton::clicked,
@@ -259,18 +261,10 @@ void ProfileConfigDialog::setEditingEnabled(bool enabled)
     m_reloadBtn->setEnabled(enabled);
 }
 
-// 对应Python: _mono_font
+// 使用系统等宽字体，跨平台/高分屏自适应，不再硬编码 15pt 与手动字体族。
 QFont ProfileConfigDialog::monoFont()
 {
-    QFont font;
-    font.setStyleHint(QFont::Monospace);
-    font.setFamilies({QStringLiteral("Consolas"), QStringLiteral("Menlo"),
-                      QStringLiteral("DejaVu Sans Mono"),
-                      QStringLiteral("Courier New"),
-                      QStringLiteral("monospace")});
-    font.setFixedPitch(true);
-    font.setPointSize(15);
-    return font;
+    return QFontDatabase::systemFont(QFontDatabase::FixedFont);
 }
 
 // 对应Python: ProfileConfigDialog._load + ProfileConfigLoader.run
@@ -470,6 +464,7 @@ void HermesAgentWidget::buildUi()
     toolbarLayout->addWidget(m_btnRefresh);
 
     m_btnCreate = i18n::text(new QPushButton(this), [] { return tr("新建 Profile"); });
+    theme::setVariant(m_btnCreate, theme::Variant::Primary);
     connect(m_btnCreate, &QPushButton::clicked,
             this, &HermesAgentWidget::onCreateClicked);
     toolbarLayout->addWidget(m_btnCreate);
@@ -480,6 +475,7 @@ void HermesAgentWidget::buildUi()
     toolbarLayout->addWidget(m_btnRename);
 
     m_btnDelete = i18n::text(new QPushButton(this), [] { return tr("删除"); });
+    theme::setVariant(m_btnDelete, theme::Variant::Danger);
     connect(m_btnDelete, &QPushButton::clicked,
             this, &HermesAgentWidget::onDeleteClicked);
     toolbarLayout->addWidget(m_btnDelete);
@@ -491,19 +487,29 @@ void HermesAgentWidget::buildUi()
     auto *splitter = new QSplitter(Qt::Horizontal, this);
     mainLayout->addWidget(splitter);
 
-    // 左侧:搜索框 + Profile 列表
+    // 左侧:搜索框 + 加载/空态提示 + Profile 列表
     auto *leftWidget = new QWidget(splitter);
     auto *leftLayout = new QVBoxLayout(leftWidget);
     leftLayout->setContentsMargins(0, 0, 0, 0);
     leftLayout->setSpacing(4);
 
     m_searchInput = new QLineEdit(leftWidget);
+    m_searchInput->setClearButtonEnabled(true);
     i18n::bind(m_searchInput, [this] {
         m_searchInput->setPlaceholderText(tr("搜索 Profile..."));
     });
     connect(m_searchInput, &QLineEdit::textChanged,
             this, &HermesAgentWidget::onFilterTextChanged);
     leftLayout->addWidget(m_searchInput);
+
+    m_listStateLabel = new QLabel(leftWidget);
+    m_listStateLabel->setObjectName(QStringLiteral("hermesAgentStateHint"));
+    m_listStateLabel->setAlignment(Qt::AlignCenter);
+    m_listStateLabel->setWordWrap(true);
+    m_listStateLabel->setContentsMargins(8, 10, 8, 10);
+    theme::setTone(m_listStateLabel, theme::Tone::Muted);
+    m_listStateLabel->setVisible(false);
+    leftLayout->addWidget(m_listStateLabel);
 
     m_profileList = new QListWidget(leftWidget);
     m_profileList->setMouseTracking(true); // 委托需要 State_MouseOver
@@ -575,6 +581,7 @@ void HermesAgentWidget::buildUi()
 
     m_btnOpenTerminal = i18n::text(new QPushButton(rightWidget), [] { return tr("在终端中打开"); });
     m_btnOpenTerminal->setMinimumHeight(36);
+    theme::setVariant(m_btnOpenTerminal, theme::Variant::Primary);
     QFont openFont = m_btnOpenTerminal->font();
     openFont.setBold(true);
     m_btnOpenTerminal->setFont(openFont);
@@ -601,16 +608,21 @@ void HermesAgentWidget::buildUi()
     btnRow2->addWidget(m_btnStartGateway);
 
     m_btnStopGateway = i18n::text(new QPushButton(rightWidget), [] { return tr("停止网关"); });
+    theme::setVariant(m_btnStopGateway, theme::Variant::Danger);
     connect(m_btnStopGateway, &QPushButton::clicked,
             this, &HermesAgentWidget::onStopGatewayClicked);
     btnRow2->addWidget(m_btnStopGateway);
     actionsLayout->addLayout(btnRow2);
+
+    for (QPushButton *b : findChildren<QPushButton *>())
+        b->setCursor(Qt::PointingHandCursor);
 
     rightLayout->addLayout(actionsLayout);
     rightLayout->addStretch();
 
     // 初始无选中:右侧操作按钮全部禁用,待选中 Profile 后按状态启用
     updateActionButtons(QVariantMap());
+    updateListStateHint();
 
     splitter->addWidget(rightWidget);
     splitter->setStretchFactor(0, 1);
@@ -659,28 +671,78 @@ QList<QVariantMap> HermesAgentWidget::parseProfileList(const QString &output)
     return profiles;
 }
 
+void HermesAgentWidget::setBusy(bool busy, const QString &hint)
+{
+    m_loading = busy;
+    m_btnRefresh->setEnabled(!busy);
+    m_btnCreate->setEnabled(!busy);
+    if (busy) {
+        m_btnRename->setEnabled(false);
+        m_btnDelete->setEnabled(false);
+        m_btnOpenTerminal->setEnabled(false);
+        m_btnSetDefault->setEnabled(false);
+        m_btnEditConfig->setEnabled(false);
+        m_btnStartGateway->setEnabled(false);
+        m_btnStopGateway->setEnabled(false);
+        if (m_listStateLabel) {
+            theme::setTone(m_listStateLabel, theme::Tone::Muted);
+            m_listStateLabel->setText(hint.isEmpty() ? tr("加载中...") : hint);
+            m_listStateLabel->setVisible(true);
+        }
+    } else {
+        updateActionButtons(currentProfile());
+        updateListStateHint();
+    }
+}
+
+void HermesAgentWidget::updateListStateHint()
+{
+    if (!m_listStateLabel || m_loading)
+        return;
+    if (m_profiles.isEmpty()) {
+        theme::setTone(m_listStateLabel, theme::Tone::Muted);
+        m_listStateLabel->setText(tr("暂无 Profile"));
+        m_listStateLabel->setVisible(true);
+    } else if (m_profileList->count() == 0) {
+        theme::setTone(m_listStateLabel, theme::Tone::Muted);
+        m_listStateLabel->setText(tr("无匹配结果"));
+        m_listStateLabel->setVisible(true);
+    } else {
+        m_listStateLabel->setVisible(false);
+    }
+}
+
 // 对应Python: AgentWidget.refresh + ProfileWorker(parse_profiles=True)
 void HermesAgentWidget::refresh()
 {
     if (!m_backend || m_loading)
         return;
-    m_loading = true;
+    setBusy(true, tr("加载中..."));
 
     HermesBackend *backend = m_backend;
     QPointer<HermesAgentWidget> guard(this);
     schedule([guard, backend]() {
-        // execCli 阻塞:必须在线程池线程上跑,否则冻结 UI
-        const QString output = backend->execCli(
+        const HermesBackend::CliResult res = backend->execCliDetailed(
             {QStringLiteral("profile"), QStringLiteral("list")});
-        const QList<QVariantMap> profiles = parseProfileList(output);
+        const QList<QVariantMap> profiles = parseProfileList(res.stdoutText);
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, profiles]() {
+        QMetaObject::invokeMethod(guard, [guard, profiles, res]() {
             if (!guard)
                 return;
-            guard->m_loading = false;
             guard->m_profiles = profiles;
             guard->renderProfileList();
+            guard->setBusy(false);
+            if (!res.ok && profiles.isEmpty()) {
+                const QString detail = !res.stderrText.trimmed().isEmpty()
+                                           ? res.stderrText.trimmed()
+                                           : res.stdoutText.trimmed();
+                if (!detail.isEmpty() && guard->m_listStateLabel) {
+                    theme::setTone(guard->m_listStateLabel, theme::Tone::Danger);
+                    guard->m_listStateLabel->setText(detail);
+                    guard->m_listStateLabel->setVisible(true);
+                }
+            }
         }, Qt::QueuedConnection);
     });
 }
@@ -711,6 +773,7 @@ void HermesAgentWidget::renderProfileList()
         m_profileList->setCurrentRow(0);
     else
         clearDetail();
+    updateListStateHint();
 }
 
 // 对应Python: _filter_profiles
@@ -817,17 +880,28 @@ void HermesAgentWidget::updateActionButtons(const QVariantMap &profile)
 // 对应Python: _run_command(命令完成后统一刷新列表)
 void HermesAgentWidget::runCommand(const QStringList &args)
 {
-    if (!m_backend)
+    if (!m_backend || m_loading)
         return;
+    setBusy(true, tr("执行中..."));
     HermesBackend *backend = m_backend;
     QPointer<HermesAgentWidget> guard(this);
     schedule([guard, backend, args]() {
-        backend->execCli(args);
+        const HermesBackend::CliResult res = backend->execCliDetailed(args);
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard]() {
-            if (guard)
-                guard->refresh();
+        QMetaObject::invokeMethod(guard, [guard, res]() {
+            if (!guard)
+                return;
+            guard->setBusy(false);
+            if (!res.ok) {
+                const QString err = !res.stderrText.trimmed().isEmpty()
+                                        ? res.stderrText.trimmed()
+                                        : (!res.stdoutText.trimmed().isEmpty()
+                                               ? res.stdoutText.trimmed()
+                                               : tr("命令执行失败（退出码 %1）").arg(res.exitCode));
+                guard->showError(err);
+            }
+            guard->refresh();
         }, Qt::QueuedConnection);
     });
 }

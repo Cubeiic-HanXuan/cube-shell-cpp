@@ -2011,7 +2011,7 @@ Thực hiện gói này của %1 mục sau khi phê duyệt</translation>
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Lệnh không được kiểm tra và các thông số cho &apos; %1 &apos; chỉ được đọc, yêu cầu xác nhận thủ công</translation>
+        <translation>Lệnh không được kiểm tra và các thông số cho ' %1 ' chỉ được đọc, yêu cầu xác nhận thủ công</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@ Thực hiện gói này của %1 mục sau khi phê duyệt</translation>
         <translation>Đánh giá thất bại %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML parse error at line %1 : missing &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML parse error at line %1 : missing '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@ Thực hiện gói này của %1 mục sau khi phê duyệt</translation>
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>Tệp &apos;%1&apos; chưa được tìm thấy.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>Tệp '%1' chưa được tìm thấy.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Tệp &apos; %1&apos; không phải là một tệp JSON có hiệu lực: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Tệp ' %1' không phải là một tệp JSON có hiệu lực: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@ Thực hiện gói này của %1 mục sau khi phê duyệt</translation>
         <translation>Địa chỉ chưa tìm thấy: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>Xin vui lòng cài đặt zip (ví dụ, &apos;ap install zip&apos; hoặc &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>Xin vui lòng cài đặt zip (ví dụ, 'ap install zip' hoặc 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Vui lòng sử dụng cổng &gt; 1024 (ví dụ: 1080 , 8080 ), hoặc chạy v
         <translation>không hợp lệ JSON trong %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>mất &quot;treeData&quot; trong %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>mất "treeData" trong %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3081,13 +3081,13 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Không thể tạo ra một đầu cuối: Shell khởi động thất bại ( %1 )]<byte value="xd"/>
-[Điều kiện hiện tại có thể không cho phép fork /exec các quy trình địa phương]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Không thể tạo ra một đầu cuối: Shell khởi động thất bại ( %1 )]<byte value="xd" />
+[Điều kiện hiện tại có thể không cho phép fork /exec các quy trình địa phương]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3110,8 +3110,8 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
         <translation>Bạn có chắc chắn bạn muốn dán bài viết này?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;Xuất khẩu đã &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Suspension Đóng&lt;/a&gt; Bằng cách nhấn Ctrl+SBáo chí &lt;b&gt;Ctrl+Q&lt;/b&gt; để tái phát.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;Xuất khẩu đã &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Suspension Đóng&lt;/a&gt; Bằng cách nhấn Ctrl+SBáo chí &lt;b&gt;Ctrl+Q&lt;/b&gt; để tái phát.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3224,7 +3224,7 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># Được tạo ra bởi cube-shell Nginx quản lý thị giác; sử dụng &quot;trình văn bản&quot; để tùy chỉnh.
+        <translation># Được tạo ra bởi cube-shell Nginx quản lý thị giác; sử dụng "trình văn bản" để tùy chỉnh.
 
 </translation>
     </message>
@@ -3237,24 +3237,24 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
         <translation>Ngày kết thúc: Block không đóng cửa</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 dòng: quá &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 dòng: quá '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>%1 dòng: Unfortunate &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>%1 dòng: Unfortunate ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 dòng: hướng dẫn &apos; %2 &apos; thiếu &apos;;&apos; hoặc &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 dòng: hướng dẫn ' %2 ' thiếu ';' hoặc '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1 dòng: hướng dẫn &apos; %2 &apos; thiếu &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1 dòng: hướng dẫn ' %2 ' thiếu ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Line %1 : Hướng dẫn &apos; %2 &apos; không được chấm dứt</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Line %1 : Hướng dẫn ' %2 ' không được chấm dứt</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3857,8 +3857,8 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
         <translation>Không thể tạo freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Địa chỉ Host là trống (giá ban đầu: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Địa chỉ Host là trống (giá ban đầu: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3874,9 +3874,9 @@ Vui lòng sử dụng cổng lớn hơn 1024 (ví dụ: 8088 , 8888 ).</translat
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Độ phân giải tên lưu trữ thất bại: Địa chỉ được chuyển đến giải quyết là &quot; %1 &quot;. xin vui lòng đảm bảo nó là một tên lưu Trữ hoặc IP .</translation>
+Độ phân giải tên lưu trữ thất bại: Địa chỉ được chuyển đến giải quyết là " %1 ". xin vui lòng đảm bảo nó là một tên lưu Trữ hoặc IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3961,7 +3961,7 @@ Cài đặt FreeRDP cho trải nghiệm đầy đủ: brew install freerdp</tran
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Đánh giá thất bại: mật khẩu cho thiết bị &quot; %1 &quot; không thể được lấy từ chuỗi khóa</translation>
+        <translation>Đánh giá thất bại: mật khẩu cho thiết bị " %1 " không thể được lấy từ chuỗi khóa</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4811,28 +4811,28 @@ Proxy vận chuyển xuất khẩu: %1</translation>
         <translation>JMS tải JSON không phải là một đối tượng</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; không phải là một đối tượng</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' không phải là một đối tượng</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS điểm kết thúc thiếu &apos;nhà&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS điểm kết thúc thiếu 'nhà'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token thiếu &apos;ID&apos; hoặc &apos;giá&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token thiếu 'ID' hoặc 'giá'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS điểm kết thúc &apos;port&apos; không phải là một số</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS điểm kết thúc 'port' không phải là một số</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;tài sản&apos; không phải là một đối tượng</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'tài sản' không phải là một đối tượng</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS di sản &apos;cổng&apos; không phải là một số</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS di sản 'cổng' không phải là một số</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4867,8 +4867,8 @@ Proxy vận chuyển xuất khẩu: %1</translation>
         <translation>không phải một cubeshell: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Chưa có thông số &apos;cách&apos; trong cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Chưa có thông số 'cách' trong cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4931,7 +4931,7 @@ Proxy vận chuyển xuất khẩu: %1</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>Vui lòng cho phép CubeShell truy cập trong &quot;Settings System → Privacy &amp; Security → Microphone&quot;.</translation>
+        <translation>Vui lòng cho phép CubeShell truy cập trong "Settings System → Privacy &amp; Security → Microphone".</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5244,6 +5244,10 @@ Cơ quan bảo mật đang chạy và chìa khóa được thêm vào (để s�
         <source>请选择私钥文件。</source>
         <translation>Vui lòng chọn một tập tin khóa riêng tư.</translation>
     </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Cổng phải là một số từ 1 đến 65535.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::AddTunnelDialog</name>
@@ -5417,7 +5421,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API Chìa khóa không được cấu hình, xin vui lòng cấu hình trong &quot;Cài đặt → AI Cài đặt&quot;</translation>
+        <translation>API Chìa khóa không được cấu hình, xin vui lòng cấu hình trong "Cài đặt → AI Cài đặt"</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5959,11 +5963,11 @@ Theo mặc định, bạn sử dụng Zhipu GLM-ASR . Xin vui lòng nhập Key A
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>Không còn thiết bị
-Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm cấu hình&apos; để bắt đầu</translation>
+Nhấp phải bên phải vào khu vực trống và chọn 'Hãy thêm cấu hình' để bắt đầu</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>Không có thiết bị phù hợp cho &apos; %1 &apos;</translation>
+        <translation>Không có thiết bị phù hợp cho ' %1 '</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6517,7 +6521,7 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Vui lòng nhập nhiệm vụ CLI bạn muốn chạy trong phần &quot; CLI nhiệm vụ&quot; đầu tiên.</translation>
+        <translation>Vui lòng nhập nhiệm vụ CLI bạn muốn chạy trong phần " CLI nhiệm vụ" đầu tiên.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6549,7 +6553,7 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ Dịch vụ Web đã sẵn sàng: %1 (được nhấp vào &quot;Open Web Interface&quot; để truy cập trong trình duyệt)</translation>
+        <translation>✓ Dịch vụ Web đã sẵn sàng: %1 (được nhấp vào "Open Web Interface" để truy cập trong trình duyệt)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6561,7 +6565,7 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>Phiên bản mới được phát hiện: %1 (tiếng Anh hiện tại %2 ), nhấp vào &quot;Đã cập nhật dsh&quot;.</translation>
+        <translation>Phiên bản mới được phát hiện: %1 (tiếng Anh hiện tại %2 ), nhấp vào "Đã cập nhật dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6574,6 +6578,10 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Hồ sơ tui không được tích hợp sẵn. Nếu chưa cài đặt, hãy chạy %1 trong trình đầu cuối.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Thêm ▾</translation>
     </message>
 </context>
 <context>
@@ -6636,7 +6644,7 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Kiểm tra loại bỏ plugin %2 từ hồ sơ &quot; %1 &quot;?</translation>
+        <translation>Kiểm tra loại bỏ plugin %2 từ hồ sơ " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6731,7 +6739,7 @@ Nhấp phải bên phải vào khu vực trống và chọn &apos;Hãy thêm c�
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>Vui lòng cài đặt một hồ sơ với một giao diện (ví dụ, tui) dưới trang &quot;Plugins&quot; đầu tiên.</translation>
+        <translation>Vui lòng cài đặt một hồ sơ với một giao diện (ví dụ, tui) dưới trang "Plugins" đầu tiên.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6976,11 +6984,11 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; là hồ sơ mặc định hiện tại. xin vui lòng chuyển sang hồ sơ khác trước khi xóa.</translation>
+        <translation>" %1 " là hồ sơ mặc định hiện tại. xin vui lòng chuyển sang hồ sơ khác trước khi xóa.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>Cổng &quot; %1 &quot; đang chạy. xin vui lòng dừng cổng trước khi xóa.</translation>
+        <translation>Cổng " %1 " đang chạy. xin vui lòng dừng cổng trước khi xóa.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6988,7 +6996,7 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Chứng nhận xóa hồ sơ &quot; %1 &quot;? hành động này không thể bị bác bỏ.</translation>
+        <translation>Chứng nhận xóa hồ sơ " %1 "? hành động này không thể bị bác bỏ.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7001,6 +7009,26 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Không thể tìm thấy thư mục chính Hermes</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Đang tải...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Chưa có Profile nào</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Không có kết quả phù hợp</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Đang thực thi...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Lệnh thất bại (mã thoát %1)</translation>
     </message>
 </context>
 <context>
@@ -7168,7 +7196,7 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>Các mục sau đây không được lưu. xin vui lòng chỉnh sửa chúng bằng tay bằng cách sử dụng &quot;Cài đặt ban đầu&quot;:
+        <translation>Các mục sau đây không được lưu. xin vui lòng chỉnh sửa chúng bằng tay bằng cách sử dụng "Cài đặt ban đầu":
 %1</translation>
     </message>
     <message>
@@ -7395,6 +7423,22 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Tất cả %1 ký tự, hiển thị truncated)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Người dùng</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Trợ lý</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Công cụ</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Hệ thống</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7505,6 +7549,10 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>网关状态：已停止</source>
         <translation>Vị trí Gateway: Stoped</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Xóa nhật ký</translation>
     </message>
 </context>
 <context>
@@ -7716,8 +7764,8 @@ Kịch bản này được phát hành từ chúng tôiCâu hỏi chính thức 
         <translation>&lt;p&gt;Kết nối đầu tiên với &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Vui lòng kiểm tra dấu vân tay này phù hợp với một trong &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; trên máy chủ trước khi chấp nhận&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Màn hình dấu vân tay:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Màn hình dấu vân tay:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8716,7 +8764,7 @@ Câu trả lời không đầy đủ: %1</translation>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>Thiết bị &quot; %1 &quot; chưa tìm thấy</translation>
+        <translation>Thiết bị " %1 " chưa tìm thấy</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8744,7 +8792,7 @@ Câu trả lời không đầy đủ: %1</translation>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat không tìm thấy - xin vui lòng sử dụng &apos;File &gt; Open config.d...&apos;</translation>
+        <translation>config.dat không tìm thấy - xin vui lòng sử dụng 'File &gt; Open config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8802,7 +8850,7 @@ Các mật khẩu tệp cấu hình vẫn không thay đổi; các thiết bị 
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Chứng nhận xóa &quot; %1 &quot;? hành động này không thể bị bỏ qua.</translation>
+        <translation>Chứng nhận xóa " %1 "? hành động này không thể bị bỏ qua.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9070,7 +9118,7 @@ Nhập lại mật khẩu sau khi nhập vào máy khác.</translation>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>Đường hầm &quot;%1&quot; được tiết kiệm</translation>
+        <translation>Đường hầm "%1" được tiết kiệm</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9196,7 +9244,7 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>Chưa có kết nối gần đây — nhấp &quot;Thêm cấu hình&quot; ở trên hoặc nhập ssh user@host để bắt đầu</translation>
+        <translation>Chưa có kết nối gần đây — nhấp "Thêm cấu hình" ở trên hoặc nhập ssh user@host để bắt đầu</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9344,8 +9392,8 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
         <translation>Xác nhận xóa</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>Kiểm tra xóa MCP Server &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Kiểm tra xóa MCP Server " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9362,6 +9410,18 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Không tiết kiệm MCP Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Đang tải cấu hình MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Đang lưu cấu hình MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Chưa có MCP Server trong phạm vi này. Nhấn "Thêm" để tạo mới.</translation>
     </message>
 </context>
 <context>
@@ -9400,7 +9460,7 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Kết nối Cài đặt cho thiết bị &quot; %1 &quot; Không tìm thấy.</translation>
+        <translation>Kết nối Cài đặt cho thiết bị " %1 " Không tìm thấy.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9408,7 +9468,7 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Thiết bị &quot; %1 &quot; sử dụng ssh-agent Auth; Mạng lưới nội bộ không hiện hỗ trợ ssh-agent .</translation>
+        <translation>Thiết bị " %1 " sử dụng ssh-agent Auth; Mạng lưới nội bộ không hiện hỗ trợ ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9416,7 +9476,7 @@ Bây giờ bạn có thể nhấp chuột phải vào một thư mục trong Fil
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Thiết bị &quot; %1 &quot; Không có mật khẩu được tiết kiệm; Mạng lưới nội bộ xâm nhập đòi hỏi mật khẩu được lưu trữ trước hoặc chuyển đổi vào Private Key Login.</translation>
+        <translation>Thiết bị " %1 " Không có mật khẩu được tiết kiệm; Mạng lưới nội bộ xâm nhập đòi hỏi mật khẩu được lưu trữ trước hoặc chuyển đổi vào Private Key Login.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9591,28 +9651,28 @@ Tương đương với “Implicit CR trong mỗi LF ”.</translation>
         <translation>Kết nối với %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Negotiations khuyết tật</translation>
+        <source>　协商已关闭</source>
+        <translation>　Negotiations khuyết tật</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo được kích hoạt</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo được kích hoạt</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: chờ đợi nhanh chóng</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: chờ đợi nhanh chóng</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: gửi tên người dùng</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: gửi tên người dùng</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login: gửi mật khẩu</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login: gửi mật khẩu</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Số lượt xem: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Số lượt xem: %1</translation>
     </message>
 </context>
 <context>
@@ -9834,7 +9894,7 @@ Lời khấu trừ để khôi phục tự phát hiện</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>Trang web được tiết kiệm và thông qua nginx -t xác thực.
-Nhấp vào &quot;Reload Nginx &quot; để áp dụng các thay đổi.</translation>
+Nhấp vào "Reload Nginx " để áp dụng các thay đổi.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9946,7 +10006,7 @@ Trở lại nội dung trước?</translation>
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Chứng nhận xóa hồ sơ &quot; %1 &quot;? hoạt động này không thể bị bỏ qua.</translation>
+        <translation>Chứng nhận xóa hồ sơ " %1 "? hoạt động này không thể bị bỏ qua.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10608,7 +10668,7 @@ Tên người dùng /password của khu vực được sử dụng lại từ c�
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Vui lòng thêm ít nhất một host bastion hoặc thay đổi kiểu proxy thành &quot;Không proxy&quot;.</translation>
+        <translation>Vui lòng thêm ít nhất một host bastion hoặc thay đổi kiểu proxy thành "Không proxy".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10788,7 +10848,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Vui lòng nhập mật khẩu và nhấp vào &quot;Connect&quot;</translation>
+        <translation>Vui lòng nhập mật khẩu và nhấp vào "Connect"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10830,7 +10890,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>cửa sổ thay đổi thành %1 , nhấp vào &quot;Hãy áp dụng&quot; để kết nối lại và phù hợp</translation>
+        <translation>cửa sổ thay đổi thành %1 , nhấp vào "Hãy áp dụng" để kết nối lại và phù hợp</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10838,7 +10898,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 tệp từ xa sao chép, tổng số là %2, vượt quá %3 mà không tự quay lại — click &quot;Retrieve&quot; để xác nhận</translation>
+        <translation>%1 tệp từ xa sao chép, tổng số là %2, vượt quá %3 mà không tự quay lại — click "Retrieve" để xác nhận</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10874,7 +10934,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>Các tập tin từ xa vượt quá %1 , auto-sync dừng lại – nhấp vào &quot;Retrieve&quot; để chuyển đổi thủ công</translation>
+        <translation>Các tập tin từ xa vượt quá %1 , auto-sync dừng lại – nhấp vào "Retrieve" để chuyển đổi thủ công</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11022,7 +11082,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Mỗi ô chỉ có thể chứa một dòng lệnh; nội dung đa dòng yêu cầu &apos;Tài văn bản&apos;.</translation>
+        <translation>Mỗi ô chỉ có thể chứa một dòng lệnh; nội dung đa dòng yêu cầu 'Tài văn bản'.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11050,7 +11110,7 @@ Nội dung được sao chép tại địa phương sẽ được gửi đến h
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>Không có dòng chờ để gửi. &apos;Sent&apos; chỉ ra thành công viết địa phương, không xác nhận thực hiện trên thiết bị.</translation>
+        <translation>Không có dòng chờ để gửi. 'Sent' chỉ ra thành công viết địa phương, không xác nhận thực hiện trên thiết bị.</translation>
     </message>
 </context>
 <context>
@@ -11134,7 +11194,7 @@ Ngừng hoặc đóng cửa sổ chỉ có thể hủy vận chuyển tiếp the
         <translation>Serial Multi-line gửi — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Mục tiêu Serial Port: %1 Send Line Kết thúc: %2</translation>
     </message>
     <message>
@@ -11194,7 +11254,7 @@ Ngừng hoặc đóng cửa sổ chỉ có thể hủy vận chuyển tiếp the
         <translation>tiếp tục</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 dòng gửi %3</translation>
     </message>
     <message>
@@ -11232,7 +11292,7 @@ Ngừng hoặc đóng cửa sổ chỉ có thể hủy vận chuyển tiếp the
         <translation>Thêm một CR ( \r ) khi nhận được một LF ( \n ), di chuyển cursor trở lại để bắt đầu của dòng.
 Việc tắt gây ra sản xuất LF từ xa, dẫn đến màn hình bị sốc - đây là hành vi VT đúng
 ( LF chỉ di chuyển xuống một dòng; trở lại cột zero là công việc của CR), nhưng hầu hết các thiết bị hàng loạt không gửi CR .
-Tương đương với &apos;Implicit CR trong mỗi LF&apos; của PuTTY.</translation>
+Tương đương với 'Implicit CR trong mỗi LF' của PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11315,8 +11375,8 @@ Tương đương với &apos;Implicit CR trong mỗi LF&apos; của PuTTY.</tran
         <translation>Kết nối với %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Số lượt xem: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Số lượt xem: %1</translation>
     </message>
 </context>
 <context>
@@ -11348,8 +11408,8 @@ Không dừng lại: Khởi động lại trừ khi dừng lại thủ công</tr
         <translation>Khởi động lại chính sách:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Ví dụ: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Ví dụ: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12021,7 +12081,7 @@ Tổng hợp từ khởi đầu và kết thúc sổ ghi chép, chi tiết có s
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Chọn và xem trước trong thời gian thực, nhấp vào &apos; OK &apos; để áp dụng và lưu.</translation>
+        <translation>Chọn và xem trước trong thời gian thực, nhấp vào ' OK ' để áp dụng và lưu.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12086,7 +12146,7 @@ Tổng hợp từ khởi đầu và kết thúc sổ ghi chép, chi tiết có s
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Số lượng dòng xuất khẩu lịch sử cuối để giữ, cũng là phạm vi cho &apos;Tìm&apos;.
+        <translation>Số lượng dòng xuất khẩu lịch sử cuối để giữ, cũng là phạm vi cho 'Tìm'.
 Nhiều dòng tiêu thụ nhiều bộ nhớ hơn; khuyến cáo 10000 + cho việc giải quyết các hồ sơ trực tuyến.</translation>
     </message>
     <message>
@@ -12233,7 +12293,7 @@ Mod mới được chấp nhận ghi lại một cách im lặng các khóa mớ
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>Tự động đặt tên là &quot;đường + thời gian&quot;</translation>
+        <translation>Tự động đặt tên là "đường + thời gian"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12290,7 +12350,7 @@ Mod mới được chấp nhận ghi lại một cách im lặng các khóa mớ
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Điều này cấu hình &quot;Global Proxy&quot;: Các thiết bị với kiểu proxy được thiết lập để &quot;Global proxy&quot; sẽ sử dụng cấu hình này.
+        <translation>Điều này cấu hình "Global Proxy": Các thiết bị với kiểu proxy được thiết lập để "Global proxy" sẽ sử dụng cấu hình này.
 Thay đổi một lần và tất cả các thiết bị sử dụng nó sẽ được cập nhật. thiết bị cũng có thể cấu hình proxy của riêng mình độc lập mà không ảnh hưởng đến thiết lập toàn cầu này.</translation>
     </message>
     <message>
@@ -12423,6 +12483,18 @@ Thay đổi một lần và tất cả các thiết bị sử dụng nó sẽ đ
     <message>
         <source>保存设置失败: %1</source>
         <translation>Không tiết kiệm cài đặt: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Đang tải cài đặt...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Chưa có cài đặt nào được lưu</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Đang lưu cài đặt...</translation>
     </message>
 </context>
 <context>
@@ -12953,7 +13025,7 @@ Chặn-chặn-chêu gọi mô hình: true chỉ cấm tự động gọi, không
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Văn bản gốc (được chỉnh sửa bằng cách nhấp vào &apos;Edit&apos; để sửa đổi)</translation>
+        <translation>SKILL .md Văn bản gốc (được chỉnh sửa bằng cách nhấp vào 'Edit' để sửa đổi)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13318,7 +13390,7 @@ Số lượng: %2
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>Chưa có chìa khóa; bấm &quot;Generate Key&quot; để tạo đầu tiên.</translation>
+        <translation>Chưa có chìa khóa; bấm "Generate Key" để tạo đầu tiên.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13330,7 +13402,7 @@ Số lượng: %2
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Phát sinh &quot; %1 &quot; ( %2 )</translation>
+        <translation>Phát sinh " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13350,7 +13422,7 @@ Số lượng: %2
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>Thiết bị &quot; %1 &quot; chưa tìm thấy</translation>
+        <translation>Thiết bị " %1 " chưa tìm thấy</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13363,7 +13435,7 @@ Số lượng: %2
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>Kiểm tra khóa xóa &quot; %1 &quot;?
+        <translation>Kiểm tra khóa xóa " %1 "?
 Các tập tin khóa tư nhân và công cộng sẽ bị xóa và không thể được khôi phục.</translation>
     </message>
     <message>
@@ -13475,7 +13547,7 @@ Chìa khóa công cộng:
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s mật khẩu:</translation>
+        <translation>%1 @ %2 's mật khẩu:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13565,8 +13637,8 @@ Chìa khóa công cộng:
         <translation>Cập nhật Claude mã...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Khởi mở terminal để cài đặt Claude mã. Nhấp vào &quot;Refresh Status&quot; sau khi cài đặt hoàn thành...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Khởi mở terminal để cài đặt Claude mã. Nhấp vào "Refresh Status" sau khi cài đặt hoàn thành...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13845,6 +13917,22 @@ Chìa khóa công cộng:
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Tài liệu đã được sửa đổi, lưu trước khi đóng cửa?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Tiếp theo · %2 Trước</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>trận đấu trước ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Trận đấu tiếp theo ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Đi bộ đến dòng cụ thể ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13943,7 +14031,7 @@ Chìa khóa công cộng:
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>Tìm kiếm &quot; %1 &quot;</translation>
+        <translation>Tìm kiếm " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14087,7 +14175,7 @@ Chìa khóa công cộng:
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Đừng tiết kiệm</translation>
     </message>
 </context>

@@ -1,5 +1,6 @@
 #include "browser_file_tree.h"
 #include "file_browser_common.h"
+#include "util/DesignTokens.h"
 
 #include <QApplication>
 #include <QDateTime>
@@ -8,6 +9,7 @@
 #include "widgets/LiveUiText.h"
 #include <QDrag>
 #include <QStyle>
+#include <QStyledItemDelegate>
 #include <QDropEvent>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -17,7 +19,6 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QTemporaryDir>
-#include <QTimer>
 #include <QUrl>
 #include <utility>
 
@@ -28,12 +29,11 @@ struct BrowserFileTree::Selection {
     QList<RemoteDragFile> remote;
     QPointer<BrowserFileTree> source;
     quint64 session = 0;
-    PreparedExport prepared;
 
     bool isCurrent() const {
         return remote.isEmpty() || (source && source->m_session == session && source->isEnabled());
     }
-    QStringList localPaths() const { return remote.isEmpty() ? paths : prepared.local; }
+    QStringList localPaths() const { return remote.isEmpty() ? paths : QStringList{}; }
 };
 
 struct BrowserFileTree::RemoteMimeData final : QMimeData {
@@ -48,10 +48,67 @@ static QList<QUrl> fileUrls(const QStringList &paths)
     return urls;
 }
 
+// 选中行保持文件图标原色，避免 Qt 默认的 QIcon::Selected 蓝色着色叠加。
+class FileTreeItemDelegate final : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem opt = option;
+        initStyleOption(&opt, index);
+        if ((opt.state & QStyle::State_Selected) && !opt.icon.isNull()) {
+            const QWidget *widget = opt.widget;
+            QStyle *style = widget ? widget->style() : QApplication::style();
+            const QIcon icon = opt.icon;
+            const QRect iconRect = style->subElementRect(QStyle::SE_ItemViewItemDecoration, &opt, widget);
+            const QSize actualSize = icon.actualSize(opt.decorationSize);
+            QPixmap blank(actualSize.isEmpty() ? opt.decorationSize : actualSize);
+            blank.fill(Qt::transparent);
+            opt.icon = QIcon(blank);
+            style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
+            const QIcon::Mode mode = (opt.state & QStyle::State_Enabled)
+                ? QIcon::Normal : QIcon::Disabled;
+            const QIcon::State state = (opt.state & QStyle::State_Open)
+                ? QIcon::On : QIcon::Off;
+            icon.paint(painter, iconRect, opt.decorationAlignment, mode, state);
+            return;
+        }
+        QStyledItemDelegate::paint(painter, option, index);
+    }
+};
+
 BrowserFileTree::BrowserFileTree(QWidget *parent) : QTreeWidget(parent)
 {
     i18n::bind(this, [this] {
         setToolTip(QCoreApplication::translate("BrowserFileTree", "跨会话复制：按住文件，悬停目标会话标签，再拖入左侧目录。"));
+    });
+    setItemDelegate(new FileTreeItemDelegate(this));
+    theme::bindStyle(this, [](const theme::Tokens &t) {
+        // 选中行与鼠标悬停底色保持一致（对齐 qdarktheme 悬停色），避免蓝色选中条影响文件图标观感。
+        const QString hoverBg = t.dark
+            ? QStringLiteral("rgba(255, 255, 255, 0.075)")
+            : QStringLiteral("rgba(0, 0, 0, 0.075)");
+        return QStringLiteral(
+            "QTreeWidget::item:hover,"
+            "QTreeWidget::item:!selected:hover,"
+            "QTreeWidget::item:selected,"
+            "QTreeWidget::item:selected:active,"
+            "QTreeWidget::item:selected:!active,"
+            "QTreeWidget::item:selected:hover {"
+            "    background: %1;"
+            "}"
+            "QTreeWidget::item:selected,"
+            "QTreeWidget::item:selected:active,"
+            "QTreeWidget::item:selected:!active,"
+            "QTreeWidget::item:selected:hover {"
+            "    color: %2;"
+            "}"
+            "QTreeWidget::item:selected:disabled {"
+            "    color: %3;"
+            "}")
+            .arg(hoverBg, theme::css(t.text), theme::css(t.disabled));
     });
     setAutoExpandDelay(700);
     setDragDropMode(DragDrop);
@@ -61,9 +118,8 @@ BrowserFileTree::BrowserFileTree(QWidget *parent) : QTreeWidget(parent)
     connect(this, &QWidget::customContextMenuRequested, this, [this] { m_leftDragArmed = false; });
 }
 
-// Finder/Explorer do not acknowledge when they have finished reading the URLs.
-// Keep potential external handoffs beyond app exit. A marker distinguishes
-// them from private directories still owned by another running session.
+// Create a private staging directory for in-app remote drag transfers. Also sweep
+// any legacy "released" export directories left over from earlier versions.
 DragFilesLease BrowserFileTree::newExportDirectory()
 {
     const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
@@ -148,38 +204,8 @@ std::unique_ptr<QMimeData> BrowserFileTree::selectionMimeData()
                                 item->data(0, kIsDirRole).toBool()});
     }
     auto mime = std::make_unique<RemoteMimeData>();
-    if (m_prepared.storage && m_prepared.paths == selected.paths) {
-        selected.prepared = m_prepared;
-        mime->setUrls(fileUrls(m_prepared.local));
-    }
     mime->selection = std::move(selected);
     return mime;
-}
-
-void BrowserFileTree::clearPreparedExport()
-{
-    if (!m_prepared.storage) return;
-    m_prepared = {};
-    if (externalDragReadyChanged) externalDragReadyChanged(false);
-}
-
-void BrowserFileTree::prepareExternalDrag()
-{
-    auto mime = selectionMimeData();
-    auto *remote = dynamic_cast<RemoteMimeData *>(mime.get());
-    if (!remote || !remote->selection.isCurrent()) return;
-    const auto request = ++m_prepareRequest;
-    const auto &selection = remote->selection;
-    clearPreparedExport();
-    downloadSelection(selection.remote, [self = QPointer(this), paths = selection.paths, request]
-                      (const QStringList &local, DragFilesLease storage) {
-        if (!self || request != self->m_prepareRequest || local.isEmpty() || !storage) return;
-        self->m_prepared = {paths, local, std::move(storage)};
-        QTimer::singleShot(std::chrono::minutes(2), self, [self, request] {
-            if (self->m_prepareRequest == request) self->clearPreparedExport();
-        });
-        if (self->externalDragReadyChanged) self->externalDragReadyChanged(true);
-    });
 }
 
 void BrowserFileTree::startDrag(Qt::DropActions)
@@ -191,8 +217,7 @@ void BrowserFileTree::startDrag(Qt::DropActions)
     if (auto *remote = dynamic_cast<RemoteMimeData *>(mime.get())) {
         const auto &selection = remote->selection;
         const auto &first = selection.remote.first();
-        if (selection.prepared.storage) clearPreparedExport();
-        execFileDrag(std::move(mime), first.name, selection.remote.size(), first.isDirectory, selection.prepared.storage);
+        execFileDrag(std::move(mime), first.name, selection.remote.size(), first.isDirectory);
     } else {
         const auto paths = localFiles(mime.get());
         const QFileInfo first(paths.first());
@@ -201,7 +226,7 @@ void BrowserFileTree::startDrag(Qt::DropActions)
 }
 
 void BrowserFileTree::execFileDrag(std::unique_ptr<QMimeData> mime, const QString &name, int count,
-                                   bool isDirectory, DragFilesLease lease)
+                                   bool isDirectory)
 {
     auto *drag = new QDrag(this);
     drag->setMimeData(mime.release());
@@ -225,23 +250,9 @@ void BrowserFileTree::execFileDrag(std::unique_ptr<QMimeData> mime, const QStrin
     p.end();
     drag->setPixmap(pix);
     drag->setHotSpot(QPoint(0, 0));
-    m_receivedByBrowser = false;
     m_dragMime = drag->mimeData();
     QPointer<BrowserFileTree> alive(this);
-    const auto result = drag->exec(Qt::CopyAction, Qt::CopyAction);
-    bool mayHaveExternalReader = result == Qt::CopyAction;
-#ifdef Q_OS_MACOS
-    // Qt Cocoa can leave an external drop's result at IgnoreAction even when
-    // Finder accepted the URLs. It is indistinguishable from a cancelled drag;
-    // expiring the private copy later is safer than deleting Finder's source (-8058).
-    mayHaveExternalReader |= result == Qt::IgnoreAction;
-#endif
-    // In-app receivers already hold a lease through the end of their copy.
-    if (lease && mayHaveExternalReader && (!alive || !m_receivedByBrowser)) {
-        QFile marker(lease->filePath("released"));
-        if (marker.open(QIODevice::WriteOnly | QIODevice::NewOnly)) lease->setAutoRemove(false);
-        QTimer::singleShot(std::chrono::hours(24), qApp, [lease] { lease->remove(); });
-    }
+    drag->exec(Qt::CopyAction, Qt::CopyAction);
     if (alive) m_dragMime.clear();
 }
 
@@ -342,7 +353,6 @@ void BrowserFileTree::dropEvent(QDropEvent *event)
     if (!resolve(event, files)) return;
     const QString target = m_target;
     clearFeedback();
-    if (files.source) files.source->m_receivedByBrowser = true;
     files.paths = pruneNestedPaths(files.paths);
     confirmCopy(files, target);
 }
@@ -352,7 +362,6 @@ void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
     Selection pending;
     pending.source = files.source;
     pending.session = files.session;
-    pending.prepared.storage = files.prepared.storage;
     const bool remote = !files.remote.isEmpty();
     const bool sameFilesystem = remote ? files.source == this : !downloadSelection;
     QStringList names;
@@ -363,7 +372,6 @@ void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
         if (sameFilesystem && (remote ? info.path() == target : info.dir() == QDir(target))) continue;
         pending.paths << path;
         if (remote) pending.remote << files.remote.at(i);
-        if (files.prepared.storage) pending.prepared.local << files.prepared.local.at(i);
     }
 
     const QString copyText = QCoreApplication::translate("BrowserFileTree", "复制");
@@ -388,8 +396,8 @@ void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
         m_copyPrompt.clear();
         if (box->clickedButton() != copy || files.paths.isEmpty() || !isEnabled() || !files.isCurrent() || !receiveFiles
             || (canReceive && !canReceive(files.localPaths(), target))) return;
-        if (files.remote.isEmpty() || files.prepared.storage) {
-            receiveFiles(files.localPaths(), target, files.prepared.storage);
+        if (files.remote.isEmpty()) {
+            receiveFiles(files.paths, target, {});
             return;
         }
         // Staging can outlive either tab. Bind the write to the receiving session
@@ -407,8 +415,6 @@ void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
 void BrowserFileTree::invalidateSession()
 {
     ++m_session;
-    ++m_prepareRequest;
-    m_prepared = {};
     if (!m_copyPrompt) return;
     auto *box = m_copyPrompt.data();
     m_copyPrompt.clear();

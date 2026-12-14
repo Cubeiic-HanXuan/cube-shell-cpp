@@ -179,6 +179,8 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
     m_filterBtn->setIcon(uiicon::icon(uiicon::Icon::Search));
+    m_filterBtn->setIconSize(QSize(16, 16));
+    m_filterBtn->setFixedSize(26, 26);
     i18n::bind(m_filterBtn, [this] {
         m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
     });
@@ -222,10 +224,6 @@ SftpBrowserWidget::SftpBrowserWidget(QWidget *parent)
     };
     tree->downloadSelection = [this](const QList<RemoteDragFile> &files, DragFilesReady deliver) {
         stageSelection(files, std::move(deliver));
-    };
-    tree->externalDragReadyChanged = [this](bool ready) {
-        if (ready) setStatusText({QT_TR_NOOP("文件已就绪，再次拖动即可复制")});
-        else applyFilter();
     };
     tree->canReceive = [this](const QStringList &, const QString &) {
         return m_uploader && !m_sftpUnavailable && !m_transfers->cancelling();
@@ -1109,19 +1107,21 @@ void SftpBrowserWidget::removeSelected()
         if (!refreshPaths.contains(parentPath))
             refreshPaths.append(parentPath);
     }
-    // 单项沿用原文案（含完整路径），多项时给出数量与文件名清单。
-    QString prompt;
+    // 单项沿用原文案（含完整路径），多项时摘要文件名并默认落在 Cancel 防止误删。
+    QMessageBox box(QMessageBox::Question, tr("删除"), QString(),
+                    QMessageBox::Yes | QMessageBox::Cancel, this);
     if (paths.size() == 1) {
-        prompt = tr("确定要递归删除 %1 吗？").arg(paths.first());
+        box.setText(tr("确定要递归删除 %1 吗？").arg(paths.first()));
     } else {
         QStringList names;
         for (const QString &p : paths)
             names.append(p.section(QLatin1Char('/'), -1));
-        prompt = tr("确定要递归删除选中的 %1 项吗？\n\n%2")
-                     .arg(paths.size())
-                     .arg(names.join(QLatin1Char('\n')));
+        box.setText(tr("确定要递归删除选中的 %1 项吗？\n\n%2")
+                        .arg(paths.size())
+                        .arg(summarizeFileNames(names)));
     }
-    if (QMessageBox::question(this, tr("删除"), prompt) != QMessageBox::Yes)
+    box.setDefaultButton(QMessageBox::Cancel);
+    if (box.exec() != QMessageBox::Yes)
         return;
     SftpClient *sftp = m_sftp;
     // 整批在同一 worker 里顺序删除：SftpClient 内部串行化 libssh2，
@@ -1588,41 +1588,34 @@ void SftpBrowserWidget::showContextMenu(const QPoint &pos)
     }
 
     QMenu menu(this);
-    // 图标与文字的间距样式与 Python 侧一致
-    menu.setStyleSheet(QStringLiteral(
-        "QMenu::item { padding-left: 5px; }"
-        "QMenu::icon { padding-right: 0px; }"));
     // macOS 默认隐藏菜单图标，需逐项 setIconVisibleInMenu(true)。
-    // 对应Python: 每个 QAction 均调用 setIconVisibleInMenu(True)
-    const auto addItem = [this, &menu](const QString &icon, const QString &text,
-                                       void (SftpBrowserWidget::*slot)()) {
-        QAction *act = menu.addAction(QIcon(icon), text, this, slot);
+    const auto addItem = [this, &menu](uiicon::Icon iconId, const QString &text,
+                                       void (SftpBrowserWidget::*slot)(),
+                                       uiicon::Role role = uiicon::Role::Muted) {
+        QAction *act = menu.addAction(uiicon::icon(iconId, role), text, this, slot);
         act->setIconVisibleInMenu(true);
         return act;
     };
-    addItem(QStringLiteral(":/Download.svg"), tr("下载文件"), &SftpBrowserWidget::downloadSelected);
-    auto *prepare = menu.addAction(tr("准备拖出到系统文件管理器"), static_cast<BrowserFileTree *>(m_tree),
-                                   &BrowserFileTree::prepareExternalDrag);
-    prepare->setEnabled(!selectedRemotePaths().isEmpty() && !m_transfers->cancelling());
-    addItem(QStringLiteral(":/Upload.svg"), tr("上传文件"), &SftpBrowserWidget::uploadFiles);
-    addItem(QStringLiteral(":/Edit.svg"), tr("编辑文本"), &SftpBrowserWidget::editSelected);
+    addItem(uiicon::Icon::Download, tr("下载文件"), &SftpBrowserWidget::downloadSelected);
+    addItem(uiicon::Icon::Upload, tr("上传文件"), &SftpBrowserWidget::uploadFiles);
+    addItem(uiicon::Icon::Edit, tr("编辑文本"), &SftpBrowserWidget::editSelected);
     // 「执行脚本」只在右键点到的那个条目是脚本文件时出现（目录、普通文件、
     // ".." 行都不显示）。刻意不放在首项：首项是"下载文件"，用户对菜单第一项
     // 有肌肉记忆，把"真的会在远端跑起来"的动作摆那儿容易误触。
     if (clicked && !clicked->data(0, kIsUpRole).toBool()
         && looksLikeScript(clicked->text(0), clicked->data(0, kIsDirRole).toBool()))
-        addItem(QStringLiteral(":/icons8-exec-48.svg"), tr("执行脚本"),
-                &SftpBrowserWidget::runScriptSelected);
-    addItem(QStringLiteral(":/createdirector.svg"), tr("创建文件夹"), &SftpBrowserWidget::mkdir);
-    addItem(QStringLiteral(":/createfile.svg"), tr("创建文件"), &SftpBrowserWidget::createFileHere);
-    addItem(QStringLiteral(":/refresh.svg"), tr("刷新"), &SftpBrowserWidget::refresh);
-    addItem(QStringLiteral(":/permissions-48.svg"), tr("权限"), &SftpBrowserWidget::showPermissions);
+        addItem(uiicon::Icon::Play, tr("执行脚本"),
+                &SftpBrowserWidget::runScriptSelected, uiicon::Role::Success);
+    addItem(uiicon::Icon::FolderPlus, tr("创建文件夹"), &SftpBrowserWidget::mkdir);
+    addItem(uiicon::Icon::FilePlus, tr("创建文件"), &SftpBrowserWidget::createFileHere);
+    addItem(uiicon::Icon::Refresh, tr("刷新"), &SftpBrowserWidget::refresh);
+    addItem(uiicon::Icon::Permissions, tr("权限"), &SftpBrowserWidget::showPermissions);
     menu.addSeparator();
-    addItem(QStringLiteral(":/remove.svg"), tr("删除"), &SftpBrowserWidget::removeSelected);
-    addItem(QStringLiteral(":/icons-rename-48.svg"), tr("重命名"), &SftpBrowserWidget::renameSelected);
+    addItem(uiicon::Icon::Trash, tr("删除"), &SftpBrowserWidget::removeSelected, uiicon::Role::Danger);
+    addItem(uiicon::Icon::Rename, tr("重命名"), &SftpBrowserWidget::renameSelected);
     menu.addSeparator();
-    addItem(QStringLiteral(":/icons-unzip-48.svg"), tr("解压"), &SftpBrowserWidget::decompressSelected);
-    addItem(QStringLiteral(":/icons8-zip-48.svg"), tr("新建压缩"), &SftpBrowserWidget::compressSelected);
+    addItem(uiicon::Icon::Unzip, tr("解压"), &SftpBrowserWidget::decompressSelected);
+    addItem(uiicon::Icon::Archive, tr("新建压缩"), &SftpBrowserWidget::compressSelected);
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }
 

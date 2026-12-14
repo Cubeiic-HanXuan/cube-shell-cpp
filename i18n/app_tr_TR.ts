@@ -1024,7 +1024,7 @@
     <name>BastionClient</name>
     <message>
         <source>no URL found in argv</source>
-        <translation>argv&apos;de URL bulunamadı</translation>
+        <translation>argv'de URL bulunamadı</translation>
     </message>
     <message>
         <source>no connection info</source>
@@ -1032,7 +1032,7 @@
     </message>
     <message>
         <source>Failed to parse JumpServer server URL: </source>
-        <translation>JumpServer sunucu URL&apos;si ayrıştırılamadı: </translation>
+        <translation>JumpServer sunucu URL'si ayrıştırılamadı: </translation>
     </message>
     <message>
         <source>auto_connect: no host provided, skipping</source>
@@ -1228,7 +1228,7 @@ Kayıt Edilen Sonuç Yok
     <name>ClaudeSkillData</name>
     <message>
         <source>SKILL.md 超过 1 MiB，无法编辑</source>
-        <translation>SKILL.md 1 MiB&apos;den büyük, düzenlenecek</translation>
+        <translation>SKILL.md 1 MiB'den büyük, düzenlenecek</translation>
     </message>
     <message>
         <source>SKILL.md 必须是有效的 UTF-8 文本</source>
@@ -1268,11 +1268,11 @@ Kayıt Edilen Sonuç Yok
     </message>
     <message>
         <source>资源文件超过 16 MiB 或目录数据无效：%1</source>
-        <translation>Resource dosyası 16 MiB&apos;den büyük veya klasör verileri geçersiz: %1</translation>
+        <translation>Resource dosyası 16 MiB'den büyük veya klasör verileri geçersiz: %1</translation>
     </message>
     <message>
         <source>技能目录超过 64 MiB</source>
-        <translation>Skill klasörü 64 MiB&apos;den büyük</translation>
+        <translation>Skill klasörü 64 MiB'den büyük</translation>
     </message>
     <message>
         <source>资源文件和目录冲突：%1</source>
@@ -1303,7 +1303,7 @@ Kayıt Edilen Sonuç Yok
     <name>ClaudeSkillStore</name>
     <message>
         <source>SKILL.md 超过 1 MiB</source>
-        <translation>SKILL.md 1 MiB&apos;den büyük</translation>
+        <translation>SKILL.md 1 MiB'den büyük</translation>
     </message>
     <message>
         <source>SKILL.md 缺失、不是普通文件或不可读</source>
@@ -1347,7 +1347,7 @@ Kayıt Edilen Sonuç Yok
     </message>
     <message>
         <source>技能数量超过 2048</source>
-        <translation>Yetenek sayısı 2048&apos;i aştı</translation>
+        <translation>Yetenek sayısı 2048'i aştı</translation>
     </message>
     <message>
         <source>存在无效的技能目录名</source>
@@ -1355,7 +1355,7 @@ Kayıt Edilen Sonuç Yok
     </message>
     <message>
         <source>技能原文总量超过 64 MiB</source>
-        <translation>Toplam beceri içeriği 64 MiB&apos;yi aştı</translation>
+        <translation>Toplam beceri içeriği 64 MiB'yi aştı</translation>
     </message>
     <message>
         <source>技能目录已不存在</source>
@@ -1399,7 +1399,7 @@ Kayıt Edilen Sonuç Yok
     </message>
     <message>
         <source>技能目录超过 64 MiB</source>
-        <translation>Skill klasörü 64 MiB&apos;den büyük</translation>
+        <translation>Skill klasörü 64 MiB'den büyük</translation>
     </message>
     <message>
         <source>不能导入符号链接</source>
@@ -2011,7 +2011,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>&quot;%1&quot; için doğrulanmamış komut ve parametreler sadece okunabilir, manuel onay gerektirir</translation>
+        <translation>"%1" için doğrulanmamış komut ve parametreler sadece okunabilir, manuel onay gerektirir</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2124,7 +2124,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>unsupported JSON root in %1</source>
-        <translation>%1&apos;de desteklenmemiş JSON kökü</translation>
+        <translation>%1'de desteklenmemiş JSON kökü</translation>
     </message>
     <message>
         <source>JSON root must be object or array</source>
@@ -2143,8 +2143,8 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
         <translation>%1 için başarısız oldu</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML parse hatası satır %1 : eksik &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML parse hatası satır %1 : eksik '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>&apos;%1&apos; dosyası bulunamadı.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>'%1' dosyası bulunamadı.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Dosya &apos; %1&apos; geçerli bir dosya değildir JSON dosyası: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Dosya ' %1' geçerli bir dosya değildir JSON dosyası: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2221,7 +2221,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>保存配置时出错: 无法写入 %1</source>
-        <translation>Hatayı kaydetme konfigürasyonu: %1&apos;e yazamıyorum</translation>
+        <translation>Hatayı kaydetme konfigürasyonu: %1'e yazamıyorum</translation>
     </message>
     <message>
         <source>配置内容为空或格式错误: %1</source>
@@ -2315,7 +2315,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>dsh 启动失败：无法执行 npx。请确认已安装 Node.js（含 npm/npx）。</source>
-        <translation>dsh başlatma başarısız oldu: npx&apos;i çalıştıramazsınız. lütfen Node.js (npm /npx ile) yüklendiğinden emin olun.</translation>
+        <translation>dsh başlatma başarısız oldu: npx'i çalıştıramazsınız. lütfen Node.js (npm /npx ile) yüklendiğinden emin olun.</translation>
     </message>
     <message>
         <source>dsh 异常退出(code=%1)，详见日志。</source>
@@ -2323,7 +2323,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>未找到 npx。请先安装 Node.js（https://nodejs.org，自带 npm/npx）。</source>
-        <translation>lütfen ilk olarak Node.js&apos;i yükleme ( https://nodejs.org, npm /npx&apos;ü içerir ).</translation>
+        <translation>lütfen ilk olarak Node.js'i yükleme ( https://nodejs.org, npm /npx'ü içerir ).</translation>
     </message>
     <message>
         <source>dsh 启动超时（npx 首次解析/下载可能较慢）。</source>
@@ -2371,7 +2371,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     </message>
     <message>
         <source>dsh 的插件管理是转发给 pnpm 做的，但 PATH 上找不到 pnpm。请先安装：npm install -g pnpm（macOS 也可 brew install pnpm），然后点「刷新环境」再重试。</source>
-        <translation>dsh&apos;in eklenti yönetimi pnpm&apos;ye iletilir, ancak pnpm PATH&apos;de bulunmamıştır. lütfen yükleme: npm -g pnpm yükleme (veya macOS&apos;de pnpm yükle), sonra çevreyi yenileme ve geri çekilme.</translation>
+        <translation>dsh'in eklenti yönetimi pnpm'ye iletilir, ancak pnpm PATH'de bulunmamıştır. lütfen yükleme: npm -g pnpm yükleme (veya macOS'de pnpm yükle), sonra çevreyi yenileme ve geri çekilme.</translation>
     </message>
     <message>
         <source>执行: dsh plugin --profile %1 %2 %3 ...</source>
@@ -2429,8 +2429,8 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
         <translation>Görüntülenmemiş sayfa: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>zip komutu bulunamadı. lütfen zip yükleme (örneğin, &apos;apt install zip&apos; veya &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>zip komutu bulunamadı. lütfen zip yükleme (örneğin, 'apt install zip' veya 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2492,7 +2492,7 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
     <name>FinderIntegration</name>
     <message>
         <source>Finder 集成仅支持 macOS</source>
-        <translation>Entegre arama yalnızca macOS&apos;i destekler</translation>
+        <translation>Entegre arama yalnızca macOS'i destekler</translation>
     </message>
 </context>
 <context>
@@ -2527,8 +2527,8 @@ Lütfen bir liman &gt; 1024 (örneğin 1080 , 8080 ) kullanın veya sudo ile ça
         <translation>Yasadışı JSON içinde %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>%1&apos;de kaybolan &quot;treeData&quot;</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>%1'de kaybolan "treeData"</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -2563,7 +2563,7 @@ Lütfen bir liman &gt; 1024 (örneğin 1080 , 8080 ) kullanın veya sudo ile ça
 请使用大于 1024 的端口（如 8088、8888 等）</source>
         <translation>%1 hizmet proxy portu kök ayrıcalığı gerektirir.
 Mevcut Kullanıcı Sayısı: %2
-Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).</translation>
+Lütfen 1024'den daha büyük bir liman kullanın (örneğin, 8088, 8888).</translation>
     </message>
     <message>
         <source>正在下载 FRP 客户端...</source>
@@ -2587,7 +2587,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>服务端 frps 启动失败，请检查服务器日志</source>
-        <translation>Frps&apos;i başlatmayı başaramadım, server loglarını kontrol ettim</translation>
+        <translation>Frps'i başlatmayı başaramadım, server loglarını kontrol ettim</translation>
     </message>
     <message>
         <source>正在启动客户端...</source>
@@ -2983,7 +2983,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>Error writing to PTY</source>
-        <translation>PTY&apos;e yazma hatası</translation>
+        <translation>PTY'e yazma hatası</translation>
     </message>
     <message>
         <source>PTY operation timed out</source>
@@ -3081,13 +3081,13 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Terminal oluşturamıyor: Shell başlangıç başarısız ( %1 )]<byte value="xd"/>
-[Şu anki platform, fork /exec yerel işlemlere izin vermez]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Terminal oluşturamıyor: Shell başlangıç başarısız ( %1 )]<byte value="xd" />
+[Şu anki platform, fork /exec yerel işlemlere izin vermez]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3110,8 +3110,8 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
         <translation>Bu metni yapıştırmak istediğinizden emin misiniz?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;çıkış oldu &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Durdurulmuş&lt;/a&gt; Baskı ile Ctrl+SBaskı &lt;b&gt;Ctrl+Q&lt;/b&gt; Yeniden tekrarlamak için.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;çıkış oldu &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Durdurulmuş&lt;/a&gt; Baskı ile Ctrl+SBaskı &lt;b&gt;Ctrl+Q&lt;/b&gt; Yeniden tekrarlamak için.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3224,7 +3224,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># cube-shell Nginx görsel yönetim tarafından üretilmiştir; özelleştirme için &quot;tekst modu&quot; kullanın.
+        <translation># cube-shell Nginx görsel yönetim tarafından üretilmiştir; özelleştirme için "tekst modu" kullanın.
 
 </translation>
     </message>
@@ -3237,24 +3237,24 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
         <translation>Tarih Sonu: Kapalı olmayan bloklar</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 hattı: Aşırı &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 hattı: Aşırı '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>%1 hattı: Şanssız &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>%1 hattı: Şanssız ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 çizgisi: talimatlar &apos; %2 &apos; eksik &apos;;&apos; veya &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 çizgisi: talimatlar ' %2 ' eksik ';' veya '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1 hattı: talimatlar &apos; %2 &apos; eksik &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1 hattı: talimatlar ' %2 ' eksik ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>%1 : %2 &apos; talimatları sona ermiyor</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>%1 : %2 ' talimatları sona ermiyor</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3405,7 +3405,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>写回 libssh2 失败：%1</source>
-        <translation>libssh2 : %1&apos;ye geri dönmeyi başaramadı</translation>
+        <translation>libssh2 : %1'ye geri dönmeyi başaramadı</translation>
     </message>
     <message>
         <source>载体进程已不在运行</source>
@@ -3509,7 +3509,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>向 HTTP 代理发送 CONNECT 失败：%1</source>
-        <translation>CONNECT&apos;i HTTP proxy&apos;ye göndermeyi başaramadı: %1</translation>
+        <translation>CONNECT'i HTTP proxy'ye göndermeyi başaramadı: %1</translation>
     </message>
     <message>
         <source>HTTP 代理应答头过大（超过 %1 字节），已放弃</source>
@@ -3533,7 +3533,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>（代理要求认证，请检查用户名/密码）</source>
-        <translation>(Proxy kimlik doğrulaması gerektirir, kullanıcı adı /password&apos;i kontrol edin )</translation>
+        <translation>(Proxy kimlik doğrulaması gerektirir, kullanıcı adı /password'i kontrol edin )</translation>
     </message>
     <message>
         <source>（代理策略禁止访问该目标）</source>
@@ -3549,7 +3549,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>向 SOCKS5 代理发送方法协商失败：%1</source>
-        <translation>SOCKS5 proxy&apos;ye yöntem görüşmelerini göndermeyi başaramadı: %1</translation>
+        <translation>SOCKS5 proxy'ye yöntem görüşmelerini göndermeyi başaramadı: %1</translation>
     </message>
     <message>
         <source>SOCKS5 代理没有应答方法协商：%1</source>
@@ -3573,7 +3573,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>向 SOCKS5 代理发送凭据失败：%1</source>
-        <translation>SOCKS5 proxy&apos;ye kimlik göndermeyi başaramadı: %1</translation>
+        <translation>SOCKS5 proxy'ye kimlik göndermeyi başaramadı: %1</translation>
     </message>
     <message>
         <source>SOCKS5 代理没有应答认证：%1</source>
@@ -3593,7 +3593,7 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>向 SOCKS5 代理发送 CONNECT 请求失败：%1</source>
-        <translation>SOCKS5 proxy&apos;ye CONNECT isteği göndermeyi başaramadı: %1</translation>
+        <translation>SOCKS5 proxy'ye CONNECT isteği göndermeyi başaramadı: %1</translation>
     </message>
     <message>
         <source>SOCKS5 代理没有应答 CONNECT：%1</source>
@@ -3850,15 +3850,15 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>freerdp_new 失败</source>
-        <translation>Freerdp&apos;yi oluşturamadı</translation>
+        <translation>Freerdp'yi oluşturamadı</translation>
     </message>
     <message>
         <source>freerdp_context_new 失败</source>
         <translation>Freerdp_context oluşturamadı</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Host Adresi boş (orijinal değeri: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Host Adresi boş (orijinal değeri: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3874,9 +3874,9 @@ Lütfen 1024&apos;den daha büyük bir liman kullanın (örneğin, 8088, 8888).<
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Hostname çözünürlüğü başarısız oldu: çözücüye iletilen adres &quot; %1 &quot;. lütfen net bir hostname veya IP olduğundan emin olun .</translation>
+Hostname çözünürlüğü başarısız oldu: çözücüye iletilen adres " %1 ". lütfen net bir hostname veya IP olduğundan emin olun .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3911,7 +3911,7 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>文件数 %1 超出上限 %2</source>
-        <translation>Dosya sayısı %1 maksimum sınırı %2&apos;yi aşmaktadır</translation>
+        <translation>Dosya sayısı %1 maksimum sınırı %2'yi aşmaktadır</translation>
     </message>
     <message>
         <source>文件清单声明 %1 项需 %2 字节，实际只有 %3</source>
@@ -3957,11 +3957,11 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>写入钥匙串失败：%1</source>
-        <translation>Keychain&apos;e yazmayı başaramadım: %1</translation>
+        <translation>Keychain'e yazmayı başaramadım: %1</translation>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Doğrulama başarısız oldu: Cihaz için şifre &quot; %1 &quot; anahtar zincirinden alınamaz</translation>
+        <translation>Doğrulama başarısız oldu: Cihaz için şifre " %1 " anahtar zincirinden alınamaz</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -3996,7 +3996,7 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>Secrets: 写入 %1 不完整</source>
-        <translation>Sırrı: %1&apos;de yazılmış</translation>
+        <translation>Sırrı: %1'de yazılmış</translation>
     </message>
     <message>
         <source>Secrets: 无法读取机密文件</source>
@@ -4194,7 +4194,7 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>连接 %1 被拒绝（该端口没有服务在监听）</source>
-        <translation>%1&apos;e bağlanma reddedildi (bu limanda dinleme hizmeti yok)</translation>
+        <translation>%1'e bağlanma reddedildi (bu limanda dinleme hizmeti yok)</translation>
     </message>
     <message>
         <source>主机 %1 不可达</source>
@@ -4214,7 +4214,7 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>无法解析主机 %1（错误码 %2）</source>
-        <translation>Host %1&apos;i çözemedi (hata kodu %2 )</translation>
+        <translation>Host %1'i çözemedi (hata kodu %2 )</translation>
     </message>
     <message>
         <source>无法解析主机 %1（%2）</source>
@@ -4230,7 +4230,7 @@ Tam deneyim için FreeRDP yükleme: brew install freerdp</translation>
     </message>
     <message>
         <source>No permission to bind port %1 (use a port &gt; 1024)</source>
-        <translation>Port %1&apos;i bağlamak için izin verilmez (port &gt; 1024&apos;yi kullanın)</translation>
+        <translation>Port %1'i bağlamak için izin verilmez (port &gt; 1024'yi kullanın)</translation>
     </message>
     <message>
         <source>Failed to bind %1:%2 (errno %3)</source>
@@ -4323,7 +4323,7 @@ Emniyet görev süresi açıldı</translation>
     </message>
     <message>
         <source>从 AI 回复中提取的命令</source>
-        <translation>AI&apos;in yanıtından alınan komut</translation>
+        <translation>AI'in yanıtından alınan komut</translation>
     </message>
 </context>
 <context>
@@ -4354,7 +4354,7 @@ Emniyet görev süresi açıldı</translation>
     </message>
     <message>
         <source>主机密钥与 known_hosts 中记录不一致，连接已被拒绝（%1）</source>
-        <translation>Host anahtarı known_hosts&apos;de kaydedilen girişle eşleşmiyor , bağlantı reddedildi ( %1 )</translation>
+        <translation>Host anahtarı known_hosts'de kaydedilen girişle eşleşmiyor , bağlantı reddedildi ( %1 )</translation>
     </message>
     <message>
         <source>主机密钥已变更：%1</source>
@@ -4386,7 +4386,7 @@ Emniyet görev süresi açıldı</translation>
     </message>
     <message>
         <source>ssh-agent 认证失败：请确认 agent 已运行（检查 SSH_AUTH_SOCK，或用 ssh-add -l 查看已加载密钥）</source>
-        <translation>ssh-agent doğrulama başarısız oldu: Güvenlik aracı çalışıyor (yüklenen anahtarları görüntülemek için SSH_AUTH_SOCK&apos;yi kontrol edin veya ssh-add -l&apos;yi kullanın)</translation>
+        <translation>ssh-agent doğrulama başarısız oldu: Güvenlik aracı çalışıyor (yüklenen anahtarları görüntülemek için SSH_AUTH_SOCK'yi kontrol edin veya ssh-add -l'yi kullanın)</translation>
     </message>
     <message>
         <source>No supported authentication method</source>
@@ -4402,7 +4402,7 @@ Emniyet görev süresi açıldı</translation>
     </message>
     <message>
         <source>无法连接到本地 ssh-agent：请确认 agent 已运行（检查 SSH_AUTH_SOCK，或用 ssh-add -l 查看已加载密钥）</source>
-        <translation>Yerel ssh-agent&apos;e bağlanamıyor : Güvenlik aracı çalışıyor (yüklenen anahtarları görmek için SSH_AUTH_SOCK&apos;yi kontrol edin veya ssh-add -l&apos;yi kullanın)</translation>
+        <translation>Yerel ssh-agent'e bağlanamıyor : Güvenlik aracı çalışıyor (yüklenen anahtarları görmek için SSH_AUTH_SOCK'yi kontrol edin veya ssh-add -l'yi kullanın)</translation>
     </message>
     <message>
         <source>枚举 ssh-agent 身份密钥失败</source>
@@ -4414,11 +4414,11 @@ Emniyet görev süresi açıldı</translation>
     </message>
     <message>
         <source>ssh-agent 中没有已加载的密钥（用 ssh-add 添加后重试）</source>
-        <translation>ssh-agent&apos;te yüklenen anahtarlar yok (ssh-add ile eklenir ve geri çekilir)</translation>
+        <translation>ssh-agent'te yüklenen anahtarlar yok (ssh-add ile eklenir ve geri çekilir)</translation>
     </message>
     <message>
         <source>服务器拒绝了 ssh-agent 中的全部 %1 个身份密钥</source>
-        <translation>Sunucu ssh-agent&apos;deki tüm %1 kimliklerini reddetti</translation>
+        <translation>Sunucu ssh-agent'deki tüm %1 kimliklerini reddetti</translation>
     </message>
     <message>
         <source>Not connected</source>
@@ -4464,7 +4464,7 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>request remote forward on port %1 failed</source>
-        <translation>Port %1&apos;de uzaktan ileri talep başarısız oldu</translation>
+        <translation>Port %1'de uzaktan ileri talep başarısız oldu</translation>
     </message>
     <message>
         <source>Cannot connect to %1:%2</source>
@@ -4491,11 +4491,11 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>公钥已存在于 %1，无需重复部署</source>
-        <translation>%1&apos;te zaten mevcut olan kamu anahtarı, yeniden dağıtmaya gerek yok</translation>
+        <translation>%1'te zaten mevcut olan kamu anahtarı, yeniden dağıtmaya gerek yok</translation>
     </message>
     <message>
         <source>公钥已部署到 %1</source>
-        <translation>Toplumsal anahtar %1&apos;e yerleştirildi</translation>
+        <translation>Toplumsal anahtar %1'e yerleştirildi</translation>
     </message>
     <message>
         <source>写入 authorized_keys 失败：%1</source>
@@ -4538,7 +4538,7 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>在上一跳上打开到 %1:%2 的转发通道失败：%3</source>
-        <translation>Önceki hopta %1 : %2&apos;ye yönlendirme kanalını açamadı: %3</translation>
+        <translation>Önceki hopta %1 : %2'ye yönlendirme kanalını açamadı: %3</translation>
     </message>
     <message>
         <source>未知错误</source>
@@ -4550,7 +4550,7 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>跳板链没有可用的建连预算（超时已耗尽）</source>
-        <translation>Jump Chain&apos;in mevcut bağlantı bütçesi yoktur (timeout tükenmiş)</translation>
+        <translation>Jump Chain'in mevcut bağlantı bütçesi yoktur (timeout tükenmiş)</translation>
     </message>
     <message>
         <source>连接已取消</source>
@@ -4605,14 +4605,14 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>SSH keepalive 发送失败</source>
-        <translation>SSH&apos;i göndermeyi başaramadı</translation>
+        <translation>SSH'i göndermeyi başaramadı</translation>
     </message>
 </context>
 <context>
     <name>SshKeyGenerator</name>
     <message>
         <source>无法分配 OpenSSL BIO</source>
-        <translation>OpenSSL BIO&apos;i dağıtmıyor</translation>
+        <translation>OpenSSL BIO'i dağıtmıyor</translation>
     </message>
     <message>
         <source>读取 Ed25519 原始密钥失败</source>
@@ -4758,11 +4758,11 @@ Proxy taşıyıcı çıkışı: %1</translation>
     </message>
     <message>
         <source>连接 GitHub 超时,请检查网络或代理设置。</source>
-        <translation>GitHub&apos;a bağlantı zamanında. lütfen ağ veya proxy ayarlarını kontrol edin.</translation>
+        <translation>GitHub'a bağlantı zamanında. lütfen ağ veya proxy ayarlarını kontrol edin.</translation>
     </message>
     <message>
         <source>无法连接 GitHub,请检查网络:%1</source>
-        <translation>GitHub&apos;a bağlantı kuramadım. lütfen ağınızı kontrol edin: %1</translation>
+        <translation>GitHub'a bağlantı kuramadım. lütfen ağınızı kontrol edin: %1</translation>
     </message>
     <message>
         <source>解析 Release 失败:%1</source>
@@ -4811,28 +4811,28 @@ Proxy taşıyıcı çıkışı: %1</translation>
         <translation>JMS payload JSON bir nesne değildir</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; bir nesne değildir</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' bir nesne değildir</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS son nokta eksik &apos;host&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS son nokta eksik 'host'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token eksik &apos;ID&apos; veya &apos;değer&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token eksik 'ID' veya 'değer'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS son nokta &apos;port&apos; bir sayı değildir</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS son nokta 'port' bir sayı değildir</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;var&apos; bir nesne değildir</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'var' bir nesne değildir</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS miras &apos;port&apos; bir sayı değildir</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS miras 'port' bir sayı değildir</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4867,8 +4867,8 @@ Proxy taşıyıcı çıkışı: %1</translation>
         <translation>bir kubeshell değil: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Cubeshell&apos;de eksik &apos;yol&apos; parametresi URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Cubeshell'de eksik 'yol' parametresi URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4946,7 +4946,7 @@ Proxy taşıyıcı çıkışı: %1</translation>
     <name>WindowsIntegration</name>
     <message>
         <source>在 CubeShell 中打开终端</source>
-        <translation>Terminal CubeShell&apos;de açılır.</translation>
+        <translation>Terminal CubeShell'de açılır.</translation>
     </message>
     <message>
         <source>写入注册表失败（HKCU\Software\Classes）</source>
@@ -5053,7 +5053,7 @@ Basit, rahat ve güçlü.</translation>
     <message>
         <source>使用本地 ssh-agent 中已加载的密钥认证。
 请先确认 agent 已运行并已添加密钥（ssh-add -l 查看）。</source>
-        <translation>Doğrulama için yerel ssh-agent&apos;de yüklü anahtarları kullanın.
+        <translation>Doğrulama için yerel ssh-agent'de yüklü anahtarları kullanın.
 Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-add -l kullanın).</translation>
     </message>
     <message>
@@ -5114,7 +5114,7 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     </message>
     <message>
         <source>接收时给孤立的 LF 补 CR（设备发裸 \n 时勾选）</source>
-        <translation>CR&apos;i LF&apos;ye ekleyin ( cihaz \n&apos;ü gönderiyorsa kontrol edin)</translation>
+        <translation>CR'i LF'ye ekleyin ( cihaz \n'ü gönderiyorsa kontrol edin)</translation>
     </message>
     <message>
         <source>串口设备：</source>
@@ -5150,7 +5150,7 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>Auto-login (match &apos;login:&apos; / &apos;Password:&apos; prompts ile karşılaştırılır)</translation>
+        <translation>Auto-login (match 'login:' / 'Password:' prompts ile karşılaştırılır)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5158,7 +5158,7 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     </message>
     <message>
         <source>接收时给孤立的 LF 补 CR（对端发裸 \n 时勾选）</source>
-        <translation>CR&apos;i LF&apos;ye ekleyin (uzaktan sadece \n&apos;ü gönderiyorsa kontrol edin)</translation>
+        <translation>CR'i LF'ye ekleyin (uzaktan sadece \n'ü gönderiyorsa kontrol edin)</translation>
     </message>
     <message>
         <source>终端类型：</source>
@@ -5182,7 +5182,7 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     </message>
     <message>
         <source>未填写密码，无法测试；可先填一个用于测试，或留空保存、连接时在终端中输入。</source>
-        <translation>Hiçbir şifre girilmemiştir; test için birini girin veya kaydetmek için boş bırakın ve daha sonra terminal&apos;e girin.</translation>
+        <translation>Hiçbir şifre girilmemiştir; test için birini girin veya kaydetmek için boş bırakın ve daha sonra terminal'e girin.</translation>
     </message>
     <message>
         <source>正在测试连接…</source>
@@ -5202,11 +5202,11 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     </message>
     <message>
         <source>留空则在连接面板中输入</source>
-        <translation>Bağlantı Paneli&apos;ne girmek için beyaz bırakın</translation>
+        <translation>Bağlantı Paneli'ne girmek için beyaz bırakın</translation>
     </message>
     <message>
         <source>留空则在终端里自己输入</source>
-        <translation>Terminal&apos;e girmek için beyaz bırakın</translation>
+        <translation>Terminal'e girmek için beyaz bırakın</translation>
     </message>
     <message>
         <source>留空则在连接时于终端输入</source>
@@ -5243,6 +5243,10 @@ Güvenlik aracı çalışıyor ve anahtarlar ekleniyor (kontrol etmek için ssh-
     <message>
         <source>请选择私钥文件。</source>
         <translation>Lütfen özel bir anahtar dosyası seçin.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Port 1 ile 65535 arasında bir sayı olmalıdır.</translation>
     </message>
 </context>
 <context>
@@ -5417,7 +5421,7 @@ Giriş göndermek için, Shift+Enter yeni hattı için</translation>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API Anahtar ayarlanmamıştır, lütfen &quot;Ayarlar → AI Ayarlar&quot; bölümünde ayarlayın</translation>
+        <translation>API Anahtar ayarlanmamıştır, lütfen "Ayarlar → AI Ayarlar" bölümünde ayarlayın</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5959,11 +5963,11 @@ Varsayılan olarak Zhipu GLM-ASR kullanır . lütfen bu ses arayüzüne erişebi
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>henüz cihaz yok
-Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seçin</translation>
+Sağ tıklayın boş alan ve başlatmak için 'Add Configuration' seçin</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>&apos;%1&apos; için hiçbir uyumlu cihaz yok</translation>
+        <translation>'%1' için hiçbir uyumlu cihaz yok</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6393,11 +6397,11 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>终端运行 CLI</source>
-        <translation>CLI Terminal&apos;de çalıştırma</translation>
+        <translation>CLI Terminal'de çalıştırma</translation>
     </message>
     <message>
         <source>先选择项目文件夹，再在该目录下新开终端运行 dsh CLI</source>
-        <translation>Önce proje klasörünü seçin, ardından o dizinde yeni bir terminal açın ve dsh CLI&apos;i çalıştırın.</translation>
+        <translation>Önce proje klasörünü seçin, ardından o dizinde yeni bir terminal açın ve dsh CLI'i çalıştırın.</translation>
     </message>
     <message>
         <source>全局安装 dsh</source>
@@ -6501,7 +6505,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>■ 停止 dsh web…</source>
-        <translation>• Dsh web&apos;i durdurmak...</translation>
+        <translation>• Dsh web'i durdurmak...</translation>
     </message>
     <message>
         <source>↻ 重启 dsh web…</source>
@@ -6517,7 +6521,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Lütfen &quot;CLI Görev&quot; bölümünde çalıştırmak istediğiniz CLI görevi ilk girin.</translation>
+        <translation>Lütfen "CLI Görev" bölümünde çalıştırmak istediğiniz CLI görevi ilk girin.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6533,7 +6537,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>开始更新 dsh 到最新版本…</source>
-        <translation>Dsh&apos;yi en son versiyonuna güncelleme...</translation>
+        <translation>Dsh'yi en son versiyonuna güncelleme...</translation>
     </message>
     <message>
         <source>正在查询最新版本…</source>
@@ -6549,7 +6553,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ Web hizmeti hazır: %1 (bkz. tarayıcıya erişmek için &quot;Açık Web Arayüzü&quot; tıklatın)</translation>
+        <translation>✓ Web hizmeti hazır: %1 (bkz. tarayıcıya erişmek için "Açık Web Arayüzü" tıklatın)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6574,6 +6578,10 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>tui profili yerleşik değildir. Yüklü değilse terminalde %1 komutunu çalıştırın.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Diğer ▾</translation>
     </message>
 </context>
 <context>
@@ -6687,7 +6695,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>在终端恢复</source>
-        <translation>Terminal&apos;de kurtarma</translation>
+        <translation>Terminal'de kurtarma</translation>
     </message>
     <message>
         <source>删除会话</source>
@@ -6715,7 +6723,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>storages 缓存中无此会话，路径由目录名 %1 反解，可能不准</source>
-        <translation>Depolama cache&apos;de bulunmayan oturum, dizin adı %1&apos;den kaynaklanan yol yanlış olabilir</translation>
+        <translation>Depolama cache'de bulunmayan oturum, dizin adı %1'den kaynaklanan yol yanlış olabilir</translation>
     </message>
     <message>
         <source>暂无会话（%1）</source>
@@ -6731,7 +6739,7 @@ Sağ tıklayın boş alan ve başlatmak için &apos;Add Configuration&apos; seç
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>Lütfen bir arayüzü (örneğin tui) olan bir profili &quot;Plugins&quot; sayfasının altında ilk olarak yükleyin.</translation>
+        <translation>Lütfen bir arayüzü (örneğin tui) olan bir profili "Plugins" sayfasının altında ilk olarak yükleyin.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6768,7 +6776,7 @@ Bu eylem reddedilemez.</translation>
     </message>
     <message>
         <source>settings.yaml 尚未生成或为空。首次运行 dsh（web/tui）后会自动创建。</source>
-        <translation>setings.yaml oluşturulmamıştır veya boştur. bu otomatik olarak dsh&apos;nin ilk çalışmasından sonra oluşturulacaktır (web /tui ).</translation>
+        <translation>setings.yaml oluşturulmamıştır veya boştur. bu otomatik olarak dsh'nin ilk çalışmasından sonra oluşturulacaktır (web /tui ).</translation>
     </message>
     <message>
         <source>默认模型: %1 / %2 · 推理强度: %3
@@ -6976,11 +6984,11 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; mevcut varsayılan profilidir. lütfen silinmeden önce başka bir profiline geçin.</translation>
+        <translation>" %1 " mevcut varsayılan profilidir. lütfen silinmeden önce başka bir profiline geçin.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot;%1&quot; kapısı çalışıyor. lütfen kapıyı kaldırmadan önce durdurun.</translation>
+        <translation>"%1" kapısı çalışıyor. lütfen kapıyı kaldırmadan önce durdurun.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6988,7 +6996,7 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Profil &quot; %1 &quot; silinmesini onaylayın? bu eylem reddedilemez.</translation>
+        <translation>Profil " %1 " silinmesini onaylayın? bu eylem reddedilemez.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7001,6 +7009,26 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Hermes ana dizinini bulamıyorum</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Yükleniyor...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Henüz profil yok</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Eşleşen sonuç yok</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Çalıştırılıyor...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Komut başarısız oldu (çıkış kodu %1)</translation>
     </message>
 </context>
 <context>
@@ -7395,6 +7423,22 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Tüm %1 karakter, çürük ekran)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Kullanıcı</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Asistan</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Araç</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Sistem</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7506,6 +7550,10 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
         <source>网关状态：已停止</source>
         <translation>Kapı Durumu: Durduruldu</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Günlüğü temizle</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7579,7 +7627,7 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     </message>
     <message>
         <source>远程主机未安装 Hermes Agent</source>
-        <translation>Hermes Uzaktan Host&apos;a yüklü olmayan ajan</translation>
+        <translation>Hermes Uzaktan Host'a yüklü olmayan ajan</translation>
     </message>
     <message>
         <source>请在远程主机上执行官方安装命令：
@@ -7716,8 +7764,8 @@ Bu senaryo NousResearch resmi (hermes-agent.nousresearch.com) tarafından alınm
         <translation>&lt;p&gt;İlk bağlantı &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;lütfen bu parmak izi ile uyumlu olduğunu kontrol edin &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; Servisini kabul etmeden önce.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Anahtar parmak izi:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Anahtar parmak izi:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -7848,7 +7896,7 @@ Bu senaryo NousResearch resmi (hermes-agent.nousresearch.com) tarafından alınm
     <message>
         <source>远程服务器上的 kubeconfig 绝对路径：
 （留空 = 默认 ~/.kube/config）</source>
-        <translation>Uzaktan sunucuda kubeconfig&apos;e mutlak yol:
+        <translation>Uzaktan sunucuda kubeconfig'e mutlak yol:
 (Düzenle boş bırakma = varsayılan ~/.kube/config )</translation>
     </message>
     <message>
@@ -7891,7 +7939,7 @@ Bu senaryo NousResearch resmi (hermes-agent.nousresearch.com) tarafından alınm
         <source>%1未检测到 kubectl：%2
 请安装 kubectl，或切换其他后端后重试。</source>
         <translation>%1 kubectl tespit edilmemiş: %2
-Lütfen kubectl&apos;i yükleyin veya başka bir arka plana geçin ve tekrar deneyin.</translation>
+Lütfen kubectl'i yükleyin veya başka bir arka plana geçin ve tekrar deneyin.</translation>
     </message>
     <message>
         <source>kubectl %1</source>
@@ -8147,7 +8195,7 @@ Lütfen kubectl&apos;i yükleyin veya başka bir arka plana geçin ve tekrar den
     </message>
     <message>
         <source>在文件资源管理器中显示</source>
-        <translation>File Explorer&apos;da görüntüle</translation>
+        <translation>File Explorer'da görüntüle</translation>
     </message>
     <message>
         <source>删除</source>
@@ -8716,7 +8764,7 @@ Cevap eksikliği: %1</translation>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>&quot; %1&quot; cihazı bulunamadı</translation>
+        <translation>" %1" cihazı bulunamadı</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8744,7 +8792,7 @@ Cevap eksikliği: %1</translation>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat bulunamadı - lütfen &apos;File &gt; Open config.d...&apos; kullanın</translation>
+        <translation>config.dat bulunamadı - lütfen 'File &gt; Open config.d...' kullanın</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8802,7 +8850,7 @@ Konfigürasyon dosyası şifreleri değişmez kalır; cihazlar hala bağlanabili
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>&quot;%1&quot; silinmesini doğrulayın? bu eylem reddedilemez.</translation>
+        <translation>"%1" silinmesini doğrulayın? bu eylem reddedilemez.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -8894,7 +8942,7 @@ Başka bir makineye ithal ettikten sonra şifreyi tekrar girin.</translation>
     </message>
     <message>
         <source>不再提示（可在“通用设置”中恢复）</source>
-        <translation>Tekrar sorma (Bunu Genel Ayarlar&apos;da yeniden açabilirsiniz)</translation>
+        <translation>Tekrar sorma (Bunu Genel Ayarlar'da yeniden açabilirsiniz)</translation>
     </message>
     <message>
         <source>关闭其他标签页</source>
@@ -8978,7 +9026,7 @@ Başka bir makineye ithal ettikten sonra şifreyi tekrar girin.</translation>
     </message>
     <message>
         <source>当前构建未启用 RDP 支持（CUBESHELL_WITH_RDP=OFF）。</source>
-        <translation>Mevcut yapı RDP&apos;i desteklemiyor ( CUBESHELL_WITH_RDP = OFF ).</translation>
+        <translation>Mevcut yapı RDP'i desteklemiyor ( CUBESHELL_WITH_RDP = OFF ).</translation>
     </message>
     <message>
         <source>正在连接 %1@%2…</source>
@@ -9070,7 +9118,7 @@ Başka bir makineye ithal ettikten sonra şifreyi tekrar girin.</translation>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>Tünel &quot; %1 &quot; kurtarıldı</translation>
+        <translation>Tünel " %1 " kurtarıldı</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9116,7 +9164,7 @@ Başka bir makineye ithal ettikten sonra şifreyi tekrar girin.</translation>
         <source>安装后，你可以在 Finder 中右键点击文件夹，
 选择「快速操作 → 在 CubeShell 中打开终端」
 即可在当前窗口新建该目录的本地终端 Tab。</source>
-        <translation>Yüklendikten sonra, Finder&apos;daki bir klasörü sağ tıklayarak seçebilirsiniz.
+        <translation>Yüklendikten sonra, Finder'daki bir klasörü sağ tıklayarak seçebilirsiniz.
 “Hızlı Eylemler, CubeShell’te Açık Terminal”
 Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</translation>
     </message>
@@ -9130,7 +9178,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
 「系统设置 → 键盘 → 快捷键 → 服务」中确认已启用。</source>
         <translation>Konteyner menüsünü bul!
 
-Şimdi Finder&apos;da bir klasörü sağ tıklayarak seçebilirsiniz.
+Şimdi Finder'da bir klasörü sağ tıklayarak seçebilirsiniz.
 “Quick Actions → Open Terminal in CubeShell ”.
 
 Not: Görünmezse aşağıda kontrol edin
@@ -9138,7 +9186,7 @@ Not: Görünmezse aşağıda kontrol edin
     </message>
     <message>
         <source>确定要卸载 Finder 右键菜单集成吗？</source>
-        <translation>Konteks menüsü entegre Finder&apos;ı devre dışı bırakmak için onaylayın?</translation>
+        <translation>Konteks menüsü entegre Finder'ı devre dışı bırakmak için onaylayın?</translation>
     </message>
     <message>
         <source>Finder 右键菜单已卸载。</source>
@@ -9148,7 +9196,7 @@ Not: Görünmezse aşağıda kontrol edin
         <source>安装后，你可以在资源管理器中右键点击文件夹，
 选择「在 CubeShell 中打开终端」
 即可在当前窗口新建该目录的本地终端 Tab。</source>
-        <translation>Yüklendikten sonra, File Explorer&apos;daki bir klasöre sağ tıklayabilir ve seçebilirsiniz.
+        <translation>Yüklendikten sonra, File Explorer'daki bir klasöre sağ tıklayabilir ve seçebilirsiniz.
 “Açık Terminal CubeShell ”
 Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</translation>
     </message>
@@ -9159,7 +9207,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
 选择「在 CubeShell 中打开终端」。</source>
         <translation>Windows konteks menüsü yüklendi!
 
-Şimdi File Explorer&apos;da bir klasöre doğru tıklayabilir ve seçebilirsiniz.
+Şimdi File Explorer'da bir klasöre doğru tıklayabilir ve seçebilirsiniz.
 “Açık Terminal CubeShell ”.</translation>
     </message>
     <message>
@@ -9196,11 +9244,11 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>Henüz son bağlantı yok — yukarıdaki &quot;Yapılandırma Ekle&quot;ye tıklayın veya ssh user@host yazın</translation>
+        <translation>Henüz son bağlantı yok — yukarıdaki "Yapılandırma Ekle"ye tıklayın veya ssh user@host yazın</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
-        <translation>Eşleşen kayıt bulunamadı — doğrudan SSH bağlantısı başlatmak için Enter&apos;a basın</translation>
+        <translation>Eşleşen kayıt bulunamadı — doğrudan SSH bağlantısı başlatmak için Enter'a basın</translation>
     </message>
     <message>
         <source>本机</source>
@@ -9344,8 +9392,8 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
         <translation>Silmeyi Onayla</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>MCP Sunucu &quot; %1 &quot;&apos;yi Kaldırır mı?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>MCP Sunucu " %1 "'yi Kaldırır mı?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9353,7 +9401,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>请先填写项目路径</source>
-        <translation>Lütfen Proje Yolu&apos;na girin</translation>
+        <translation>Lütfen Proje Yolu'na girin</translation>
     </message>
     <message>
         <source>错误</source>
@@ -9362,6 +9410,18 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Kaydetmeyi başaramadım MCP Yükleme: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>MCP yapılandırması yükleniyor...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>MCP yapılandırması kaydediliyor...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Bu kapsamda MCP Sunucusu yok. Oluşturmak için "Ekle"ye tıklayın.</translation>
     </message>
 </context>
 <context>
@@ -9400,7 +9460,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Bağlantı Cihaz için ayarlayın &quot; %1 &quot; Bulamadı.</translation>
+        <translation>Bağlantı Cihaz için ayarlayın " %1 " Bulamadı.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9408,7 +9468,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Cihaz &quot; %1 &quot; ssh-agent Auth kullanır; İç ağ penetrasyonu şu anda ssh-agent&apos;ü desteklemez.</translation>
+        <translation>Cihaz " %1 " ssh-agent Auth kullanır; İç ağ penetrasyonu şu anda ssh-agent'ü desteklemez.</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9416,7 +9476,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Cihaz &quot; %1 &quot; Hiçbir kaydedilmiş şifreye sahip değildir; İç ağ penetrasyonu ön kaydedilmiş bir şifre veya özel anahtar girişine geçiş gerektirir.</translation>
+        <translation>Cihaz " %1 " Hiçbir kaydedilmiş şifreye sahip değildir; İç ağ penetrasyonu ön kaydedilmiş bir şifre veya özel anahtar girişine geçiş gerektirir.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9455,7 +9515,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>接收时给孤立的 LF 补 CR（对端发裸 \n 时勾选）</source>
-        <translation>CR&apos;i LF&apos;ye ekleyin (uzaktan sadece \n&apos;ü gönderiyorsa kontrol edin)</translation>
+        <translation>CR'i LF'ye ekleyin (uzaktan sadece \n'ü gönderiyorsa kontrol edin)</translation>
     </message>
     <message>
         <source>主机：</source>
@@ -9475,7 +9535,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>Auto-login (match &apos;login:&apos; / &apos;Password:&apos; prompts ile karşılaştırılır)</translation>
+        <translation>Auto-login (match 'login:' / 'Password:' prompts ile karşılaştırılır)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9518,7 +9578,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
     </message>
     <message>
         <source>接收补 CR</source>
-        <translation>CR&apos;i LF&apos;ye alıyorum</translation>
+        <translation>CR'i LF'ye alıyorum</translation>
     </message>
     <message>
         <source>接收到孤立的 LF(\n) 时补一个 CR(\r)，让光标回到行首。
@@ -9526,7 +9586,7 @@ Mevcut pencerede dizin için yeni bir yerel terminal sekmesi oluşturmak.</trans
 （LF 只下移一行，回行首是 CR 的职责），但不少嵌入式实现并不发 CR。
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>CR ( \r ) bir tek LF ( \n ) öncesine yerleştirin ve kursörü çizginin başlangıcına geri getirin.
-Engelli olduğunda, LF&apos;i gönderen bir çift, VT&apos;de belirtildiği gibi bir merdiven örneği üretebilir.
+Engelli olduğunda, LF'i gönderen bir çift, VT'de belirtildiği gibi bir merdiven örneği üretebilir.
 LF Bir çizgiyi aşağı doğru hareket eder; sadece CR başlangıçta geri döner. birçok yerleşik cihaz göndermez CR.
 PuTTY’nin “CR’in her LF’de uygulanması” ile eşdeğerdir.</translation>
     </message>
@@ -9591,28 +9651,28 @@ PuTTY’nin “CR’in her LF’de uygulanması” ile eşdeğerdir.</translatio
         <translation>%1 ile bağlantılı</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Engelli İşlemler</translation>
+        <source>　协商已关闭</source>
+        <translation>　Engelli İşlemler</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo etkinleştirme</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo etkinleştirme</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: Hızlı bekleyin</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: Hızlı bekleyin</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: Gönderilen kullanıcı adı</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: Gönderilen kullanıcı adı</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-Login: Şifre göndermek</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-Login: Şifre göndermek</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Kayıt Sayısı: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Kayıt Sayısı: %1</translation>
     </message>
 </context>
 <context>
@@ -9744,7 +9804,7 @@ PuTTY’nin “CR’in her LF’de uygulanması” ile eşdeğerdir.</translatio
         <source>当前: %1
 留空恢复自动探测</source>
         <translation>Şimdiki: %1
-Auto-detection&apos;ı geri yüklemek için boş bırakın</translation>
+Auto-detection'ı geri yüklemek için boş bırakın</translation>
     </message>
     <message>
         <source>正在刷新…</source>
@@ -9834,7 +9894,7 @@ Auto-detection&apos;ı geri yüklemek için boş bırakın</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>Site kurtarıldı ve nginx -t doğrulama geçti.
-Değişiklikleri uygulamak için &quot;Reload Nginx &quot; tıklayın.</translation>
+Değişiklikleri uygulamak için "Reload Nginx " tıklayın.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9878,7 +9938,7 @@ Değişiklikleri uygulamak için &quot;Reload Nginx &quot; tıklayın.</translat
     </message>
     <message>
         <source>nginx 服务已%1。</source>
-        <translation>Nginx hizmet %1&apos;dir.</translation>
+        <translation>Nginx hizmet %1'dir.</translation>
     </message>
     <message>
         <source>错误</source>
@@ -10061,7 +10121,7 @@ Değişiklikleri uygulamak için &quot;Reload Nginx &quot; tıklayın.</translat
     </message>
     <message>
         <source>80 端口强制跳转到 HTTPS</source>
-        <translation>Port 80&apos;i HTTPS&apos;ye yönlendirin</translation>
+        <translation>Port 80'i HTTPS'ye yönlendirin</translation>
     </message>
     <message>
         <source>证书 ssl_certificate</source>
@@ -10432,7 +10492,7 @@ Aşağıdaki detaylar bölümünde veya kopyasında mevcut olan tam içerik.</tr
     <message>
         <source>config.yaml 无法保存，请修正后重试：
 %1</source>
-        <translation>config.yaml&apos;i kaydetmeyi başaramadım, lütfen düzeltin ve geri çekin:
+        <translation>config.yaml'i kaydetmeyi başaramadım, lütfen düzeltin ve geri çekin:
 %1</translation>
     </message>
     <message>
@@ -10533,7 +10593,7 @@ Aşağıdaki detaylar bölümünde veya kopyasında mevcut olan tam içerik.</tr
     <message>
         <source>命令的标准输入/输出即为到目标主机的字节流（同 OpenSSH 的 ProxyCommand）。
 占位符：%h = 目标主机，%p = 目标端口，%r = 登录用户名，%% = 百分号。</source>
-        <translation>Komutun standart giriş /output&apos;i hedef ev sahibi için byte akışıdır ( OpenSSH&apos;nin ProxyCommand&apos;ı gibi).
+        <translation>Komutun standart giriş /output'i hedef ev sahibi için byte akışıdır ( OpenSSH'nin ProxyCommand'ı gibi).
 Yer sahibi: %h = Hedef Host, %p = Hedefi Port, %r = Giriş Kullanıcı Adı, %% = Yüzde İşaret.</translation>
     </message>
     <message>
@@ -10591,8 +10651,8 @@ Sistem düzeyinde hiçbir proxy yapılandırılmadığında doğrudan bağlantı
     <message>
         <source>按拨号顺序排列：先连第 1 跳，再经它连下一跳，最后到本设备。
 跳板机的用户名/口令直接复用它自己保存的那份，不必在这里重复录入。</source>
-        <translation>Dial sekresyonu ile sipariş: Hop 1&apos;e ilk olarak bağlanın, sonra bir sonraki hop&apos;a geçin, nihayet bu cihazla bağlanın.
-Bastion&apos;ın kullanıcı adı /password kaydedilen ayarlarından yeniden kullanılır; burada yeniden giriş yapmanıza gerek yoktur.</translation>
+        <translation>Dial sekresyonu ile sipariş: Hop 1'e ilk olarak bağlanın, sonra bir sonraki hop'a geçin, nihayet bu cihazla bağlanın.
+Bastion'ın kullanıcı adı /password kaydedilen ayarlarından yeniden kullanılır; burada yeniden giriş yapmanıza gerek yoktur.</translation>
     </message>
     <message>
         <source>代理地址不能为空。</source>
@@ -10608,7 +10668,7 @@ Bastion&apos;ın kullanıcı adı /password kaydedilen ayarlarından yeniden kul
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Lütfen en az bir bastion ev sahibi ekleyin veya proxy türünü &quot;No Proxy&quot; olarak değiştirin.</translation>
+        <translation>Lütfen en az bir bastion ev sahibi ekleyin veya proxy türünü "No Proxy" olarak değiştirin.</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10635,11 +10695,11 @@ Bastion&apos;ın kullanıcı adı /password kaydedilen ayarlarından yeniden kul
     </message>
     <message>
         <source>远端文件清单无法解析：%1</source>
-        <translation>Parsa&apos;ya başarısız olan uzaktan dosya listesi: %1</translation>
+        <translation>Parsa'ya başarısız olan uzaktan dosya listesi: %1</translation>
     </message>
     <message>
         <source>远端剪贴板里没有可取回的文件</source>
-        <translation>Remote clipboard&apos;da geri çekilme için dosyalar mevcut değildir.</translation>
+        <translation>Remote clipboard'da geri çekilme için dosyalar mevcut değildir.</translation>
     </message>
     <message>
         <source>取回目录不存在：%1</source>
@@ -10764,7 +10824,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>把远端剪贴板里的文件传回本机临时目录，完成后可在文件管理器里粘贴</source>
-        <translation>Dosyaları uzaktan kliplerden yerel makinenin geçici dizinlerine aktarmak, tamamlandıktan sonra dosya yöneticisi&apos;nde yerleştirilebilir</translation>
+        <translation>Dosyaları uzaktan kliplerden yerel makinenin geçici dizinlerine aktarmak, tamamlandıktan sonra dosya yöneticisi'nde yerleştirilebilir</translation>
     </message>
     <message>
         <source>未连接</source>
@@ -10800,7 +10860,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>已连接 %1（画面 %2 ≠ 请求 %3，服务端未采用）</source>
-        <translation>%1&apos;e bağlanmıştır (görüntüleme %2 ≠ %3&apos;e talep edilmiştir; sunucular kabul etmemiştir)</translation>
+        <translation>%1'e bağlanmıştır (görüntüleme %2 ≠ %3'e talep edilmiştir; sunucular kabul etmemiştir)</translation>
     </message>
     <message>
         <source>已连接 %1（%2）</source>
@@ -10808,7 +10868,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>正在以 %1 重连 %2…</source>
-        <translation>%2 ile %1&apos;ye yeniden bağlanmak ...</translation>
+        <translation>%2 ile %1'ye yeniden bağlanmak ...</translation>
     </message>
     <message>
         <source>正在连接 %1…</source>
@@ -10830,7 +10890,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>%1&apos;e değiştirilmiş pencere, yeniden bağlanmak ve eşleştirmek için &quot;Uygul&quot; tuşuna tıklayın</translation>
+        <translation>%1'e değiştirilmiş pencere, yeniden bağlanmak ve eşleştirmek için "Uygul" tuşuna tıklayın</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10838,7 +10898,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 uzaktan dosya kopyalanmış, toplam %2 , %3&apos;ü aşan otomatik geri dönüş olmadan — doğrulamak için &quot;Retrieve&quot; tıklatın</translation>
+        <translation>%1 uzaktan dosya kopyalanmış, toplam %2 , %3'ü aşan otomatik geri dönüş olmadan — doğrulamak için "Retrieve" tıklatın</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10866,7 +10926,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>已取回 %1 个文件，可在文件管理器里直接粘贴</source>
-        <translation>%1 dosyaları geri aldı, dosya yöneticisi&apos;nde doğrudan yapıştırılabilir</translation>
+        <translation>%1 dosyaları geri aldı, dosya yöneticisi'nde doğrudan yapıştırılabilir</translation>
     </message>
     <message>
         <source>取回 %1 个文件</source>
@@ -10874,7 +10934,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>%1&apos;i aşan uzaktan dosyalar, otomatik senkronizasyon durduruldu - manuel olarak aktarmak için &quot;Retrieve&quot; tuşuna tıklayın</translation>
+        <translation>%1'i aşan uzaktan dosyalar, otomatik senkronizasyon durduruldu - manuel olarak aktarmak için "Retrieve" tuşuna tıklayın</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -10947,7 +11007,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>接收时给孤立的 LF 补 CR（设备发裸 \n 时勾选）</source>
-        <translation>CR&apos;i LF&apos;ye ekleyin ( cihaz \n&apos;ü gönderiyorsa kontrol edin)</translation>
+        <translation>CR'i LF'ye ekleyin ( cihaz \n'ü gönderiyorsa kontrol edin)</translation>
     </message>
     <message>
         <source>串口设备：</source>
@@ -11022,7 +11082,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Her hücre sadece bir komut satırı içerebilir; çok satırlı içerik &apos;Edit Text&apos; gerektirir.</translation>
+        <translation>Her hücre sadece bir komut satırı içerebilir; çok satırlı içerik 'Edit Text' gerektirir.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11050,7 +11110,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>Göndermek için bekleyen çizgiler yok. &apos;Sent&apos; yerel yazma başarısını, cihazda gerçekleştirme onayını değil gösterir.</translation>
+        <translation>Göndermek için bekleyen çizgiler yok. 'Sent' yerel yazma başarısını, cihazda gerçekleştirme onayını değil gösterir.</translation>
     </message>
 </context>
 <context>
@@ -11061,7 +11121,7 @@ Yerel olarak kopyalanmış içerik uzaktan barındırıcıya gönderilecektir; d
     </message>
     <message>
         <source>从剪贴板载入</source>
-        <translation>clipboard&apos;dan yükleme</translation>
+        <translation>clipboard'dan yükleme</translation>
     </message>
     <message>
         <source>编辑文本…</source>
@@ -11134,7 +11194,7 @@ Pencereyi durdurmak veya kapatmak, yalnızca sonraki gönderiyi iptal edebilir, 
         <translation>Serial Multi-line Gönderme — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Hedef Serisi Limanı: %1 Gönderme Hattı Sonuç: %2</translation>
     </message>
     <message>
@@ -11143,7 +11203,7 @@ Pencereyi durdurmak veya kapatmak, yalnızca sonraki gönderiyi iptal edebilir, 
     </message>
     <message>
         <source>剪贴板中没有文本。</source>
-        <translation>clipboard&apos;da hiçbir yazı yok.</translation>
+        <translation>clipboard'da hiçbir yazı yok.</translation>
     </message>
     <message>
         <source>替换命令列表</source>
@@ -11194,7 +11254,7 @@ Pencereyi durdurmak veya kapatmak, yalnızca sonraki gönderiyi iptal edebilir, 
         <translation>devamı</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 hatları gönderilen %3</translation>
     </message>
     <message>
@@ -11222,7 +11282,7 @@ Pencereyi durdurmak veya kapatmak, yalnızca sonraki gönderiyi iptal edebilir, 
     </message>
     <message>
         <source>接收补 CR</source>
-        <translation>CR&apos;i LF&apos;ye alıyorum</translation>
+        <translation>CR'i LF'ye alıyorum</translation>
     </message>
     <message>
         <source>接收到孤立的 LF(\n) 时补一个 CR(\r)，让光标回到行首。
@@ -11230,9 +11290,9 @@ Pencereyi durdurmak veya kapatmak, yalnızca sonraki gönderiyi iptal edebilir, 
 （LF 只下移一行，回行首是 CR 的职责），但多数串口设备并不发 CR。
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>A eklendi CR (\r* Bir izolasyon alırken LF (\n) kursörün başlangıç çizgisine geri dönmesi.
-Engelleme, LF&apos;in uzaktan çıkışına neden olur, bu da çarpıcı bir görüntüye yol açar - bu doğru VT davranışıdır.
-( LF sadece bir satır aşağı hareket eder; sıfır sütununa geri dönmek CR&apos;nin işidir), ancak çoğu seri cihaz CR&apos;ü göndermez.
-PuTTY’nin ‘Implicit’ ile eşdeğer CR Her birinde LF&apos;.</translation>
+Engelleme, LF'in uzaktan çıkışına neden olur, bu da çarpıcı bir görüntüye yol açar - bu doğru VT davranışıdır.
+( LF sadece bir satır aşağı hareket eder; sıfır sütununa geri dönmek CR'nin işidir), ancak çoğu seri cihaz CR'ü göndermez.
+PuTTY’nin ‘Implicit’ ile eşdeğer CR Her birinde LF'.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11315,8 +11375,8 @@ PuTTY’nin ‘Implicit’ ile eşdeğer CR Her birinde LF&apos;.</translation>
         <translation>%1 @ %2 %3 ile bağlantılı</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Kayıt Sayısı: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Kayıt Sayısı: %1</translation>
     </message>
 </context>
 <context>
@@ -11348,8 +11408,8 @@ durdurulmamış: Manuel durdurulmadıkça yeniden başlatın</translation>
         <translation>Politikayı yeniden başlatmak:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Örnek: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Örnek: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11722,7 +11782,7 @@ Toplantı ID : %4</translation>
     </message>
     <message>
         <source>Ctrl+Enter：在所属本地/远程终端恢复所选会话</source>
-        <translation>Ctrl+Enter : Yerel /Remote Terminal&apos;de Seçilen Sesi Kurtarma</translation>
+        <translation>Ctrl+Enter : Yerel /Remote Terminal'de Seçilen Sesi Kurtarma</translation>
     </message>
     <message>
         <source>单击会话查看完整过程 · Ctrl+F 搜索 · Ctrl+Enter 恢复</source>
@@ -11816,7 +11876,7 @@ Başlangıç ve son günlüğün özetleri, detaylar tam kayıtta mevcuttur.</tr
     </message>
     <message>
         <source>在终端中恢复</source>
-        <translation>Terminal&apos;de kurtarma</translation>
+        <translation>Terminal'de kurtarma</translation>
     </message>
     <message>
         <source>复制会话 ID</source>
@@ -12021,7 +12081,7 @@ Başlangıç ve son günlüğün özetleri, detaylar tam kayıtta mevcuttur.</tr
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Gerçek zamanlı olarak seçin ve önceden görüntüleyin, uygulamak ve kaydetmek için &apos; OK &apos;&apos; tıklatın.</translation>
+        <translation>Gerçek zamanlı olarak seçin ve önceden görüntüleyin, uygulamak ve kaydetmek için ' OK '' tıklatın.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12086,7 +12146,7 @@ Başlangıç ve son günlüğün özetleri, detaylar tam kayıtta mevcuttur.</tr
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Kapatmak için terminal tarih çıkış çizgilerinin sayısı, ayrıca &apos;Arama&apos; aralığı.
+        <translation>Kapatmak için terminal tarih çıkış çizgilerinin sayısı, ayrıca 'Arama' aralığı.
 Daha fazla çizgi daha fazla hafıza tüketir; online günlükleri çözmek için 10000 + tavsiye edilir.</translation>
     </message>
     <message>
@@ -12177,11 +12237,11 @@ Kabul edilen yeni mod sessizce yeni anahtarları kaydeder, ancak reddedilen anah
     </message>
     <message>
         <source>启用 SSH 保活</source>
-        <translation>SSH Keepalive&apos;i etkinleştirin</translation>
+        <translation>SSH Keepalive'i etkinleştirin</translation>
     </message>
     <message>
         <source>周期性发送 SSH keepalive，防止 NAT/防火墙切断空闲连接。</source>
-        <translation>NAT /firewalls&apos;ün idle bağlantılarının kaybolmasını önlemek için SSH&apos;i düzenli olarak gönderin.</translation>
+        <translation>NAT /firewalls'ün idle bağlantılarının kaybolmasını önlemek için SSH'i düzenli olarak gönderin.</translation>
     </message>
     <message>
         <source>SSH 保活：</source>
@@ -12290,8 +12350,8 @@ Kabul edilen yeni mod sessizce yeni anahtarları kaydeder, ancak reddedilen anah
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Bu &quot;Global Proxy&quot;&apos;yi yapılandırır: &quot;Global proxy&quot; olarak ayarlanan proxy tipi olan cihazlar bu yapılandırmayı kullanır.
-Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrıca bu küresel ayarı etkilemeden kendi proxy&apos;lerini bağımsız olarak ayarlayabilir.</translation>
+        <translation>Bu "Global Proxy"'yi yapılandırır: "Global proxy" olarak ayarlanan proxy tipi olan cihazlar bu yapılandırmayı kullanır.
+Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrıca bu küresel ayarı etkilemeden kendi proxy'lerini bağımsız olarak ayarlayabilir.</translation>
     </message>
     <message>
         <source>AI 助手</source>
@@ -12424,6 +12484,18 @@ Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrı
         <source>保存设置失败: %1</source>
         <translation>Kurulumları kaydetmeyi başaramadı: %1</translation>
     </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Ayarlar yükleniyor...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Henüz kayıtlı ayar yok</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Ayarlar kaydediliyor...</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpBrowserWidget</name>
@@ -12521,7 +12593,7 @@ Bir kez değiştirin ve kullanan tüm cihazlar güncellenecektir. cihazlar ayrı
     </message>
     <message>
         <source>确定要递归删除 %1 吗？</source>
-        <translation>%1&apos;in yeniden silinmesini doğrulayın ?</translation>
+        <translation>%1'in yeniden silinmesini doğrulayın ?</translation>
     </message>
     <message>
         <source>确定要递归删除选中的 %1 项吗？
@@ -12953,7 +13025,7 @@ Deaktiv model çağrısı: true yalnızca otomatik çağrıyı yasaklar, tam dea
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Orijinal metin (değiştirmek için &apos;Edit&apos; tıklatın)</translation>
+        <translation>SKILL .md Orijinal metin (değiştirmek için 'Edit' tıklatın)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13223,7 +13295,7 @@ Tam Yol: %3</translation>
     </message>
     <message>
         <source>工具调用中的命令列表为空</source>
-        <translation>Tool call&apos;da boş komut listesi</translation>
+        <translation>Tool call'da boş komut listesi</translation>
     </message>
     <message>
         <source>工具调用包含空命令</source>
@@ -13306,7 +13378,7 @@ Tam Yol: %3</translation>
     </message>
     <message>
         <source>部署到设备</source>
-        <translation>Device&apos;e Giriş</translation>
+        <translation>Device'e Giriş</translation>
     </message>
     <message>
         <source>查看详情</source>
@@ -13318,7 +13390,7 @@ Tam Yol: %3</translation>
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>Henüz anahtar yok; ilk anahtarı oluşturmak için &quot;Generate Key&quot; tuşuna tıklayın.</translation>
+        <translation>Henüz anahtar yok; ilk anahtarı oluşturmak için "Generate Key" tuşuna tıklayın.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13330,7 +13402,7 @@ Tam Yol: %3</translation>
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Yaratılmış &quot; %1 &quot; ( %2 )</translation>
+        <translation>Yaratılmış " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13350,11 +13422,11 @@ Tam Yol: %3</translation>
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>&quot; %1&quot; cihazı bulunamadı</translation>
+        <translation>" %1" cihazı bulunamadı</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
-        <translation>%1&apos;e ulaştı</translation>
+        <translation>%1'e ulaştı</translation>
     </message>
     <message>
         <source>删除密钥</source>
@@ -13475,7 +13547,7 @@ Halk Anahtarı :
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s şifresi:</translation>
+        <translation>%1 @ %2 's şifresi:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13565,8 +13637,8 @@ Halk Anahtarı :
         <translation>Claude Kodu Güncelleştirme</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Claude Kodu yüklemek için terminali açın. yükleme tamamlandıktan sonra &quot;Refresh Status&quot; tuşuna tıklayın...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Claude Kodu yüklemek için terminali açın. yükleme tamamlandıktan sonra "Refresh Status" tuşuna tıklayın...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13845,6 +13917,22 @@ Halk Anahtarı :
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Belge değiştirildi, kapatılmadan önce kaydedildi mi?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Sonraki · %2 Önceki</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Önceki Maç ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Sonraki Maç ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Açıklanan çizgiye atlayın ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -14087,8 +14175,8 @@ Halk Anahtarı :
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
-        <translation>Kaydet&apos;me</translation>
+        <source>Don't Save</source>
+        <translation>Kaydet'me</translation>
     </message>
 </context>
 <context>

@@ -37,6 +37,8 @@ private slots:
 
 private:
     void buildUi();
+    void updateActionButtons();
+    void updateStateBanner();
     // 对应Python: _current_scope / _current_project_path
     QString currentScope() const;
     QString currentProjectPath() const;
@@ -60,6 +62,7 @@ private:
     QPushButton *m_editBtn = nullptr;
     QPushButton *m_deleteBtn = nullptr;
     QTableWidget *m_table = nullptr;
+    QLabel *m_stateLabel = nullptr;
     QLabel *m_hintLabel = nullptr;
 };
 

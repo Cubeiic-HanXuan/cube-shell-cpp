@@ -160,8 +160,8 @@ QColor severityColor(StatusSeverity severity, bool darkTheme)
 
 bool isDarkTheme()
 {
-    return GlobalState::instance().appearance().trimmed().compare(
-               QLatin1String("light"), Qt::CaseInsensitive) != 0;
+    // 读取当前生效的 DesignTokens（包含设置页实时预览态），不再滞后读取 GlobalState 磁盘值。
+    return theme::tokens().dark;
 }
 
 // 状态列前缀的实心圆点。运行时 QPixmap 自绘（不新增图标文件，规避鸿蒙运行
@@ -462,6 +462,7 @@ KubeManagerDialog::KubeManagerDialog(KubeManager *manager, QWidget *parent)
     connect(m_manager, &KubeManager::logStarted,
             this, [this](const QString &title) { logViewer()->beginStream(title); },
             Qt::QueuedConnection);
+    theme::onThemeChanged(this, [this]() { recolorTree(); });
     connect(m_manager, &KubeManager::logChunk,
             this, [this](const QString &text) { logViewer()->appendChunk(text); },
             Qt::QueuedConnection);
@@ -694,8 +695,7 @@ void KubeManagerDialog::rebuildTree()
         return f;
     }();
     // 空类型置灰：用主题 Disabled 文本色，深浅主题自动适配。
-    const QBrush disabledBrush(
-        m_tree->palette().color(QPalette::Disabled, QPalette::Text));
+    const QBrush disabledBrush(theme::tokens().disabled);
 
     const QStringList groups = KubeResourceParser::groupOrder();
     for (const QString &group : groups) {
@@ -782,6 +782,39 @@ void KubeManagerDialog::addRowItem(const cubeshell::KubeResourceRow &row,
     // Pod 容器列表带上，右键"日志/终端"子菜单直接用（免去 exec 前再查一次）。
     item->setData(ColStatus, Qt::UserRole, row.containers);
     parentItem->addChild(item);
+}
+
+void KubeManagerDialog::recolorTree()
+{
+    const theme::Tokens t = theme::tokens();
+    const bool dark = t.dark;
+    const QBrush disabledBrush(t.disabled);
+
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        QTreeWidgetItem *groupItem = m_tree->topLevelItem(i);
+        // 占位行无 kExpandKeyRole 且无子节点，用 disabled/muted 色刷新。
+        if (groupItem->childCount() == 0 && groupItem->data(ColName, kExpandKeyRole).toString().isEmpty()) {
+            groupItem->setForeground(ColName, QBrush(t.muted));
+            continue;
+        }
+        for (int j = 0; j < groupItem->childCount(); ++j) {
+            QTreeWidgetItem *kindItem = groupItem->child(j);
+            const QString apiPlural = kindItem->data(ColName, kExpandKeyRole).toString();
+            if (kindItem->childCount() == 0) {
+                kindItem->setForeground(ColName, disabledBrush);
+                continue;
+            }
+            kindItem->setData(ColName, Qt::ForegroundRole, QVariant());
+            for (int k = 0; k < kindItem->childCount(); ++k) {
+                QTreeWidgetItem *rowItem = kindItem->child(k);
+                const StatusSeverity severity = statusSeverity(apiPlural, rowItem->text(ColStatus));
+                if (severity != StatusSeverity::Neutral) {
+                    rowItem->setForeground(ColStatus, QBrush(severityColor(severity, dark)));
+                    rowItem->setIcon(ColStatus, statusDotIcon(severity, dark));
+                }
+            }
+        }
+    }
 }
 
 bool KubeManagerDialog::selectedRef(cubeshell::KubeObjectRef *refOut) const

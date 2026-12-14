@@ -40,6 +40,7 @@ signals:
     void connected();
     void connectionFailed(const QString &message);
     void disconnected();
+    void closeRequested();
     void mfaRequested(const QString &prompt);
     // 正在终端里等用户输密码（配置没存密码 / 上次认证失败重问）。
     void awaitingPassword();

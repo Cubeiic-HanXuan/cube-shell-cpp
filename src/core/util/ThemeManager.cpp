@@ -41,29 +41,17 @@ struct ThemeColors {
 
 ThemeColors colorsFor(ThemeManager::Appearance appearance)
 {
-    if (appearance == ThemeManager::Appearance::Light) {
-        // 参考 pyqtdarktheme light 主题基色
-        return {
-            theme::accentFor(false).name(), // primary
-            QStringLiteral("#F8F9FA"), // background
-            QStringLiteral("#FFFFFF"), // surface
-            QStringLiteral("#DADCE0"), // border
-            QStringLiteral("#4D5157"), // text
-            QStringLiteral("#BABDC2"), // text disabled
-            QStringLiteral("#FFFFFF"), // highlight text
-            QStringLiteral("#EBEBEB"), // hover
-        };
-    }
-    // 参考 pyqtdarktheme dark 主题基色
+    // 与 DesignTokens 共享同一真相源，消除 ThemeManager 与 Tokens 之间表面/边框色差。
+    const theme::Tokens t = theme::tokensFor(appearance == ThemeManager::Appearance::Dark);
     return {
-        theme::accentFor(true).name(), // primary
-        QStringLiteral("#202124"), // background
-        QStringLiteral("#2B2D30"), // surface
-        QStringLiteral("#3F4042"), // border
-        QStringLiteral("#E4E7EB"), // text
-        QStringLiteral("#697177"), // text disabled
-        QStringLiteral("#FFFFFF"), // highlight text
-        QStringLiteral("#33373B"), // hover
+        t.accent.name(),
+        t.canvas.name(),
+        t.surface.name(),
+        t.border.name(),
+        t.text.name(),
+        t.disabled.name(),
+        t.onFill.name(),
+        t.raised.name(),
     };
 }
 
@@ -305,13 +293,14 @@ QString ThemeManager::styleSheet(Appearance appearance)
     } else {
         qss = baseQss;
     }
-#ifdef CUBESHELL_PLATFORM_OHOS
-    qss += ohosStylePatch();
-#endif
-    // 设计变量的全局规则（tone / variant 动态属性），放在最后以覆盖基础样式。
+    // 设计变量的全局规则（基础控件现代覆写 + tone / variant 动态属性），放在基础 QSS 之后。
     const ThemeColors c = colorsFor(appearance);
     qss += theme::globalStyleSheet(theme::tokensFor(
         appearance == Appearance::Dark, QColor(c.primary), QColor(c.background)));
+#ifdef CUBESHELL_PLATFORM_OHOS
+    // 鸿蒙平台补丁置于最后，确保 QComboBox 的 combobox-popup:0 与 min-height:32px 不被覆写。
+    qss += ohosStylePatch();
+#endif
     return qss;
 }
 

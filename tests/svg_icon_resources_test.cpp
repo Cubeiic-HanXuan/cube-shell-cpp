@@ -111,7 +111,7 @@ static void checkFileDispatch()
     const struct { const char *file; const char *icon; bool link = false; quint32 mode = 0; } cases[] = {
         {"report.PNG", "icons8-png-48"}, {"photo.jpeg", "icons8-jpg-48"},
         {"README.md", "icons8-md-48"}, {"App.tsx", "icons8-react-48"},
-        {"main.cpp", "icons8-c-48"}, {"main.py", "icons8-python-48"},
+        {"main.cpp", "icons8-c-48"}, {"Program.cs", "icons8-cs-48"}, {"main.py", "icons8-python-48"},
         {"server.go", "icons8-golang-48"}, {"page.html", "icons8-html-48"},
         {"style.css", "icons8-css-48"}, {"config.yml", "icons8-yaml-48"},
         {"service.toml", "icons-toml-48"}, {"data.json", "icons8-json-48"},

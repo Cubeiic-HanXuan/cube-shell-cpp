@@ -7,7 +7,7 @@
 
 #include <QCloseEvent>
 #include <QFile>
-#include <QFont>
+#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -158,8 +158,8 @@ DockerComposeEditor::DockerComposeEditor(DockerManager *manager, QWidget *parent
     m_outputText = new QTextEdit(commandWidget);
     m_outputText->setReadOnly(true);
     m_outputText->setMinimumHeight(200);
-    // 设置等宽字体
-    m_outputText->setFont(QFont(QStringLiteral("Courier New"), 10));
+    // 使用系统等宽字体（跨平台/高分屏自适应，替代硬编码 Courier New 10pt）。
+    m_outputText->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     // 输出区用"代码/日志"底色，随主题切换（原先写死深色）。
     theme::bindStyle(m_outputText, [](const theme::Tokens &t) {
         return QStringLiteral("background-color: %1; color: %2;")

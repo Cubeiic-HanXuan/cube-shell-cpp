@@ -31,6 +31,7 @@ protected:
     void changeEvent(QEvent *event) override;
 private:
     void render(const QString &text);
+    void scheduleThemeRefresh();
     bool appendPlainTail(const QString &text); // 仅允许无 Markdown 语法的根段落末尾追加
     void positionActions();
     // 用文档游标锚定代码头，换行/尺寸变化后按实际帧坐标重定位按钮。
@@ -43,5 +44,6 @@ private:
     bool m_pendingStreaming = false; // 与待处理正文同时保存，不能丢失“流式已结束”信息
     bool m_streaming = false;
     bool m_rendering = false; // 批量编辑文档时抑制中间布局通知，结束后统一定位
+    bool m_themePending = false; // 合并连续调色板/样式事件，避免在 changeEvent 内同步销毁子按钮
 };
 } // namespace cubeshell

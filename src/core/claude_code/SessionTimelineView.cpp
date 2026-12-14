@@ -3,6 +3,7 @@
 
 #include "claude_code/SessionTimelineView.h"
 #include "ai/MarkdownRenderer.h"
+#include "util/DesignTokens.h"
 #include <QLayout>
 #include <QEvent>
 #include <QApplication>
@@ -24,6 +25,7 @@ SessionTimelineView::SessionTimelineView(QWidget *parent) : QAbstractScrollArea(
     verticalScrollBar()->setSingleStep(42);
     setFocusPolicy(Qt::StrongFocus);
     applyTheme();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
 }
 void SessionTimelineView::applyTheme()
 {

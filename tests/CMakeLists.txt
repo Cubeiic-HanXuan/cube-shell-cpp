@@ -7,7 +7,7 @@ qt_add_executable(svg_icon_resources_test
     ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
 )
 target_include_directories(svg_icon_resources_test PRIVATE ${CMAKE_SOURCE_DIR}/src/ui)
-target_link_libraries(svg_icon_resources_test PRIVATE Qt6::Widgets Qt6::Svg)
+target_link_libraries(svg_icon_resources_test PRIVATE cube_core Qt6::Widgets Qt6::Svg)
 add_test(NAME svg_icon_resources_test COMMAND svg_icon_resources_test)
 set_tests_properties(svg_icon_resources_test PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
@@ -638,6 +638,38 @@ target_link_libraries(p0_ui_modernization_test PRIVATE
 add_test(NAME p0_ui_modernization_test COMMAND p0_ui_modernization_test)
 set_tests_properties(p0_ui_modernization_test PROPERTIES TIMEOUT 30)
 
+# Phase 1 UI 现代化与 P0 缺陷清零回归测试。
+qt_add_executable(phase1_ui_fixes_test
+    phase1_ui_fixes_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
+)
+target_include_directories(phase1_ui_fixes_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/ui
+)
+target_link_libraries(phase1_ui_fixes_test PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets cube_ui cube_core
+)
+add_test(NAME phase1_ui_fixes_test COMMAND phase1_ui_fixes_test)
+set_tests_properties(phase1_ui_fixes_test PROPERTIES TIMEOUT 30)
+
+# F2 四大 Agent 面板视觉与信息架构收敛回归测试。
+qt_add_executable(f2_agent_panels_test
+    f2_agent_panels_test.cpp
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+    ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
+)
+target_include_directories(f2_agent_panels_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/ui
+)
+target_link_libraries(f2_agent_panels_test PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets cube_ui cube_core
+)
+add_test(NAME f2_agent_panels_test COMMAND f2_agent_panels_test)
+set_tests_properties(f2_agent_panels_test PROPERTIES TIMEOUT 30)
+
 # 关闭确认运行嵌套事件循环：分屏和目标页在用户应答前可能已消失。
 qt_add_executable(session_close_test session_close_test.cpp)
 target_link_libraries(session_close_test PRIVATE cube_ui)
@@ -654,10 +686,11 @@ if(CUBESHELL_WITH_LOCALPROC)
     set_tests_properties(extension_manager_ui_test PROPERTIES TIMEOUT 45)
 endif()
 
-# 文件树筛选/排序与浏览器界面回归；嵌入应用同款图标，验证真实资源加载。
+# 文件树筛选/排序与浏览器界面回归；嵌入应用同款图标与主题样式，验证真实资源渲染。
 qt_add_executable(file_browser_test
     file_browser_test.cpp
     ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc
+    ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
 )
 target_include_directories(file_browser_test PRIVATE
     ${CMAKE_SOURCE_DIR}/src/core

@@ -54,11 +54,14 @@ SshSessionTab::SshSessionTab(const DeviceEntry &device, QWidget *parent)
         emit connected();
     });
     connect(m_term, &SshTerminalWidget::connectionFailed, this, &SshSessionTab::connectionFailed);
+    connect(m_term, &SshTerminalWidget::closeRequested, this, &SshSessionTab::closeRequested);
     connect(m_term, &SshTerminalWidget::disconnected, this, [this]() {
         if (m_monitor)
             m_monitor->stop();
         if (m_keepalive)
             m_keepalive->stop();
+        if (m_sftp)
+            m_sftp->setClient(nullptr);
         emit disconnected();
     });
     connect(m_term, &SshTerminalWidget::mfaRequested, this, &SshSessionTab::mfaRequested);

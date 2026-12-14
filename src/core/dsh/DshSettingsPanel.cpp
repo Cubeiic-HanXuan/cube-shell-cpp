@@ -10,12 +10,15 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QtConcurrent>
 
 // 通用的 header-only YAML 高亮器（无 hermes 依赖，那边也只是引用者之一）。
 // 直接复用而不另写一份，是为了让本页与 Hermes 的 config.yaml 编辑器配色一致。
 #include "hermes/HermesHighlighters.h"
+#include "util/DesignTokens.h"
 
 namespace cubeshell {
 
@@ -26,10 +29,17 @@ DshSettingsPanel::DshSettingsPanel(DshManager *manager, QWidget *parent)
     buildUi();
 }
 
+DshSettingsPanel::~DshSettingsPanel()
+{
+    for (QFuture<void> &f : m_futures)
+        f.waitForFinished();
+}
+
 void DshSettingsPanel::buildUi()
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
+    root->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                             theme::spacing::md, theme::spacing::md);
     root->setSpacing(8);
 
     // --- 顶部：文件路径 ---
@@ -69,6 +79,7 @@ void DshSettingsPanel::buildUi()
     opRow->addStretch();
     m_reloadBtn = i18n::text(new QPushButton(this), [] { return tr("重新载入"); });
     m_saveBtn = i18n::text(new QPushButton(this), [] { return tr("保存"); });
+    theme::setVariant(m_saveBtn, theme::Variant::Primary);
     opRow->addWidget(m_reloadBtn);
     opRow->addWidget(m_saveBtn);
     root->addLayout(opRow);
@@ -138,22 +149,37 @@ void DshSettingsPanel::updateSummary(const QString &yaml)
 
 void DshSettingsPanel::refresh()
 {
-    m_pathLabel->setText(tr("配置文件：%1").arg(DshManager::settingsPath()));
-
-    QString error;
-    const QString yaml = DshManager::readSettings(&error);
-    if (!error.isEmpty()) {
-        m_summaryLabel->setText(error);
-        return;
+    for (int i = m_futures.size() - 1; i >= 0; --i) {
+        if (m_futures.at(i).isFinished())
+            m_futures.removeAt(i);
     }
-    {
-        // 载入不算用户改动。
-        const QSignalBlocker blocker(m_editor);
-        m_editor->setPlainText(yaml);
-    }
-    m_dirty = false;
-    m_saveBtn->setEnabled(false);
-    updateSummary(yaml);
+    const quint64 gen = ++m_refreshGen;
+    m_reloadBtn->setEnabled(false);
+    QPointer<DshSettingsPanel> guard(this);
+    m_futures.append(QtConcurrent::run([guard, gen]() {
+        const QString path = DshManager::settingsPath();
+        QString error;
+        const QString yaml = DshManager::readSettings(&error);
+        if (!guard)
+            return;
+        QMetaObject::invokeMethod(guard, [guard, gen, path, error, yaml]() {
+            if (!guard || guard->m_refreshGen != gen)
+                return;
+            guard->m_reloadBtn->setEnabled(true);
+            guard->m_pathLabel->setText(tr("配置文件：%1").arg(path));
+            if (!error.isEmpty()) {
+                guard->m_summaryLabel->setText(error);
+                return;
+            }
+            {
+                const QSignalBlocker blocker(guard->m_editor);
+                guard->m_editor->setPlainText(yaml);
+            }
+            guard->m_dirty = false;
+            guard->m_saveBtn->setEnabled(false);
+            guard->updateSummary(yaml);
+        }, Qt::QueuedConnection);
+    }));
 }
 
 void DshSettingsPanel::onTextChanged()

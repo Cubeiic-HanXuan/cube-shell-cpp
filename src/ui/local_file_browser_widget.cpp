@@ -126,6 +126,8 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     // 筛选开关：点击在路径栏下方弹出检索框，再次点击（或检索框里 Esc）收起。
     m_filterBtn = new QToolButton(this);
     m_filterBtn->setIcon(uiicon::icon(uiicon::Icon::Search));
+    m_filterBtn->setIconSize(QSize(16, 16));
+    m_filterBtn->setFixedSize(26, 26);
     i18n::bind(m_filterBtn, [this] {
         m_filterBtn->setToolTip(tr("筛选已加载的文件和目录（Ctrl+F）"));
     });
@@ -613,44 +615,40 @@ void LocalFileBrowserWidget::showContextMenu(const QPoint &pos)
     }
 
     QMenu menu(this);
-    // 图标与文字的间距样式与 Python 侧一致
-    menu.setStyleSheet(QStringLiteral(
-        "QMenu::item { padding-left: 5px; }"
-        "QMenu::icon { padding-right: 0px; }"));
     // macOS 默认隐藏菜单图标，需逐项 setIconVisibleInMenu(true)。
-    // 对应Python: 每个 QAction 均调用 setIconVisibleInMenu(True)
-    const auto addItem = [this, &menu](const QString &icon, const QString &text,
-                                       void (LocalFileBrowserWidget::*slot)()) {
-        QAction *act = menu.addAction(QIcon(icon), text, this, slot);
+    const auto addItem = [this, &menu](uiicon::Icon iconId, const QString &text,
+                                       void (LocalFileBrowserWidget::*slot)(),
+                                       uiicon::Role role = uiicon::Role::Muted) {
+        QAction *act = menu.addAction(uiicon::icon(iconId, role), text, this, slot);
         act->setIconVisibleInMenu(true);
         return act;
     };
-    addItem(QStringLiteral(":/Download.svg"), tr("下载文件"), &LocalFileBrowserWidget::downloadSelected);
-    addItem(QStringLiteral(":/Upload.svg"), tr("上传文件"), &LocalFileBrowserWidget::uploadFiles);
-    addItem(QStringLiteral(":/Edit.svg"), tr("编辑文本"), &LocalFileBrowserWidget::editSelected);
-    addItem(QStringLiteral(":/createdirector.svg"), tr("创建文件夹"), &LocalFileBrowserWidget::createDirHere);
-    addItem(QStringLiteral(":/createfile.svg"), tr("创建文件"), &LocalFileBrowserWidget::createFileHere);
-    addItem(QStringLiteral(":/refresh.svg"), tr("刷新"), &LocalFileBrowserWidget::refresh);
+    addItem(uiicon::Icon::Download, tr("下载文件"), &LocalFileBrowserWidget::downloadSelected);
+    addItem(uiicon::Icon::Upload, tr("上传文件"), &LocalFileBrowserWidget::uploadFiles);
+    addItem(uiicon::Icon::Edit, tr("编辑文本"), &LocalFileBrowserWidget::editSelected);
+    addItem(uiicon::Icon::FolderPlus, tr("创建文件夹"), &LocalFileBrowserWidget::createDirHere);
+    addItem(uiicon::Icon::FilePlus, tr("创建文件"), &LocalFileBrowserWidget::createFileHere);
+    addItem(uiicon::Icon::Refresh, tr("刷新"), &LocalFileBrowserWidget::refresh);
     // 本机专属两项。对应Python: is_local 时的 action_new_local_terminal / action_show_in_explorer
 #ifdef CUBESHELL_WITH_LOCALPTY
     // 鸿蒙：无本地 shell，「新建位于文件夹位置的终端窗口」入口摘除。
-    addItem(QStringLiteral(":/icons8-ssh-48.svg"), tr("新建位于文件夹位置的终端窗口"),
+    addItem(uiicon::Icon::ProtocolSsh, tr("新建位于文件夹位置的终端窗口"),
             &LocalFileBrowserWidget::openTerminalHere);
 #endif
 #ifndef CUBESHELL_PLATFORM_OHOS
     // 鸿蒙沙箱：无系统文件管理器可调起（也无 exec），入口摘除。
-    addItem(QStringLiteral(":/open.svg"), tr("在文件资源管理器中显示"),
+    addItem(uiicon::Icon::ExternalLink, tr("在文件资源管理器中显示"),
             &LocalFileBrowserWidget::showInFileManager);
 #endif
-    addItem(QStringLiteral(":/permissions-48.svg"), tr("权限"), &LocalFileBrowserWidget::showPermissions);
+    addItem(uiicon::Icon::Permissions, tr("权限"), &LocalFileBrowserWidget::showPermissions);
     menu.addSeparator();
-    addItem(QStringLiteral(":/remove.svg"), tr("删除"), &LocalFileBrowserWidget::removeSelected);
-    addItem(QStringLiteral(":/icons-rename-48.svg"), tr("重命名"), &LocalFileBrowserWidget::renameSelected);
+    addItem(uiicon::Icon::Trash, tr("删除"), &LocalFileBrowserWidget::removeSelected, uiicon::Role::Danger);
+    addItem(uiicon::Icon::Rename, tr("重命名"), &LocalFileBrowserWidget::renameSelected);
     menu.addSeparator();
 #ifndef CUBESHELL_PLATFORM_OHOS
     // 解压/新建压缩本机实现走 tar/zip 外部命令；鸿蒙沙箱禁止 exec，入口摘除。
-    addItem(QStringLiteral(":/icons-unzip-48.svg"), tr("解压"), &LocalFileBrowserWidget::decompressSelected);
-    addItem(QStringLiteral(":/icons8-zip-48.svg"), tr("新建压缩"), &LocalFileBrowserWidget::compressSelected);
+    addItem(uiicon::Icon::Unzip, tr("解压"), &LocalFileBrowserWidget::decompressSelected);
+    addItem(uiicon::Icon::Archive, tr("新建压缩"), &LocalFileBrowserWidget::compressSelected);
 #endif
     menu.exec(m_tree->viewport()->mapToGlobal(pos));
 }

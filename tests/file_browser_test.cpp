@@ -14,9 +14,6 @@
 #include <QDrag>
 #include <QDragMoveEvent>
 #include <QTimer>
-#ifdef Q_OS_MACOS
-#include <QProcess>
-#endif
 #include <QMimeData>
 #include <QMessageBox>
 #include <QMouseEvent>
@@ -38,9 +35,16 @@
 #include <QTreeWidgetItem>
 
 #include "file_browser_common.h"
+#include "file_icons.h"
 #include "dialogs/SettingsDialog.h"
 #include "local_file_browser_widget.h"
 #include "sftp_browser_widget.h"
+#include "util/ThemeManager.h"
+
+#include <QAbstractItemDelegate>
+#include <QImage>
+#include <QPainter>
+#include <QStyleOptionViewItem>
 
 using namespace cubeshell;
 
@@ -753,59 +757,6 @@ static void testBrowserFileDrops()
     CHECK(!invalid.isAccepted() && tree->highlightedDirectory().isEmpty());
 }
 
-#ifdef Q_OS_MACOS
-// Finder reads the offered URLs out of process and may open them after the
-// source has exited. Reproduce the Cocoa IgnoreAction result without driving
-// Finder or requiring Accessibility permission on the machine running tests.
-static int publishStagedDrag(const QString &root)
-{
-    auto lease = std::make_shared<QTemporaryDir>(QDir(root).filePath("drag-XXXXXX"));
-    const QString path = lease->filePath(QStringLiteral("测试 #1%.txt"));
-    if (!lease->isValid() || !writeFile(path, "remote payload")) return 1;
-
-    BrowserFileTree tree(nullptr);
-    auto *item = new QTreeWidgetItem(&tree, {QFileInfo(path).fileName()});
-    item->setData(0, kPathRole, "/remote/test");
-    tree.setCurrentItem(item);
-    tree.downloadSelection = [&](const QList<RemoteDragFile> &, DragFilesReady ready) { ready({path}, lease); };
-    tree.prepareExternalDrag();
-    tree.show();
-    QApplication::processEvents();
-    auto *view = tree.viewport();
-    const QPoint pos = tree.visualItemRect(item).center();
-    const auto mouse = [&](QEvent::Type type, QPoint at, Qt::MouseButton button) {
-        QMouseEvent event(type, at, view->mapToGlobal(at), button, Qt::LeftButton, Qt::NoModifier);
-        QApplication::sendEvent(view, &event);
-    };
-    QTimer::singleShot(0, &tree, &QDrag::cancel);
-    mouse(QEvent::MouseButtonPress, pos, Qt::LeftButton);
-    mouse(QEvent::MouseMove, pos + QPoint(1, 0), Qt::NoButton);
-    mouse(QEvent::MouseMove, pos + QPoint(QApplication::startDragDistance() + 5, 0), Qt::NoButton);
-    // QDrag schedules its own deletion; sample the MIME payload before processing events.
-    auto *drag = tree.findChild<QDrag *>();
-    if (!drag || drag->mimeData()->urls().size() != 1) return 1;
-    return writeFile(QDir(root).filePath("url"), drag->mimeData()->urls().first().toEncoded()) ? 0 : 1;
-}
-
-static void testDelayedFinderRead()
-{
-    QTemporaryDir fixture;
-    CHECK(fixture.isValid());
-    if (!fixture.isValid()) return;
-    QProcess publisher;
-    auto env = QProcessEnvironment::systemEnvironment();
-    env.insert("QT_QPA_PLATFORM", "offscreen");
-    publisher.setProcessEnvironment(env);
-    publisher.start(QCoreApplication::applicationFilePath(), {"--publish-staged-drag", fixture.path()});
-    CHECK(publisher.waitForFinished(10000));
-    CHECK(publisher.exitStatus() == QProcess::NormalExit && publisher.exitCode() == 0);
-    const QUrl url = QUrl::fromEncoded(readFile(fixture.filePath("url")));
-    const QString dest = fixture.filePath("received");
-    CHECK(url.isLocalFile() && QFile::copy(url.toLocalFile(), dest));
-    CHECK(readFile(dest) == "remote payload");
-}
-#endif
-
 static void testFileDragTabHover()
 {
     TerminalTabWidget tabs;
@@ -879,17 +830,94 @@ static void testSftpFontSettingControl()
     }
 }
 
+// 本机连接与远程 SFTP 左侧文件树：选中背景与鼠标悬停背景一致（非蓝色），
+// 且选中时 SVG 文件图标保持原色、不被 Qt 默认 Selected 模式染蓝，切主题后字号保留。
+static void testFileTreeSelectionMatchesHover(QApplication &app)
+{
+    LocalFileBrowserWidget local;
+    SftpBrowserWidget remote;
+    local.setFontSize(17);
+    remote.setFontSize(17);
+    auto *localTree = dynamic_cast<BrowserFileTree *>(local.findChild<QTreeWidget *>());
+    auto *remoteTree = dynamic_cast<BrowserFileTree *>(remote.findChild<QTreeWidget *>());
+    CHECK(localTree && remoteTree);
+    if (!localTree || !remoteTree)
+        return;
+
+    auto renderRow = [](BrowserFileTree *tree, const QModelIndex &index,
+                        QStyle::State state, const QColor &baseBg) -> QImage {
+        const QSize sz(240, 28);
+        QImage img(sz, QImage::Format_ARGB32_Premultiplied);
+        img.fill(baseBg);
+        QPainter p(&img);
+        QStyleOptionViewItem opt;
+        opt.initFrom(tree);
+        opt.widget = tree;
+        opt.rect = QRect(QPoint(0, 0), sz);
+        opt.state = QStyle::State_Enabled | state;
+        opt.decorationSize = QSize(16, 16);
+        opt.decorationPosition = QStyleOptionViewItem::Left;
+        opt.decorationAlignment = Qt::AlignLeft | Qt::AlignVCenter;
+        opt.displayAlignment = Qt::AlignLeft | Qt::AlignVCenter;
+        opt.showDecorationSelected = true;
+        tree->itemDelegateForIndex(index)->paint(&p, opt, index);
+        return img;
+    };
+
+    for (const auto mode : {ThemeManager::Appearance::Dark, ThemeManager::Appearance::Light}) {
+        ThemeManager::applyTheme(&app, mode);
+        const QColor baseBg = (mode == ThemeManager::Appearance::Dark)
+            ? QColor(32, 33, 36) : QColor(248, 249, 250);
+
+        for (BrowserFileTree *tree : {localTree, remoteTree}) {
+            tree->setEnabled(true);
+            tree->clear();
+            auto *item = new QTreeWidgetItem(tree);
+            item->setText(0, QStringLiteral("app.js"));
+            item->setIcon(0, iconForFile(QStringLiteral("app.js"), false));
+            tree->ensurePolished();
+            const QModelIndex idx = tree->model()->index(0, 0);
+
+            const QImage normalImg = renderRow(tree, idx, QStyle::State_Active, baseBg);
+            const QImage hoverImg = renderRow(tree, idx, QStyle::State_Active | QStyle::State_MouseOver, baseBg);
+            const QImage selectedActiveImg = renderRow(tree, idx, QStyle::State_Active | QStyle::State_Selected, baseBg);
+            const QImage selectedInactiveImg = renderRow(tree, idx, QStyle::State_Selected, baseBg);
+            const QImage selectedHoverImg = renderRow(tree, idx, QStyle::State_Active | QStyle::State_Selected | QStyle::State_MouseOver, baseBg);
+
+            // 右侧空白区域背景像素：悬停、选中(激活)、选中(非激活)、选中+悬停完全一致，且区别于普通背景。
+            const QPoint bgPt(220, 14);
+            const QColor normalBg = normalImg.pixelColor(bgPt);
+            const QColor hoverBg = hoverImg.pixelColor(bgPt);
+            const QColor selActiveBg = selectedActiveImg.pixelColor(bgPt);
+            const QColor selInactiveBg = selectedInactiveImg.pixelColor(bgPt);
+            const QColor selHoverBg = selectedHoverImg.pixelColor(bgPt);
+
+            CHECK(hoverBg != normalBg);
+            CHECK(selActiveBg == hoverBg);
+            CHECK(selInactiveBg == hoverBg);
+            CHECK(selHoverBg == hoverBg);
+            // 中性灰：蓝色通道不应远高于红色通道（排除蓝色高亮）。
+            CHECK(qAbs(selActiveBg.blue() - selActiveBg.red()) <= 8);
+
+            // 图标区域逐像素比对：选中态与悬停态完全一致，证明 SVG 图标没有被染蓝。
+            const QRect iconArea(0, 0, 24, 28);
+            CHECK(selectedActiveImg.copy(iconArea) == hoverImg.copy(iconArea));
+            CHECK(selectedInactiveImg.copy(iconArea) == hoverImg.copy(iconArea));
+        }
+
+#ifndef CUBESHELL_PLATFORM_OHOS
+        CHECK(localTree->font().pointSize() == 17);
+        CHECK(remoteTree->font().pointSize() == 17);
+#endif
+    }
+}
+
 int main(int argc, char *argv[])
 {
     // sortFileTree/applyFileFilter 要建 QTreeWidget，需要 QApplication；
     // offscreen 平台保证无头 CI 可跑（与其他 widget 相关单测同款）。
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
-#ifdef Q_OS_MACOS
-    if (app.arguments().size() == 3 && app.arguments().at(1) == "--publish-staged-drag")
-        return publishStagedDrag(app.arguments().at(2));
-    testDelayedFinderRead();
-#endif
     testMatchesFilter();
     testNameSortColumn();
     testDirsFirstOnNameColumn();
@@ -908,6 +936,7 @@ int main(int argc, char *argv[])
     testLocalCopyIntoRefreshesTree();
     testFileTreeFontSize();
     testSftpFontSettingControl();
+    testFileTreeSelectionMatchesHover(app);
     if (failures) {
         qWarning() << failures << "check(s) failed";
         return 1;

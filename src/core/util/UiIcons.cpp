@@ -308,10 +308,206 @@ void drawIconPath(QPainter *p, Icon id)
         line(16.2, 16.0, 17.2, 16.0);
         break;
     }
+    case Icon::Download: {
+        line(12.0, 3.8, 12.0, 15.0);
+        line(7.8, 11.0, 12.0, 15.2);
+        line(16.2, 11.0, 12.0, 15.2);
+        QPainterPath tray;
+        tray.moveTo(4.0, 15.2);
+        tray.lineTo(4.0, 19.0);
+        tray.quadTo(4.0, 20.2, 5.2, 20.2);
+        tray.lineTo(18.8, 20.2);
+        tray.quadTo(20.0, 20.2, 20.0, 19.0);
+        tray.lineTo(20.0, 15.2);
+        p->drawPath(tray);
+        break;
+    }
+    case Icon::Upload: {
+        line(12.0, 15.2, 12.0, 4.0);
+        line(7.8, 8.2, 12.0, 4.0);
+        line(16.2, 8.2, 12.0, 4.0);
+        QPainterPath tray;
+        tray.moveTo(4.0, 15.2);
+        tray.lineTo(4.0, 19.0);
+        tray.quadTo(4.0, 20.2, 5.2, 20.2);
+        tray.lineTo(18.8, 20.2);
+        tray.quadTo(20.0, 20.2, 20.0, 19.0);
+        tray.lineTo(20.0, 15.2);
+        p->drawPath(tray);
+        break;
+    }
+    case Icon::Edit: {
+        QPainterPath pencil;
+        pencil.moveTo(15.2, 4.5);
+        pencil.lineTo(19.5, 8.8);
+        pencil.lineTo(8.8, 19.5);
+        pencil.lineTo(4.2, 19.8);
+        pencil.lineTo(4.5, 15.2);
+        pencil.closeSubpath();
+        p->drawPath(pencil);
+        line(13.0, 6.7, 17.3, 11.0);
+        break;
+    }
+    case Icon::FolderPlus: {
+        QPainterPath folder;
+        folder.moveTo(3.5, 6.2);
+        folder.lineTo(9.2, 6.2);
+        folder.lineTo(11.0, 8.2);
+        folder.lineTo(20.5, 8.2);
+        folder.lineTo(20.5, 18.8);
+        folder.lineTo(3.5, 18.8);
+        folder.closeSubpath();
+        p->drawPath(folder);
+        line(12.0, 11.2, 12.0, 16.0);
+        line(9.6, 13.6, 14.4, 13.6);
+        break;
+    }
+    case Icon::FilePlus: {
+        QPainterPath doc;
+        doc.moveTo(6.0, 3.8);
+        doc.lineTo(13.8, 3.8);
+        doc.lineTo(18.2, 8.2);
+        doc.lineTo(18.2, 20.2);
+        doc.lineTo(6.0, 20.2);
+        doc.closeSubpath();
+        p->drawPath(doc);
+        line(13.8, 3.8, 13.8, 8.2);
+        line(13.8, 8.2, 18.2, 8.2);
+        line(12.0, 11.8, 12.0, 16.6);
+        line(9.6, 14.2, 14.4, 14.2);
+        break;
+    }
+    case Icon::Refresh: {
+        p->drawArc(QRectF(4.4, 4.4, 15.2, 15.2), 35 * 16, 285 * 16);
+        line(15.6, 4.4, 19.6, 4.8);
+        line(19.6, 4.8, 18.8, 8.8);
+        break;
+    }
+    case Icon::Permissions: {
+        QPainterPath shield;
+        shield.moveTo(12.0, 3.5);
+        shield.lineTo(19.0, 6.5);
+        shield.lineTo(19.0, 12.2);
+        shield.cubicTo(19.0, 16.4, 15.6, 19.2, 12.0, 20.6);
+        shield.cubicTo(8.4, 19.2, 5.0, 16.4, 5.0, 12.2);
+        shield.lineTo(5.0, 6.5);
+        shield.closeSubpath();
+        p->drawPath(shield);
+        line(9.2, 12.2, 11.2, 14.2);
+        line(11.2, 14.2, 15.2, 10.0);
+        break;
+    }
+    case Icon::Trash: {
+        line(4.2, 6.8, 19.8, 6.8);
+        p->drawRoundedRect(QRectF(9.2, 3.8, 5.6, 3.0), 1.0, 1.0);
+        QPainterPath bin;
+        bin.moveTo(6.2, 6.8);
+        bin.lineTo(7.2, 19.6);
+        bin.lineTo(16.8, 19.6);
+        bin.lineTo(17.8, 6.8);
+        p->drawPath(bin);
+        line(10.0, 10.4, 10.0, 16.4);
+        line(14.0, 10.4, 14.0, 16.4);
+        break;
+    }
+    case Icon::Rename: {
+        p->drawRoundedRect(QRectF(3.5, 7.2, 17.0, 9.6), 2.0, 2.0);
+        line(9.5, 4.5, 9.5, 19.5);
+        line(7.8, 4.5, 11.2, 4.5);
+        line(7.8, 19.5, 11.2, 19.5);
+        break;
+    }
+    case Icon::Archive: {
+        p->drawRoundedRect(QRectF(3.8, 4.5, 16.4, 4.2), 1.2, 1.2);
+        QPainterPath box;
+        box.moveTo(5.2, 8.7);
+        box.lineTo(5.2, 19.4);
+        box.lineTo(18.8, 19.4);
+        box.lineTo(18.8, 8.7);
+        p->drawPath(box);
+        line(9.6, 12.8, 14.4, 12.8);
+        break;
+    }
+    case Icon::Unzip: {
+        p->drawRoundedRect(QRectF(4.2, 8.5, 15.6, 11.2), 1.8, 1.8);
+        line(12.0, 15.2, 12.0, 4.2);
+        line(8.8, 7.2, 12.0, 4.0);
+        line(15.2, 7.2, 12.0, 4.0);
+        break;
+    }
+    case Icon::Play: {
+        QPolygonF tri;
+        tri << QPointF(7.0, 5.2) << QPointF(18.8, 12.0) << QPointF(7.0, 18.8);
+        p->drawPolygon(tri);
+        break;
+    }
+    case Icon::Stop: {
+        p->drawRoundedRect(QRectF(5.8, 5.8, 12.4, 12.4), 2.0, 2.0);
+        break;
+    }
+    case Icon::Restart: {
+        p->drawArc(QRectF(4.4, 4.4, 15.2, 15.2), 35 * 16, 285 * 16);
+        line(15.6, 4.4, 19.6, 4.8);
+        line(19.6, 4.8, 18.8, 8.8);
+        break;
+    }
+    case Icon::FileText: {
+        QPainterPath doc;
+        doc.moveTo(6.0, 3.8);
+        doc.lineTo(14.0, 3.8);
+        doc.lineTo(18.2, 8.0);
+        doc.lineTo(18.2, 20.2);
+        doc.lineTo(6.0, 20.2);
+        doc.closeSubpath();
+        p->drawPath(doc);
+        line(14.0, 3.8, 14.0, 8.0);
+        line(14.0, 8.0, 18.2, 8.0);
+        line(8.6, 12.2, 15.4, 12.2);
+        line(8.6, 15.8, 15.4, 15.8);
+        break;
+    }
+    case Icon::ExternalLink: {
+        QPainterPath frame;
+        frame.moveTo(13.2, 5.2);
+        frame.lineTo(5.2, 5.2);
+        frame.lineTo(5.2, 18.8);
+        frame.lineTo(18.8, 18.8);
+        frame.lineTo(18.8, 10.8);
+        p->drawPath(frame);
+        line(11.2, 12.8, 19.2, 4.8);
+        line(14.5, 4.8, 19.2, 4.8);
+        line(19.2, 4.8, 19.2, 9.5);
+        break;
+    }
+    case Icon::Power: {
+        line(12.0, 3.8, 12.0, 11.4);
+        p->drawArc(QRectF(4.8, 5.4, 14.4, 14.4), 132 * 16, 276 * 16);
+        break;
+    }
     }
 }
 
-QColor resolveRoleColor(Role role, QIcon::Mode mode, QIcon::State state)
+QColor semanticColorFor(Icon id, const theme::Tokens &t)
+{
+    switch (id) {
+    case Icon::Folder:
+        return t.dark ? QColor(0xE8, 0xB4, 0x5A) : QColor(0xC6, 0x84, 0x16);
+    case Icon::ProtocolSsh:
+        return t.success;
+    case Icon::ProtocolRdp:
+        return t.info;
+    case Icon::ProtocolSerial:
+        return t.warning;
+    case Icon::ProtocolTelnet:
+        return t.dark ? QColor(0xB8, 0x92, 0xF5) : QColor(0x7B, 0x43, 0xC8);
+    case Icon::ProtocolTcp:
+        return t.dark ? QColor(0x5B, 0xCE, 0xD6) : QColor(0x14, 0x7A, 0x84);
+    default:
+        return t.accent;
+    }
+}
+
+QColor resolveRoleColor(Icon id, Role role, QIcon::Mode mode, QIcon::State state)
 {
     const theme::Tokens t = theme::tokens();
     if (mode == QIcon::Disabled)
@@ -323,12 +519,13 @@ QColor resolveRoleColor(Role role, QIcon::Mode mode, QIcon::State state)
             return t.text;
     }
     switch (role) {
-    case Role::Muted:   return t.muted;
-    case Role::Text:    return t.text;
-    case Role::Accent:  return t.accent;
-    case Role::Success: return t.success;
-    case Role::Warning: return t.warning;
-    case Role::Danger:  return t.danger;
+    case Role::Muted:    return t.muted;
+    case Role::Text:     return t.text;
+    case Role::Accent:   return t.accent;
+    case Role::Semantic: return semanticColorFor(id, t);
+    case Role::Success:  return t.success;
+    case Role::Warning:  return t.warning;
+    case Role::Danger:   return t.danger;
     }
     return t.muted;
 }
@@ -363,7 +560,7 @@ public:
 
         QColor color = m_explicitColor.isValid()
                            ? m_explicitColor
-                           : resolveRoleColor(m_role, mode, state);
+                           : resolveRoleColor(m_id, m_role, mode, state);
         if (m_explicitColor.isValid() && mode == QIcon::Disabled)
             color.setAlpha(90);
 
@@ -414,6 +611,11 @@ Icon protocolIconId(const QString &protocol)
     if (p == QLatin1String("tcp"))
         return Icon::ProtocolTcp;
     return Icon::ProtocolSsh;
+}
+
+QColor protocolColor(const QString &protocol)
+{
+    return semanticColorFor(protocolIconId(protocol), theme::tokens());
 }
 
 QIcon protocolIcon(const QString &protocol, Role role)

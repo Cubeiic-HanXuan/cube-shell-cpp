@@ -53,7 +53,7 @@ private:
     void loadSessions();
     void loadMemoryFiles();
     void showSessionDetail(const QString &sessionId);
-    void searchMessages(const QString &query);
+    void searchMessages(const QString &query, const QString &scope, const QString &sessionId);
     void exportSession(const QString &sessionId);
     void deleteSession(const QString &sessionId);
     void saveMemoryFile(const QString &filename, const QString &content);
@@ -66,13 +66,18 @@ private:
     void onSearchResults(const QList<HermesBackend::SqliteRow> &messages);
     void onFilesLoaded(const QHash<QString, QString> &files);
     void onError(const QString &message);
+    void rerenderDetail();
 
     // --- pure helpers ---
     QString selectedSessionId() const;
     QString renderMessagesHtml(const QList<HermesBackend::SqliteRow> &messages) const;
+    QString renderSearchResultsHtml(const QList<HermesBackend::SqliteRow> &messages) const;
+    static QString roleDisplayLabel(const QString &role);
     static QString formatSessionTime(const QString &startedAt);
     static QString formatMessageTime(const QString &createdAt);
     static QString escapeHtml(const QString &text);
+
+    enum class DetailKind { None, EmptySession, Messages, SearchResults, Error };
 
     HermesBackend *m_backend = nullptr; // not owned
 
@@ -80,11 +85,14 @@ private:
     QLineEdit *m_searchInput = nullptr;
     QComboBox *m_searchScopeCombo = nullptr;
     QTableWidget *m_sessionTable = nullptr;
-    // right panel
+    // right panel（扁平化：对话详情与 MEMORY.md / USER.md / SOUL.md 平级，消除三层嵌套 Tab）
     QTabWidget *m_rightTab = nullptr;
     QTextBrowser *m_detailBrowser = nullptr;
-    QTabWidget *m_memoryTab = nullptr;
     QHash<QString, QPlainTextEdit *> m_memoryEditors;
+
+    DetailKind m_detailKind = DetailKind::None;
+    QList<HermesBackend::SqliteRow> m_cachedMessages;
+    QString m_cachedError;
 
     QVector<QFuture<void>> m_futures; // joined in destructor
 };

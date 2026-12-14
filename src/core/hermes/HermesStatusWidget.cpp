@@ -136,6 +136,8 @@ void HermesStatusWidget::buildUi()
     connect(m_installBtn, &QPushButton::clicked,
             this, &HermesStatusWidget::onInstallHermes);
 
+    theme::setVariant(m_startGwBtn, theme::Variant::Primary);
+    theme::setVariant(m_stopGwBtn, theme::Variant::Danger);
     btnLayout->addWidget(m_refreshBtn);
     btnLayout->addWidget(m_startGwBtn);
     btnLayout->addWidget(m_stopGwBtn);
@@ -144,19 +146,6 @@ void HermesStatusWidget::buildUi()
     btnLayout->addWidget(m_installBtn);
     btnLayout->addStretch();
     mainLayout->addLayout(btnLayout);
-
-    // --- 日志输出区域 ---
-    auto *logLabel = i18n::text(new QLabel(this), [] { return tr("操作日志"); });
-    logLabel->setFont(boldFont());
-    mainLayout->addWidget(logLabel);
-
-    m_logOutput = new QTextEdit(this);
-    m_logOutput->setReadOnly(true);
-    m_logOutput->setMaximumHeight(200);
-    i18n::bind(m_logOutput, [this] {
-        m_logOutput->setPlaceholderText(tr("命令输出将显示在此处..."));
-    });
-    mainLayout->addWidget(m_logOutput);
 
     mainLayout->addStretch();
 }
@@ -175,8 +164,7 @@ HermesStatusWidget::StatusCard HermesStatusWidget::createCard(
     titleLabel->setFont(boldFont());
 
     auto *valueLabel = new QLabel(valueText, frame);
-    valueLabel->setStyleSheet(
-        QStringLiteral("font-size: 14px; border: none;"));
+    valueLabel->setStyleSheet(QStringLiteral("border: none;"));
     valueLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
     cardLayout->addWidget(titleLabel);
@@ -193,9 +181,8 @@ void HermesStatusWidget::setCardStatus(const StatusCard &card,
                                        const QString &tone)
 {
     card.value->setText(text);
-    // 样式表只留与颜色无关的声明，颜色交给 setTone
-    card.value->setStyleSheet(
-        QStringLiteral("font-size: 14px; font-weight: bold; border: none;"));
+    card.value->setFont(boldFont());
+    card.value->setStyleSheet(QStringLiteral("border: none;"));
     theme::setTone(card.value, toneFromKey(tone));
 }
 
@@ -290,9 +277,8 @@ void HermesStatusWidget::onInstallHermes()
     // 远程模式不代跑安装脚本——目标主机的 shell 环境不可控，给出命令让用户自己执行
     if (m_backend && m_backend->isRemote()) {
         appendStamped(tr("远程主机未安装 Hermes Agent"));
-        m_logOutput->append(tr("请在远程主机上执行官方安装命令：\n\n  %1\n\n"
-                               "安装完成后点击「刷新状态」。").arg(kInstallShell));
-        m_logOutput->append(QString());
+        emit logMessage(tr("请在远程主机上执行官方安装命令：\n\n  %1\n\n"
+                           "安装完成后点击「刷新状态」。").arg(kInstallShell));
         return;
     }
 
@@ -337,7 +323,7 @@ void HermesStatusWidget::startTask(TaskKind kind, const QString &program,
 
     appendStamped(kind == TaskKind::Update ? tr("正在更新 Hermes...")
                                            : tr("正在安装 Hermes..."));
-    m_logOutput->append(QStringLiteral("$ ") + displayCommand);
+    emit logMessage(QStringLiteral("$ ") + displayCommand);
 
     if (!m_taskProcess) {
         m_taskProcess = new QProcess(this);
@@ -358,7 +344,6 @@ void HermesStatusWidget::startTask(TaskKind kind, const QString &program,
                                             .arg(m_taskProcess->errorString())
                                       : tr("安装失败：%1")
                                             .arg(m_taskProcess->errorString()));
-                    m_logOutput->append(QString());
                     setButtonsEnabled(true);
                 });
 
@@ -411,11 +396,11 @@ void HermesStatusWidget::drainProcessOutput(bool flush)
         const int cr = line.lastIndexOf(QLatin1Char('\r'));
         if (cr >= 0)
             line = line.mid(cr + 1);
-        m_logOutput->append(line);
+        emit logMessage(line);
     }
 
     if (flush && !m_taskBuffer.isEmpty()) {
-        m_logOutput->append(m_taskBuffer);
+        emit logMessage(m_taskBuffer);
         m_taskBuffer.clear();
     }
 }
@@ -445,7 +430,6 @@ void HermesStatusWidget::onProcessFinished(int exitCode,
                           ? tr("更新失败（退出码 %1）").arg(exitCode)
                           : tr("安装失败（退出码 %1）").arg(exitCode));
     }
-    m_logOutput->append(QString());
     setButtonsEnabled(true);
     // 完成后自动刷新状态（失败时也刷新，卡片要反映真实状态）
     if (m_backend)
@@ -489,7 +473,7 @@ void HermesStatusWidget::appendStamped(const QString &text)
 {
     const QString timestamp = QDateTime::currentDateTime()
                                   .toString(QStringLiteral("HH:mm:ss"));
-    m_logOutput->append(QStringLiteral("[%1] %2").arg(timestamp, text));
+    emit logMessage(QStringLiteral("[%1] %2").arg(timestamp, text));
 }
 
 void HermesStatusWidget::appendLog(const QString &description,
@@ -497,12 +481,11 @@ void HermesStatusWidget::appendLog(const QString &description,
 {
     const QString timestamp = QDateTime::currentDateTime()
                                   .toString(QStringLiteral("HH:mm:ss"));
-    m_logOutput->append(QStringLiteral("[%1] hermes %2")
-                            .arg(timestamp, description));
+    QString entry = QStringLiteral("[%1] hermes %2").arg(timestamp, description);
     const QString trimmed = output.trimmed();
     if (!trimmed.isEmpty())
-        m_logOutput->append(trimmed);
-    m_logOutput->append(QString());
+        entry += QLatin1Char('\n') + trimmed;
+    emit logMessage(entry);
 }
 
 // ---------------------------------------------------------------------------

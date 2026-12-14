@@ -51,10 +51,12 @@ const char *toneName(Tone tone)
 const char *variantName(Variant variant)
 {
     switch (variant) {
-    case Variant::Primary: return "primary";
-    case Variant::Success: return "success";
-    case Variant::Danger:  return "danger";
-    case Variant::Default: break;
+    case Variant::Primary:   return "primary";
+    case Variant::Secondary: return "secondary";
+    case Variant::Ghost:     return "ghost";
+    case Variant::Success:   return "success";
+    case Variant::Danger:    return "danger";
+    case Variant::Default:   break;
     }
     return nullptr;
 }
@@ -120,6 +122,8 @@ Tokens tokensFor(bool dark, const QColor &accent, const QColor &canvas)
     t.accentHover = mix(t.accent, dark ? rgb(0xffffff) : rgb(0x000000), 0.12);
     t.accentPressed = mix(t.accent, rgb(0x000000), dark ? 0.16 : 0.22);
     t.accentSoft = mix(t.canvas, t.accent, dark ? .15 : .09);
+    t.focusRing = t.accent;
+    t.focusRing.setAlphaF(dark ? 0.45 : 0.35);
 
     t.success = dark ? rgb(0x6fc7a5) : rgb(0x247b5c);
     t.warning = dark ? rgb(0xe6b66b) : rgb(0x946000);
@@ -193,6 +197,173 @@ void setVariant(QWidget *button, Variant variant)
 QString globalStyleSheet(const Tokens &t)
 {
     QString qss;
+    const QColor white(255, 255, 255), black(0, 0, 0);
+    // 主按钮用"按下态"那档较深的主色打底：深色主题的 #00A1FF 太亮，直接放白字
+    // 对比度不到 3:1。
+    const QColor primaryFill = t.dark ? mix(t.accent, black, 0.28) : t.accent;
+    const QColor primaryHover = t.dark ? mix(t.accent, black, 0.18) : mix(t.accent, white, 0.12);
+    const QColor primaryPressed = mix(t.accent, black, t.dark ? 0.38 : 0.20);
+    const QColor borderHover = mix(t.border, t.text, 0.22);
+    const QColor tableGrid = mix(t.surface, t.border, 0.5);
+    const QColor headerDivider = mix(t.canvas, t.border, 0.5);
+
+    // --- 现代桌面基础控件覆写（收敛 pyqtdarktheme 遗留的旧风格细节） ---
+    // 1. 默认按钮中性化：普通按钮用正文色+表面底，把品牌色留给 Primary / :default；
+    // 2. 输入框与下拉框：表面底 + 细描边 + 聚焦主色框；
+    // 3. 分割线瘦身为 1px 细线，去除粗灰块与虚线图标；
+    // 4. QToolTip 补齐描边、圆角与内边距；
+    // 5. 平底现代 QHeaderView 与柔和 QTableView，去除树视图老式虚线分支；
+    // 6. 移除 CheckBox/RadioButton 悬停蓝底线，以及 StatusBar 非交互标签误亮 hover。
+    qss += QStringLiteral(
+               "QPushButton {"
+               "    color: %1;"
+               "    background-color: %2;"
+               "    border: 1px solid %3;"
+               "    border-radius: %4px;"
+               "    padding: 5px 12px;"
+               "}"
+               "QPushButton:hover {"
+               "    background-color: %5;"
+               "    border-color: %6;"
+               "}"
+               "QPushButton:pressed, QPushButton:checked:enabled {"
+               "    background-color: %7;"
+               "    border-color: %8;"
+               "}"
+               "QPushButton:focus {"
+               "    border-color: %8;"
+               "}"
+               "QPushButton:disabled {"
+               "    color: %9;"
+               "    background-color: %10;"
+               "    border-color: %3;"
+               "}"
+               "QPushButton:flat {"
+               "    background-color: transparent;"
+               "    border: 1px solid transparent;"
+               "}"
+               "QPushButton:flat:hover {"
+               "    background-color: %5;"
+               "}")
+               .arg(css(t.text), css(t.surface), css(t.border))
+               .arg(radius::md)
+               .arg(css(t.raised), css(borderHover), css(t.accentSoft), css(t.accent),
+                    css(t.disabled), css(t.canvas));
+
+    qss += QStringLiteral(
+               "QPushButton:default {"
+               "    background-color: %1;"
+               "    border: 1px solid %1;"
+               "    color: %2;"
+               "}"
+               "QPushButton:default:hover {"
+               "    background-color: %3;"
+               "    border-color: %3;"
+               "}"
+               "QPushButton:default:pressed, QPushButton:default:checked {"
+               "    background-color: %4;"
+               "    border-color: %4;"
+               "}"
+               "QPushButton:default:disabled, QPushButton:default:checked:disabled {"
+               "    background-color: %5;"
+               "    border-color: %6;"
+               "    color: %7;"
+               "}")
+               .arg(css(primaryFill), css(t.onFill), css(primaryHover), css(primaryPressed),
+                    css(t.raised), css(t.border), css(t.disabled));
+
+    qss += QStringLiteral(
+               "QLineEdit, QAbstractSpinBox, QComboBox {"
+               "    background-color: %1;"
+               "    color: %2;"
+               "    border: 1px solid %3;"
+               "    border-radius: %4px;"
+               "    padding: 4px 8px;"
+               "}"
+               "QLineEdit:hover, QAbstractSpinBox:hover, QComboBox:hover {"
+               "    border-color: %5;"
+               "}"
+               "QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus, QComboBox:open {"
+               "    border-color: %6;"
+               "}"
+               "QLineEdit:disabled, QAbstractSpinBox:disabled, QComboBox:disabled {"
+               "    background-color: %7;"
+               "    color: %8;"
+               "}"
+               "QLineEdit[invalid=\"true\"], QAbstractSpinBox[invalid=\"true\"] {"
+               "    border-color: %9;"
+               "}")
+               .arg(css(t.surface), css(t.text), css(t.border))
+               .arg(radius::md)
+               .arg(css(borderHover), css(t.accent), css(t.canvas), css(t.disabled), css(t.danger));
+
+    qss += QStringLiteral(
+               "QSplitter::handle {"
+               "    background-color: %1;"
+               "    margin: 0px;"
+               "    image: none;"
+               "}"
+               "QSplitter::handle:horizontal { width: 1px; image: none; }"
+               "QSplitter::handle:vertical { height: 1px; image: none; }"
+               "QSplitter::handle:hover, QSplitter::handle:pressed {"
+               "    background-color: %2;"
+               "}"
+               "QMainWindow::separator {"
+               "    width: 1px;"
+               "    height: 1px;"
+               "    background-color: %1;"
+               "}"
+               "QMainWindow::separator:hover, QMainWindow::separator:pressed {"
+               "    background-color: %2;"
+               "}"
+               "QToolTip {"
+               "    background-color: %3;"
+               "    color: %4;"
+               "    border: 1px solid %1;"
+               "    border-radius: %5px;"
+               "    padding: 4px 8px;"
+               "}")
+               .arg(css(t.border), css(t.accent), css(t.raised), css(t.text))
+               .arg(radius::md);
+
+    qss += QStringLiteral(
+               "QTableView {"
+               "    background-color: %1;"
+               "    gridline-color: %2;"
+               "    border: 1px solid %3;"
+               "}"
+               "QTreeView > QHeaderView, QTableView > QHeaderView, QHeaderView {"
+               "    background-color: %4;"
+               "    border: none;"
+               "}"
+               "QTreeView > QHeaderView::section, QTableView > QHeaderView::section, QHeaderView::section {"
+               "    background-color: %4;"
+               "    color: %5;"
+               "    border: none;"
+               "    border-bottom: 1px solid %3;"
+               "    border-right: 1px solid %6;"
+               "    padding: 5px 8px;"
+               "    font-weight: 600;"
+               "}"
+               "QHeaderView::section:last, QHeaderView::section:only-one {"
+               "    border-right: none;"
+               "}"
+               "QTreeView::branch, QTreeView::branch:active {"
+               "    border-image: none;"
+               "}"
+               "QCheckBox:hover, QRadioButton:hover {"
+               "    border-bottom: 2px solid transparent;"
+               "}"
+               "QStatusBar QWidget:hover, QStatusBar QWidget:pressed, QStatusBar QWidget:checked {"
+               "    background: transparent;"
+               "}"
+               "QStatusBar QWidget[clickable=\"true\"]:hover {"
+               "    background-color: %7;"
+               "}")
+               .arg(css(t.surface), css(tableGrid), css(t.border), css(t.canvas),
+                    css(t.muted), css(headerDivider), css(t.raised));
+
+    // --- 语义文字色（动态属性 tone） ---
     const auto tone = [&qss](const char *name, const QColor &color) {
         qss += QStringLiteral("*[tone=\"%1\"] { color: %2; }")
                    .arg(QLatin1String(name), css(color));
@@ -204,6 +375,7 @@ QString globalStyleSheet(const Tokens &t)
     tone("info", t.info);
     tone("accent", t.accent);
 
+    // --- 按钮语义变体（动态属性 variant） ---
     const auto variant = [&qss, &t](const char *name, const QColor &fill,
                                     const QColor &hover, const QColor &pressed) {
         const QString sel = QStringLiteral("QPushButton[variant=\"%1\"]").arg(QLatin1String(name));
@@ -215,16 +387,40 @@ QString globalStyleSheet(const Tokens &t)
                    .arg(sel, css(fill), css(t.onFill), css(hover), css(pressed),
                         css(t.raised), css(t.border), css(t.disabled));
     };
-    const QColor white(255, 255, 255), black(0, 0, 0);
-    // 主按钮用"按下态"那档较深的主色打底：深色主题的 #00A1FF 太亮，直接放白字
-    // 对比度不到 3:1。
-    variant("primary", t.dark ? mix(t.accent, black, 0.28) : t.accent,
-            t.dark ? mix(t.accent, black, 0.18) : mix(t.accent, white, 0.12),
-            mix(t.accent, black, t.dark ? 0.38 : 0.20));
+    variant("primary", primaryFill, primaryHover, primaryPressed);
     variant("success", t.successFill, mix(t.successFill, white, 0.12),
             mix(t.successFill, black, 0.15));
     variant("danger", t.dangerFill, mix(t.dangerFill, white, 0.12),
             mix(t.dangerFill, black, 0.15));
+
+    qss += QStringLiteral(
+               "QPushButton[variant=\"secondary\"] {"
+               "    background-color: %1; border: 1px solid %2; color: %3;"
+               "}"
+               "QPushButton[variant=\"secondary\"]:hover {"
+               "    background-color: %4; border-color: %5;"
+               "}"
+               "QPushButton[variant=\"secondary\"]:pressed {"
+               "    background-color: %6; border-color: %7;"
+               "}"
+               "QPushButton[variant=\"secondary\"]:disabled {"
+               "    background-color: %8; border-color: %2; color: %9;"
+               "}"
+               "QPushButton[variant=\"ghost\"] {"
+               "    background-color: transparent; border: 1px solid transparent; color: %10;"
+               "}"
+               "QPushButton[variant=\"ghost\"]:hover {"
+               "    background-color: %4; color: %3;"
+               "}"
+               "QPushButton[variant=\"ghost\"]:pressed {"
+               "    background-color: %6; color: %3;"
+               "}"
+               "QPushButton[variant=\"ghost\"]:disabled {"
+               "    background-color: transparent; color: %9;"
+               "}")
+               .arg(css(t.surface), css(t.border), css(t.text), css(t.raised),
+                    css(borderHover), css(t.accentSoft), css(t.accent), css(t.canvas),
+                    css(t.disabled), css(t.muted));
     return qss;
 }
 

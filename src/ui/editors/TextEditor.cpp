@@ -75,7 +75,13 @@ TextEditor::TextEditor(QWidget *parent)
 
     QAction *goToLineAction = toolBar->addAction(QString());
     goToLineAction->setObjectName(QStringLiteral("goToLineAction"));
-    goToLineAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
+#ifdef Q_OS_MACOS
+    // macOS 上 QKeySequence::FindNext 为 ⌘G，跳转到行改用 ⌘L 避免冲突。
+    const QKeySequence goToLineSeq(QStringLiteral("Ctrl+L"));
+#else
+    const QKeySequence goToLineSeq(QStringLiteral("Ctrl+G"));
+#endif
+    goToLineAction->setShortcut(goToLineSeq);
     connect(goToLineAction, &QAction::triggered, this, &TextEditor::showGoToLineDialog);
 
     m_wordWrapAction = toolBar->addAction(QString());
@@ -91,7 +97,11 @@ TextEditor::TextEditor(QWidget *parent)
     auto *spacer = new QWidget(toolBar);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     toolBar->addWidget(spacer);
-    auto *shortcutHint = i18n::text(new QLabel(toolBar), [] { return tr("F3 下一个 · Shift+F3 上一个"); });
+    const QString findNextText = QKeySequence(QKeySequence::FindNext).toString(QKeySequence::NativeText);
+    const QString findPrevText = QKeySequence(QKeySequence::FindPrevious).toString(QKeySequence::NativeText);
+    auto *shortcutHint = i18n::text(new QLabel(toolBar), [findNextText, findPrevText] {
+        return tr("%1 下一个 · %2 上一个").arg(findNextText, findPrevText);
+    });
     shortcutHint->setObjectName(QStringLiteral("shortcutHint"));
     toolBar->addWidget(shortcutHint);
 
@@ -122,15 +132,15 @@ TextEditor::TextEditor(QWidget *parent)
 
     m_findPrevButton = new QPushButton(QStringLiteral("↑"), m_searchBar);
     m_findPrevButton->setObjectName(QStringLiteral("findPreviousButton"));
-    i18n::bind(m_findPrevButton, [this] {
-        m_findPrevButton->setToolTip(tr("上一个 (Shift+F3)"));
+    i18n::bind(m_findPrevButton, [this, findPrevText] {
+        m_findPrevButton->setToolTip(tr("上一个 (%1)").arg(findPrevText));
     });
     m_findPrevButton->setFixedWidth(30);
     findRow->addWidget(m_findPrevButton);
     m_findNextButton = new QPushButton(QStringLiteral("↓"), m_searchBar);
     m_findNextButton->setObjectName(QStringLiteral("findNextButton"));
-    i18n::bind(m_findNextButton, [this] {
-        m_findNextButton->setToolTip(tr("下一个 (F3)"));
+    i18n::bind(m_findNextButton, [this, findNextText] {
+        m_findNextButton->setToolTip(tr("下一个 (%1)").arg(findNextText));
     });
     m_findNextButton->setFixedWidth(30);
     findRow->addWidget(m_findNextButton);
@@ -274,7 +284,8 @@ TextEditor::TextEditor(QWidget *parent)
         m_wordWrapAction->setText(tr("自动换行"));
         m_saveAction->setToolTip(tr("保存 (%1)").arg(QKeySequence(QKeySequence::Save).toString(QKeySequence::NativeText)));
         findAction->setToolTip(tr("查找 (%1)").arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)));
-        goToLineAction->setToolTip(tr("跳转到指定行 (Ctrl+G)"));
+        goToLineAction->setToolTip(
+            tr("跳转到指定行 (%1)").arg(goToLineAction->shortcut().toString(QKeySequence::NativeText)));
         m_wordWrapAction->setToolTip(tr("在窗口宽度处折行，不改变文件内容"));
         updateWindowTitle();
         updateSaveAction();

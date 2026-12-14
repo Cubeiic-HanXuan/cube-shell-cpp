@@ -37,14 +37,15 @@ QColor blend(const QColor &base, const QColor &tint, qreal weight)
                            base.blueF() * (1 - weight) + tint.blueF() * weight);
 }
 
-QLabel *label(const QString &text, const QColor &color, QWidget *parent,
+QLabel *label(const QString &text, theme::Tone tone, QWidget *parent,
               qreal scale = 1.0, bool bold = false)
 {
     auto *value = new QLabel(text, parent);
     value->setTextFormat(Qt::PlainText);
     value->setWordWrap(true);
     value->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    value->setStyleSheet(QStringLiteral("background:transparent; color:%1; border:none;").arg(css(color)));
+    value->setStyleSheet(QStringLiteral("background:transparent; border:none;"));
+    theme::setTone(value, tone);
     QFont font = parent->font();
     // 按继承的界面字体缩放，不固定平台相关的磅值，确保高密度屏幕文字尺寸一致。
     font.setPixelSize(qMax(10, qRound(QFontInfo(font).pixelSize() * scale)));
@@ -53,17 +54,16 @@ QLabel *label(const QString &text, const QColor &color, QWidget *parent,
     return value;
 }
 
-QColor riskColor(RiskLevel level, const Colors &c)
+QColor riskColor(RiskLevel level, const theme::Tokens &t)
 {
     switch (level) {
-    case RiskLevel::Safe: return c.success;
-    case RiskLevel::Low: return c.accent;
-    // Colors 没有警示色；按同一深浅判断取设计变量里的 warning。
-    case RiskLevel::Medium: return theme::tokensFor(c.canvas.lightness() < 128).warning;
+    case RiskLevel::Safe: return t.success;
+    case RiskLevel::Low: return t.accent;
+    case RiskLevel::Medium: return t.warning;
     case RiskLevel::High:
-    case RiskLevel::Critical: return c.error;
+    case RiskLevel::Critical: return t.danger;
     }
-    return c.muted;
+    return t.muted;
 }
 
 QString riskText(RiskLevel level)
@@ -78,22 +78,25 @@ QString riskText(RiskLevel level)
     return QCoreApplication::translate("CommandConfirmDialog", "待审核");
 }
 
-QLabel *riskBadge(RiskLevel level, const Colors &c, QWidget *parent)
+QLabel *riskBadge(RiskLevel level, QWidget *parent)
 {
-    const QColor tone = riskColor(level, c);
-    auto *badge = label(riskText(level), tone, parent, .9, true);
+    auto *badge = label(riskText(level), theme::Tone::Default, parent, .9, true);
     badge->setObjectName(QStringLiteral("aiRiskBadge"));
     badge->setToolTip(QCoreApplication::translate("CommandConfirmDialog", "风险等级：%1").arg(riskLevelLabel(level)));
     badge->setWordWrap(false);
     badge->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    badge->setStyleSheet(QStringLiteral("color:%1; background:%2; border:1px solid %3; border-radius:5px; padding:2px 6px;")
-                            .arg(css(tone), css(blend(c.surface, tone, .10)), css(blend(c.surface, tone, .24))));
+    theme::bindStyle(badge, [level](const theme::Tokens &t) {
+        const QColor tone = riskColor(level, t);
+        return QStringLiteral("color:%1; background:%2; border:1px solid %3; border-radius:%4px; padding:2px 6px;")
+            .arg(theme::css(tone), theme::css(blend(t.surface, tone, .10)),
+                 theme::css(blend(t.surface, tone, .24)))
+            .arg(theme::radius::sm);
+    });
     return badge;
 }
 
 void configureDialog(QDialog *dialog, const QSize &preferred)
 {
-    const Colors c = colors(dialog->palette());
     dialog->setObjectName(QStringLiteral("aiCommandConfirm"));
     dialog->setModal(true);
     QFont base = dialog->font();
@@ -109,41 +112,52 @@ void configureDialog(QDialog *dialog, const QSize &preferred)
     const auto available = dialog->screen()->availableGeometry().size() - QSize(48, 80);
     dialog->setMinimumSize(dialog->minimumSize().boundedTo(available));
     dialog->resize(preferred.boundedTo(available));
-    const QColor primary = c.accent.darker(c.canvas.lightness() < 128 ? 140 : 115);
-    dialog->setStyleSheet(QStringLiteral(
-        "QDialog#aiCommandConfirm { background:%1; color:%2; }"
-        "QFrame#aiCommandCard { background:%3; border:1px solid %4; border-radius:10px; }"
-        "QFrame#aiCommandCodePanel { background:%5; border:1px solid %4; border-radius:7px; }"
-        "QWidget#aiSafetyDetails { background:%5; border-radius:6px; }"
-        "QFrame#aiConfirmBox { background:%3; border:1px solid %6; border-radius:8px; }"
-        "QPushButton { color:%2; background:%3; border:1px solid %4; border-radius:7px; padding:8px 16px; font-weight:500; }"
-        "QPushButton:hover { background:%7; border-color:%8; }"
-        "QPushButton:focus { border:2px solid %8; padding:7px 15px; }"
-        "QPushButton[primary=\"true\"] { background:%9; border-color:%9; color:%11; }"
-        "QPushButton[primary=\"true\"]:hover { background:%8; border-color:%8; }"
-        "QPushButton:disabled { color:%10; background:%7; border-color:%4; }"
-        "QLineEdit { background:%5; color:%2; border:1px solid %4; border-radius:6px; padding:8px; }"
-        "QLineEdit:focus { border-color:%8; }")
-        .arg(css(c.canvas), css(c.text), css(c.surface), css(c.border), css(c.code),
-             css(c.error), css(c.raised), css(c.accent), css(primary)).arg(css(c.muted))
-        .arg(css(theme::tokens(dialog->palette()).onFill)));
+    // 绑定主题样式：圆角统一收敛至 DesignTokens::radius，切主题自动重算。
+    theme::bindStyle(dialog, [](const theme::Tokens &t) {
+        const QColor primary = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.28) : t.accent;
+        const QColor primaryHover = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.18)
+                                           : theme::mix(t.accent, QColor(255, 255, 255), 0.12);
+        return QStringLiteral(
+            "QDialog#aiCommandConfirm { background:%1; color:%2; }"
+            "QFrame#aiCommandCard { background:%3; border:1px solid %4; border-radius:%11px; }"
+            "QFrame#aiCommandCodePanel { background:%5; border:1px solid %4; border-radius:%12px; }"
+            "QWidget#aiSafetyDetails { background:%5; border-radius:%12px; }"
+            "QFrame#aiConfirmBox { background:%3; border:1px solid %6; border-radius:%12px; }"
+            "QPushButton { color:%2; background:%3; border:1px solid %4; border-radius:%12px; padding:8px 16px; font-weight:500; }"
+            "QPushButton:hover { background:%7; border-color:%8; }"
+            "QPushButton:focus { border:2px solid %8; padding:7px 15px; }"
+            "QPushButton[primary=\"true\"] { background:%9; border-color:%9; color:%10; }"
+            "QPushButton[primary=\"true\"]:hover { background:%13; border-color:%13; }"
+            "QPushButton:disabled { color:%14; background:%7; border-color:%4; }"
+            "QLineEdit { background:%5; color:%2; border:1px solid %4; border-radius:%12px; padding:8px; }"
+            "QLineEdit:focus { border-color:%8; }")
+            .arg(theme::css(t.canvas), theme::css(t.text), theme::css(t.surface), theme::css(t.border),
+                 theme::css(t.code), theme::css(t.danger), theme::css(t.raised), theme::css(t.accent),
+                 theme::css(primary))
+            .arg(theme::css(t.onFill)).arg(theme::radius::lg).arg(theme::radius::md)
+            .arg(theme::css(primaryHover), theme::css(t.muted));
+    });
 }
 
 QPushButton *actionButton(const QString &text, QWidget *parent, bool primary = false)
 {
     auto *button = new QPushButton(text, parent);
     button->setProperty("primary", primary);
+    if (primary)
+        theme::setVariant(button, theme::Variant::Primary);
     button->setCursor(Qt::PointingHandCursor);
     button->setAutoDefault(false); // 预览区按 Enter 不得因默认按钮机制意外批准批次
     button->setMinimumHeight(36);
     return button;
 }
 
-QFrame *separator(const Colors &c, QWidget *parent)
+QFrame *separator(QWidget *parent)
 {
     auto *line = new QFrame(parent);
     line->setFixedHeight(1);
-    line->setStyleSheet(QStringLiteral("background:%1; border:none;").arg(css(c.border)));
+    theme::bindStyle(line, [](const theme::Tokens &t) {
+        return QStringLiteral("background:%1; border:none;").arg(theme::css(t.border));
+    });
     return line;
 }
 
@@ -158,12 +172,14 @@ QToolButton *copyButton(const QString &source, const Colors &c, QWidget *parent)
                        qMax(28, copy->fontMetrics().height() + 8));
     auto *reset = new QTimer(copy);
     reset->setSingleShot(true);
-    QObject::connect(reset, &QTimer::timeout, copy, [copy, c] {
-        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "复制")); copy->setIcon(icon(Glyph::Copy, c.muted));
+    QObject::connect(reset, &QTimer::timeout, copy, [copy] {
+        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "复制"));
+        copy->setIcon(icon(Glyph::Copy, theme::tokens().muted));
     });
-    QObject::connect(copy, &QToolButton::clicked, copy, [copy, source, c, reset] {
+    QObject::connect(copy, &QToolButton::clicked, copy, [copy, source, reset] {
         QApplication::clipboard()->setText(source);
-        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "已复制")); copy->setIcon(icon(Glyph::Check, c.success));
+        copy->setText(QCoreApplication::translate("CommandConfirmDialog", "已复制"));
+        copy->setIcon(icon(Glyph::Check, theme::tokens().success));
         reset->start(1600);
     });
     return copy;
@@ -186,7 +202,7 @@ public:
 
         auto *heading = new QHBoxLayout;
         heading->setSpacing(8);
-        auto *number = label(QStringLiteral("%1").arg(index, 2, 10, QLatin1Char('0')), c.muted, this, .95, true);
+        auto *number = label(QStringLiteral("%1").arg(index, 2, 10, QLatin1Char('0')), theme::Tone::Muted, this, .95, true);
         number->setObjectName(QStringLiteral("aiCommandNumber"));
         number->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
         number->setFixedWidth(24);
@@ -194,10 +210,12 @@ public:
         auto *purpose = new ElidedLabel(command.description.isEmpty() ? QCoreApplication::translate("CommandConfirmDialog", "Shell 命令") : command.description, this);
         purpose->setObjectName(QStringLiteral("aiCommandPurpose"));
         purpose->setFont(font());
-        purpose->setStyleSheet(QStringLiteral("color:%1; background:transparent; border:none;").arg(css(c.text)));
+        theme::bindStyle(purpose, [](const theme::Tokens &t) {
+            return QStringLiteral("color:%1; background:transparent; border:none;").arg(theme::css(t.text));
+        });
         purpose->setToolTip(QStringLiteral("<qt>%1</qt>").arg(purpose->text().toHtmlEscaped()));
         heading->addWidget(purpose, 1);
-        heading->addWidget(riskBadge(command.safety.riskLevel, c, this));
+        heading->addWidget(riskBadge(command.safety.riskLevel, this));
         m_toggle = disclosureButton(QCoreApplication::translate("CommandConfirmDialog", "依据"), c, this);
         m_toggle->setObjectName(QStringLiteral("aiToggleSafetyDetails"));
         m_toggle->setToolTip(QCoreApplication::translate("CommandConfirmDialog", "展开完整执行说明与安全判定依据"));
@@ -247,30 +265,36 @@ public:
         auto *detailsLayout = new QVBoxLayout(m_details);
         detailsLayout->setContentsMargins(10, 8, 10, 8);
         if (!command.description.isEmpty()) {
-            auto *description = label(command.description, c.text, m_details, .92);
+            auto *description = label(command.description, theme::Tone::Default, m_details, .92);
             description->setObjectName(QStringLiteral("aiFullCommandPurpose"));
             description->setTextInteractionFlags(Qt::TextSelectableByMouse);
             detailsLayout->addWidget(description);
         }
-        auto *detailsCaption = label(QCoreApplication::translate("CommandConfirmDialog", "判定依据 · %1 项").arg(evidence.size()), c.muted, m_details, .85, true);
+        auto *detailsCaption = label(QCoreApplication::translate("CommandConfirmDialog", "判定依据 · %1 项").arg(evidence.size()), theme::Tone::Muted, m_details, .85, true);
         detailsLayout->addWidget(detailsCaption);
         QStringList lines;
         for (int i = 0; i < evidence.size(); ++i)
             lines.append(QStringLiteral("%1.  %2").arg(i + 1).arg(evidence.at(i)));
-        auto *reason = label(lines.join(QLatin1Char('\n')), c.text, m_details, .92);
+        auto *reason = label(lines.join(QLatin1Char('\n')), theme::Tone::Default, m_details, .92);
         reason->setObjectName(QStringLiteral("aiSafetyReason"));
         reason->setTextInteractionFlags(Qt::TextSelectableByMouse);
         reason->setToolTip(QStringLiteral("<qt>%1</qt>").arg(command.safety.reason.toHtmlEscaped()));
         detailsLayout->addWidget(reason);
         layout->addWidget(m_details);
         const int count = evidence.size();
-        const auto updateDetails = [this, c, count](bool expanded) {
+        const auto updateDetails = [this, count](bool expanded) {
             m_details->setVisible(expanded);
             m_toggle->setText(QStringLiteral("%1 (%2)").arg(expanded ? QCoreApplication::translate("CommandConfirmDialog", "收起") : QCoreApplication::translate("CommandConfirmDialog", "依据")).arg(count));
             m_toggle->setAccessibleName(m_toggle->text());
-            m_toggle->setIcon(icon(expanded ? Glyph::Down : Glyph::Chevron, c.muted));
+            m_toggle->setIcon(icon(expanded ? Glyph::Down : Glyph::Chevron, theme::tokens().muted));
         };
         QObject::connect(m_toggle, &QToolButton::toggled, this, updateDetails);
+        theme::onThemeChanged(this, [this, copy, updateDetails]() {
+            const auto cur = colors(QApplication::palette());
+            styleIconButton(m_toggle, cur);
+            styleIconButton(copy, cur);
+            updateDetails(m_toggle->isChecked());
+        });
         const bool expanded = command.safety.riskLevel >= RiskLevel::High;
         m_toggle->setChecked(expanded);
         updateDetails(expanded); // 初始即为 false 时 setChecked 不发信号，仍需主动同步可见性
@@ -307,44 +331,48 @@ QScrollArea *commandArea(const QList<AiCommand> &commands, const Colors &c, QWid
         layout->addWidget(new CommandCard(firstIndex + displayed++, command, c, content));
     }
     if (!displayed)
-        layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "没有需要人工确认的命令"), c.muted, content));
+        layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "没有需要人工确认的命令"), theme::Tone::Muted, content));
     layout->addStretch();
     scroll->setWidget(content);
     return scroll;
 }
 
 void addHeader(QVBoxLayout *layout, const QString &title, const QString &subtitle,
-               RiskLevel risk, const Colors &c, QWidget *parent)
+               RiskLevel risk, QWidget *parent)
 {
     auto *heading = new QHBoxLayout;
     heading->setSpacing(14);
-    auto *mark = label(QStringLiteral(">_"), c.accent, parent, 1.3, true);
+    auto *mark = label(QStringLiteral(">_"), theme::Tone::Accent, parent, 1.3, true);
     mark->setObjectName(QStringLiteral("aiReviewIcon"));
     mark->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     mark->setFixedSize(42, 42);
     mark->setAlignment(Qt::AlignCenter);
-    mark->setStyleSheet(QStringLiteral("color:%1; background:%2; border-radius:10px;").arg(css(c.accent), css(c.accentSoft)));
+    theme::bindStyle(mark, [](const theme::Tokens &t) {
+        return QStringLiteral("color:%1; background:%2; border-radius:%3px;")
+            .arg(theme::css(t.accent), theme::css(t.accentSoft))
+            .arg(theme::radius::lg);
+    });
     heading->addWidget(mark, 0, Qt::AlignTop);
     auto *text = new QVBoxLayout;
     text->setSpacing(5);
-    auto *titleLabel = label(title, c.text, parent, 1.35, true);
+    auto *titleLabel = label(title, theme::Tone::Default, parent, 1.35, true);
     titleLabel->setObjectName(QStringLiteral("aiReviewTitle"));
     text->addWidget(titleLabel);
-    text->addWidget(label(subtitle, c.muted, parent, .92));
+    text->addWidget(label(subtitle, theme::Tone::Muted, parent, .92));
     heading->addLayout(text, 1);
-    heading->addWidget(riskBadge(risk, c, parent), 0, Qt::AlignTop);
+    heading->addWidget(riskBadge(risk, parent), 0, Qt::AlignTop);
     layout->addLayout(heading);
 }
 
-QWidget *confirmationBox(QLineEdit **input, const Colors &c, QWidget *parent)
+QWidget *confirmationBox(QLineEdit **input, QWidget *parent)
 {
     auto *box = new QFrame(parent);
     box->setObjectName(QStringLiteral("aiConfirmBox"));
     auto *layout = new QVBoxLayout(box);
     layout->setContentsMargins(14, 12, 14, 12);
     layout->setSpacing(8);
-    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "高风险操作需要二次确认"), c.error, box, 1.0, true));
-    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "请核对命令与判定依据，输入 CONFIRM 后才能执行。"), c.muted, box, .92));
+    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "高风险操作需要二次确认"), theme::Tone::Danger, box, 1.0, true));
+    layout->addWidget(label(QCoreApplication::translate("CommandConfirmDialog", "请核对命令与判定依据，输入 CONFIRM 后才能执行。"), theme::Tone::Muted, box, .92));
     *input = new QLineEdit(box);
     (*input)->setObjectName(QStringLiteral("aiHighRiskConfirm"));
     (*input)->setAccessibleName(QCoreApplication::translate("CommandConfirmDialog", "高风险二次确认：输入 CONFIRM"));
@@ -376,7 +404,7 @@ void CommandConfirmDialog::setupUi()
     auto *main = new QVBoxLayout(this);
     main->setContentsMargins(18, 16, 18, 14);
     main->setSpacing(10);
-    addHeader(main, QCoreApplication::translate("CommandConfirmDialog", "审核执行计划"), QCoreApplication::translate("CommandConfirmDialog", "仅展示需确认命令；隐藏的查询将在批准后按原顺序执行。"), m_maxRisk, c, this);
+    addHeader(main, QCoreApplication::translate("CommandConfirmDialog", "审核执行计划"), QCoreApplication::translate("CommandConfirmDialog", "仅展示需确认命令；隐藏的查询将在批准后按原顺序执行。"), m_maxRisk, this);
 
     int queries = 0, needsApproval = 0, blocked = 0;
     for (const auto &command : m_commands) {
@@ -387,7 +415,7 @@ void CommandConfirmDialog::setupUi()
     QString summaryText = QCoreApplication::translate("CommandConfirmDialog", "需确认 %1 条").arg(needsApproval);
     if (queries) summaryText += QCoreApplication::translate("CommandConfirmDialog", "  ·  已隐藏只读/低风险 %1 条").arg(queries);
     if (blocked) summaryText += QCoreApplication::translate("CommandConfirmDialog", "  ·  已阻止 %1 条").arg(blocked);
-    auto *summary = label(summaryText, c.muted, this, .9);
+    auto *summary = label(summaryText, theme::Tone::Muted, this, .9);
     summary->setObjectName(QStringLiteral("aiSafetySummary"));
     auto *toolbar = new QHBoxLayout;
     toolbar->addWidget(summary, 1);
@@ -405,7 +433,7 @@ void CommandConfirmDialog::setupUi()
     connect(expand, &QToolButton::toggled, this, [cards](bool expanded) {
         for (auto *card : cards) card->setDetailsExpanded(expanded);
     });
-    const auto syncDisclosure = [cards, expand, c] {
+    const auto syncDisclosure = [cards, expand] {
         bool allExpanded = !cards.isEmpty();
         for (auto *card : cards) allExpanded &= card->detailsExpanded();
         // 汇总子卡片状态时不反向触发“展开全部”，避免一个卡片的变动改写其余卡片。
@@ -414,13 +442,17 @@ void CommandConfirmDialog::setupUi()
         expand->setEnabled(!cards.isEmpty());
         expand->setText(allExpanded ? QCoreApplication::translate("CommandConfirmDialog", "收起全部依据") : QCoreApplication::translate("CommandConfirmDialog", "展开全部依据"));
         expand->setAccessibleName(expand->text());
-        expand->setIcon(icon(allExpanded ? Glyph::Collapse : Glyph::Expand, c.muted));
+        expand->setIcon(icon(allExpanded ? Glyph::Collapse : Glyph::Expand, theme::tokens().muted));
     };
+    theme::onThemeChanged(this, [expand, syncDisclosure]() {
+        styleIconButton(expand, colors(QApplication::palette()));
+        syncDisclosure();
+    });
     for (auto *toggle : scroll->findChildren<QToolButton *>(QStringLiteral("aiToggleSafetyDetails")))
         connect(toggle, &QToolButton::toggled, this, syncDisclosure);
     syncDisclosure();
 
-    m_confirmWidget = confirmationBox(&m_confirmInput, c, this);
+    m_confirmWidget = confirmationBox(&m_confirmInput, this);
     auto *confirm = actionButton(tr("确认执行"), m_confirmWidget, true);
     confirm->setObjectName(QStringLiteral("aiConfirmHighRisk"));
     confirm->setEnabled(false);
@@ -432,13 +464,13 @@ void CommandConfirmDialog::setupUi()
     connect(confirm, &QPushButton::clicked, this, &CommandConfirmDialog::onConfirmInput);
     m_confirmWidget->hide();
     main->addWidget(m_confirmWidget);
-    main->addWidget(separator(c, this));
+    main->addWidget(separator(this));
 
     auto *footer = new QHBoxLayout;
     footer->setSpacing(10);
     auto *hint = label(blocked ? QCoreApplication::translate("CommandConfirmDialog", "包含禁止执行的命令\n请取消并调整计划")
                               : QCoreApplication::translate("CommandConfirmDialog", "尚未执行任何命令\n批准后执行本批 %1 条").arg(m_commands.size()),
-                       blocked ? c.error : c.muted, this, .87);
+                       blocked ? theme::Tone::Danger : theme::Tone::Muted, this, .87);
     footer->addWidget(hint, 1);
     auto *cancel = actionButton(tr("取消"), this);
     cancel->setObjectName(QStringLiteral("aiCancelCommands"));
@@ -523,12 +555,12 @@ void SingleCommandConfirmDialog::setupUi(int index, int total)
     main->setContentsMargins(18, 16, 18, 14);
     main->setSpacing(10);
     addHeader(main, QCoreApplication::translate("CommandConfirmDialog", "审核当前命令"), QCoreApplication::translate("CommandConfirmDialog", "第 %1 / %2 条 · 批准项将在审核完成后按原顺序执行。")
-                  .arg(index).arg(total), level, c, this);
-    main->addWidget(separator(c, this));
+                  .arg(index).arg(total), level, this);
+    main->addWidget(separator(this));
     main->addWidget(commandArea({m_cmdInfo}, c, this, index), 1);
     QLineEdit *confirm = nullptr;
-    if (level == RiskLevel::High) main->addWidget(confirmationBox(&confirm, c, this));
-    main->addWidget(separator(c, this));
+    if (level == RiskLevel::High) main->addWidget(confirmationBox(&confirm, this));
+    main->addWidget(separator(this));
     auto *footer = new QHBoxLayout;
     footer->setSpacing(10);
     auto *abort = actionButton(tr("终止全部"), this);

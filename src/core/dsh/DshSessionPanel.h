@@ -16,6 +16,8 @@
 //         agent 的文件操作落在会话原本的项目目录上。
 //   * 删除会话：直接删掉该 session-<uuid> 目录。
 
+#include <QFuture>
+#include <QVector>
 #include <QWidget>
 
 #include "dsh/DshManager.h"
@@ -31,6 +33,7 @@ class DshSessionPanel : public QWidget {
     Q_OBJECT
 public:
     explicit DshSessionPanel(DshManager *manager, QWidget *parent = nullptr);
+    ~DshSessionPanel() override;
 
 signals:
     // 请求在 workingDir 下的本机终端运行命令（恢复会话）。由 DshPanel 转发到主窗口。
@@ -63,6 +66,8 @@ private:
     QPushButton *m_resumeBtn = nullptr;
     QPushButton *m_deleteBtn = nullptr;
     QPushButton *m_refreshBtn = nullptr;
+    quint64 m_refreshGen = 0;
+    QVector<QFuture<void>> m_futures;
 };
 
 } // namespace cubeshell

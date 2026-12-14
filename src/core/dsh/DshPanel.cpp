@@ -3,6 +3,7 @@
 #include "widgets/LiveUiText.h"
 #include "dsh/DshPanel.h"
 
+#include <QAction>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
@@ -12,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -19,6 +21,7 @@
 #include <QSpinBox>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -196,31 +199,48 @@ QWidget *DshPanel::buildStatusTab()
     topRow->addWidget(confBox, 1);
     root->addLayout(topRow);
 
-    // --- 操作按钮行 ---
+    // --- 操作按钮行（收敛为「启动/停止/重启」+「Web/CLI」+「更多 ▾」菜单，避免窄屏/多语言溢出） ---
     auto *btnRow = new QHBoxLayout();
     m_startBtn = i18n::text(new QPushButton(this), [] { return tr("启动"); });
+    theme::setVariant(m_startBtn, theme::Variant::Primary);
     m_stopBtn = i18n::text(new QPushButton(this), [] { return tr("停止"); });
+    theme::setVariant(m_stopBtn, theme::Variant::Danger);
     m_restartBtn = i18n::text(new QPushButton(this), [] { return tr("重启"); });
     m_openWebBtn = i18n::text(new QPushButton(this), [] { return tr("打开 Web 界面"); });
     m_openCliBtn = i18n::text(new QPushButton(this), [] { return tr("终端运行 CLI"); });
     i18n::bind(m_openCliBtn, [this] {
         m_openCliBtn->setToolTip(tr("先选择项目文件夹，再在该目录下新开终端运行 dsh CLI"));
     });
-    m_installBtn = new QPushButton(tr("全局安装 dsh"), this);
-    m_updateBtn = i18n::text(new QPushButton(this), [] { return tr("更新 dsh"); });
-    m_checkUpdateBtn = i18n::text(new QPushButton(this), [] { return tr("检查更新"); });
-    m_refreshEnvBtn = i18n::text(new QPushButton(this), [] { return tr("刷新环境"); });
+
+    m_moreBtn = new QToolButton(this);
+    m_moreBtn->setObjectName(QStringLiteral("dshMoreMenuButton"));
+    m_moreBtn->setPopupMode(QToolButton::InstantPopup);
+    m_moreBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_moreBtn->setCursor(Qt::PointingHandCursor);
+    i18n::bind(m_moreBtn, [this] { m_moreBtn->setText(tr("更多 ▾")); });
+
+    auto *moreMenu = new QMenu(m_moreBtn);
+    m_installAction = moreMenu->addAction(QString());
+    m_updateAction = moreMenu->addAction(QString());
+    m_checkUpdateAction = moreMenu->addAction(QString());
+    moreMenu->addSeparator();
+    m_refreshEnvAction = moreMenu->addAction(QString());
+    i18n::bind(moreMenu, [this] {
+        m_installAction->setText(m_dshInstalled ? tr("已安装") : tr("全局安装 dsh"));
+        m_updateAction->setText(tr("更新 dsh"));
+        m_checkUpdateAction->setText(tr("检查更新"));
+        m_refreshEnvAction->setText(tr("刷新环境"));
+    });
+    m_moreBtn->setMenu(moreMenu);
+
     btnRow->addWidget(m_startBtn);
     btnRow->addWidget(m_stopBtn);
     btnRow->addWidget(m_restartBtn);
-    btnRow->addSpacing(12);
+    btnRow->addSpacing(theme::spacing::md);
     btnRow->addWidget(m_openWebBtn);
     btnRow->addWidget(m_openCliBtn);
     btnRow->addStretch();
-    btnRow->addWidget(m_installBtn);
-    btnRow->addWidget(m_updateBtn);
-    btnRow->addWidget(m_checkUpdateBtn);
-    btnRow->addWidget(m_refreshEnvBtn);
+    btnRow->addWidget(m_moreBtn);
     root->addLayout(btnRow);
 
     connect(m_startBtn, &QPushButton::clicked, this, &DshPanel::onStartClicked);
@@ -228,10 +248,10 @@ QWidget *DshPanel::buildStatusTab()
     connect(m_restartBtn, &QPushButton::clicked, this, &DshPanel::onRestartClicked);
     connect(m_openWebBtn, &QPushButton::clicked, this, &DshPanel::onOpenWebClicked);
     connect(m_openCliBtn, &QPushButton::clicked, this, &DshPanel::onOpenCliClicked);
-    connect(m_installBtn, &QPushButton::clicked, this, &DshPanel::onInstallGlobalClicked);
-    connect(m_updateBtn, &QPushButton::clicked, this, &DshPanel::onUpdateClicked);
-    connect(m_checkUpdateBtn, &QPushButton::clicked, this, &DshPanel::onCheckUpdateClicked);
-    connect(m_refreshEnvBtn, &QPushButton::clicked, this, &DshPanel::onRefreshEnvClicked);
+    connect(m_installAction, &QAction::triggered, this, &DshPanel::onInstallGlobalClicked);
+    connect(m_updateAction, &QAction::triggered, this, &DshPanel::onUpdateClicked);
+    connect(m_checkUpdateAction, &QAction::triggered, this, &DshPanel::onCheckUpdateClicked);
+    connect(m_refreshEnvAction, &QAction::triggered, this, &DshPanel::onRefreshEnvClicked);
 
     // --- 日志区 ---
     auto *logBox = new QGroupBox(page);
@@ -313,9 +333,9 @@ void DshPanel::refreshVersionUi()
     // 检测未回来之前不要断言“缺 Node.js”——那时 m_envOk 只是还不知道。
     if (m_envDetecting) {
         m_versionLabel->setText(tr("检测中…"));
-        m_installBtn->setEnabled(false);
-        m_updateBtn->setEnabled(false);
-        m_checkUpdateBtn->setEnabled(false);
+        m_installAction->setEnabled(false);
+        m_updateAction->setEnabled(false);
+        m_checkUpdateAction->setEnabled(false);
         m_openCliBtn->setEnabled(false);
         m_startBtn->setEnabled(false);
         return;
@@ -345,17 +365,17 @@ void DshPanel::refreshVersionUi()
         m_versionLabel->setText(tr("%1 · %2").arg(installedText, cmp));
     }
 
-    // 安装按钮：仅当「能跑 npx + 未安装 + 无安装进行中」可用；已安装则禁用。
+    // 安装动作：仅当「能跑 npx + 未安装 + 无安装进行中」可用；已安装则禁用。
     const bool busy = m_manager->isInstalling();
-    m_installBtn->setEnabled(m_envOk && !m_dshInstalled && !busy);
-    m_installBtn->setText(m_dshInstalled ? tr("已安装") : tr("全局安装 dsh"));
+    m_installAction->setEnabled(m_envOk && !m_dshInstalled && !busy);
+    m_installAction->setText(m_dshInstalled ? tr("已安装") : tr("全局安装 dsh"));
 
-    // 更新按钮：仅当「已安装 + 查到更新（版本不同）+ 无安装进行中」可用。
+    // 更新动作：仅当「已安装 + 查到更新（版本不同）+ 无安装进行中」可用。
     const bool updateAvailable = m_dshInstalled && !m_latestVersion.isEmpty()
                                  && m_dshVersion != m_latestVersion;
-    m_updateBtn->setEnabled(updateAvailable && !busy);
-    // 检查更新按钮：能跑 npm 即可用。
-    m_checkUpdateBtn->setEnabled(m_envOk);
+    m_updateAction->setEnabled(updateAvailable && !busy);
+    // 检查更新动作：能跑 npm 即可用。
+    m_checkUpdateAction->setEnabled(m_envOk);
     // 终端运行 CLI：能跑 npx/dsh 即可用。
     m_openCliBtn->setEnabled(m_envOk);
 
@@ -494,21 +514,21 @@ void DshPanel::onOpenCliClicked()
 
 void DshPanel::onInstallGlobalClicked()
 {
-    m_installBtn->setEnabled(false);
+    m_installAction->setEnabled(false);
     appendLog(tr("开始全局安装 dsh…"));
     m_manager->installGlobal();
 }
 
 void DshPanel::onUpdateClicked()
 {
-    m_updateBtn->setEnabled(false);
+    m_updateAction->setEnabled(false);
     appendLog(tr("开始更新 dsh 到最新版本…"));
     m_manager->updateGlobal();
 }
 
 void DshPanel::onCheckUpdateClicked()
 {
-    m_checkUpdateBtn->setEnabled(false);
+    m_checkUpdateAction->setEnabled(false);
     m_versionLabel->setText(tr("正在查询最新版本…"));
     m_manager->checkLatestVersion();
 }

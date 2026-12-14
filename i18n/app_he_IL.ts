@@ -2011,7 +2011,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>פקודה לא מאובטחת ופרמטרים עבור &apos; %1 &apos; הם קריאה בלבד, דורש אישור ידני</translation>
+        <translation>פקודה לא מאובטחת ופרמטרים עבור ' %1 ' הם קריאה בלבד, דורש אישור ידני</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@
         <translation>תוצאות חיפוש עבור %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML שגיאה ברשימה %1 : חסר &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML שגיאה ברשימה %1 : חסר '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>לא נמצאה הקובץ &apos;%1&apos;.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>לא נמצאה הקובץ '%1'.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>הקובץ &apos; %1&apos; אינו קובץ JSON שווה: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>הקובץ ' %1' אינו קובץ JSON שווה: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@
         <translation>כתובת לא נמצאה: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>אנא התקנת zip (לדוגמה, &apos;apt install zip&apos; או &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>אנא התקנת zip (לדוגמה, 'apt install zip' או 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>אפשרי JSON ב %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>חסר &quot;דא&quot; ב %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>חסר "דא" ב %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3082,13 +3082,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[לא ניתן ליצור מסוף: ההתחלה של צ&apos;ל נכשלה ( %1 )]<byte value="xd"/>
-[הפלטפורמה הנוכחית עשויה לא לאפשר פורק /exec תהליכים מקומיים]<byte value="xd"/>
+        <translation><byte value="xd" />
+[לא ניתן ליצור מסוף: ההתחלה של צ'ל נכשלה ( %1 )]<byte value="xd" />
+[הפלטפורמה הנוכחית עשויה לא לאפשר פורק /exec תהליכים מקומיים]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3111,8 +3111,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>להדביק את הטקסט הזה?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;היציאה היתה &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;הפסקת&lt;/a&gt; על ידי לחץ Ctrl+S• הדפסה &lt;b&gt;Ctrl+Q&lt;/b&gt; כדי לחזור על זה.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;היציאה היתה &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;הפסקת&lt;/a&gt; על ידי לחץ Ctrl+S• הדפסה &lt;b&gt;Ctrl+Q&lt;/b&gt; כדי לחזור על זה.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3150,7 +3150,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>切换上下文失败: %1</source>
-        <translation>סוויץ &apos;הקשר נכשל: %1</translation>
+        <translation>סוויץ 'הקשר נכשל: %1</translation>
     </message>
     <message>
         <source>获取 YAML 失败: %1</source>
@@ -3225,7 +3225,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># שנוצר על ידי cube-shell Nginx ניהול חזותי; להשתמש &quot;מצב טקסט&quot; עבור התאמה אישית.
+        <translation># שנוצר על ידי cube-shell Nginx ניהול חזותי; להשתמש "מצב טקסט" עבור התאמה אישית.
 
 </translation>
     </message>
@@ -3238,24 +3238,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>תאריך סיום: בלוק לא סגור</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 קו: מוגזם &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 קו: מוגזם '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>קו %1: Unfortunate &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>קו %1: Unfortunate ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 שורה: הוראות &apos; %2 &apos; חסר &apos;;&apos; או &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 שורה: הוראות ' %2 ' חסר ';' או '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>קו %1: הוראות &apos; %2 &apos; חסר &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>קו %1: הוראות ' %2 ' חסר ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>קו %1 : הוראות &apos; %2 &apos; אינן נגמרות</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>קו %1 : הוראות ' %2 ' אינן נגמרות</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3858,8 +3858,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>לא הצלחתי ליצור freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP כתובת המארח ריקה (ערך מקורי: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP כתובת המארח ריקה (ערך מקורי: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3875,9 +3875,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-הפתרון של שם המארח נכשל: הכתובת שהועברה לפתרון הייתה &quot;%1&quot;תבקש לוודא שזה שם מארח טהור או IP.</translation>
+הפתרון של שם המארח נכשל: הכתובת שהועברה לפתרון הייתה "%1"תבקש לוודא שזה שם מארח טהור או IP.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3962,7 +3962,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>אימות נכשל: הסיסמה של המכשיר &quot; %1 &quot; לא ניתן לקבל משרשרת המפתח</translation>
+        <translation>אימות נכשל: הסיסמה של המכשיר " %1 " לא ניתן לקבל משרשרת המפתח</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4066,7 +4066,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>rmdir failed: %1</source>
-        <translation>ע&quot;י ע&quot;י אובמה: %1</translation>
+        <translation>ע"י ע"י אובמה: %1</translation>
     </message>
     <message>
         <source>remove failed: %1</source>
@@ -4078,7 +4078,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>chmod failed: %1</source>
-        <translation>צ&apos;יט לא הצליח: %1</translation>
+        <translation>צ'יט לא הצליח: %1</translation>
     </message>
     <message>
         <source>open for read failed: %1</source>
@@ -4559,7 +4559,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>内部错误：跳板链的载体句柄无人接管</source>
-        <translation>שגיאה פנימית: ג&apos;יפ שרשרת נושאת הניהול לא הוגשה</translation>
+        <translation>שגיאה פנימית: ג'יפ שרשרת נושאת הניהול לא הוגשה</translation>
     </message>
     <message>
         <source>未选择跳板机，请至少添加一台</source>
@@ -4567,7 +4567,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>建立跳板链超时（总预算 %1 ms）</source>
-        <translation>שרשרת ג&apos;יפ זמינה (התקציב הכולל %1 ms)</translation>
+        <translation>שרשרת ג'יפ זמינה (התקציב הכולל %1 ms)</translation>
     </message>
     <message>
         <source>跳板机 %1 已不存在（可能已被删除）</source>
@@ -4812,28 +4812,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS תשלום JSON אינו אובייקט</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;נקודה&apos; / &apos;טוקן&apos; אינו אובייקט</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'נקודה' / 'טוקן' אינו אובייקט</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS נקודת סיום חסרת &apos;ארח&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS נקודת סיום חסרת 'ארח'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS טוקן חסר &apos;ID&apos; או &apos;ערך&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS טוקן חסר 'ID' או 'ערך'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS נקודת המוצא &apos;פורט&apos; אינה מספר</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS נקודת המוצא 'פורט' אינה מספר</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;נכס&apos; אינו אובייקט</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'נכס' אינו אובייקט</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS הירושה &apos;פורט&apos; אינו מספר</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS הירושה 'פורט' אינו מספר</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4868,8 +4868,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>לא קובי: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>פרמטרים &quot;דרך&quot; חסרים ב- cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>פרמטרים "דרך" חסרים ב- cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4932,7 +4932,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>אנא תנו ל- CubeShell גישה ב&quot;הגדרות המערכת &gt; פרטיות וביטחון &gt; מיקרופון&quot;.</translation>
+        <translation>אנא תנו ל- CubeShell גישה ב"הגדרות המערכת &gt; פרטיות וביטחון &gt; מיקרופון".</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5151,7 +5151,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>כניסה אוטומטית (תחרות &apos;Login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>כניסה אוטומטית (תחרות 'Login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5244,6 +5244,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>אנא בחר קובץ מפתח פרטי.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>היציאה חייבת להיות מספר בין 1 ל-65535.</translation>
     </message>
 </context>
 <context>
@@ -5363,7 +5367,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>普通聊天</source>
-        <translation>צ&apos;אט רגיל</translation>
+        <translation>צ'אט רגיל</translation>
     </message>
     <message>
         <source>对话模式</source>
@@ -5418,7 +5422,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API מפתח לא מוגדר, אנא הגדר ב&quot;הגדרות → AI הגדרות&quot;</translation>
+        <translation>API מפתח לא מוגדר, אנא הגדר ב"הגדרות → AI הגדרות"</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5504,7 +5508,7 @@ Enter 发送，Shift+Enter 换行</source>
     <name>cubeshell::AiSettingsWidget</name>
     <message>
         <source>聊天模型</source>
-        <translation>צ&apos;אט מודל</translation>
+        <translation>צ'אט מודל</translation>
     </message>
     <message>
         <source>AI 服务提供商</source>
@@ -5545,12 +5549,12 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>语音输入使用独立的语音转文字服务，不使用聊天模型的 API Key。
 默认使用智谱 GLM-ASR，请填写可调用该语音接口的智谱开放平台 API Key。也可配置兼容 OpenAI 音频转写协议的服务。</source>
-        <translation>כניסת קול משתמשת בשירות דיבור-טקסט עצמאי ואינה משתמשת במפתח API של מודל הצ&apos;אט.
+        <translation>כניסת קול משתמשת בשירות דיבור-טקסט עצמאי ואינה משתמשת במפתח API של מודל הצ'אט.
 שימוש ב-Zhipu GLM-ASRאנא היכנסו לפלטפורמת Zhipu Open API מפתח שיכול לגשת לאינטרנט זה.במקרה אחר, הגדר שירות תואם עם OpenAI פרוטוקול העברת אודיו</translation>
     </message>
     <message>
         <source>完整转写接口地址，包含 /audio/transcriptions；不是聊天 Base URL</source>
-        <translation>כתובת נקודת המפנה המלאה, כולל /audio/transcriptions; לא צ&apos;אט בסיס URL</translation>
+        <translation>כתובת נקודת המפנה המלאה, כולל /audio/transcriptions; לא צ'אט בסיס URL</translation>
     </message>
     <message>
         <source>转写接口 URL</source>
@@ -5960,11 +5964,11 @@ Enter 发送，Shift+Enter 换行</source>
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>עדיין אין מכשירים
-לחץ ימינה על שטח ריק ולבחור &apos;הוסף הגדרה&apos; כדי להתחיל</translation>
+לחץ ימינה על שטח ריק ולבחור 'הוסף הגדרה' כדי להתחיל</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>אין מכשיר תואם עבור &apos; %1 &apos;</translation>
+        <translation>אין מכשיר תואם עבור ' %1 '</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6518,7 +6522,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>אנא הקלד את המשימה CLI שברצונך לבצע בחלק &quot; CLI משימה&quot; קודם.</translation>
+        <translation>אנא הקלד את המשימה CLI שברצונך לבצע בחלק " CLI משימה" קודם.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6550,7 +6554,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ שירות האינטרנט מוכן: %1 (לחץ על &quot;אינטרנט פתוח&quot; כדי לגשת בדפדפן)</translation>
+        <translation>✓ שירות האינטרנט מוכן: %1 (לחץ על "אינטרנט פתוח" כדי לגשת בדפדפן)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6562,7 +6566,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>הגירסה החדשה התגלתה: %1 (היום %2 ), לחץ על &quot;עדכון dsh&quot;.</translation>
+        <translation>הגירסה החדשה התגלתה: %1 (היום %2 ), לחץ על "עדכון dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6575,6 +6579,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>פרופיל tui אינו מובנה. אם הוא לא מותקן, יש להריץ במסוף: %1.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>עוד ▾</translation>
     </message>
 </context>
 <context>
@@ -6637,7 +6645,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>אישר את הפריסה של התוסף %2 מפרט &quot; %1 &quot;?</translation>
+        <translation>אישר את הפריסה של התוסף %2 מפרט " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6724,7 +6732,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>共 %1 个会话 · 目录 %2</source>
-        <translation>סה&quot;כ %1 ישיבות · מדריך %2</translation>
+        <translation>סה"כ %1 ישיבות · מדריך %2</translation>
     </message>
     <message>
         <source>恢复会话</source>
@@ -6732,7 +6740,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>אנא התקנת פרופיל עם ממשק (לדוגמה, tui) מתחת לדף &quot;Plugins&quot; קודם.</translation>
+        <translation>אנא התקנת פרופיל עם ממשק (לדוגמה, tui) מתחת לדף "Plugins" קודם.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6977,11 +6985,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; הוא הפרופיל הנדרש הנוכחי. אנא החלף לפרופיל אחר לפני הסרתו.</translation>
+        <translation>" %1 " הוא הפרופיל הנדרש הנוכחי. אנא החלף לפרופיל אחר לפני הסרתו.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot;%1&quot; שער פועל. אנא עצר את השער לפני הסרתו.</translation>
+        <translation>"%1" שער פועל. אנא עצר את השער לפני הסרתו.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6989,7 +6997,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>אישר את הפריסה של הפרופיל &quot; %1 &quot;?הפעולה הזו לא יכולה להימנע.</translation>
+        <translation>אישר את הפריסה של הפרופיל " %1 "?הפעולה הזו לא יכולה להימנע.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7002,6 +7010,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>לא ניתן למצוא את התיעוד הראשי Hermes</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>טוען...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>אין פרופילים עדיין</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>אין תוצאות תואמות</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>מריץ...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>הפקודה נכשלה (קוד יציאה %1)</translation>
     </message>
 </context>
 <context>
@@ -7136,7 +7164,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>%1 的值:</source>
-        <translation>הערך של %1 &apos;:</translation>
+        <translation>הערך של %1 ':</translation>
     </message>
     <message>
         <source>编辑环境变量</source>
@@ -7169,7 +7197,7 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>הפריטים הבאים לא הצליחו להישמר, אנא ערכו אותם באופן ידני באמצעות &quot;הגדרה המקורית&quot;:
+        <translation>הפריטים הבאים לא הצליחו להישמר, אנא ערכו אותם באופן ידני באמצעות "הגדרה המקורית":
 %1</translation>
     </message>
     <message>
@@ -7396,6 +7424,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(סך הכל %1 דמויות, תצוגת צבעונית)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>משתמש</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>עוזר</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>כלי</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>מערכת</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7507,6 +7551,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>网关状态：已停止</source>
         <translation>כביש המסלול: עצור</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>נקה יומן</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7592,7 +7640,7 @@ Enter 发送，Shift+Enter 换行</source>
 
   %1
 
-לאחר ההתקנה, לחץ על &quot;Refresh Status&quot;.</translation>
+לאחר ההתקנה, לחץ על "Refresh Status".</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7717,8 +7765,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;הקשר הראשון עם &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;אנא בדוק כי טביעת אצבע זו תואמת את &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; על השרת לפני קבלתו.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;טביעת אצבע מפתח:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;טביעת אצבע מפתח:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8689,7 +8737,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>普通聊天不执行工具调用</source>
-        <translation>צ&apos;אט רגיל אינו מבצע שיחות כלי</translation>
+        <translation>צ'אט רגיל אינו מבצע שיחות כלי</translation>
     </message>
     <message>
         <source>安全规则禁止执行本批计划中的命令：%1</source>
@@ -8717,7 +8765,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>מכשיר &quot; %1 &quot; לא נמצא</translation>
+        <translation>מכשיר " %1 " לא נמצא</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8745,7 +8793,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat לא נמצא - אנא השתמש &apos;קובץ &gt; פתח config.d...&apos;</translation>
+        <translation>config.dat לא נמצא - אנא השתמש 'קובץ &gt; פתח config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8803,7 +8851,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>אישור להסיר &quot; %1 &quot;?הפעולה הזו לא יכולה להימנע.</translation>
+        <translation>אישור להסיר " %1 "?הפעולה הזו לא יכולה להימנע.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9073,7 +9121,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>טונל &quot; %1 &quot; נשמר</translation>
+        <translation>טונל " %1 " נשמר</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9120,7 +9168,7 @@ Enter 发送，Shift+Enter 换行</source>
 选择「快速操作 → 在 CubeShell 中打开终端」
 即可在当前窗口新建该目录的本地终端 Tab。</source>
         <translation>לאחר ההתקנה, באפשרותך ללחוץ ימינה על תיקיה ב- Finder ולבחור
-&quot;הפעולות המהירות – טרמינל פתוח ב-CubeShell&quot;
+"הפעולות המהירות – טרמינל פתוח ב-CubeShell"
 כדי ליצור תפריט מסוף מקומי חדש עבור התיעוד בחלון הנוכחי.</translation>
     </message>
     <message>
@@ -9134,7 +9182,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>מצא את התפריט הקשר מותקן!
 
 עכשיו אתה יכול ללחוץ ישר על תיקיה ב- Finder ולבחור
-&quot;הפעולות המהירות – טרמינל פתוח ב-CubeShell&quot;
+"הפעולות המהירות – טרמינל פתוח ב-CubeShell"
 
 הערה: אם לא נראה, בדוק למטה
 “System Settings → Keyboard → Shortcuts → Services” כדי לוודא שהוא מופעל.</translation>
@@ -9152,7 +9200,7 @@ Enter 发送，Shift+Enter 换行</source>
 选择「在 CubeShell 中打开终端」
 即可在当前窗口新建该目录的本地终端 Tab。</source>
         <translation>לאחר ההתקנה, באפשרותך ללחוץ ימינה על תיקיה ב- File Explorer ולבחור
-&quot;הטרמינל הפתוח ב-CubeShell&quot;
+"הטרמינל הפתוח ב-CubeShell"
 כדי ליצור תפריט מסוף מקומי חדש עבור התיעוד בחלון הנוכחי.</translation>
     </message>
     <message>
@@ -9163,7 +9211,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>Windows תפריט הקשר מותקן!
 
 עכשיו אתה יכול ללחוץ ישר על תיקיה ב- File Explorer ולבחור
-&quot;הטרמינל הפתוח ב CubeShell&quot;</translation>
+"הטרמינל הפתוח ב CubeShell"</translation>
     </message>
     <message>
         <source>确定要卸载 Windows 右键菜单集成吗？</source>
@@ -9199,7 +9247,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>אין חיבורים אחרונים עדיין — לחץ על &quot;הוסף תצורה&quot; למעלה או הקלד ssh user@host כדי להתחיל</translation>
+        <translation>אין חיבורים אחרונים עדיין — לחץ על "הוסף תצורה" למעלה או הקלד ssh user@host כדי להתחיל</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9347,8 +9395,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>אשר מחיקה</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>אישור למחוק MCP שרת &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>אישור למחוק MCP שרת " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9365,6 +9413,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>לא הצלחתי לשמור MCP Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>טוען תצורת MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>שומר תצורת MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>אין שרתי MCP בטווח זה. לחץ על "הוסף" כדי ליצור.</translation>
     </message>
 </context>
 <context>
@@ -9403,7 +9463,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>הגדרת חיבור למכשיר &quot; %1 &quot; לא נמצא.</translation>
+        <translation>הגדרת חיבור למכשיר " %1 " לא נמצא.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9419,7 +9479,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>המכשיר &quot; %1 &quot; אין סיסמה מאוחסנת; כניסת רשת פנימית דורשת סיסמה מראש מאוחסנים או החלפת ל- Private Key Login.</translation>
+        <translation>המכשיר " %1 " אין סיסמה מאוחסנת; כניסת רשת פנימית דורשת סיסמה מראש מאוחסנים או החלפת ל- Private Key Login.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9478,7 +9538,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>כניסה אוטומטית (תחרות &apos;Login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>כניסה אוטומטית (תחרות 'Login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9531,7 +9591,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>הקלד CR ( \r ) לפני LF ( \n ) כדי להחזיר את הקורס לתחילת הקו.
 במקרה של חוסר יכולת, זוג שמשלח LF בר יכול לייצר דפוס של מדרגות, כפי שנקבע על ידי VT .
 LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכשירים רבים אינם שולחים CR.
-שווה ערך ל&quot;התמוטט CR בכל LF &quot; של PuTTY.</translation>
+שווה ערך ל"התמוטט CR בכל LF " של PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -9594,28 +9654,28 @@ LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכש�
         <translation>חיבור ל- %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;משא ומתן עם מוגבלות</translation>
+        <source>　协商已关闭</source>
+        <translation>　משא ומתן עם מוגבלות</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote Echo מאפשר</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote Echo מאפשר</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;תגית: מחכה מהר</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　תגית: מחכה מהר</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;שם המשתמש: sent username</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　שם המשתמש: sent username</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;תגית: סיסמה נשלחה</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　תגית: סיסמה נשלחה</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;תוצאות חיפוש: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　תוצאות חיפוש: %1</translation>
     </message>
 </context>
 <context>
@@ -9837,7 +9897,7 @@ LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכש�
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>האתר שוחרר ועבר אימות nginx -t.
-לחץ על &quot;העלאת Nginx &quot; כדי ליישם שינויים.</translation>
+לחץ על "העלאת Nginx " כדי ליישם שינויים.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9897,7 +9957,7 @@ LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכש�
     </message>
     <message>
         <source>nginx 可执行文件</source>
-        <translation>קובץ נינג&apos;קס מתבצע</translation>
+        <translation>קובץ נינג'קס מתבצע</translation>
     </message>
     <message>
         <source>nginx 可执行文件路径（留空恢复自动探测）：</source>
@@ -9949,7 +10009,7 @@ LF מוריד קו אחד; רק CR החזרה לתחילת המכשיר: מכש�
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>אישור מחיקת פרופיל &quot; %1 &quot;?הפעולה הזו לא יכולה להימנע.</translation>
+        <translation>אישור מחיקת פרופיל " %1 "?הפעולה הזו לא יכולה להימנע.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10611,7 +10671,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>אנא הוסיפו לפחות אחד של אחסון באסיון או שינו את סוג הפרוסי ל&quot;אין פרוסי&quot;.</translation>
+        <translation>אנא הוסיפו לפחות אחד של אחסון באסיון או שינו את סוג הפרוסי ל"אין פרוסי".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10791,7 +10851,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>אנא הקלד את הסיסמה ולחץ על &quot;חיבור&quot;</translation>
+        <translation>אנא הקלד את הסיסמה ולחץ על "חיבור"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10833,7 +10893,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>החלון שונה ל- %1 , לחץ על &quot;יישום&quot; כדי להתחבר מחדש ולהתאים</translation>
+        <translation>החלון שונה ל- %1 , לחץ על "יישום" כדי להתחבר מחדש ולהתאים</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10841,7 +10901,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 קבצים מרחוק העתק, בסך הכל %2 , מעל %3 ללא חזרה עצמית – לחץ על &quot;חזרה&quot; כדי לאשר</translation>
+        <translation>%1 קבצים מרחוק העתק, בסך הכל %2 , מעל %3 ללא חזרה עצמית – לחץ על "חזרה" כדי לאשר</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10877,7 +10937,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>קבצים מרחוק מעל %1 , auto-sync עצר – לחץ על &quot;Retrieve&quot; כדי להעביר באופן ידני</translation>
+        <translation>קבצים מרחוק מעל %1 , auto-sync עצר – לחץ על "Retrieve" כדי להעביר באופן ידני</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11025,7 +11085,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>כל תא יכולה להכיל רק שורה אחת של פקודה; תוכן רב שורה דורש &apos;התקן טקסט&apos;.</translation>
+        <translation>כל תא יכולה להכיל רק שורה אחת של פקודה; תוכן רב שורה דורש 'התקן טקסט'.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11053,7 +11113,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>&quot;שלח&quot; מציין את ההצלחה המקומית של כתיבה, לא אישור ביצוע על המכשיר.</translation>
+        <translation>"שלח" מציין את ההצלחה המקומית של כתיבה, לא אישור ביצוע על המכשיר.</translation>
     </message>
 </context>
 <context>
@@ -11137,7 +11197,7 @@ PID: %2</translation>
         <translation>סדרה רב-קו משלוח — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>נמל סדרתי היעד: %1 שביל משלוח סיום: %2</translation>
     </message>
     <message>
@@ -11197,7 +11257,7 @@ PID: %2</translation>
         <translation>המשך</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 שורות נשלח %3</translation>
     </message>
     <message>
@@ -11234,8 +11294,8 @@ PID: %2</translation>
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>להוסיף CR ( \r ) כאשר מקבל LF מבודד ( \n ), להעביר את הקורס בחזרה להתחיל את הקו.
 הפסקת הפעלה גורמת LF ירוק יוצא מרחוק, וכתוצאה מכך תצוגה מטושטשת – זה נכון VT התנהגות
-( LF עובר רק קו אחד; חזרה לעמודה אפס היא העבודה של CR &apos;), אבל רוב מכשירים סדרתיים לא שולחים CR .
-שווה ערך ל&quot; CR אפקטיבי בכל LF&quot; של PuTTY.</translation>
+( LF עובר רק קו אחד; חזרה לעמודה אפס היא העבודה של CR '), אבל רוב מכשירים סדרתיים לא שולחים CR .
+שווה ערך ל" CR אפקטיבי בכל LF" של PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11318,8 +11378,8 @@ PID: %2</translation>
         <translation>חיבור ל- %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;תוצאות חיפוש: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　תוצאות חיפוש: %1</translation>
     </message>
 </context>
 <context>
@@ -11351,8 +11411,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>הפעל מחדש את המדיניות:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>דוגמה: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>דוגמה: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11534,7 +11594,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>对话</source>
-        <translation>צ&apos;אט</translation>
+        <translation>צ'אט</translation>
     </message>
     <message>
         <source>改动</source>
@@ -11542,7 +11602,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>显示 / 隐藏对话目录</source>
-        <translation>יחד צ&apos;אט תיעוד הראייה</translation>
+        <translation>יחד צ'אט תיעוד הראייה</translation>
     </message>
     <message>
         <source>搜索会话（%1）</source>
@@ -11566,7 +11626,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>对话目录</source>
-        <translation>מדריך צ&apos;אט</translation>
+        <translation>מדריך צ'אט</translation>
     </message>
     <message>
         <source>已复制完整内容</source>
@@ -12024,7 +12084,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>בחר ולצג מראש בזמן אמת, לחץ על &apos; OK &apos; כדי להגיש בקשה ולשמור.</translation>
+        <translation>בחר ולצג מראש בזמן אמת, לחץ על ' OK ' כדי להגיש בקשה ולשמור.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12089,12 +12149,12 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>מספר שורות היציאה היסטוריה מסוף לשמור, גם את הטווח עבור &apos;מצא&apos;.
+        <translation>מספר שורות היציאה היסטוריה מסוף לשמור, גם את הטווח עבור 'מצא'.
 יותר שורות צורכות יותר זיכרון; מומלץ 10000 + עבור פתרון בעיות בלוגים באינטרנט.</translation>
     </message>
     <message>
         <source>终端回滚行数：</source>
-        <translation>סה&quot;כ רולבקט טרמינל רולבקס:</translation>
+        <translation>סה"כ רולבקט טרמינל רולבקס:</translation>
     </message>
     <message>
         <source>启用（输入时自动弹出候选，Ctrl+Space 手动唤起）</source>
@@ -12236,7 +12296,7 @@ ID: %3
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>שם אוטומטי כ&quot;מכשיר + זמן&quot;</translation>
+        <translation>שם אוטומטי כ"מכשיר + זמן"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12293,7 +12353,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>זה מגדיר את &quot;Proxy גלובלי&quot;: מכשירים עם סוג proxy שנקבע ל&quot;Proxy גלובל&quot; ישתמשו בהגדרה זו.
+        <translation>זה מגדיר את "Proxy גלובלי": מכשירים עם סוג proxy שנקבע ל"Proxy גלובל" ישתמשו בהגדרה זו.
 שינוי פעם אחת וכל המכשירים המשתמשים בו יתעדכנו.המכשירים יכולים גם להגדיר את הפרוקסים שלהם באופן עצמאי מבלי להשפיע על ההגדרה הגלובלית הזו.</translation>
     </message>
     <message>
@@ -12426,6 +12486,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>לא הצלחתי לשמור את ההגדרות: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>טוען הגדרות...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>אין הגדרות שמורות עדיין</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>שומר הגדרות...</translation>
     </message>
 </context>
 <context>
@@ -12956,7 +13028,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md טקסט מקורי (לחץ על &apos;עריכה&apos; כדי לשנות)</translation>
+        <translation>SKILL .md טקסט מקורי (לחץ על 'עריכה' כדי לשנות)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13095,7 +13167,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>אישור הפסקה קבועה של מיומנות זו וכל הקבצים הקשורים?
 
 מקור: %1
-סה&quot;כ %2
+סה"כ %2
 מסלול מלא: %3</translation>
     </message>
 </context>
@@ -13321,7 +13393,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>אין עוד מפתחות; לחץ על &quot;מפתח ליצירת&quot; כדי ליצור את הראשון.</translation>
+        <translation>אין עוד מפתחות; לחץ על "מפתח ליצירת" כדי ליצור את הראשון.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13333,7 +13405,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>נוצר &quot; %1 &quot; ( %2 )</translation>
+        <translation>נוצר " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13353,7 +13425,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>מכשיר &quot; %1 &quot; לא נמצא</translation>
+        <translation>מכשיר " %1 " לא נמצא</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13366,7 +13438,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>אישר את מפתח ההסרה &quot; %1 &quot;?
+        <translation>אישר את מפתח ההסרה " %1 "?
 קבצי מפתח פרטיים וציבוריים יימחקו ולא ניתן לשחזר.</translation>
     </message>
     <message>
@@ -13568,8 +13640,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>עדכון Claude קוד ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>פתיחת מסוף כדי להתקין Claude קוד.לחץ על &quot;מצב מחדש&quot; לאחר ההתקנה תסתיים...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>פתיחת מסוף כדי להתקין Claude קוד.לחץ על "מצב מחדש" לאחר ההתקנה תסתיים...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13848,6 +13920,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>האם התיעוד הוחלף, נשמר לפני הסגירה?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 הבא · %2 הקודם</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>המשחק הקודם ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>המשחק הבא ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>קפיצה לקו מסוים ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13913,7 +14001,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>אישור להסרת המנהרה &quot; %1 &quot;?</translation>
+        <translation>אישור להסרת המנהרה " %1 "?</translation>
     </message>
 </context>
 <context>
@@ -13924,7 +14012,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>未配置语音 API Key，请在「设置 → AI 设置 → 语音识别」中配置；聊天模型的 API Key 不用于语音识别</source>
-        <translation>אין קול API מפתח מוגדר.הגדרה בהגדרות → AI ההגדרות → זיהוי דיבור; מודל צ&apos;אט API מפתח אינו משמש לזיהוי דיבור</translation>
+        <translation>אין קול API מפתח מוגדר.הגדרה בהגדרות → AI ההגדרות → זיהוי דיבור; מודל צ'אט API מפתח אינו משמש לזיהוי דיבור</translation>
     </message>
 </context>
 <context>
@@ -13946,7 +14034,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>מצא &quot; %1 &quot;</translation>
+        <translation>מצא " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14090,7 +14178,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>אל תשמור</translation>
     </message>
 </context>

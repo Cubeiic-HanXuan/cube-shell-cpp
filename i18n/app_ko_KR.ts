@@ -1939,7 +1939,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>확인되지 않은 명령 및 &apos;%1&apos;의 매개 변수는 읽기만, 수동 확인이 필요합니다.</translation>
+        <translation>확인되지 않은 명령 및 '%1'의 매개 변수는 읽기만, 수동 확인이 필요합니다.</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2071,8 +2071,8 @@
         <translation>%1에 대한 실패</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML 파르세 오류 라인 %1 : 실종 &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML 파르세 오류 라인 %1 : 실종 '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2086,12 +2086,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>&apos;%1&apos; 파일은 찾을 수 없습니다.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>'%1' 파일은 찾을 수 없습니다.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>&apos;%1&apos; 파일은 유효한 JSON 파일이 아닙니다: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>'%1' 파일은 유효한 JSON 파일이 아닙니다: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2357,8 +2357,8 @@
         <translation>찾을 수 없는 디렉토리: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>zip 명령이 찾을 수 없습니다. zip를 설치하시기 바랍니다 (예를 들어 &apos;apt install zip&apos; 또는 &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>zip 명령이 찾을 수 없습니다. zip를 설치하시기 바랍니다 (예를 들어 'apt install zip' 또는 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2455,8 +2455,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>무효 JSON에서 %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>실종된 &quot;treeData&quot;에서 %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>실종된 "treeData"에서 %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3009,13 +3009,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[터미널을 만들 수 없음: 쉘 시작 실패 ( %1 )]<byte value="xd"/>
-[현재의 플랫폼은 fork /exec 지역 프로세스를 허용하지 않을 수 있습니다]<byte value="xd"/>
+        <translation><byte value="xd" />
+[터미널을 만들 수 없음: 쉘 시작 실패 ( %1 )]<byte value="xd" />
+[현재의 플랫폼은 fork /exec 지역 프로세스를 허용하지 않을 수 있습니다]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3038,8 +3038,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>이 텍스트를 붙여넣으시겠습니까?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;출력은 이미 &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;중단된&lt;/a&gt; 압박함으로써 Ctrl+S프레스 &lt;b&gt;Ctrl+Q&lt;/b&gt; 다시 한번 써보세요.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;출력은 이미 &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;중단된&lt;/a&gt; 압박함으로써 Ctrl+S프레스 &lt;b&gt;Ctrl+Q&lt;/b&gt; 다시 한번 써보세요.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3152,7 +3152,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># cube-shell Nginx 시각 관리에 의해 생성; 사용하기 위해 &quot;텍스트 모드&quot;를 사용합니다.
+        <translation># cube-shell Nginx 시각 관리에 의해 생성; 사용하기 위해 "텍스트 모드"를 사용합니다.
 
 </translation>
     </message>
@@ -3165,24 +3165,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>날짜 종료 : 블록이 닫혀 있지 않음</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 라인: 과도한 &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 라인: 과도한 '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>%1 라인: 불행한 &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>%1 라인: 불행한 ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 라인: 지침 &apos; %2 &apos; 부족 &apos;;&apos; 또는 &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 라인: 지침 ' %2 ' 부족 ';' 또는 '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1 라인 : 지침 &apos; %2 &apos; 실종 &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1 라인 : 지침 ' %2 ' 실종 ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>라인 %1 : 지침 &apos; %2&apos;는 종료되지 않습니다</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>라인 %1 : 지침 ' %2'는 종료되지 않습니다</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3785,8 +3785,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>freerdp_context을 만들지 못했습니다.</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP 호스트 주소가 텅 비어 있습니다 (원본 값: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP 호스트 주소가 텅 비어 있습니다 (원본 값: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3802,9 +3802,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-호스팅 이름 해결이 실패했습니다 : 해결자에게 전달된 주소는 &quot;%1&quot;그것은 순수한 호스트 이름 또는 IP.</translation>
+호스팅 이름 해결이 실패했습니다 : 해결자에게 전달된 주소는 "%1"그것은 순수한 호스트 이름 또는 IP.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3889,7 +3889,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>검증 실패 : 장치 &quot;%1 &quot;에 대한 암호는 키 체인에서 복구 할 수 없습니다</translation>
+        <translation>검증 실패 : 장치 "%1 "에 대한 암호는 키 체인에서 복구 할 수 없습니다</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4739,28 +4739,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS 지불 JSON은 대상이 아닙니다</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos;/&apos;token&apos;은 개체가 아닙니다.</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint'/'token'은 개체가 아닙니다.</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS 끝점 실종 &apos;호스트&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS 끝점 실종 '호스트'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS &apos;ID&apos; 또는 &apos;가치&apos;가 부족한 토큰</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS 'ID' 또는 '가치'가 부족한 토큰</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS 끝점 &apos;포트&apos;는 숫자가 아닙니다</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS 끝점 '포트'는 숫자가 아닙니다</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;재산&apos;은 대상이 아닙니다.</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS '재산'은 대상이 아닙니다.</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS 유산 &apos;포트&apos;는 번호가 아닙니다</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS 유산 '포트'는 번호가 아닙니다</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4795,8 +4795,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>큐브 셀이 아닙니다 : // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>cubeshell URL에서 실종된 &apos;도로&apos;파라미터</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>cubeshell URL에서 실종된 '도로'파라미터</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4859,7 +4859,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>CubeShell 액세스를 허용하시기 바랍니다 &quot;시스템 설정 → 개인 정보 보호 및 보안 → 마이크&quot;에서.</translation>
+        <translation>CubeShell 액세스를 허용하시기 바랍니다 "시스템 설정 → 개인 정보 보호 및 보안 → 마이크"에서.</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5078,7 +5078,7 @@ Xshell 및 XSftp와 같은 도구를 원격 서버를 관리하는 대체 할 �
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>자동 로그인 (결합 &apos;로그인 :&apos; / &apos;Password :&apos; 촉진)</translation>
+        <translation>자동 로그인 (결합 '로그인 :' / 'Password :' 촉진)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5171,6 +5171,10 @@ Xshell 및 XSftp와 같은 도구를 원격 서버를 관리하는 대체 할 �
     <message>
         <source>请选择私钥文件。</source>
         <translation>개인 키 파일을 선택하시기 바랍니다.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>포트는 1~65535 사이의 숫자여야 합니다.</translation>
     </message>
 </context>
 <context>
@@ -5345,7 +5349,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API 키가 설정되지 않은 경우 &quot;설정 → AI 설정&quot;에서 설정하시기 바랍니다.</translation>
+        <translation>API 키가 설정되지 않은 경우 "설정 → AI 설정"에서 설정하시기 바랍니다.</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5887,11 +5891,11 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>아직 장치가 없습니다.
-오른쪽으로 빈 영역을 클릭하고 시작하기 위해 &apos;설정 추가&apos;를 선택합니다.</translation>
+오른쪽으로 빈 영역을 클릭하고 시작하기 위해 '설정 추가'를 선택합니다.</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>&apos;%1&apos;에 해당되는 글 1건</translation>
+        <translation>'%1'에 해당되는 글 1건</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6445,7 +6449,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>먼저 &quot;CLI 작업&quot; 섹션에서 실행하려는 CLI 작업을 입력하십시오.</translation>
+        <translation>먼저 "CLI 작업" 섹션에서 실행하려는 CLI 작업을 입력하십시오.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6477,7 +6481,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ 웹 서비스가 준비되어 있습니다: %1 (브라우저에서 액세스하려면 &quot;오픈 웹 인터페이스&quot;를 클릭)</translation>
+        <translation>✓ 웹 서비스가 준비되어 있습니다: %1 (브라우저에서 액세스하려면 "오픈 웹 인터페이스"를 클릭)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6489,7 +6493,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>새로운 버전이 발견되었습니다: %1 (현재 %2 ), &quot;Dsh 업데이트&quot;를 클릭합니다.</translation>
+        <translation>새로운 버전이 발견되었습니다: %1 (현재 %2 ), "Dsh 업데이트"를 클릭합니다.</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6502,6 +6506,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>tui 프로필은 기본 제공되지 않습니다. 설치되어 있지 않으면 터미널에서 %1 명령을 실행하세요.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>더보기 ▾</translation>
     </message>
 </context>
 <context>
@@ -6564,7 +6572,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>플러그인을 제거하는 방법 확인 %2 프로파일에 대하여 »%1&quot;?</translation>
+        <translation>플러그인을 제거하는 방법 확인 %2 프로파일에 대하여 »%1"?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6659,7 +6667,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>프로파일이 없습니다.예를 들어, tui(예를 들어) 인터페이스가 있는 프로파일을 먼저 &quot;Plugins&quot; 페이지 아래에 설치하시기 바랍니다.</translation>
+        <translation>프로파일이 없습니다.예를 들어, tui(예를 들어) 인터페이스가 있는 프로파일을 먼저 "Plugins" 페이지 아래에 설치하시기 바랍니다.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6904,11 +6912,11 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot;%1&quot;는 현재의 기본 프로필입니다. 삭제하기 전에 다른 프로필으로 전환하시기 바랍니다.</translation>
+        <translation>"%1"는 현재의 기본 프로필입니다. 삭제하기 전에 다른 프로필으로 전환하시기 바랍니다.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot;%1&quot; 게이트웨이가 실행되고 있습니다. 삭제하기 전에 게이트웨이가 멈추십시오.</translation>
+        <translation>"%1" 게이트웨이가 실행되고 있습니다. 삭제하기 전에 게이트웨이가 멈추십시오.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6916,7 +6924,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>프로필 &quot;%1&quot;의 삭제 확인?이 행동은 거부될 수 없습니다.</translation>
+        <translation>프로필 "%1"의 삭제 확인?이 행동은 거부될 수 없습니다.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -6929,6 +6937,26 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Hermes 주요 디렉토리를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>불러오는 중...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Profile이 없습니다</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>일치하는 결과가 없습니다</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>실행 중...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>명령 실행 실패(종료 코드 %1)</translation>
     </message>
 </context>
 <context>
@@ -7096,7 +7124,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>다음 항목은 저장되지 않았습니다. &quot;Original Configuration&quot;을 사용하여 수동으로 편집하시기 바랍니다.
+        <translation>다음 항목은 저장되지 않았습니다. "Original Configuration"을 사용하여 수동으로 편집하시기 바랍니다.
 %1</translation>
     </message>
     <message>
@@ -7323,6 +7351,22 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(모든 %1 문자, 흔들린 디스플레이)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>사용자</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>어시스턴트</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>도구</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>시스템</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7434,6 +7478,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>网关状态：已停止</source>
         <translation>포트웨이 상태 : 중지</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>로그 지우기</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7519,7 +7567,7 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
 
   %1
 
-설치 후 &quot;Refresh Status&quot;를 클릭합니다.</translation>
+설치 후 "Refresh Status"를 클릭합니다.</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7644,8 +7692,8 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <translation>&lt;p&gt;첫 번째 연결은 &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;이 지문이 해당하는지 확인하시기 바랍니다. &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; 서버를 받아들이기 전에&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;손가락 발자국 :&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;손가락 발자국 :&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8644,7 +8692,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>장치 &quot; %1 &quot; 찾을 수 없음</translation>
+        <translation>장치 " %1 " 찾을 수 없음</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8672,7 +8720,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat 찾을 수 없습니다 - &apos;파일 &gt; Config.dat를 열어주세요&apos;를 사용하시기 바랍니다.</translation>
+        <translation>config.dat 찾을 수 없습니다 - '파일 &gt; Config.dat를 열어주세요'를 사용하시기 바랍니다.</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8730,7 +8778,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>확인 삭제 &quot; %1 &quot;?이 행동은 무시할 수 없습니다.</translation>
+        <translation>확인 삭제 " %1 "?이 행동은 무시할 수 없습니다.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -8998,7 +9046,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>터널 &quot; %1 &quot; 구원</translation>
+        <translation>터널 " %1 " 구원</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9124,7 +9172,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>최근 연결 기록이 없습니다 — 위의 &apos;구성 추가&apos;를 클릭하거나 ssh user@host를 입력하여 시작하세요</translation>
+        <translation>최근 연결 기록이 없습니다 — 위의 '구성 추가'를 클릭하거나 ssh user@host를 입력하여 시작하세요</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9272,8 +9320,8 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
         <translation>삭제 확인</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>확인 삭제 MCP 서버 &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>확인 삭제 MCP 서버 " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9290,6 +9338,18 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>저장하지 못한 MCP 확인: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>MCP 설정을 불러오는 중...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>MCP 설정을 저장하는 중...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>현재 범위에 MCP Server가 없습니다. "추가"를 눌러 새로 만드세요.</translation>
     </message>
 </context>
 <context>
@@ -9328,7 +9388,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>연결 설정 장치 &quot;%1&quot; 찾을 수 없습니다.</translation>
+        <translation>연결 설정 장치 "%1" 찾을 수 없습니다.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9336,7 +9396,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>장치 &quot; %1 &quot; ssh-agent Auth; 내부 네트워크 침투는 현재 ssh-agent을 지원하지 않습니다.</translation>
+        <translation>장치 " %1 " ssh-agent Auth; 내부 네트워크 침투는 현재 ssh-agent을 지원하지 않습니다.</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9344,7 +9404,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>장치 &quot; %1 &quot;는 저장된 암호가 없습니다; 내부 네트워크 침투는 사전 저장된 비밀번호 또는 개인 키 로그인 스위치가 필요합니다.</translation>
+        <translation>장치 " %1 "는 저장된 암호가 없습니다; 내부 네트워크 침투는 사전 저장된 비밀번호 또는 개인 키 로그인 스위치가 필요합니다.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9403,7 +9463,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>자동 로그인 (결합 &apos;로그인 :&apos; / &apos;Password :&apos; 촉진)</translation>
+        <translation>자동 로그인 (결합 '로그인 :' / 'Password :' 촉진)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9456,7 +9516,7 @@ kubectl을 설치하거나 다른 배경으로 전환하고 다시 시도하십�
         <translation>CR(\r)을 입력하여 단일 LF(\n)를 입력하여 라인의 시작에 코서를 반환합니다.
 장애가 발생하면 LF 바리를 보내는 커버가 VT에 명시된 계단 패턴을 생성할 수 있습니다.
 LF 한 줄을 움직이고, 한 줄만 움직인다 CR 시작으로 돌아갑니다.많은 내장된 장치가 전송되지 않습니다. CR.
-PuTTY의 &quot;LF 마다 CR의 영향&quot;과 동등합니다.</translation>
+PuTTY의 "LF 마다 CR의 영향"과 동등합니다.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -9519,28 +9579,28 @@ PuTTY의 &quot;LF 마다 CR의 영향&quot;과 동등합니다.</translation>
         <translation>%1에 연결</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;장애 협상</translation>
+        <source>　协商已关闭</source>
+        <translation>　장애 협상</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo 옵션</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo 옵션</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;자동 로그인 : 즉시 기다리는</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　자동 로그인 : 즉시 기다리는</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;자동 로그인 : 사용자 이름을 보내기</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　자동 로그인 : 사용자 이름을 보내기</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;자동 로그인 : 암호를 보내기</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　자동 로그인 : 암호를 보내기</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;녹음 : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　녹음 : %1</translation>
     </message>
 </context>
 <context>
@@ -9762,7 +9822,7 @@ PuTTY의 &quot;LF 마다 CR의 영향&quot;과 동등합니다.</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>사이트가 저장되고 nginx -t 인증을 통과했습니다.
-변경 사항을 적용하려면 &quot;Reload Nginx&quot;를 클릭합니다.</translation>
+변경 사항을 적용하려면 "Reload Nginx"를 클릭합니다.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9874,7 +9934,7 @@ PuTTY의 &quot;LF 마다 CR의 영향&quot;과 동등합니다.</translation>
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>확인 삭제 프로필 &quot; %1 &quot;?이 작업은 무시할 수 없습니다.</translation>
+        <translation>확인 삭제 프로필 " %1 "?이 작업은 무시할 수 없습니다.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10536,7 +10596,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>적어도 하나의 바스션 호스트를 추가하거나 프로키 타입을 &quot;프로키 없음&quot;으로 변경하십시오.</translation>
+        <translation>적어도 하나의 바스션 호스트를 추가하거나 프로키 타입을 "프로키 없음"으로 변경하십시오.</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10716,7 +10776,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>암호를 입력하고 &quot;연결&quot;을 클릭하십시오.</translation>
+        <translation>암호를 입력하고 "연결"을 클릭하십시오.</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10758,7 +10818,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>윈도우 변경 %1 , 다시 연결하고 일치하기 위해 &quot;사용&quot;을 클릭</translation>
+        <translation>윈도우 변경 %1 , 다시 연결하고 일치하기 위해 "사용"을 클릭</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10766,7 +10826,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 원격 파일 복사, 총 %2 , 자동 반환 없이 %3을 초과 — 확인하기 위해 &quot;Retrieve&quot;를 클릭</translation>
+        <translation>%1 원격 파일 복사, 총 %2 , 자동 반환 없이 %3을 초과 — 확인하기 위해 "Retrieve"를 클릭</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10802,7 +10862,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>원격 파일이 %1을 초과하고, 자동 동기화 중지되었습니다—수동으로 전송하기 위해 &quot;Retrieve&quot;를 클릭합니다.</translation>
+        <translation>원격 파일이 %1을 초과하고, 자동 동기화 중지되었습니다—수동으로 전송하기 위해 "Retrieve"를 클릭합니다.</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -10950,7 +11010,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>각 셀에는 단 하나의 명령 라인만 포함될 수 있으며, 다중 라인 콘텐츠에는 &apos;텍스트 편집&apos;이 필요합니다.</translation>
+        <translation>각 셀에는 단 하나의 명령 라인만 포함될 수 있으며, 다중 라인 콘텐츠에는 '텍스트 편집'이 필요합니다.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -10978,7 +11038,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>&apos;Sent&apos;는 현지 글쓰기 성공을 나타내고 장치에 실행 확인이 아닙니다.</translation>
+        <translation>'Sent'는 현지 글쓰기 성공을 나타내고 장치에 실행 확인이 아닙니다.</translation>
     </message>
 </context>
 <context>
@@ -11062,7 +11122,7 @@ PID: %2</translation>
         <translation>시리즈 멀티 라인 배송 — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>목표 시리즈 포트: %1 배송 라인 끝: %2</translation>
     </message>
     <message>
@@ -11122,7 +11182,7 @@ PID: %2</translation>
         <translation>계속해서</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 라인 발송 %3</translation>
     </message>
     <message>
@@ -11160,7 +11220,7 @@ PID: %2</translation>
         <translation>CR(\r)을 첨부하면 격리된 LF(\n)을 받으면 코서를 라인의 시작으로 돌려보내십시오.
 방해는 원료 LF 출력을 원격으로, 흔들린 디스플레이로 이어집니다 - 이것은 VT 행동이 올바른 것입니다.
 ( LF은 단 하나의 라인을 움직이고; 열 0으로 돌아가는 것은 CR의 일입니다), 그러나 대부분의 시리즈 장치는 CR을 보내지 않습니다.
-PuTTY의 &apos;Implicit CR 각 LF&apos;에 해당합니다.</translation>
+PuTTY의 'Implicit CR 각 LF'에 해당합니다.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11243,8 +11303,8 @@ PuTTY의 &apos;Implicit CR 각 LF&apos;에 해당합니다.</translation>
         <translation>%1 @ %2 %3에 연결</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;녹음 : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　녹음 : %1</translation>
     </message>
 </context>
 <context>
@@ -11276,8 +11336,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>정책을 다시 시작하십시오 :</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>예: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>예: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11949,7 +12009,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>실시간으로 선택 및 예보, 응용 및 저장하기 위해 &apos; OK &apos;를 클릭합니다.</translation>
+        <translation>실시간으로 선택 및 예보, 응용 및 저장하기 위해 ' OK '를 클릭합니다.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12014,7 +12074,7 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>저장해야 할 터미널 역사 출력 라인의 수, 또한 &apos; 찾기&apos;의 범위.
+        <translation>저장해야 할 터미널 역사 출력 라인의 수, 또한 ' 찾기'의 범위.
 더 많은 라인은 더 많은 메모리를 소비합니다; 온라인 로그의 문제 해결을 위해 10000 +를 권장합니다.</translation>
     </message>
     <message>
@@ -12161,7 +12221,7 @@ ID: %3
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>자동으로 &quot;기구 + 시간&quot;으로 이름을 지정합니다.</translation>
+        <translation>자동으로 "기구 + 시간"으로 이름을 지정합니다.</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12218,7 +12278,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>이것은 &quot;글로벌 프로시&quot;를 구성합니다 : &quot;글로벌 프록시&quot;에 설정된 프로시 타입을 가진 장치는이 구성을 사용할 것입니다.
+        <translation>이것은 "글로벌 프로시"를 구성합니다 : "글로벌 프록시"에 설정된 프로시 타입을 가진 장치는이 구성을 사용할 것입니다.
 한 번 변경하고 사용하는 모든 장치가 업데이트됩니다. 장치는 또한이 글로벌 설정에 영향을 미치지 않고 독립적으로 자신의 프로키를 구성할 수 있습니다.</translation>
     </message>
     <message>
@@ -12351,6 +12411,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>설정을 저장하지 못한 경우: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>설정을 불러오는 중...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>저장된 설정이 아직 없습니다</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>설정을 저장하는 중...</translation>
     </message>
 </context>
 <context>
@@ -12881,7 +12953,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md 원본 텍스트 (변경을 위해 &apos; 편집&apos;을 클릭)</translation>
+        <translation>SKILL .md 원본 텍스트 (변경을 위해 ' 편집'을 클릭)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13246,7 +13318,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>아직 열쇠가 없습니다; 첫 번째 열쇠를 만들려면 &quot;창조 열쇠&quot;를 클릭합니다.</translation>
+        <translation>아직 열쇠가 없습니다; 첫 번째 열쇠를 만들려면 "창조 열쇠"를 클릭합니다.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13258,7 +13330,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>생성 &quot; %1 &quot; ( %2 )</translation>
+        <translation>생성 " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13278,7 +13350,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>장치 &quot; %1 &quot; 찾을 수 없음</translation>
+        <translation>장치 " %1 " 찾을 수 없음</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13291,7 +13363,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>삭제 키 &quot;%1&quot;를 확인합니까?
+        <translation>삭제 키 "%1"를 확인합니까?
 개인 및 공공 키 파일은 삭제되며 복구 할 수 없습니다.</translation>
     </message>
     <message>
@@ -13403,7 +13475,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;의 암호 :</translation>
+        <translation>%1 @ %2 '의 암호 :</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13493,8 +13565,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>업데이트 Claude 코드 ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Claude 코드를 설치하기 위해 터미널을 열기. 설치가 완료되면 &quot;Refresh Status&quot;를 클릭합니다.</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Claude 코드를 설치하기 위해 터미널을 열기. 설치가 완료되면 "Refresh Status"를 클릭합니다.</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13773,6 +13845,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>문서가 수정되었으며, 닫기 전에 저장되었습니까?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 다음 · %2 이전</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>이전 경기 ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>다음 경기 ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>지정된 라인으로 이동 ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13838,7 +13926,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>&quot;%1&quot; 터널을 삭제하는 것을 확인합니까?</translation>
+        <translation>"%1" 터널을 삭제하는 것을 확인합니까?</translation>
     </message>
 </context>
 <context>
@@ -13871,7 +13959,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>찾기 &quot; %1 &quot;</translation>
+        <translation>찾기 " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14015,7 +14103,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>저장하지 않음</translation>
     </message>
 </context>

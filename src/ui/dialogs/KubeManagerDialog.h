@@ -81,6 +81,7 @@ private:
     void showPlaceholderRow(const QString &text);
     void showLoadingRow();
     void rebuildTree();
+    void recolorTree();
     void addRowItem(const cubeshell::KubeResourceRow &row,
                     const QString &apiPlural, QTreeWidgetItem *parentItem);
     // 当前选中对象行的 ref；未选中对象返回 false。

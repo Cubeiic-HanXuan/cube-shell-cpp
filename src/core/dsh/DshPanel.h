@@ -22,6 +22,7 @@
 
 #include "dsh/DshManager.h"
 
+class QAction;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -29,6 +30,7 @@ class QPlainTextEdit;
 class QPushButton;
 class QSpinBox;
 class QTabWidget;
+class QToolButton;
 
 namespace cubeshell {
 
@@ -117,15 +119,16 @@ private:
     QComboBox *m_cliModeCombo = nullptr;
     QLineEdit *m_cliTaskEdit = nullptr;
     QPushButton *m_openCliBtn = nullptr;
-    // 操作按钮
+    // 操作按钮（主操作组 + Web/CLI + 溢出「更多 ▾」菜单）
     QPushButton *m_startBtn = nullptr;
     QPushButton *m_stopBtn = nullptr;
     QPushButton *m_restartBtn = nullptr;
     QPushButton *m_openWebBtn = nullptr;
-    QPushButton *m_installBtn = nullptr;
-    QPushButton *m_updateBtn = nullptr;
-    QPushButton *m_checkUpdateBtn = nullptr;
-    QPushButton *m_refreshEnvBtn = nullptr;
+    QToolButton *m_moreBtn = nullptr;
+    QAction *m_installAction = nullptr;
+    QAction *m_updateAction = nullptr;
+    QAction *m_checkUpdateAction = nullptr;
+    QAction *m_refreshEnvAction = nullptr;
     // 日志
     QPlainTextEdit *m_logView = nullptr;
     QPushButton *m_clearLogBtn = nullptr;

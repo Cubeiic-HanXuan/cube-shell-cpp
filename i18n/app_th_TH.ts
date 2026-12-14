@@ -2011,7 +2011,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>คําสั่งที่ไม่ได้รับการตรวจสอบและพารามิเตอร์สําหรับ &apos;%1 &apos;จะอ่านเพียง แต่ต้องยืนยันด้วยตนเอง</translation>
+        <translation>คําสั่งที่ไม่ได้รับการตรวจสอบและพารามิเตอร์สําหรับ '%1 'จะอ่านเพียง แต่ต้องยืนยันด้วยตนเอง</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@
         <translation>commit ความล้มเหลว สําหรับ %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML parse error ที่เส้น %1 : missing &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML parse error ที่เส้น %1 : missing '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>ไฟล์ &apos;%1&apos; ไม่พบได้</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>ไฟล์ '%1' ไม่พบได้</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>ไฟล์ &apos;%1&apos; ไม่ใช่ไฟล์ JSON: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>ไฟล์ '%1' ไม่ใช่ไฟล์ JSON: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@
         <translation>แถลงการณ์ที่ไม่ได้พบ: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>คําสั่ง zip ไม่พบ โปรดติดตั้ง zip (เช่น &apos;apt install zip&apos; หรือ &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>คําสั่ง zip ไม่พบ โปรดติดตั้ง zip (เช่น 'apt install zip' หรือ 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>invalid JSON ใน %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>ปิด &quot;treeData&quot; ใน %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>ปิด "treeData" ใน %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3081,13 +3081,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[ไม่สามารถสร้างเทอร์มินัล: การเริ่มต้น shell ไม่ได้ประสบความสําเร็จ ( %1 )]<byte value="xd"/>
-[แพลตฟอร์มปัจจุบันอาจไม่อนุญาตให้ fork /exec กระบวนการท้องถิ่น]<byte value="xd"/>
+        <translation><byte value="xd" />
+[ไม่สามารถสร้างเทอร์มินัล: การเริ่มต้น shell ไม่ได้ประสบความสําเร็จ ( %1 )]<byte value="xd" />
+[แพลตฟอร์มปัจจุบันอาจไม่อนุญาตให้ fork /exec กระบวนการท้องถิ่น]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3110,8 +3110,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>คุณแน่ใจว่าคุณต้องการที่จะติดข้อความนี้หรือไม่</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;การออกกําลังกายเป็น &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;ปล่อย&lt;/a&gt; โดยการกด Ctrl+Sการพิมพ์ &lt;b&gt;Ctrl+Q&lt;/b&gt; เพื่อรีไซเคิล&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;การออกกําลังกายเป็น &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;ปล่อย&lt;/a&gt; โดยการกด Ctrl+Sการพิมพ์ &lt;b&gt;Ctrl+Q&lt;/b&gt; เพื่อรีไซเคิล&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3224,7 +3224,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># สร้างโดย cube-shell Nginx การจัดการภาพ ใช้ &quot;โหมดข้อความ&quot; สําหรับการปรับแต่ง
+        <translation># สร้างโดย cube-shell Nginx การจัดการภาพ ใช้ "โหมดข้อความ" สําหรับการปรับแต่ง
 
 </translation>
     </message>
@@ -3237,24 +3237,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>วันที่สิ้นสุด: บล็อกไม่ได้ปิด</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 สาย: มาก &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 สาย: มาก '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>สาย %1: Unfortunate &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>สาย %1: Unfortunate ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>สาย %1: คําแนะนํา &apos; %2 &apos; ความขาด &apos;;&apos; หรือ &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>สาย %1: คําแนะนํา ' %2 ' ความขาด ';' หรือ '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>สาย %1: คําแนะนํา &apos; %2 &apos; ปิด &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>สาย %1: คําแนะนํา ' %2 ' ปิด ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>สาย %1 : คําแนะนํา &apos; %2 &apos; ไม่สิ้นสุด</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>สาย %1 : คําแนะนํา ' %2 ' ไม่สิ้นสุด</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3857,8 +3857,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>ไม่ได้สร้าง freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP ที่อยู่อาศัยที่ว่างเปล่า (ค่าเริ่มต้น: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP ที่อยู่อาศัยที่ว่างเปล่า (ค่าเริ่มต้น: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3874,9 +3874,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-การแก้ปัญหาชื่อโฮสติ้งล้มเหลว: ที่อยู่ที่ส่งไปยังตัวแก้ปัญหาคือ &quot; %1 &quot;. โปรดให้แน่ใจว่ามันเป็นชื่อโฮสต์บริสุทธิ์หรือ IP .</translation>
+การแก้ปัญหาชื่อโฮสติ้งล้มเหลว: ที่อยู่ที่ส่งไปยังตัวแก้ปัญหาคือ " %1 ". โปรดให้แน่ใจว่ามันเป็นชื่อโฮสต์บริสุทธิ์หรือ IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3961,7 +3961,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>การยืนยันล้มเหลว: รหัสผ่านของอุปกรณ์ &quot; %1 &quot;ไม่สามารถรับได้จากสายเคเบิล</translation>
+        <translation>การยืนยันล้มเหลว: รหัสผ่านของอุปกรณ์ " %1 "ไม่สามารถรับได้จากสายเคเบิล</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4811,28 +4811,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS โหลด JSON ไม่ใช่วัตถุ</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; ไม่ใช่วัตถุ</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' ไม่ใช่วัตถุ</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS จุดสิ้นสุดที่หายไป &apos;โฮสต์&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS จุดสิ้นสุดที่หายไป 'โฮสต์'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token missing &apos;ID&apos; หรือ &apos;มูลค่า&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token missing 'ID' หรือ 'มูลค่า'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS endpoint &apos;พอร์ต&apos; ไม่ใช่หมายเลข</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS endpoint 'พอร์ต' ไม่ใช่หมายเลข</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;สินทรัพย์&apos; ไม่ใช่วัตถุ</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'สินทรัพย์' ไม่ใช่วัตถุ</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS ประวัติ &apos;พอร์ต&apos; ไม่ใช่หมายเลข</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS ประวัติ 'พอร์ต' ไม่ใช่หมายเลข</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4867,8 +4867,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>ไม่เป็นกูบเชล: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>ปล่อย &apos;เส้นทาง&apos; พารามิเตอร์ใน cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>ปล่อย 'เส้นทาง' พารามิเตอร์ใน cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4931,7 +4931,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>การอนุญาตไมโครโฟนไม่เปิดใช้งาน โปรดอนุญาตให้ CubeShell เข้าถึงใน &quot;การตั้งค่าระบบ → ความปลอดภัย &amp; ความปลอดภัย → ไมโครโฟเนน&quot;</translation>
+        <translation>การอนุญาตไมโครโฟนไม่เปิดใช้งาน โปรดอนุญาตให้ CubeShell เข้าถึงใน "การตั้งค่าระบบ → ความปลอดภัย &amp; ความปลอดภัย → ไมโครโฟเนน"</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5150,7 +5150,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>การเข้าสู่ระบบอัตโนมัติ (match &apos;login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>การเข้าสู่ระบบอัตโนมัติ (match 'login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5243,6 +5243,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>โปรดเลือกไฟล์หลักส่วนตัว</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>พอร์ตต้องเป็นตัวเลขระหว่าง 1 ถึง 65535</translation>
     </message>
 </context>
 <context>
@@ -5959,11 +5963,11 @@ Enter 发送，Shift+Enter 换行</source>
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>ไม่มีอุปกรณ์
-คลิกขวาพื้นที่ว่างเปล่าและเลือก &apos;เพิ่มการตั้งค่า&apos; เพื่อเริ่มต้น</translation>
+คลิกขวาพื้นที่ว่างเปล่าและเลือก 'เพิ่มการตั้งค่า' เพื่อเริ่มต้น</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>ไม่มีอุปกรณ์ที่ตรงกับ &apos;%1 &apos;</translation>
+        <translation>ไม่มีอุปกรณ์ที่ตรงกับ '%1 '</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6517,7 +6521,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>โปรดเข้าสู่งาน CLI ที่คุณต้องการดําเนินการในส่วน &quot;งาน CLI&quot; ครั้งแรก</translation>
+        <translation>โปรดเข้าสู่งาน CLI ที่คุณต้องการดําเนินการในส่วน "งาน CLI" ครั้งแรก</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6549,7 +6553,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ บริการเว็บพร้อม: %1 (คลิก &quot;อินเตอร์เฟซเว็บเปิด&quot; เพื่อเข้าถึงในเบราว์เซอร์)</translation>
+        <translation>✓ บริการเว็บพร้อม: %1 (คลิก "อินเตอร์เฟซเว็บเปิด" เพื่อเข้าถึงในเบราว์เซอร์)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6561,7 +6565,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>รุ่นใหม่ได้รับการตรวจพบ: %1 (ปัจจุบัน %2 ), คลิก &quot;อัปเดต dsh&quot;</translation>
+        <translation>รุ่นใหม่ได้รับการตรวจพบ: %1 (ปัจจุบัน %2 ), คลิก "อัปเดต dsh"</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6574,6 +6578,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>ไม่ได้ติดตั้งโปรไฟล์ tui มาให้ หากยังไม่ได้ติดตั้ง ให้เรียกใช้ %1 ในเทอร์มินัล</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>เพิ่มเติม ▾</translation>
     </message>
 </context>
 <context>
@@ -6636,7 +6644,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>ตรวจสอบการลบปลั๊กอิน %2 จากโปรไฟล์ &quot; %1 &quot;?</translation>
+        <translation>ตรวจสอบการลบปลั๊กอิน %2 จากโปรไฟล์ " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6731,7 +6739,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>โปรดติดตั้งโปรไฟล์ที่มีอินเตอร์เฟซ (เช่น tui) ด้านล่างของหน้า &quot;Plugins&quot; ก่อน</translation>
+        <translation>โปรดติดตั้งโปรไฟล์ที่มีอินเตอร์เฟซ (เช่น tui) ด้านล่างของหน้า "Plugins" ก่อน</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6976,11 +6984,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; เป็นโปรไฟล์เริ่มต้นปัจจุบัน โปรดเปลี่ยนไปโปรไฟล์อื่นก่อนที่จะลบ</translation>
+        <translation>" %1 " เป็นโปรไฟล์เริ่มต้นปัจจุบัน โปรดเปลี่ยนไปโปรไฟล์อื่นก่อนที่จะลบ</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot;%1&quot; ประตูกําลังทํางาน โปรดหยุด ประตูก่อนที่จะลบ</translation>
+        <translation>"%1" ประตูกําลังทํางาน โปรดหยุด ประตูก่อนที่จะลบ</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6988,7 +6996,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>ตรวจสอบการลบโปรไฟล์ &quot; %1 &quot;? การกระทํานี้ไม่สามารถปฏิเสธได้</translation>
+        <translation>ตรวจสอบการลบโปรไฟล์ " %1 "? การกระทํานี้ไม่สามารถปฏิเสธได้</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7001,6 +7009,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>ไม่สามารถหา Hermes คู่มือหลัก</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>กำลังโหลด...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>ยังไม่มีโปรไฟล์</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>ไม่พบผลลัพธ์ที่ตรงกัน</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>กำลังทำงาน...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>คำสั่งล้มเหลว (รหัสออก %1)</translation>
     </message>
 </context>
 <context>
@@ -7135,7 +7163,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>%1 的值:</source>
-        <translation>%1 &apos;s หมายเลข:</translation>
+        <translation>%1 's หมายเลข:</translation>
     </message>
     <message>
         <source>编辑环境变量</source>
@@ -7395,6 +7423,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(รวม %1 ตัวอักษร, แสดงแบบสกปรก)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>ผู้ใช้</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>ผู้ช่วย</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>เครื่องมือ</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>ระบบ</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7505,6 +7549,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>网关状态：已停止</source>
         <translation>สถานะ Gateway: ปิด</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>ล้างบันทึก</translation>
     </message>
 </context>
 <context>
@@ -7716,8 +7764,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;การเชื่อมต่อครั้งแรกกับ &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;โปรดตรวจสอบที่นิ้วมือนี้ตรงกับหนึ่งใน &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; บนเซิร์ฟเวอร์ก่อนที่จะยอมรับ&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;หน้าแปลนหลัก:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;หน้าแปลนหลัก:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8716,7 +8764,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>อุปกรณ์ &quot; %1 &quot; ไม่พบ</translation>
+        <translation>อุปกรณ์ " %1 " ไม่พบ</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8744,7 +8792,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat ไม่พบ - กรุณาใช้ &apos;ไฟล์ &gt; เปิด config.dath...&apos;</translation>
+        <translation>config.dat ไม่พบ - กรุณาใช้ 'ไฟล์ &gt; เปิด config.dath...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8802,7 +8850,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>ตรวจสอบการลบ &quot; %1 &quot;? การกระทํานี้ไม่สามารถปฏิเสธได้</translation>
+        <translation>ตรวจสอบการลบ " %1 "? การกระทํานี้ไม่สามารถปฏิเสธได้</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9070,7 +9118,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>Tunnel &quot; %1 &quot; เก็บ</translation>
+        <translation>Tunnel " %1 " เก็บ</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9196,7 +9244,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>ยังไม่มีประวัติการเชื่อมต่อล่าสุด — คลิก &quot;เพิ่มการกำหนดค่า&quot; ด้านบนหรือพิมพ์ ssh user@host เพื่อเริ่มต้น</translation>
+        <translation>ยังไม่มีประวัติการเชื่อมต่อล่าสุด — คลิก "เพิ่มการกำหนดค่า" ด้านบนหรือพิมพ์ ssh user@host เพื่อเริ่มต้น</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9344,8 +9392,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>ยืนยันการลบ</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>ตรวจสอบการลบ MCP Server &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>ตรวจสอบการลบ MCP Server " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9362,6 +9410,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>ไม่สามารถบันทึกได้ MCP Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>กำลังโหลดการตั้งค่า MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>กำลังบันทึกการตั้งค่า MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>ยังไม่มี MCP Server ในขอบเขตนี้ คลิก "เพิ่ม" เพื่อสร้างใหม่</translation>
     </message>
 </context>
 <context>
@@ -9400,7 +9460,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>การเชื่อมต่อตั้งค่าสําหรับอุปกรณ์ &quot; %1 &quot; ไม่พบ</translation>
+        <translation>การเชื่อมต่อตั้งค่าสําหรับอุปกรณ์ " %1 " ไม่พบ</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9408,7 +9468,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>อุปกรณ์ &quot; %1 &quot; ใช้ ssh-agent Auth; การเจาะเครือข่ายภายในไม่สนับสนุน ssh-agent ในขณะนี้</translation>
+        <translation>อุปกรณ์ " %1 " ใช้ ssh-agent Auth; การเจาะเครือข่ายภายในไม่สนับสนุน ssh-agent ในขณะนี้</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9416,7 +9476,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>อุปกรณ์ &quot; %1 &quot; ไม่มีรหัสผ่านที่บันทึกไว้ การเข้าสู่ระบบเครือข่ายภายในต้องมีการบันทึกรหัสผ่านหรือสวิตช์เข้าสู่ระบบหลักส่วนตัว</translation>
+        <translation>อุปกรณ์ " %1 " ไม่มีรหัสผ่านที่บันทึกไว้ การเข้าสู่ระบบเครือข่ายภายในต้องมีการบันทึกรหัสผ่านหรือสวิตช์เข้าสู่ระบบหลักส่วนตัว</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9475,7 +9535,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>การเข้าสู่ระบบอัตโนมัติ (match &apos;login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>การเข้าสู่ระบบอัตโนมัติ (match 'login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9591,28 +9651,28 @@ LF จะเคลื่อนย้ายเส้นเดียวเท่�
         <translation>เชื่อมต่อ %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;ความผิดพลาดในการทําความสัมพันธ์</translation>
+        <source>　协商已关闭</source>
+        <translation>　ความผิดพลาดในการทําความสัมพันธ์</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;ระยะไกล Echo เปิดใช้งาน</translation>
+        <source>　服务端回显</source>
+        <translation>　ระยะไกล Echo เปิดใช้งาน</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;การเข้าสู่ระบบอัตโนมัติ: รอสําหรับทันที</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　การเข้าสู่ระบบอัตโนมัติ: รอสําหรับทันที</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: ส่งชื่อผู้ใช้</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: ส่งชื่อผู้ใช้</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login: โพสต์รหัสผ่าน</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login: โพสต์รหัสผ่าน</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;การบันทึก: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　การบันทึก: %1</translation>
     </message>
 </context>
 <context>
@@ -9834,7 +9894,7 @@ LF จะเคลื่อนย้ายเส้นเดียวเท่�
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>เว็บไซต์บันทึกและผ่านการรับรอง nginx -t
-คลิก &quot;Reload Nginx&quot; เพื่อให้ใช้การเปลี่ยนแปลง</translation>
+คลิก "Reload Nginx" เพื่อให้ใช้การเปลี่ยนแปลง</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9946,7 +10006,7 @@ Rollback ไปยังเนื้อหาก่อนหน้า?</translat
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>ตรวจสอบการลบโปรไฟล์ &quot; %1 &quot;? การดําเนินการนี้ไม่สามารถลบได้</translation>
+        <translation>ตรวจสอบการลบโปรไฟล์ " %1 "? การดําเนินการนี้ไม่สามารถลบได้</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10608,7 +10668,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>โปรดเพิ่มโฮสต์ฐานอย่างน้อยหนึ่งหรือเปลี่ยนประเภท proxy ไปยัง &quot;No Proxy&quot;</translation>
+        <translation>โปรดเพิ่มโฮสต์ฐานอย่างน้อยหนึ่งหรือเปลี่ยนประเภท proxy ไปยัง "No Proxy"</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10788,7 +10848,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>กรุณาใส่รหัสผ่านและคลิก &quot;เชื่อมต่อ&quot;</translation>
+        <translation>กรุณาใส่รหัสผ่านและคลิก "เชื่อมต่อ"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10830,7 +10890,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>หน้าต่างที่เปลี่ยนไป %1 , คลิก &quot;แอปพลิเคชัน&quot; เพื่อเชื่อมต่อใหม่และตรงกับ</translation>
+        <translation>หน้าต่างที่เปลี่ยนไป %1 , คลิก "แอปพลิเคชัน" เพื่อเชื่อมต่อใหม่และตรงกับ</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10838,7 +10898,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 ไฟล์ระยะไกลคัดลอก, รวม %2 , ขึ้นไป %3 โดยไม่มีการคืนเงินอัตโนมัติ — คลิก &quot;คืนเงิน&quot; เพื่อยืนยัน</translation>
+        <translation>%1 ไฟล์ระยะไกลคัดลอก, รวม %2 , ขึ้นไป %3 โดยไม่มีการคืนเงินอัตโนมัติ — คลิก "คืนเงิน" เพื่อยืนยัน</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10874,7 +10934,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>ไฟล์ระยะไกลเกิน %1 , การซิงค์อัตโนมัติหยุด - คลิก &quot;กลับ&quot; เพื่อถ่ายโอนด้วยตนเอง</translation>
+        <translation>ไฟล์ระยะไกลเกิน %1 , การซิงค์อัตโนมัติหยุด - คลิก "กลับ" เพื่อถ่ายโอนด้วยตนเอง</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11022,7 +11082,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>เซลล์แต่ละเซลล์สามารถประกอบด้วยสายคําสั่งเดียวเท่านั้น เนื้อหาหลายสายต้องการ &apos;แก้ไขข้อความ&apos;</translation>
+        <translation>เซลล์แต่ละเซลล์สามารถประกอบด้วยสายคําสั่งเดียวเท่านั้น เนื้อหาหลายสายต้องการ 'แก้ไขข้อความ'</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11050,7 +11110,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>ไม่มีสายที่รอที่จะส่ง &apos;Sent&apos; แสดงให้เห็นถึงความสําเร็จในการเขียนในท้องถิ่นไม่ใช่การยืนยันการดําเนินการบนอุปกรณ์</translation>
+        <translation>ไม่มีสายที่รอที่จะส่ง 'Sent' แสดงให้เห็นถึงความสําเร็จในการเขียนในท้องถิ่นไม่ใช่การยืนยันการดําเนินการบนอุปกรณ์</translation>
     </message>
 </context>
 <context>
@@ -11134,7 +11194,7 @@ PID: %2</translation>
         <translation>Serial Multi-line ส่ง — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>เฟอร์รี่ซีรีลเป้าหมาย: %1 สายส่งปลายทาง: %2</translation>
     </message>
     <message>
@@ -11194,7 +11254,7 @@ PID: %2</translation>
         <translation>เสร็จสิ้น</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 สายส่ง %3</translation>
     </message>
     <message>
@@ -11231,8 +11291,8 @@ PID: %2</translation>
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>เพิ่ม CR ( \r ) เมื่อได้รับ LF ( \n ) ระบายความร้อนที่แยกออกและเปลี่ยนคูสเตอร์กลับไปสู่การเริ่มต้นของเส้น
 การปิดผนึกทําให้เกิดการส่งออก LF วัตถุดิบจากระยะไกลซึ่งนําไปสู่การแสดงผลที่ซับซ้อน - นี่คือพฤติกรรม VT ที่ถูกต้อง
-( LF เท่านั้นเคลื่อนย้ายเส้นเดียว; กลับไปคอลัมน์ศูนย์เป็นงานของ CR &apos;s) แต่อุปกรณ์ซีรีส์ส่วนใหญ่ไม่ส่ง CR .
-คะแนนเท่ากับ &apos;Implicit CR ในแต่ละ LF&apos; ของ PuTTY</translation>
+( LF เท่านั้นเคลื่อนย้ายเส้นเดียว; กลับไปคอลัมน์ศูนย์เป็นงานของ CR 's) แต่อุปกรณ์ซีรีส์ส่วนใหญ่ไม่ส่ง CR .
+คะแนนเท่ากับ 'Implicit CR ในแต่ละ LF' ของ PuTTY</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11315,8 +11375,8 @@ PID: %2</translation>
         <translation>เชื่อมต่อ %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;การบันทึก: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　การบันทึก: %1</translation>
     </message>
 </context>
 <context>
@@ -11348,8 +11408,8 @@ on-failure: เริ่มต้นใหม่เมื่อล้มเห�
         <translation>นโยบายการเริ่มต้นใหม่:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>ตัวอย่าง: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>ตัวอย่าง: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12021,7 +12081,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>เลือกและดูล่วงหน้าในเวลาจริงคลิก &apos;OK&apos; เพื่อสมัครและบันทึก</translation>
+        <translation>เลือกและดูล่วงหน้าในเวลาจริงคลิก 'OK' เพื่อสมัครและบันทึก</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12086,7 +12146,7 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>หมายเลขของเส้นทางการส่งออกของประวัติปลายทางที่จะเก็บไว้รวมถึงช่วงสําหรับ &apos;ค้นหา&apos;
+        <translation>หมายเลขของเส้นทางการส่งออกของประวัติปลายทางที่จะเก็บไว้รวมถึงช่วงสําหรับ 'ค้นหา'
 สายมากขึ้นใช้หน่วยความจํามากขึ้น; 10000 + ที่แนะนําสําหรับการแก้ปัญหาในบันทึกออนไลน์</translation>
     </message>
     <message>
@@ -12233,7 +12293,7 @@ ID: %3
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>ชื่อโดยอัตโนมัติเป็น &quot;อุปกรณ์ + เวลา&quot;</translation>
+        <translation>ชื่อโดยอัตโนมัติเป็น "อุปกรณ์ + เวลา"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12290,7 +12350,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>นี่จะกําหนดค่า &quot;Proxy Global&quot;: อุปกรณ์ที่มีประเภท proxy ที่ตั้งค่าเป็น &quot;Proxy global&quot; จะใช้การกําหนดค่านี้
+        <translation>นี่จะกําหนดค่า "Proxy Global": อุปกรณ์ที่มีประเภท proxy ที่ตั้งค่าเป็น "Proxy global" จะใช้การกําหนดค่านี้
 เปลี่ยนครั้งเดียวและอุปกรณ์ทั้งหมดที่ใช้มันจะได้รับการปรับปรุง อุปกรณ์ยังสามารถตั้งค่าโปรเจสของตัวเองได้โดยอัตโนมัติโดยไม่ต้องส่งผลกระทบต่อการตั้งค่าทั่วโลกนี้</translation>
     </message>
     <message>
@@ -12423,6 +12483,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>ไม่ได้บันทึกการตั้งค่า: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>กำลังโหลดการตั้งค่า...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>ยังไม่มีการตั้งค่าที่บันทึกไว้</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>กำลังบันทึกการตั้งค่า...</translation>
     </message>
 </context>
 <context>
@@ -12953,7 +13025,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md หลักข้อความ (คลิก &apos;แก้ไข&apos; เพื่อแก้ไข)</translation>
+        <translation>SKILL .md หลักข้อความ (คลิก 'แก้ไข' เพื่อแก้ไข)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13318,7 +13390,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>ไม่มีคีย์อีกต่อไป; คลิก &quot;สร้างคีย์&quot; เพื่อสร้างครั้งแรก</translation>
+        <translation>ไม่มีคีย์อีกต่อไป; คลิก "สร้างคีย์" เพื่อสร้างครั้งแรก</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13330,7 +13402,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>สร้าง &quot; %1 &quot; ( %2 )</translation>
+        <translation>สร้าง " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13350,7 +13422,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>อุปกรณ์ &quot; %1 &quot; ไม่พบ</translation>
+        <translation>อุปกรณ์ " %1 " ไม่พบ</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13363,7 +13435,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>ตรวจสอบการลบคีย์ &quot;%1&quot;
+        <translation>ตรวจสอบการลบคีย์ "%1"
 ไฟล์หลักส่วนตัวและสาธารณะจะถูกลบและไม่สามารถกู้คืนได้</translation>
     </message>
     <message>
@@ -13475,7 +13547,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s รหัสผ่าน:</translation>
+        <translation>%1 @ %2 's รหัสผ่าน:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13565,8 +13637,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>ปรับปรุง Claude รหัส...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>เปิดไดมินัลเพื่อติดตั้ง Claude รหัส คลิก &quot;สถานะใหม่&quot; หลังจากติดตั้งเสร็จสมบูรณ์...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>เปิดไดมินัลเพื่อติดตั้ง Claude รหัส คลิก "สถานะใหม่" หลังจากติดตั้งเสร็จสมบูรณ์...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13845,6 +13917,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>เอกสารที่ได้รับการแก้ไขบันทึกก่อนปิด?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 ต่อไป · %2 ก่อนหน้านี้</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>ก่อนหน้านี้ การแข่งขัน ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>การแข่งขันถัดไป ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>ไปยังบรรทัดที่ระบุ (%1)</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13943,7 +14031,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>ค้นหา &quot; %1 &quot;</translation>
+        <translation>ค้นหา " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14087,7 +14175,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>อย่าบันทึก</translation>
     </message>
 </context>

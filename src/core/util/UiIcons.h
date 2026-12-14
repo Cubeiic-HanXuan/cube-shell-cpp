@@ -54,6 +54,25 @@ enum class Icon {
     StatusUptime,
     StatusUser,
     StatusDisk,
+
+    // --- 通用菜单与操作图标 ---
+    Download,
+    Upload,
+    Edit,
+    FolderPlus,
+    FilePlus,
+    Refresh,
+    Permissions,
+    Trash,
+    Rename,
+    Archive,
+    Unzip,
+    Play,
+    Stop,
+    Restart,
+    FileText,
+    ExternalLink,
+    Power,
 };
 
 // 三方产品、基础设施与大模型厂商品牌 Logo（本地资源，来源见 resources/icons/brands）。

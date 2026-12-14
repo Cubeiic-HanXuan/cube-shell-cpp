@@ -113,11 +113,12 @@ QIcon icon(Glyph glyph, const QColor &color) { return QIcon(new GlyphEngine(glyp
 void styleIconButton(QToolButton *button, const Colors &c)
 {
     button->setStyleSheet(QStringLiteral(
-        "QToolButton { background:transparent; color:%1; border:1px solid transparent; border-radius:7px; padding:0; }"
+        "QToolButton { background:transparent; color:%1; border:1px solid transparent; border-radius:%5px; padding:0; }"
         "QToolButton:hover { background:%2; } QToolButton:pressed, QToolButton:checked { background:%3; color:%4; }"
         "QToolButton:focus { border-color:%4; } QToolButton:disabled { background:transparent; }"
         "QToolButton::menu-indicator { image:none; width:0; }")
-        .arg(css(c.muted), css(c.raised), css(c.accentSoft), css(c.accent)));
+        .arg(css(c.muted), css(c.raised), css(c.accentSoft), css(c.accent))
+        .arg(theme::radius::md));
     const auto glyph = button->property("sessionGlyph");
     if (glyph.isValid()) button->setIcon(icon(static_cast<Glyph>(glyph.toInt()), c.muted));
 }
@@ -223,8 +224,17 @@ public:
             if (dy) m_gutter->scroll(0, dy); else m_gutter->update();
         });
         new CodeHighlighter(document(), c, language);
+        theme::onThemeChanged(this, [this]() { applyTheme(); });
         const int lines = qMin(18, qMax(1, blockCount()));
         setFixedHeight(lines * fontMetrics().lineSpacing() + 20 + (text.size() > 200 ? 8 : 0));
+    }
+    void applyTheme()
+    {
+        m_colors = colors(QApplication::palette());
+        setStyleSheet(QStringLiteral("QPlainTextEdit { background:%1; color:%2; border:none; padding:4px 0; selection-background-color:%3; }")
+                          .arg(css(m_colors.code), css(m_colors.text), css(m_colors.accent)));
+        if (m_gutter)
+            m_gutter->update();
     }
     int gutterWidth() const { return 20 + fontMetrics().horizontalAdvance(QString::number(qMax(1, blockCount()))); }
     void paintGutter(QPainter &p)

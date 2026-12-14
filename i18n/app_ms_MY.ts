@@ -2011,7 +2011,7 @@ Melaksanakan set ini %1 item selepas kelulusan</translation>
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Perintah yang tidak disahkan dan parameter untuk &apos;%1&apos; hanya boleh dibaca, memerlukan pengesahan manual</translation>
+        <translation>Perintah yang tidak disahkan dan parameter untuk '%1' hanya boleh dibaca, memerlukan pengesahan manual</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@ Melaksanakan set ini %1 item selepas kelulusan</translation>
         <translation>Kegagalan untuk %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML ralat parse pada baris %1 : hilang &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML ralat parse pada baris %1 : hilang '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@ Melaksanakan set ini %1 item selepas kelulusan</translation>
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>Fail &apos;%1&apos; tidak ditemui.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>Fail '%1' tidak ditemui.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Fail &apos; %1&apos; bukan fail yang sah JSON: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Fail ' %1' bukan fail yang sah JSON: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@ Melaksanakan set ini %1 item selepas kelulusan</translation>
         <translation>Laman yang tidak ditemui: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>Perintah zip tidak ditemui. sila memasang zip (contohnya, &apos;ap install zip&apos; atau &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>Perintah zip tidak ditemui. sila memasang zip (contohnya, 'ap install zip' atau 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Sila gunakan pelabuhan &gt; 1024 (contohnya 1080 , 8080 ), atau beroperasi denga
         <translation>tidak sah JSON dalam %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>hilang &quot;treeData&quot; dalam %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>hilang "treeData" dalam %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3081,13 +3081,13 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Tidak boleh mencipta terminal: permulaan shell gagal ( %1 )]<byte value="xd"/>
-[Platform semasa mungkin tidak membenarkan fork /exec proses tempatan]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Tidak boleh mencipta terminal: permulaan shell gagal ( %1 )]<byte value="xd" />
+[Platform semasa mungkin tidak membenarkan fork /exec proses tempatan]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3110,8 +3110,8 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
         <translation>Adakah anda pasti anda mahu menyertakan teks ini?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;Keluaran telah &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Ditangguhkan&lt;/a&gt; Dengan menekan Ctrl+S· Tekanan &lt;b&gt;Ctrl+Q&lt;/b&gt; untuk mengembalikan semula.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;Keluaran telah &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Ditangguhkan&lt;/a&gt; Dengan menekan Ctrl+S· Tekanan &lt;b&gt;Ctrl+Q&lt;/b&gt; untuk mengembalikan semula.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3224,7 +3224,7 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># Dihasilkan oleh cube-shell Nginx pengurusan visual; gunakan &quot;mode teks&quot; untuk penyesuaian.
+        <translation># Dihasilkan oleh cube-shell Nginx pengurusan visual; gunakan "mode teks" untuk penyesuaian.
 
 </translation>
     </message>
@@ -3237,24 +3237,24 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
         <translation>Tarikh tamat: blok tidak ditutup</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 garis: Berlebihan &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 garis: Berlebihan '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>Garis %1: Unfortunate &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>Garis %1: Unfortunate ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 baris: arahan &apos; %2 &apos; kekurangan &apos;;&apos; atau &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 baris: arahan ' %2 ' kekurangan ';' atau '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1 baris: arahan &apos; %2 &apos; hilang &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1 baris: arahan ' %2 ' hilang ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Garis %1 : arahan &apos; %2 &apos; tidak dihentikan</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Garis %1 : arahan ' %2 ' tidak dihentikan</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3857,8 +3857,8 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
         <translation>Tidak boleh mencipta freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Alamat tuan rumah kosong (nilai asal: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Alamat tuan rumah kosong (nilai asal: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3874,9 +3874,9 @@ Sila gunakan pelabuhan yang lebih besar daripada 1024 (contohnya, 8088, 8888).</
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Resolusi nama tuan rumah gagal: Alamat yang dihantar kepada resolusi ialah &quot; %1 &quot;. sila pastikan ia adalah nama tuan rumah murni atau IP .</translation>
+Resolusi nama tuan rumah gagal: Alamat yang dihantar kepada resolusi ialah " %1 ". sila pastikan ia adalah nama tuan rumah murni atau IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3961,7 +3961,7 @@ Instal FreeRDP untuk pengalaman penuh: brew install freerdp</translation>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Kegagalan pengesahan: Kata laluan untuk peranti &quot; %1 &quot; tidak boleh diambil daripada kunci</translation>
+        <translation>Kegagalan pengesahan: Kata laluan untuk peranti " %1 " tidak boleh diambil daripada kunci</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4811,28 +4811,28 @@ Pengeluaran pengangkut proxy: %1</translation>
         <translation>JMS payload JSON bukan objek</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos;/&apos;token&apos; bukan objek</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint'/'token' bukan objek</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS titik akhir hilang &apos;host&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS titik akhir hilang 'host'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token yang hilang &apos;ID&apos; atau &apos;nilai&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token yang hilang 'ID' atau 'nilai'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS titik akhir &apos;port&apos; bukan nombor</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS titik akhir 'port' bukan nombor</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;aset&apos; bukan objek</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'aset' bukan objek</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS warisan &apos;port&apos; bukan nombor</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS warisan 'port' bukan nombor</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4867,8 +4867,8 @@ Pengeluaran pengangkut proxy: %1</translation>
         <translation>Tidak satu kubeshell: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Parameter &apos;jalan&apos; yang hilang dalam kubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Parameter 'jalan' yang hilang dalam kubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4931,7 +4931,7 @@ Pengeluaran pengangkut proxy: %1</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>Sila izinkan akses CubeShell dalam &quot;Settings System → Privacy &amp; Security → Microphone&quot;</translation>
+        <translation>Sila izinkan akses CubeShell dalam "Settings System → Privacy &amp; Security → Microphone"</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5244,6 +5244,10 @@ Agen jaminan berjalan dan kunci ditambah (menggunakan ssh-add -l untuk memeriksa
         <source>请选择私钥文件。</source>
         <translation>Sila pilih fail kunci peribadi.</translation>
     </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Port mestilah nombor antara 1 hingga 65535.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::AddTunnelDialog</name>
@@ -5417,7 +5421,7 @@ Masuk untuk menghantar, Shift+Enter ke newline</translation>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API Kunci tidak dikonfigurasi, sila mengkonfigurasi dalam &quot;Settings → AI Settings&quot;</translation>
+        <translation>API Kunci tidak dikonfigurasi, sila mengkonfigurasi dalam "Settings → AI Settings"</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5959,11 +5963,11 @@ Menggunakan Zhipu GLM-ASRSila masukkan platform terbuka Zhipu API Kunci yang bol
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>Tiada peranti lagi
-Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulakan</translation>
+Klik kanan kawasan kosong dan pilih 'Tambah Konfigurasi' untuk memulakan</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>Tiada peranti yang sepadan untuk &apos;%1&apos;</translation>
+        <translation>Tiada peranti yang sepadan untuk '%1'</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6517,7 +6521,7 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Sila masukkan tugas CLI yang anda inginkan dalam seksyen &quot;Tugas CLI&quot; terlebih dahulu.</translation>
+        <translation>Sila masukkan tugas CLI yang anda inginkan dalam seksyen "Tugas CLI" terlebih dahulu.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6549,7 +6553,7 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ Perkhidmatan Web telah siap: %1 (klik &quot;Open Web Interface&quot; untuk mengakses dalam pelayar)</translation>
+        <translation>✓ Perkhidmatan Web telah siap: %1 (klik "Open Web Interface" untuk mengakses dalam pelayar)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6561,7 +6565,7 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>Versi baru dikesan: %1 (kini %2 ), klik &quot;Update dsh&quot;.</translation>
+        <translation>Versi baru dikesan: %1 (kini %2 ), klik "Update dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6574,6 +6578,10 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Profil tui tidak disertakan. Jika belum dipasang, jalankan %1 dalam terminal.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Lagi ▾</translation>
     </message>
 </context>
 <context>
@@ -6636,7 +6644,7 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Mengesahkan penghapusan plugin %2 daripada profil &quot; %1 &quot;?</translation>
+        <translation>Mengesahkan penghapusan plugin %2 daripada profil " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6731,7 +6739,7 @@ Klik kanan kawasan kosong dan pilih &apos;Tambah Konfigurasi&apos; untuk memulak
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>Sila memasang profil dengan antara muka (contohnya, tui) di bawah halaman &quot;Plugins&quot; terlebih dahulu.</translation>
+        <translation>Sila memasang profil dengan antara muka (contohnya, tui) di bawah halaman "Plugins" terlebih dahulu.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6976,11 +6984,11 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; ialah profil lalai semasa.Sila beralih ke profil lain sebelum memadamkannya.</translation>
+        <translation>" %1 " ialah profil lalai semasa.Sila beralih ke profil lain sebelum memadamkannya.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot; %1 &quot; gateway berjalan. sila hentikan gateway sebelum memadam.</translation>
+        <translation>" %1 " gateway berjalan. sila hentikan gateway sebelum memadam.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6988,7 +6996,7 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Mengesahkan penghapusan profil &quot; %1 &quot;? tindakan ini tidak boleh dibatalkan.</translation>
+        <translation>Mengesahkan penghapusan profil " %1 "? tindakan ini tidak boleh dibatalkan.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7001,6 +7009,26 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Tidak boleh mencari Hermes direktori utama</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Memuatkan...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Tiada profil lagi</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Tiada hasil yang sepadan</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Sedang dijalankan...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Perintah gagal (kod keluar %1)</translation>
     </message>
 </context>
 <context>
@@ -7168,7 +7196,7 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>Item-item berikut gagal disimpan. sila edit secara manual menggunakan &quot;Pengaturan Asal&quot; :
+        <translation>Item-item berikut gagal disimpan. sila edit secara manual menggunakan "Pengaturan Asal" :
 %1</translation>
     </message>
     <message>
@@ -7395,6 +7423,22 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Jumlah %1 watak, paparan tertutup)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Pengguna</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Pembantu</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Alat</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Sistem</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7506,6 +7550,10 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
         <source>网关状态：已停止</source>
         <translation>Status laluan : berhenti</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Kosongkan log</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7591,7 +7639,7 @@ Tema antara muka: %4 · Preset lalai: %5</translation>
 
   %1
 
-Selepas pemasangan, klik &quot;Refresh Status&quot;.</translation>
+Selepas pemasangan, klik "Refresh Status".</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7716,8 +7764,8 @@ Skrip ini berasal daripada kamiResearch rasmi (hermes-agent.nousresearch.com).</
         <translation>&lt;p&gt;Perhubungan pertama kepada &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Sila semak cap jari ini sepadan dengan yang &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; pada server sebelum menerima.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Penghantaran Ciri Ciri Tanduk :&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Penghantaran Ciri Ciri Tanduk :&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8716,7 +8764,7 @@ Jawapan yang tidak lengkap : %1</translation>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>Peranti &quot; %1 &quot; tidak ditemui</translation>
+        <translation>Peranti " %1 " tidak ditemui</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8744,7 +8792,7 @@ Jawapan yang tidak lengkap : %1</translation>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat tidak ditemui - sila gunakan &apos;File &gt; Open config.d...&apos;</translation>
+        <translation>config.dat tidak ditemui - sila gunakan 'File &gt; Open config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8802,7 +8850,7 @@ Kata laluan fail konfigurasi kekal tidak berubah; peranti masih boleh menyambung
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Mengesahkan menghapuskan &quot; %1 &quot;? tindakan ini tidak boleh dibatalkan.</translation>
+        <translation>Mengesahkan menghapuskan " %1 "? tindakan ini tidak boleh dibatalkan.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9070,7 +9118,7 @@ Masukkan kata laluan lagi selepas diimport ke mesin lain.</translation>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>Terowong &quot; %1 &quot; diselamatkan</translation>
+        <translation>Terowong " %1 " diselamatkan</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9196,7 +9244,7 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>Tiada sambungan terkini lagi — klik &quot;Tambah Konfigurasi&quot; di atas atau taip ssh user@host untuk bermula</translation>
+        <translation>Tiada sambungan terkini lagi — klik "Tambah Konfigurasi" di atas atau taip ssh user@host untuk bermula</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9344,8 +9392,8 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
         <translation>Sahkan Pemadaman</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>Mengesahkan Penghapusan MCP Server &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Mengesahkan Penghapusan MCP Server " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9362,6 +9410,18 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Tidak dapat disimpan MCP Konfigurasi: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Memuatkan konfigurasi MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Menyimpan konfigurasi MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Tiada MCP Server dalam skop ini. Klik "Tambah" untuk cipta.</translation>
     </message>
 </context>
 <context>
@@ -9400,7 +9460,7 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Menyambung untuk Peranti &quot; %1 &quot; Tidak ditemui.</translation>
+        <translation>Menyambung untuk Peranti " %1 " Tidak ditemui.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9408,7 +9468,7 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Peranti &quot; %1 &quot; menggunakan ssh-agent Auth; Penetrasi rangkaian dalaman tidak menyokong ssh-agent .</translation>
+        <translation>Peranti " %1 " menggunakan ssh-agent Auth; Penetrasi rangkaian dalaman tidak menyokong ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9416,7 +9476,7 @@ Sekarang anda boleh klik kanan folder dalam File Explorer dan pilih
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Peranti &quot; %1 &quot; Tidak mempunyai kata laluan disimpan; Penetrasi rangkaian dalaman memerlukan kata laluan yang disimpan terlebih dahulu atau switch ke log masuk kunci peribadi.</translation>
+        <translation>Peranti " %1 " Tidak mempunyai kata laluan disimpan; Penetrasi rangkaian dalaman memerlukan kata laluan yang disimpan terlebih dahulu atau switch ke log masuk kunci peribadi.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9591,28 +9651,28 @@ Sesuai dengan PuTTY “Implicit CR dalam setiap LF ”.</translation>
         <translation>Berhubung ke %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Perundingan disabiliti</translation>
+        <source>　协商已关闭</source>
+        <translation>　Perundingan disabiliti</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo boleh digunakan</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo boleh digunakan</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: Menunggu untuk segera</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: Menunggu untuk segera</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login : Nama Pengguna Ditulis</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login : Nama Pengguna Ditulis</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login : kata laluan yang dihantar</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login : kata laluan yang dihantar</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Jumlah rekod : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Jumlah rekod : %1</translation>
     </message>
 </context>
 <context>
@@ -9834,7 +9894,7 @@ Tinggalkan kosong untuk memulihkan pengesanan diri</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>Laman ini disimpan dan lulus pengesahan nginx -t.
-Klik &quot;Reload Nginx&quot; untuk memohon perubahan.</translation>
+Klik "Reload Nginx" untuk memohon perubahan.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9946,7 +10006,7 @@ Kembali ke kandungan terdahulu?</translation>
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Mengesahkan memadamkan profil &quot; %1 &quot;? operasi ini tidak boleh dibatalkan.</translation>
+        <translation>Mengesahkan memadamkan profil " %1 "? operasi ini tidak boleh dibatalkan.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10533,7 +10593,7 @@ Kandungan penuh yang tersedia di bawah dalam seksyen butiran atau salinan.</tran
     <message>
         <source>命令的标准输入/输出即为到目标主机的字节流（同 OpenSSH 的 ProxyCommand）。
 占位符：%h = 目标主机，%p = 目标端口，%r = 登录用户名，%% = 百分号。</source>
-        <translation>Input standard /output ialah aliran byte ke host sasaran (sama seperti OpenSSH&apos;s ProxyCommand).
+        <translation>Input standard /output ialah aliran byte ke host sasaran (sama seperti OpenSSH's ProxyCommand).
 Pemegang lokasi: %h = Target Host, %p = Target Port, %r = Login Username, %% = Peratusan Tanda.</translation>
     </message>
     <message>
@@ -10608,7 +10668,7 @@ Nama pengguna /password bastion digunakan semula daripada tetapan disimpan; tiad
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Sila tambahkan sekurang-kurangnya satu host bastion atau ubah jenis proxy kepada &quot;Tiada proxy&quot;.</translation>
+        <translation>Sila tambahkan sekurang-kurangnya satu host bastion atau ubah jenis proxy kepada "Tiada proxy".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10788,7 +10848,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Sila masukkan kata laluan dan klik &quot;Sambung&quot;</translation>
+        <translation>Sila masukkan kata laluan dan klik "Sambung"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10830,7 +10890,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>tetingkap berubah kepada %1 , klik &quot;Mohon&quot; untuk menyambung semula dan memenuhi</translation>
+        <translation>tetingkap berubah kepada %1 , klik "Mohon" untuk menyambung semula dan memenuhi</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10838,7 +10898,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 fail jauh disalin, jumlah %2 , melebihi %3 tanpa pengembalian diri — klik &quot;Retrieve&quot; untuk mengesahkan</translation>
+        <translation>%1 fail jauh disalin, jumlah %2 , melebihi %3 tanpa pengembalian diri — klik "Retrieve" untuk mengesahkan</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10874,7 +10934,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>Fail jauh melebihi %1 , automatik disegerakkan — klik &quot;Retrieve&quot; untuk pemindahan manual</translation>
+        <translation>Fail jauh melebihi %1 , automatik disegerakkan — klik "Retrieve" untuk pemindahan manual</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11022,7 +11082,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Setiap sel hanya boleh mengandungi satu baris perintah; kandungan pelbagai baris memerlukan &apos;Edit Text&apos;.</translation>
+        <translation>Setiap sel hanya boleh mengandungi satu baris perintah; kandungan pelbagai baris memerlukan 'Edit Text'.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11050,7 +11110,7 @@ Kandungan yang disalin secara tempatan akan dihantar ke host jauh; perubahan mem
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>Tiada garis pendengaran untuk menghantar. &apos;Sent&apos; menunjukkan kejayaan penulisan tempatan, bukan pengesahan pelaksanaan pada peranti.</translation>
+        <translation>Tiada garis pendengaran untuk menghantar. 'Sent' menunjukkan kejayaan penulisan tempatan, bukan pengesahan pelaksanaan pada peranti.</translation>
     </message>
 </context>
 <context>
@@ -11134,7 +11194,7 @@ Hentikan atau menutup tetingkap hanya boleh membatalkan penghantaran seterusnya,
         <translation>Serial Multi-line Penghantaran — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Target Serial Port: %1 Penghantaran Line Akhir: %2</translation>
     </message>
     <message>
@@ -11194,7 +11254,7 @@ Hentikan atau menutup tetingkap hanya boleh membatalkan penghantaran seterusnya,
         <translation>teruskan</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 baris dihantar %3</translation>
     </message>
     <message>
@@ -11231,8 +11291,8 @@ Hentikan atau menutup tetingkap hanya boleh membatalkan penghantaran seterusnya,
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>Tambahkan CR ( \r ) apabila menerima LF ( \n ) yang terisolasi, menggerakkan kursor kembali ke permulaan garis.
 Menghalang menyebabkan output mentah LF dari jauh, yang membawa kepada paparan tergelincir - ini adalah betul VT tingkah laku
-( LF hanya bergerak ke bawah satu baris; kembali kepada nol lajur adalah kerja CR &apos;s), tetapi kebanyakan peranti siri tidak menghantar CR .
-Sesuai dengan &apos;Implicit CR dalam setiap LF&apos; PuTTY.</translation>
+( LF hanya bergerak ke bawah satu baris; kembali kepada nol lajur adalah kerja CR 's), tetapi kebanyakan peranti siri tidak menghantar CR .
+Sesuai dengan 'Implicit CR dalam setiap LF' PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11315,8 +11375,8 @@ Sesuai dengan &apos;Implicit CR dalam setiap LF&apos; PuTTY.</translation>
         <translation>Menyambung ke %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Jumlah rekod : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Jumlah rekod : %1</translation>
     </message>
 </context>
 <context>
@@ -11348,8 +11408,8 @@ Tidak berhenti: Mulakan semula kecuali berhenti secara manual</translation>
         <translation>Mulakan semula kebijakan :</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Contoh: nginx -g &apos;daemon keluar;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Contoh: nginx -g 'daemon keluar;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12021,7 +12081,7 @@ Ringkasan daripada log permulaan dan akhir, butiran boleh didapati dalam rekod p
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Pilih dan lihat dalam masa nyata, klik &apos; OK&apos; untuk memohon dan simpan.</translation>
+        <translation>Pilih dan lihat dalam masa nyata, klik ' OK' untuk memohon dan simpan.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12086,7 +12146,7 @@ Ringkasan daripada log permulaan dan akhir, butiran boleh didapati dalam rekod p
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Bilangan garis output sejarah terminal untuk disimpan, juga julat untuk &apos;Temukan&apos;.
+        <translation>Bilangan garis output sejarah terminal untuk disimpan, juga julat untuk 'Temukan'.
 Lebih banyak baris menghabiskan lebih banyak memori; disyorkan 10000 + untuk penyelesaian masalah log dalam talian.</translation>
     </message>
     <message>
@@ -12233,7 +12293,7 @@ Mod baru yang diterima diam-diam merekod kunci baru tetapi menolak kunci yang be
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>Menamakan secara automatik sebagai &quot;peranti + masa&quot;</translation>
+        <translation>Menamakan secara automatik sebagai "peranti + masa"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12290,7 +12350,7 @@ Mod baru yang diterima diam-diam merekod kunci baru tetapi menolak kunci yang be
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Ini mengkonfigurasi &quot;Global Proxy&quot;: Peranti dengan jenis proxy yang ditetapkan kepada &quot;Global proxy&quot; akan menggunakan konfigurasi ini.
+        <translation>Ini mengkonfigurasi "Global Proxy": Peranti dengan jenis proxy yang ditetapkan kepada "Global proxy" akan menggunakan konfigurasi ini.
 Mengubah sekali dan semua peranti yang menggunakannya akan dikemas kini. peranti juga boleh mengkonfigurasi proxy mereka sendiri secara bebas tanpa menjejaskan tetapan global ini.</translation>
     </message>
     <message>
@@ -12423,6 +12483,18 @@ Mengubah sekali dan semua peranti yang menggunakannya akan dikemas kini. peranti
     <message>
         <source>保存设置失败: %1</source>
         <translation>Kegagalan untuk menyimpan tetapan: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Memuatkan tetapan...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Belum ada tetapan disimpan</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Menyimpan tetapan...</translation>
     </message>
 </context>
 <context>
@@ -12953,7 +13025,7 @@ disable-model-invocation: true hanya melarang invocation automatik, bukan deacti
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Teks asal (klik &apos;Edit&apos; untuk diubah suai)</translation>
+        <translation>SKILL .md Teks asal (klik 'Edit' untuk diubah suai)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13318,7 +13390,7 @@ Jarak keseluruhan : %3</translation>
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>Tiada kekunci lagi; klik &quot;Kunci Generasi&quot; untuk mencipta yang pertama.</translation>
+        <translation>Tiada kekunci lagi; klik "Kunci Generasi" untuk mencipta yang pertama.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13330,7 +13402,7 @@ Jarak keseluruhan : %3</translation>
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Pengeluaran &quot; %1 &quot; ( %2 )</translation>
+        <translation>Pengeluaran " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13350,7 +13422,7 @@ Jarak keseluruhan : %3</translation>
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>Peranti &quot; %1 &quot; tidak ditemui</translation>
+        <translation>Peranti " %1 " tidak ditemui</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13363,7 +13435,7 @@ Jarak keseluruhan : %3</translation>
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>Mengesahkan penghapusan kunci &quot; %1 &quot;?
+        <translation>Mengesahkan penghapusan kunci " %1 "?
 Fail kunci swasta dan awam akan dipadamkan dan tidak boleh dipulihkan.</translation>
     </message>
     <message>
@@ -13475,7 +13547,7 @@ Kunci Awam :
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s kata laluan:</translation>
+        <translation>%1 @ %2 's kata laluan:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13565,8 +13637,8 @@ Kunci Awam :
         <translation>Mengemas kini Claude Kod ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Buka terminal untuk memasang Claude Kod. klik &quot;Refresh Status&quot; selepas pemasangan selesai...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Buka terminal untuk memasang Claude Kod. klik "Refresh Status" selepas pemasangan selesai...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13845,6 +13917,22 @@ Kunci Awam :
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Dokumen telah diubah suai, disimpan sebelum penutupan?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 seterusnya · %2 seterusnya</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Perlawanan Terkini ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Perlawanan seterusnya ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Jump ke garis yang ditentukan ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13910,7 +13998,7 @@ Kunci Awam :
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>Mengesahkan penghapusan terowong &quot; %1 &quot;?</translation>
+        <translation>Mengesahkan penghapusan terowong " %1 "?</translation>
     </message>
 </context>
 <context>
@@ -13943,7 +14031,7 @@ Kunci Awam :
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>Mencari &quot; %1 &quot;</translation>
+        <translation>Mencari " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14087,7 +14175,7 @@ Kunci Awam :
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Jangan simpan</translation>
     </message>
 </context>

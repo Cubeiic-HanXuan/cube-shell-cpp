@@ -38,6 +38,26 @@ inline QLabel *createPaneBadge(QWidget *parent)
     return badge;
 }
 
+// 刷新徽章样式（供初次设置与主题切换共用）。
+inline void applyPaneBadgeStyle(QLabel *badge)
+{
+    if (!badge)
+        return;
+    const int paneNumber = badge->property("paneBadgeNumber").toInt();
+    if (paneNumber < 1)
+        return;
+    const QColor c = paneBadgeColor(paneNumber);
+    badge->setStyleSheet(QStringLiteral(
+        "QLabel {"
+        "  background-color: %1;"
+        "  color: %2;"
+        "  border-radius: 3px;"
+        "  padding: 0px 5px;"
+        "  font-size: 10px;"
+        "  font-weight: bold;"
+        "}").arg(c.name(), theme::css(theme::tokens().onFill)));
+}
+
 // 刷新徽章：paneNumber 为分屏序号（1-based），totalPanes ≤ 1 时隐藏。
 // tabTitle 用于 tooltip，展示完整的“分屏 N · 标签名”。
 inline void updatePaneBadge(QLabel *badge, int paneNumber, int totalPanes,
@@ -49,17 +69,13 @@ inline void updatePaneBadge(QLabel *badge, int paneNumber, int totalPanes,
         badge->setVisible(false);
         return;
     }
-    const QColor c = paneBadgeColor(paneNumber);
+    badge->setProperty("paneBadgeNumber", paneNumber);
     badge->setText(QString::number(paneNumber));
-    badge->setStyleSheet(QStringLiteral(
-        "QLabel {"
-        "  background-color: %1;"
-        "  color: %2;"
-        "  border-radius: 3px;"
-        "  padding: 0px 5px;"
-        "  font-size: 10px;"
-        "  font-weight: bold;"
-        "}").arg(c.name(), theme::css(theme::tokens().onFill)));
+    if (!badge->property("paneBadgeThemeBound").toBool()) {
+        badge->setProperty("paneBadgeThemeBound", true);
+        theme::onThemeChanged(badge, [badge]() { applyPaneBadgeStyle(badge); });
+    }
+    applyPaneBadgeStyle(badge);
     badge->setToolTip(tabTitle.isEmpty()
                           ? QObject::tr("分屏 %1").arg(paneNumber)
                           : QObject::tr("分屏 %1 · %2").arg(paneNumber).arg(tabTitle));

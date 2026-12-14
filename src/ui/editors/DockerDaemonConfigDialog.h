@@ -9,9 +9,11 @@
 
 #include <QDialog>
 
-class QTextEdit;
+class QLabel;
 
 namespace cubeshell {
+
+class CodeEditor;
 
 class DockerDaemonConfigDialog : public QDialog {
     Q_OBJECT
@@ -22,12 +24,16 @@ public:
     // 解析/校验交给 DockerManager::validateDaemonJson）
     QString configText() const;
 
+public slots:
+    void accept() override;
+
 private slots:
-    // 对应Python: validate_config（验证成功/失败弹窗）
+    // 对应Python: validate_config（验证成功/失败提示）
     void validateConfig();
 
 private:
-    QTextEdit *m_editor = nullptr;
+    CodeEditor *m_editor = nullptr;
+    QLabel *m_errorLabel = nullptr;
 };
 
 } // namespace cubeshell

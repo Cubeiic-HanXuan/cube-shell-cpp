@@ -5,7 +5,6 @@ set(UI_SOURCES
     main_window.cpp
     device_list_widget.cpp
     terminal_tab_widget.cpp
-    widgets/FlowLayout.cpp
     widgets/ManagerPage.cpp
     ssh_terminal_widget.cpp
     ssh_session_tab.cpp

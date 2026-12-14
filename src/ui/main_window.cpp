@@ -194,7 +194,7 @@ QString windowsTerminalTabStyle()
                "    margin-right: 0px;"
                "}"
                "QTabBar::tab:top:selected {"
-               "    background-color: %3;"
+               "    background-color: %2;"
                "    color: %4;"
                "}"
                "QTabBar::tab:top:!selected:hover {"
@@ -666,11 +666,11 @@ QWidget *MainWindow::createHomePage()
     auto *brandRow = new QHBoxLayout;
     brandRow->setSpacing(8);
     auto *brandIcon = new QLabel(center);
-    brandIcon->setFixedSize(22, 22);
+    brandIcon->setFixedSize(24, 24);
     const auto refreshBrandIcon = [brandIcon]() {
         const qreal dpr = qMax(1.0, brandIcon->devicePixelRatioF());
         brandIcon->setPixmap(
-            uiicon::fixedIcon(uiicon::Icon::ProtocolSsh, theme::tokens().accent).pixmap(QSize(22, 22), dpr));
+            uiicon::brandIcon(uiicon::Brand::CubeShell).pixmap(QSize(24, 24), dpr));
     };
     refreshBrandIcon();
     theme::onThemeChanged(brandIcon, refreshBrandIcon);
@@ -4397,6 +4397,16 @@ void MainWindow::openSshSessionWithCommand(const DeviceEntry &stub, const QStrin
     connect(tab, &SshSessionTab::connectionFailed, this, [this, tab](const QString &msg) {
         setStatus({QT_TR_NOOP("连接失败")});
         QMessageBox::warning(this, tr("SSH 连接失败"), msg);
+        for (QTabWidget *tabs : allPanes()) {
+            const int i = tabs->indexOf(tab);
+            if (i >= 0) {
+                closeTabIn(tabs, i);
+                return;
+            }
+        }
+        tab->deleteLater();
+    });
+    connect(tab, &SshSessionTab::closeRequested, this, [this, tab]() {
         for (QTabWidget *tabs : allPanes()) {
             const int i = tabs->indexOf(tab);
             if (i >= 0) {

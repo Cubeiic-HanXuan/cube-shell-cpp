@@ -1013,11 +1013,11 @@
     <name>AiPreferences</name>
     <message>
         <source>语音识别接口地址无效，请在「设置 → AI 设置 → 语音识别」中填写完整的 HTTP(S) 转写接口地址</source>
-        <translation>कृपया &quot;सेटिंग्स → AI सेटिंग्स → भाषण पहचान&quot; में एक पूर्ण HTTP (S) ट्रांजिट इंटरफ़ेस पता दर्ज करें</translation>
+        <translation>कृपया "सेटिंग्स → AI सेटिंग्स → भाषण पहचान" में एक पूर्ण HTTP (S) ट्रांजिट इंटरफ़ेस पता दर्ज करें</translation>
     </message>
     <message>
         <source>未配置语音模型，请在「设置 → AI 设置 → 语音识别」中填写模型名称</source>
-        <translation>कृपया &quot;सेटिंग्स → AI सेटिंग्स → भाषण पहचान&quot; में मॉडल नाम दर्ज करें</translation>
+        <translation>कृपया "सेटिंग्स → AI सेटिंग्स → भाषण पहचान" में मॉडल नाम दर्ज करें</translation>
     </message>
 </context>
 <context>
@@ -2011,7 +2011,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>अनियंत्रित कमांड और &apos; %1&apos; के लिए पैरामीटर केवल पढ़ने के लिए हैं, मैन्युअल पुष्टि की आवश्यकता है</translation>
+        <translation>अनियंत्रित कमांड और ' %1' के लिए पैरामीटर केवल पढ़ने के लिए हैं, मैन्युअल पुष्टि की आवश्यकता है</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@
         <translation>%1 के लिए विफलता</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML लाइन %1 पर त्रुटि : खो गया &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML लाइन %1 पर त्रुटि : खो गया '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>फ़ाइल &apos;%1&apos; नहीं मिला।</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>फ़ाइल '%1' नहीं मिला।</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>फ़ाइल &apos; %1&apos; एक वैध फ़ाइल नहीं है JSON फ़ाइल: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>फ़ाइल ' %1' एक वैध फ़ाइल नहीं है JSON फ़ाइल: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@
         <translation>पदों की संख्या: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>ज़िप कमांड नहीं मिला. कृपया ज़िप स्थापित करें (उदाहरण के लिए, &apos;अपने ज़िप को स्थापित करें&apos; या &apos;य्यूम ज़िप इंस्टॉल करें&apos;)।</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>ज़िप कमांड नहीं मिला. कृपया ज़िप स्थापित करें (उदाहरण के लिए, 'अपने ज़िप को स्थापित करें' या 'य्यूम ज़िप इंस्टॉल करें')।</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>अक्षम JSON में %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>%1 में खोया &quot;treeData&quot;</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>%1 में खोया "treeData"</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3082,13 +3082,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[एक टर्मिनल बनाने में असमर्थता: शेल प्रारंभ विफल हो गया ( %1 )]<byte value="xd"/>
-[वर्तमान प्लेटफॉर्म /exec स्थानीय प्रक्रियाओं को अनुमति नहीं दे सकता है]<byte value="xd"/>
+        <translation><byte value="xd" />
+[एक टर्मिनल बनाने में असमर्थता: शेल प्रारंभ विफल हो गया ( %1 )]<byte value="xd" />
+[वर्तमान प्लेटफॉर्म /exec स्थानीय प्रक्रियाओं को अनुमति नहीं दे सकता है]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3111,8 +3111,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>क्या आप सुनिश्चित हैं कि आप इस पाठ को चिपकाना चाहते हैं?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;आउटपुट हुआ है &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;निलंबित&lt;/a&gt; दबाव में Ctrl+Sदबाव &lt;b&gt;Ctrl+Q&lt;/b&gt; पुनः करें।&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;आउटपुट हुआ है &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;निलंबित&lt;/a&gt; दबाव में Ctrl+Sदबाव &lt;b&gt;Ctrl+Q&lt;/b&gt; पुनः करें।&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3225,7 +3225,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># cube-shell Nginx दृश्य प्रबंधन द्वारा उत्पन्न; अनुकूलन के लिए &quot;टेक्स्ट मोड&quot; का उपयोग करें।
+        <translation># cube-shell Nginx दृश्य प्रबंधन द्वारा उत्पन्न; अनुकूलन के लिए "टेक्स्ट मोड" का उपयोग करें।
 
 </translation>
     </message>
@@ -3238,24 +3238,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>अंतिम तिथि: ब्लॉक बंद नहीं</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 लाइन: अतिरिक्त &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 लाइन: अतिरिक्त '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>%1 लाइन: दुर्भाग्य &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>%1 लाइन: दुर्भाग्य ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 लाइन: निर्देश &apos; %2 &apos; कमी &apos;;&apos; या &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 लाइन: निर्देश ' %2 ' कमी ';' या '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1 लाइन: निर्देश &apos; %2 &apos; गायब &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1 लाइन: निर्देश ' %2 ' गायब ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>लाइन %1 : निर्देश &apos; %2 &apos; समाप्त नहीं होते हैं</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>लाइन %1 : निर्देश ' %2 ' समाप्त नहीं होते हैं</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3858,8 +3858,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Freerdp_context बनाने में विफलता</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP होस्ट पता खाली है (प्रारंभिक मूल्य: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP होस्ट पता खाली है (प्रारंभिक मूल्य: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3875,9 +3875,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-होस्ट नाम संकल्प विफल: संकल्पकर्ता को भेजा गया पता &quot; %1&quot; था. कृपया सुनिश्चित करें कि यह एक शुद्ध होस्ट नाम या IP है.</translation>
+होस्ट नाम संकल्प विफल: संकल्पकर्ता को भेजा गया पता " %1" था. कृपया सुनिश्चित करें कि यह एक शुद्ध होस्ट नाम या IP है.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3962,7 +3962,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>वैलिडिंग विफल: डिवाइस के लिए पासवर्ड &quot; %1 &quot; को कुंजी श्रृंखला से वापस नहीं लिया जा सकता</translation>
+        <translation>वैलिडिंग विफल: डिवाइस के लिए पासवर्ड " %1 " को कुंजी श्रृंखला से वापस नहीं लिया जा सकता</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4812,28 +4812,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS भुगतान JSON एक वस्तु नहीं है</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; एक वस्तु नहीं है</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' एक वस्तु नहीं है</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS अंत बिंदु खो गया &apos;होस्ट&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS अंत बिंदु खो गया 'होस्ट'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS टोकन &apos;ID&apos; या &apos;मूल्य&apos; की कमी</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS टोकन 'ID' या 'मूल्य' की कमी</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS अंतिम बिंदु &apos;पॉर्ट&apos; एक संख्या नहीं है</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS अंतिम बिंदु 'पॉर्ट' एक संख्या नहीं है</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;वस्तु&apos; एक वस्तु नहीं है</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'वस्तु' एक वस्तु नहीं है</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS विरासत &apos;पोर्ट&apos; एक संख्या नहीं है</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS विरासत 'पोर्ट' एक संख्या नहीं है</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4868,8 +4868,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>एक क्यूबेशल नहीं: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>CUBESHELL में खोया &apos;मार्ग&apos; पैरामीटर URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>CUBESHELL में खोया 'मार्ग' पैरामीटर URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4932,7 +4932,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>कृपया CubeShell एक्सेस को &quot;सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → माइक्रोफोन&quot; में अनुमति दें।</translation>
+        <translation>कृपया CubeShell एक्सेस को "सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → माइक्रोफोन" में अनुमति दें।</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5151,7 +5151,7 @@ WeChat का आधिकारिक खाता: IT Tech Cottage</translatio
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>स्वचालित लॉगिन (match &apos;login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>स्वचालित लॉगिन (match 'login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5244,6 +5244,10 @@ WeChat का आधिकारिक खाता: IT Tech Cottage</translatio
     <message>
         <source>请选择私钥文件。</source>
         <translation>कृपया एक निजी कुंजी फ़ाइल का चयन करें।</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>पोर्ट 1 से 65535 के बीच की संख्या होनी चाहिए।</translation>
     </message>
 </context>
 <context>
@@ -5960,11 +5964,11 @@ Enter 发送，Shift+Enter 换行</source>
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>अभी तक कोई उपकरण
-खाली क्षेत्र पर दाएं क्लिक करें और शुरू करने के लिए &apos;संस्थापन जोड़ें&apos; का चयन करें</translation>
+खाली क्षेत्र पर दाएं क्लिक करें और शुरू करने के लिए 'संस्थापन जोड़ें' का चयन करें</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>&apos; %1&apos; के लिए कोई फिट करने वाला उपकरण नहीं</translation>
+        <translation>' %1' के लिए कोई फिट करने वाला उपकरण नहीं</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6518,7 +6522,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>कृपया पहले &quot;CLI कार्य&quot; अनुभाग में CLI कार्य दर्ज करें जिसे आप चलाना चाहते हैं।</translation>
+        <translation>कृपया पहले "CLI कार्य" अनुभाग में CLI कार्य दर्ज करें जिसे आप चलाना चाहते हैं।</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6550,7 +6554,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ वेब सेवा तैयार है: %1 (ब्राउज़र में पहुंचने के लिए &quot;Open Web Interface&quot; पर क्लिक करें)</translation>
+        <translation>✓ वेब सेवा तैयार है: %1 (ब्राउज़र में पहुंचने के लिए "Open Web Interface" पर क्लिक करें)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6562,7 +6566,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>नया संस्करण पहचाना गया: %1 (वर्तमान %2 ), &quot;अपडेट डीएसए&quot; पर क्लिक करें।</translation>
+        <translation>नया संस्करण पहचाना गया: %1 (वर्तमान %2 ), "अपडेट डीएसए" पर क्लिक करें।</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6575,6 +6579,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>tui प्रोफ़ाइल पहले से शामिल नहीं है। यदि यह स्थापित नहीं है, तो टर्मिनल में %1 चलाएँ।</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>अधिक ▾</translation>
     </message>
 </context>
 <context>
@@ -6637,7 +6645,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>&quot; %1&quot; प्रोफ़ाइल से %2 प्लगइन को हटाने की पुष्टि करें?</translation>
+        <translation>" %1" प्रोफ़ाइल से %2 प्लगइन को हटाने की पुष्टि करें?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6732,7 +6740,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>कोई प्रोफ़ाइल उपलब्ध नहीं है. कृपया पहले &quot;प्लॉगिन&quot; पृष्ठ के नीचे एक इंटरफ़ेस (उदाहरण के लिए, tui) के साथ एक प्रोफ़ाइन स्थापित करें.</translation>
+        <translation>कोई प्रोफ़ाइल उपलब्ध नहीं है. कृपया पहले "प्लॉगिन" पृष्ठ के नीचे एक इंटरफ़ेस (उदाहरण के लिए, tui) के साथ एक प्रोफ़ाइन स्थापित करें.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6977,11 +6985,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; वर्तमान डिफ़ॉल्ट प्रोफ़ाइल है. कृपया इसे हटाने से पहले एक और प्रोफ़ाइल पर स्विच करें.</translation>
+        <translation>" %1 " वर्तमान डिफ़ॉल्ट प्रोफ़ाइल है. कृपया इसे हटाने से पहले एक और प्रोफ़ाइल पर स्विच करें.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot; %1 &quot; गेटवे चल रहा है. कृपया इसे हटाने से पहले गेटवे बंद करें.</translation>
+        <translation>" %1 " गेटवे चल रहा है. कृपया इसे हटाने से पहले गेटवे बंद करें.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6989,7 +6997,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>प्रोफ़ाइल हटाने की पुष्टि करें &quot; %1 &quot;? इस कार्रवाई को अस्वीकार नहीं किया जा सकता है.</translation>
+        <translation>प्रोफ़ाइल हटाने की पुष्टि करें " %1 "? इस कार्रवाई को अस्वीकार नहीं किया जा सकता है.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7002,6 +7010,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Hermes मुख्य निर्देशिका को नहीं ढूंढना</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>लोड हो रहा है...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>कोई प्रोफ़ाइल नहीं है</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>कोई मेल खाने वाला परिणाम नहीं</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>निष्पादित हो रहा है...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>कमांड विफल (एग्जिट कोड %1)</translation>
     </message>
 </context>
 <context>
@@ -7169,7 +7197,7 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>कृपया उन्हें मैन्युअल रूप से संपादित करें &quot;प्रारंभिक सेटिंग&quot; का उपयोग करके:
+        <translation>कृपया उन्हें मैन्युअल रूप से संपादित करें "प्रारंभिक सेटिंग" का उपयोग करके:
 %1</translation>
     </message>
     <message>
@@ -7396,6 +7424,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(कुल %1 वर्णों, ट्रोकड डिस्प्ले)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>उपयोगकर्ता</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>सहायक</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>टूल</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>सिस्टम</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7507,6 +7551,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>网关状态：已停止</source>
         <translation>गेटवे की स्थिति: बंद</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>लॉग साफ़ करें</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7592,7 +7640,7 @@ Enter 发送，Shift+Enter 换行</source>
 
   %1
 
-स्थापित करने के बाद, &quot;अद्यतन स्थिति&quot; पर क्लिक करें।</translation>
+स्थापित करने के बाद, "अद्यतन स्थिति" पर क्लिक करें।</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7717,8 +7765,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;पहला कनेक्शन &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;कृपया इस उंगलियों के निशान को समान करें &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; सर्वर को स्वीकार करने से पहले।&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;कुंजी उंगलियों के निशान:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;कुंजी उंगलियों के निशान:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8717,7 +8765,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>डिवाइस &quot; %1 &quot; नहीं मिला</translation>
+        <translation>डिवाइस " %1 " नहीं मिला</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8745,7 +8793,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat नहीं मिला - कृपया &apos;फ़ाइल &gt; Open config.d...&apos; का उपयोग करें</translation>
+        <translation>config.dat नहीं मिला - कृपया 'फ़ाइल &gt; Open config.d...' का उपयोग करें</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8803,7 +8851,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>&quot; %1&quot; को हटाने की पुष्टि करें. इस कार्रवाई को अस्वीकार नहीं किया जा सकता है.</translation>
+        <translation>" %1" को हटाने की पुष्टि करें. इस कार्रवाई को अस्वीकार नहीं किया जा सकता है.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9073,7 +9121,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>टनल &quot; %1 &quot; बचाया गया</translation>
+        <translation>टनल " %1 " बचाया गया</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9137,7 +9185,7 @@ Enter 发送，Shift+Enter 换行</source>
 “Quick Actions → Open Terminal in CubeShell ”.
 
 नोट: यदि दिखाई नहीं देता है, तो नीचे देखें
-&quot;सिस्टम सेटिंग्स → कुंजीपटल → शॉर्टकट → सेवाएं&quot; यह सुनिश्चित करने के लिए सक्षम है।</translation>
+"सिस्टम सेटिंग्स → कुंजीपटल → शॉर्टकट → सेवाएं" यह सुनिश्चित करने के लिए सक्षम है।</translation>
     </message>
     <message>
         <source>确定要卸载 Finder 右键菜单集成吗？</source>
@@ -9199,7 +9247,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>अभी कोई हालिया कनेक्शन नहीं — शुरू करने के लिए ऊपर &quot;कॉन्फ़िगरेशन जोड़ें&quot; पर क्लिक करें या ssh user@host टाइप करें</translation>
+        <translation>अभी कोई हालिया कनेक्शन नहीं — शुरू करने के लिए ऊपर "कॉन्फ़िगरेशन जोड़ें" पर क्लिक करें या ssh user@host टाइप करें</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9347,8 +9395,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>हटाने की पुष्टि करें</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>MCP सर्वर &quot; %1 &quot; को हटाने की पुष्टि करें?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>MCP सर्वर " %1 " को हटाने की पुष्टि करें?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9365,6 +9413,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>MCP को बचाने में विफल रहा Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>MCP कॉन्फ़िगरेशन लोड हो रहा है...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>MCP कॉन्फ़िगरेशन सहेजा जा रहा है...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>इस दायरे में कोई MCP Server नहीं है। नया बनाने के लिए "जोड़ें" पर क्लिक करें।</translation>
     </message>
 </context>
 <context>
@@ -9403,7 +9463,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>कनेक्शन डिवाइस के लिए कॉन्फ़िगर करें &quot; %1 &quot; नहीं मिला।</translation>
+        <translation>कनेक्शन डिवाइस के लिए कॉन्फ़िगर करें " %1 " नहीं मिला।</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9411,7 +9471,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>डिवाइस &quot; %1 &quot; ssh-agent का उपयोग करता है; आंतरिक नेटवर्क घुसपैठ वर्तमान में ssh-agent का समर्थन नहीं करता है।</translation>
+        <translation>डिवाइस " %1 " ssh-agent का उपयोग करता है; आंतरिक नेटवर्क घुसपैठ वर्तमान में ssh-agent का समर्थन नहीं करता है।</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9419,7 +9479,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>डिवाइस &quot; %1 &quot; में कोई सहेजा पासवर्ड नहीं है; आंतरिक नेटवर्क घुसपैठ में पूर्व-स्टोर किए गए पासवर्ड या निजी कुंजी लॉगिन के लिए स्विच की आवश्यकता होती है।</translation>
+        <translation>डिवाइस " %1 " में कोई सहेजा पासवर्ड नहीं है; आंतरिक नेटवर्क घुसपैठ में पूर्व-स्टोर किए गए पासवर्ड या निजी कुंजी लॉगिन के लिए स्विच की आवश्यकता होती है।</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9478,7 +9538,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>स्वचालित लॉगिन (match &apos;login:&apos; / &apos;Password:&apos; prompts)</translation>
+        <translation>स्वचालित लॉगिन (match 'login:' / 'Password:' prompts)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9531,7 +9591,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>CR ( \r ) को लाइन की शुरुआत के लिए पाठक को वापस करने के लिए एकल LF ( \n ) से पहले डालें।
 विकलांगता के मामले में, एक जोड़ी जो LF बार भेजती है, VT द्वारा निर्दिष्ट एक सीढ़ी पैटर्न का उत्पादन कर सकती है।
 LF एक लाइन को नीचे ले जाता है; केवल CR प्रारंभ में वापस आता है. कई अंतर्निहित डिवाइस CR नहीं भेजते हैं.
-PuTTY के &quot;प्रत्येक LF में CR के बराबर&quot; के बराबर।</translation>
+PuTTY के "प्रत्येक LF में CR के बराबर" के बराबर।</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -9594,28 +9654,28 @@ PuTTY के &quot;प्रत्येक LF में CR के बराब�
         <translation>%1 पर कनेक्ट करें</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;विकलांगता की बातचीत</translation>
+        <source>　协商已关闭</source>
+        <translation>　विकलांगता की बातचीत</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote Echo से जुड़े अन्य समाचार »</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote Echo से जुड़े अन्य समाचार »</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;ऑटो-लॉगिन: जल्दबाजी का इंतजार</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　ऑटो-लॉगिन: जल्दबाजी का इंतजार</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;ऑटो-लॉगिन: भेजे गए उपयोगकर्ता नाम</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　ऑटो-लॉगिन: भेजे गए उपयोगकर्ता नाम</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-Login: पासवर्ड भेजें</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-Login: पासवर्ड भेजें</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;पदों की संख्या: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　पदों की संख्या: %1</translation>
     </message>
 </context>
 <context>
@@ -9837,7 +9897,7 @@ PuTTY के &quot;प्रत्येक LF में CR के बराब�
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>साइट को बचाया और nginx -t वैधता पारित किया।
-परिवर्तनों को लागू करने के लिए &quot;Reload Nginx&quot; पर क्लिक करें।</translation>
+परिवर्तनों को लागू करने के लिए "Reload Nginx" पर क्लिक करें।</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9949,7 +10009,7 @@ PuTTY के &quot;प्रत्येक LF में CR के बराब�
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>पुष्टि करें &quot; %1&quot; प्रोफ़ाइल को हटा दिया गया है. इस ऑपरेशन को अस्वीकार नहीं किया जा सकता है.</translation>
+        <translation>पुष्टि करें " %1" प्रोफ़ाइल को हटा दिया गया है. इस ऑपरेशन को अस्वीकार नहीं किया जा सकता है.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10611,7 +10671,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>कृपया कम से कम एक बस्टन होस्ट जोड़ें या प्रॉक्सी टाइप को &quot;कोई प्रॉक्सी नहीं&quot; में बदलें।</translation>
+        <translation>कृपया कम से कम एक बस्टन होस्ट जोड़ें या प्रॉक्सी टाइप को "कोई प्रॉक्सी नहीं" में बदलें।</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10791,7 +10851,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>कृपया पासवर्ड दर्ज करें और &quot;कनेक्ट करें&quot; पर क्लिक करें</translation>
+        <translation>कृपया पासवर्ड दर्ज करें और "कनेक्ट करें" पर क्लिक करें</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10833,7 +10893,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>विंडो %1 में परिवर्तित, फिर से कनेक्ट करने और फिट करने के लिए &quot;अनुप्रयोग करें&quot; पर क्लिक करें</translation>
+        <translation>विंडो %1 में परिवर्तित, फिर से कनेक्ट करने और फिट करने के लिए "अनुप्रयोग करें" पर क्लिक करें</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10841,7 +10901,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 रिमोट फ़ाइलों को कॉपी किया गया, कुल %2 , %3 से अधिक, बिना स्वचालित रिट्रीव के — पुष्टि करने के लिए &quot;रिट्रीव&quot; पर क्लिक करें</translation>
+        <translation>%1 रिमोट फ़ाइलों को कॉपी किया गया, कुल %2 , %3 से अधिक, बिना स्वचालित रिट्रीव के — पुष्टि करने के लिए "रिट्रीव" पर क्लिक करें</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10877,7 +10937,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>रिमोट फ़ाइलें %1 से अधिक हैं, स्वचालित सिंक्रनाइज़ेशन बंद कर दिया गया है- मैन्युअल रूप से स्थानांतरित करने के लिए &quot;रिट्रिव&quot; पर क्लिक करें</translation>
+        <translation>रिमोट फ़ाइलें %1 से अधिक हैं, स्वचालित सिंक्रनाइज़ेशन बंद कर दिया गया है- मैन्युअल रूप से स्थानांतरित करने के लिए "रिट्रिव" पर क्लिक करें</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11025,7 +11085,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>प्रत्येक सेल में केवल एक कमांड लाइन शामिल हो सकती है; बहु-लाइन सामग्री को &apos;संपादित पाठ&apos; की आवश्यकता होती है।</translation>
+        <translation>प्रत्येक सेल में केवल एक कमांड लाइन शामिल हो सकती है; बहु-लाइन सामग्री को 'संपादित पाठ' की आवश्यकता होती है।</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11053,7 +11113,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>&quot;सेंट&quot; स्थानीय लेखन सफलता का संकेत देता है, उपकरण पर निष्पादन की पुष्टि नहीं।</translation>
+        <translation>"सेंट" स्थानीय लेखन सफलता का संकेत देता है, उपकरण पर निष्पादन की पुष्टि नहीं।</translation>
     </message>
 </context>
 <context>
@@ -11137,7 +11197,7 @@ PID: %2</translation>
         <translation>सीरियल मल्टी-लाइन भेजें — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>लक्ष्य सीरियल बंदरगाह: %1 शिपिंग लाइन समाप्त: %2</translation>
     </message>
     <message>
@@ -11197,7 +11257,7 @@ PID: %2</translation>
         <translation>जारी है</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 लाइनों को भेजा %3</translation>
     </message>
     <message>
@@ -11235,7 +11295,7 @@ PID: %2</translation>
         <translation>एक CR ( \r ) जोड़ें जब एक अलग LF ( \n ) प्राप्त होता है, तो क्यूसर को लाइन की शुरुआत में वापस स्थानांतरित करें।
 अक्षम होने से कच्चे LF उत्पादन दूर से होता है, जिसके परिणामस्वरूप डिस्प्ले में घबराहट होती है-यह सही VT व्यवहार है
 ( LF केवल एक लाइन को नीचे ले जाता है; स्तंभ शून्य पर वापस जाना CR का काम है), लेकिन अधिकांश श्रृंखला उपकरण CR नहीं भेजते हैं।
-PuTTY के &apos;प्रत्येक LF में CR&apos; के बराबर है।</translation>
+PuTTY के 'प्रत्येक LF में CR' के बराबर है।</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11318,8 +11378,8 @@ PuTTY के &apos;प्रत्येक LF में CR&apos; के बर�
         <translation>%1 @ %2 %3 पर कनेक्ट करें</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;पदों की संख्या: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　पदों की संख्या: %1</translation>
     </message>
 </context>
 <context>
@@ -11351,8 +11411,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>नीति को फिर से शुरू करें:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>उदाहरण: nginx -g &apos;डायमोन बंद;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>उदाहरण: nginx -g 'डायमोन बंद;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12024,7 +12084,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>चयन करें और वास्तविक समय में पूर्वावलोकन करें, आवेदन करने और सहेजने के लिए &apos; OK &apos; पर क्लिक करें।</translation>
+        <translation>चयन करें और वास्तविक समय में पूर्वावलोकन करें, आवेदन करने और सहेजने के लिए ' OK ' पर क्लिक करें।</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12089,7 +12149,7 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>रखने के लिए टर्मिनल इतिहास आउटपुट लाइनों की संख्या, साथ ही &apos;खोज&apos; के लिए रेंज भी।
+        <translation>रखने के लिए टर्मिनल इतिहास आउटपुट लाइनों की संख्या, साथ ही 'खोज' के लिए रेंज भी।
 अधिक लाइनों को अधिक स्मृति की खपत होती है; ऑनलाइन लॉग को हल करने के लिए 10000 + की सिफारिश की जाती है।</translation>
     </message>
     <message>
@@ -12236,7 +12296,7 @@ ID: %3
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>स्वचालित रूप से नाम &quot;उपकरण + समय&quot; के रूप में</translation>
+        <translation>स्वचालित रूप से नाम "उपकरण + समय" के रूप में</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12293,7 +12353,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>यह &quot;ग्लोबल प्रॉक्सी&quot; को कॉन्फ़िगर करता है: प्रॉक्सी टाइप सेट के साथ डिवाइस इस कॉन्फ़्गरेशन का उपयोग करेंगे।
+        <translation>यह "ग्लोबल प्रॉक्सी" को कॉन्फ़िगर करता है: प्रॉक्सी टाइप सेट के साथ डिवाइस इस कॉन्फ़्गरेशन का उपयोग करेंगे।
 एक बार संशोधित करें और इसका उपयोग करने वाले सभी उपकरणों को अपडेट किया जाएगा. डिवाइस इस वैश्विक सेटिंग को प्रभावित किए बिना स्वतंत्र रूप से अपने स्वयं के प्रोजेक्ट भी सेट कर सकते हैं.</translation>
     </message>
     <message>
@@ -12426,6 +12486,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>सेटिंग्स को बचाने में विफलता: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>सेटिंग्स लोड हो रही हैं...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>अभी तक कोई सहेजी गई सेटिंग नहीं है</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>सेटिंग्स सहेजी जा रही हैं...</translation>
     </message>
 </context>
 <context>
@@ -12956,7 +13028,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md मूल पाठ (संपादित करने के लिए &apos;संपादित करें&apos; पर क्लिक करें)</translation>
+        <translation>SKILL .md मूल पाठ (संपादित करने के लिए 'संपादित करें' पर क्लिक करें)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13151,7 +13223,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定删除片段「%1」吗？</source>
-        <translation>&quot;%1&quot; स्नैपेट को हटाने की पुष्टि करें?</translation>
+        <translation>"%1" स्नैपेट को हटाने की पुष्टि करें?</translation>
     </message>
     <message>
         <source>删除失败</source>
@@ -13321,7 +13393,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>अभी तक कोई कुंजी नहीं है; पहला बनाने के लिए &quot;उत्पाद कुंजी&quot; पर क्लिक करें।</translation>
+        <translation>अभी तक कोई कुंजी नहीं है; पहला बनाने के लिए "उत्पाद कुंजी" पर क्लिक करें।</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13333,7 +13405,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>&quot; %1 &quot; ( %2 ) के लिए उत्पन्न किया गया</translation>
+        <translation>" %1 " ( %2 ) के लिए उत्पन्न किया गया</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13353,7 +13425,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>डिवाइस &quot; %1 &quot; नहीं मिला</translation>
+        <translation>डिवाइस " %1 " नहीं मिला</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13366,7 +13438,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>कुंजी हटाने की पुष्टि करें &quot; %1 &quot;?
+        <translation>कुंजी हटाने की पुष्टि करें " %1 "?
 निजी और सार्वजनिक कुंजी फ़ाइलों को हटा दिया जाएगा और पुनर्प्राप्त नहीं किया जा सकता है।</translation>
     </message>
     <message>
@@ -13568,8 +13640,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>Claude कोड को अपडेट करें ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Claude कोड स्थापित करने के लिए टर्मिनल खोलना. स्थापना के बाद &quot;अद्यतन स्थिति&quot; पर क्लिक करें...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Claude कोड स्थापित करने के लिए टर्मिनल खोलना. स्थापना के बाद "अद्यतन स्थिति" पर क्लिक करें...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13848,6 +13920,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>दस्तावेज़ को संशोधित किया गया है, बंद होने से पहले बचाया गया है?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 अगला · %2 पिछला</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>पिछले मैच ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>अगला मैच ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>विशिष्ट लाइन पर जाकर ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13913,7 +14001,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>टनल &quot; %1&quot; को हटाने की पुष्टि करें?</translation>
+        <translation>टनल " %1" को हटाने की पुष्टि करें?</translation>
     </message>
 </context>
 <context>
@@ -13946,7 +14034,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>खोजें &quot; %1 &quot;</translation>
+        <translation>खोजें " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14090,7 +14178,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>बचाओ नहीं</translation>
     </message>
 </context>

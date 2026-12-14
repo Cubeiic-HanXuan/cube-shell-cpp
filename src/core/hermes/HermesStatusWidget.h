@@ -42,6 +42,10 @@ public:
     // 调用 CLI 获取各项状态信息 对应Python: refresh_status
     void refreshStatus();
 
+signals:
+    // 统一上抛至 HermesPanel 底部可折叠共享日志抽屉，消除状态页与面板的双日志叠加。
+    void logMessage(const QString &line);
+
 private slots:
     void onStartGateway();      // 对应Python: _start_gateway
     void onStopGateway();       // 对应Python: _stop_gateway
@@ -104,7 +108,6 @@ private:
     QPushButton *m_doctorBtn = nullptr;
     QPushButton *m_updateBtn = nullptr;
     QPushButton *m_installBtn = nullptr;
-    QTextEdit *m_logOutput = nullptr;
 
     QProcess *m_taskProcess = nullptr;
     TaskKind m_taskKind = TaskKind::Update;

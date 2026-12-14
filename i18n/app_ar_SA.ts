@@ -2011,7 +2011,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>الأوامر غير المعتمدة والمعلمات لـ &apos;%1&apos; قراءة فقط، يتطلب تأكيد يدوي</translation>
+        <translation>الأوامر غير المعتمدة والمعلمات لـ '%1' قراءة فقط، يتطلب تأكيد يدوي</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@
         <translation>فشل الـ %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML خطأ في الخط %1 : مفقود &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML خطأ في الخط %1 : مفقود '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>لم يتم العثور على ملف &quot;%1&quot;.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>لم يتم العثور على ملف "%1".</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>الملف &apos; %1 &apos; ليس ملف JSON صالحا: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>الملف ' %1 ' ليس ملف JSON صالحا: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2429,8 +2429,8 @@
         <translation>العنوان غير المكتوب: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>يرجى تثبيت zip (على سبيل المثال، &apos;apt install zip&apos; أو &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>يرجى تثبيت zip (على سبيل المثال، 'apt install zip' أو 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>غير صالح JSON في %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>مفقود &quot;الخشب&quot; في %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>مفقود "الخشب" في %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3086,13 +3086,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[غير قادر على إنشاء محطة: فشل بدء الشريط ( %1 )]<byte value="xd"/>
-[المنصة الحالية قد لا تسمح لـ fork /exec العمليات المحلية]<byte value="xd"/>
+        <translation><byte value="xd" />
+[غير قادر على إنشاء محطة: فشل بدء الشريط ( %1 )]<byte value="xd" />
+[المنصة الحالية قد لا تسمح لـ fork /exec العمليات المحلية]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3115,8 +3115,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>هل أنت متأكد أنك تريد لصق هذا النص؟</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;وقد تم إخراج &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;تعليق&lt;/a&gt; من خلال الضغط Ctrl+Sالضغط &lt;b&gt;Ctrl+Q&lt;/b&gt; إعادة تدوير&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;وقد تم إخراج &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;تعليق&lt;/a&gt; من خلال الضغط Ctrl+Sالضغط &lt;b&gt;Ctrl+Q&lt;/b&gt; إعادة تدوير&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3229,7 +3229,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># تم إنشاؤه بواسطة cube-shell Nginx الإدارة البصرية؛ استخدم &quot;وضع النص&quot; للتخصيص.
+        <translation># تم إنشاؤه بواسطة cube-shell Nginx الإدارة البصرية؛ استخدم "وضع النص" للتخصيص.
 
 </translation>
     </message>
@@ -3242,24 +3242,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>تاريخ انتهاء الصلاحية: لم يتم إغلاق الكتلة</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>الخط %1: مفرط &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>الخط %1: مفرط '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>الخط %1: Unfortunate &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>الخط %1: Unfortunate ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>الخط %1: تعليمات &apos; %2 &apos; غياب &apos;؛&apos; أو &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>الخط %1: تعليمات ' %2 ' غياب '؛' أو '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>الخط %1: تعليمات &apos; %2 &apos; مفقود &apos;؛&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>الخط %1: تعليمات ' %2 ' مفقود '؛'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>الخط %1 : تعليمات &quot; %2&quot; لا تنتهي</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>الخط %1 : تعليمات " %2" لا تنتهي</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3862,8 +3862,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>فشل في إنشاء freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP عنوان المضيف فارغ (القيمة الأصلية: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP عنوان المضيف فارغ (القيمة الأصلية: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3879,9 +3879,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-فشل تسوية اسم المضيف: العنوان الذي تم إرساله إلى المضيف هو &quot; %1 &quot;. يرجى التأكد من أنه اسم المضيفة النقي أو IP .</translation>
+فشل تسوية اسم المضيف: العنوان الذي تم إرساله إلى المضيف هو " %1 ". يرجى التأكد من أنه اسم المضيفة النقي أو IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3966,7 +3966,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>فشل التحقق: لا يمكن استرداد كلمة مرور الجهاز &quot; %1 &quot; من سلسلة المفاتيح</translation>
+        <translation>فشل التحقق: لا يمكن استرداد كلمة مرور الجهاز " %1 " من سلسلة المفاتيح</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4816,28 +4816,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS تحميل JSON ليس كائن</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; ليس كائنًا</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' ليس كائنًا</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS نقطة النهاية المفقودة &apos;المضيف&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS نقطة النهاية المفقودة 'المضيف'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS الرموز المفقودة &apos;ID&apos; أو &apos;قيمة&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS الرموز المفقودة 'ID' أو 'قيمة'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS نقطة النهاية &quot;الميناء&quot; ليست رقم</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS نقطة النهاية "الميناء" ليست رقم</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &quot;الأصول&quot; ليست كائن</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS "الأصول" ليست كائن</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS التراث &quot;الميناء&quot; ليس رقمًا</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS التراث "الميناء" ليس رقمًا</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4872,8 +4872,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>لا كوبشيل: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>المعايير المفقودة &quot;الطريق&quot; في كوبشيل URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>المعايير المفقودة "الطريق" في كوبشيل URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4936,7 +4936,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>يرجى السماح لـ CubeShell بالوصول في &quot;إعدادات النظام &gt; الخصوصية والأمن &gt; الميكروفون&quot;.</translation>
+        <translation>يرجى السماح لـ CubeShell بالوصول في "إعدادات النظام &gt; الخصوصية والأمن &gt; الميكروفون".</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5155,7 +5155,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>تسجيل الدخول التلقائي (مطابقة &apos;سجيل الدخول:&apos; / &apos;كلمة المرور:&apos;)</translation>
+        <translation>تسجيل الدخول التلقائي (مطابقة 'سجيل الدخول:' / 'كلمة المرور:')</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5248,6 +5248,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>يرجى اختيار ملف مفتاح خاص.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>يجب أن يكون المنفذ رقمًا بين 1 و65535.</translation>
     </message>
 </context>
 <context>
@@ -5422,7 +5426,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API مفتاح غير محدد، يرجى إعداد في &quot;إعدادات → AI إعدادات&quot;</translation>
+        <translation>API مفتاح غير محدد، يرجى إعداد في "إعدادات → AI إعدادات"</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5964,11 +5968,11 @@ Enter 发送，Shift+Enter 换行</source>
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>لا أجهزة حتى الآن
-انقر بالضغط الأيمن على المنطقة الفارغة واختر &quot;إضافة التكوين&quot; للبدء</translation>
+انقر بالضغط الأيمن على المنطقة الفارغة واختر "إضافة التكوين" للبدء</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>لا يوجد جهاز يطابق &quot;%1&quot;</translation>
+        <translation>لا يوجد جهاز يطابق "%1"</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6522,7 +6526,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>يرجى إدخال المهمة CLI التي تريد تشغيلها في القسم &quot; CLI المهمة&quot; أولا.</translation>
+        <translation>يرجى إدخال المهمة CLI التي تريد تشغيلها في القسم " CLI المهمة" أولا.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6554,7 +6558,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ خدمة الويب جاهزة: %1 (انقر على &quot;فتح واجهة الويب&quot; للوصول إلى المتصفح)</translation>
+        <translation>✓ خدمة الويب جاهزة: %1 (انقر على "فتح واجهة الويب" للوصول إلى المتصفح)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6566,7 +6570,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>نسخة جديدة تم اكتشافها: %1 (الآن %2 ) ، انقر فوق &quot;تحديث dsh&quot;.</translation>
+        <translation>نسخة جديدة تم اكتشافها: %1 (الآن %2 ) ، انقر فوق "تحديث dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6579,6 +6583,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>ملف تعريف tui غير مضمّن. إذا لم يكن مثبتًا، فشغّل %1 في الطرفية.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>المزيد ▾</translation>
     </message>
 </context>
 <context>
@@ -6641,7 +6649,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>تأكيد إلغاء تثبيت %2 من الملف الشخصي &quot; %1 &quot;؟</translation>
+        <translation>تأكيد إلغاء تثبيت %2 من الملف الشخصي " %1 "؟</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6736,7 +6744,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>يرجى تثبيت ملف تعريف مع واجهة (على سبيل المثال، tui) تحت صفحة &quot;Plugins&quot; أولا.</translation>
+        <translation>يرجى تثبيت ملف تعريف مع واجهة (على سبيل المثال، tui) تحت صفحة "Plugins" أولا.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6981,11 +6989,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; هو الملف الشخصي الافتراضي الحالي، يرجى الانتقال إلى ملف تعريف آخر قبل إزالته.</translation>
+        <translation>" %1 " هو الملف الشخصي الافتراضي الحالي، يرجى الانتقال إلى ملف تعريف آخر قبل إزالته.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot; %1 &quot; بوابة تعمل. يرجى إيقاف بوابة قبل إزالتها.</translation>
+        <translation>" %1 " بوابة تعمل. يرجى إيقاف بوابة قبل إزالتها.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6993,7 +7001,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>تأكيد حذف الملف الشخصي &quot; %1 &quot;؟ لا يمكن إلغاء هذا الإجراء.</translation>
+        <translation>تأكيد حذف الملف الشخصي " %1 "؟ لا يمكن إلغاء هذا الإجراء.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7006,6 +7014,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>لا يمكن العثور على Hermes الدليل الرئيسي</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>جارٍ التحميل...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>لا توجد ملفات تعريف</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>لا توجد نتائج مطابقة</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>قيد التنفيذ...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>فشل تنفيذ الأمر (رمز الخروج %1)</translation>
     </message>
 </context>
 <context>
@@ -7173,7 +7201,7 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>لم يتم حفظ العناصر التالية، يرجى تحريرها يدوياً باستخدام &quot;التكوين الأصلي&quot;:
+        <translation>لم يتم حفظ العناصر التالية، يرجى تحريرها يدوياً باستخدام "التكوين الأصلي":
 %1</translation>
     </message>
     <message>
@@ -7400,6 +7428,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(إجمالي %1 شخصية، شاشة مكسورة)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>المستخدم</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>المساعد</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>الأداة</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>النظام</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7511,6 +7555,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>网关状态：已停止</source>
         <translation>حالة البوابة: متوقفة</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>مسح السجل</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7596,7 +7644,7 @@ Enter 发送，Shift+Enter 换行</source>
 
   %1
 
-بعد التثبيت، انقر فوق &quot;تجديد الحالة&quot;.</translation>
+بعد التثبيت، انقر فوق "تجديد الحالة".</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7721,8 +7769,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;أول اتصال إلى &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;يرجى التحقق من أن هذه بصمات الأصابع تتطابق مع &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; على الخادم قبل قبولها.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;أضف تعليقًا على بصمات الأصابع:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;أضف تعليقًا على بصمات الأصابع:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8721,7 +8769,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>أداة &quot; %1 &quot; غير موجودة</translation>
+        <translation>أداة " %1 " غير موجودة</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8749,7 +8797,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat لم يتم العثور عليه - يرجى استخدام &apos;الملف &gt; فتح config.d...&apos;</translation>
+        <translation>config.dat لم يتم العثور عليه - يرجى استخدام 'الملف &gt; فتح config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8807,7 +8855,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>تأكيد حذف &quot; %1 &quot;؟ لا يمكن إلغاء هذا الإجراء.</translation>
+        <translation>تأكيد حذف " %1 "؟ لا يمكن إلغاء هذا الإجراء.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9085,7 +9133,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>النفق &quot; %1 &quot; تم إنقاذ</translation>
+        <translation>النفق " %1 " تم إنقاذ</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9359,8 +9407,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>تأكيد الحذف</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>تأكيد حذف MCP الخادم &quot; %1 &quot;؟</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>تأكيد حذف MCP الخادم " %1 "؟</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9377,6 +9425,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>لم ينجح في حفظ MCP إعداد: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>جارٍ تحميل إعدادات MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>جارٍ حفظ إعدادات MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>لا توجد خوادم MCP في هذا النطاق. انقر على «إضافة» للإنشاء.</translation>
     </message>
 </context>
 <context>
@@ -9415,7 +9475,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>إعداد الاتصال على الجهاز &quot; %1 &quot; لم يتم العثور عليه.</translation>
+        <translation>إعداد الاتصال على الجهاز " %1 " لم يتم العثور عليه.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9423,7 +9483,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>الجهاز &quot; %1 &quot; يستخدم ssh-agent صوت؛ لا يدعم حاليا اختراق الشبكة الداخلية ssh-agent .</translation>
+        <translation>الجهاز " %1 " يستخدم ssh-agent صوت؛ لا يدعم حاليا اختراق الشبكة الداخلية ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9431,7 +9491,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>الجهاز &quot; %1 &quot; ليس لديه كلمة مرور محفوظة ؛ يتطلب اختراق الشبكة الداخلية كلمة مرور مسبقة التخزين أو التبديل إلى مفتاح تسجيل الدخول الخاص.</translation>
+        <translation>الجهاز " %1 " ليس لديه كلمة مرور محفوظة ؛ يتطلب اختراق الشبكة الداخلية كلمة مرور مسبقة التخزين أو التبديل إلى مفتاح تسجيل الدخول الخاص.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9490,7 +9550,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>تسجيل الدخول التلقائي (مطابقة &apos;سجيل الدخول:&apos; / &apos;كلمة المرور:&apos;)</translation>
+        <translation>تسجيل الدخول التلقائي (مطابقة 'سجيل الدخول:' / 'كلمة المرور:')</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9543,7 +9603,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>إدخال CR ( \r ) قبل واحد LF ( \n ) لإرجاع الدوري إلى بداية الخط.
 عند الإعاقة ، يرسل رجل LF يمكن أن تنتج نموذج السلالم، كما هو موضح من قبل VT.
 LF انخفاض خط واحد؛ فقط CR يعود إلى البداية.العديد من الأجهزة المدمجة لا ترسل CR.
-معادلة لـ &quot;CR في كل LF&quot; من PuTTY.</translation>
+معادلة لـ "CR في كل LF" من PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -9606,28 +9666,28 @@ LF انخفاض خط واحد؛ فقط CR يعود إلى البداية.الع�
         <translation>الاتصال بـ %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;المفاوضات المعاقبة</translation>
+        <source>　协商已关闭</source>
+        <translation>　المفاوضات المعاقبة</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;إمكانية إعادة التدوير عن بعد</translation>
+        <source>　服务端回显</source>
+        <translation>　إمكانية إعادة التدوير عن بعد</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;تداول العملات الأجنبية: الانتظار في وقت مبكر</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　تداول العملات الأجنبية: الانتظار في وقت مبكر</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;تسجيل الدخول: إرسال اسم المستخدم</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　تسجيل الدخول: إرسال اسم المستخدم</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;إرسال رسالة خاصة: إرسال كلمة المرور</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　إرسال رسالة خاصة: إرسال كلمة المرور</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;عدد المشاهدات : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　عدد المشاهدات : %1</translation>
     </message>
 </context>
 <context>
@@ -9849,7 +9909,7 @@ LF انخفاض خط واحد؛ فقط CR يعود إلى البداية.الع�
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>الموقع تم حفظه ومر الصلاحية nginx -t.
-انقر فوق &quot;إعادة تحميل Nginx &quot; لتطبيق التغييرات.</translation>
+انقر فوق "إعادة تحميل Nginx " لتطبيق التغييرات.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9961,7 +10021,7 @@ LF انخفاض خط واحد؛ فقط CR يعود إلى البداية.الع�
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>تأكيد حذف الملف الشخصي &quot; %1 &quot;؟ لا يمكن إلغاء هذه العملية.</translation>
+        <translation>تأكيد حذف الملف الشخصي " %1 "؟ لا يمكن إلغاء هذه العملية.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10548,7 +10608,7 @@ PID: %2</translation>
     <message>
         <source>命令的标准输入/输出即为到目标主机的字节流（同 OpenSSH 的 ProxyCommand）。
 占位符：%h = 目标主机，%p = 目标端口，%r = 登录用户名，%% = 百分号。</source>
-        <translation>الإدخال القياسي للكوماند /output هو تدفق بايت إلى مستودع الهدف (مثل OpenSSH&apos;s ProxyCommand).
+        <translation>الإدخال القياسي للكوماند /output هو تدفق بايت إلى مستودع الهدف (مثل OpenSSH's ProxyCommand).
 الموقع: %h = المستضيف المستهدف، %p = بوابة المستهدفة، %r = اسم المستخدم، %% = علامة النسبة المئوية.</translation>
     </message>
     <message>
@@ -10623,7 +10683,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>يرجى إضافة مستودع واحد على الأقل أو تغيير نوع البروكسي إلى &quot;لا بروكسي&quot;.</translation>
+        <translation>يرجى إضافة مستودع واحد على الأقل أو تغيير نوع البروكسي إلى "لا بروكسي".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10803,7 +10863,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>يرجى إدخال كلمة المرور وانقر فوق &quot;اتصال&quot;</translation>
+        <translation>يرجى إدخال كلمة المرور وانقر فوق "اتصال"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10845,7 +10905,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>نافذة تغيرت إلى %1 ، انقر فوق &quot;تطبيق&quot; لإعادة الاتصال وتطابق</translation>
+        <translation>نافذة تغيرت إلى %1 ، انقر فوق "تطبيق" لإعادة الاتصال وتطابق</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10853,7 +10913,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 ملفات بعيدة النسخ، إجمالي %2، تتجاوز %3 دون رد تلقائي – انقر فوق &quot;العودة&quot; لتأكيد</translation>
+        <translation>%1 ملفات بعيدة النسخ، إجمالي %2، تتجاوز %3 دون رد تلقائي – انقر فوق "العودة" لتأكيد</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10889,7 +10949,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>الملفات البعيدة تتجاوز %1 ، تم إيقاف التزامن التلقائي - انقر فوق &quot;Retrieve&quot; لنقلها يدويًا</translation>
+        <translation>الملفات البعيدة تتجاوز %1 ، تم إيقاف التزامن التلقائي - انقر فوق "Retrieve" لنقلها يدويًا</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11037,7 +11097,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>يمكن لكل خلية أن تحتوي على خط أوامر واحد فقط ؛ يتطلب محتوى متعدد الخطوط &quot;تحرير النص&quot;.</translation>
+        <translation>يمكن لكل خلية أن تحتوي على خط أوامر واحد فقط ؛ يتطلب محتوى متعدد الخطوط "تحرير النص".</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11065,7 +11125,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>لا توجد خطوط متوقفة لإرسالها. &quot;إرسال&quot; يشير إلى نجاح الكتابة المحلية ، وليس تأكيد التنفيذ على الجهاز.</translation>
+        <translation>لا توجد خطوط متوقفة لإرسالها. "إرسال" يشير إلى نجاح الكتابة المحلية ، وليس تأكيد التنفيذ على الجهاز.</translation>
     </message>
 </context>
 <context>
@@ -11149,7 +11209,7 @@ PID: %2</translation>
         <translation>إرسال سلسلة متعددة الخطوط - %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>الميناء السريع المستهدف: %1 خط الإرسال النهاية: %2</translation>
     </message>
     <message>
@@ -11209,7 +11269,7 @@ PID: %2</translation>
         <translation>مواصلة</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 خطوط إرسال %3</translation>
     </message>
     <message>
@@ -11246,8 +11306,8 @@ PID: %2</translation>
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>إضافة CR ( \r ) عند تلقي LF ( \n ) معزولة ، تحريك المحاور مرة أخرى إلى بداية الخط.
 يسبب إلغاء الإنتاج الخام LF من بعيد ، مما يؤدي إلى عرض متوتر - هذا هو السلوك الصحيح VT
-( LF فقط يتحرك خط واحد؛ العودة إلى العمود الصفر هو وظيفة CR &apos;)، ولكن معظم الأجهزة المتسلسلة لا ترسل CR .
-ما يعادل &quot;CR المهمة في كل LF&quot; من PuTTY.</translation>
+( LF فقط يتحرك خط واحد؛ العودة إلى العمود الصفر هو وظيفة CR ')، ولكن معظم الأجهزة المتسلسلة لا ترسل CR .
+ما يعادل "CR المهمة في كل LF" من PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11330,8 +11390,8 @@ PID: %2</translation>
         <translation>اتصل بـ %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;عدد المشاهدات : %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　عدد المشاهدات : %1</translation>
     </message>
 </context>
 <context>
@@ -11363,8 +11423,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>إعادة تشغيل السياسة:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>مثال: nginx -g &apos;daemon off؛&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>مثال: nginx -g 'daemon off؛'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12036,7 +12096,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>اختر ومشاهدة مسبقة في الوقت الحقيقي، انقر فوق &apos; OK &apos; لتطبيق وتخزين.</translation>
+        <translation>اختر ومشاهدة مسبقة في الوقت الحقيقي، انقر فوق ' OK ' لتطبيق وتخزين.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12101,7 +12161,7 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>عدد خطوط الإنتاج التاريخ النهائي التي يجب الاحتفاظ بها، وكذلك نطاق &quot;العثور&quot;.
+        <translation>عدد خطوط الإنتاج التاريخ النهائي التي يجب الاحتفاظ بها، وكذلك نطاق "العثور".
 المزيد من الخطوط تستهلك المزيد من الذاكرة ؛ يوصى 10000 + لحل المشاكل في السجلات عبر الإنترنت.</translation>
     </message>
     <message>
@@ -12248,7 +12308,7 @@ ID: %3
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>تسمية تلقائيًا باسم &quot;الأداة + الوقت&quot;</translation>
+        <translation>تسمية تلقائيًا باسم "الأداة + الوقت"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12305,7 +12365,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>هذا يحدد &quot;البروكسي العالمي&quot;: ستستخدم الأجهزة ذات نوع البروكسي المحدد إلى &quot;البروكي العالمي&quot; هذا التكوين.
+        <translation>هذا يحدد "البروكسي العالمي": ستستخدم الأجهزة ذات نوع البروكسي المحدد إلى "البروكي العالمي" هذا التكوين.
 تعديل مرة واحدة وسيتم تحديث جميع الأجهزة التي تستخدمها.الأجهزة يمكن أيضا تكوين البروكسي الخاصة بها بشكل مستقل دون التأثير على هذا الإعداد العالمي.</translation>
     </message>
     <message>
@@ -12438,6 +12498,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>لا يمكن حفظ الإعدادات: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>جارٍ تحميل الإعدادات...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>لا توجد إعدادات محفوظة بعد</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>جارٍ حفظ الإعدادات...</translation>
     </message>
 </context>
 <context>
@@ -12968,7 +13040,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md النص الأصلي (انقر على &quot;إصلاح&quot; لتعديل)</translation>
+        <translation>SKILL .md النص الأصلي (انقر على "إصلاح" لتعديل)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13163,7 +13235,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定删除片段「%1」吗？</source>
-        <translation>تأكيد إزالة القطع &quot;%1 &quot;؟</translation>
+        <translation>تأكيد إزالة القطع "%1 "؟</translation>
     </message>
     <message>
         <source>删除失败</source>
@@ -13333,7 +13405,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>لا توجد مفاتيح حتى الآن؛ انقر فوق &quot;مفتاح توليد&quot; لإنشاء أول واحد.</translation>
+        <translation>لا توجد مفاتيح حتى الآن؛ انقر فوق "مفتاح توليد" لإنشاء أول واحد.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13345,7 +13417,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>تم إنتاج &quot; %1 &quot; ( %2 )</translation>
+        <translation>تم إنتاج " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13365,7 +13437,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>أداة &quot; %1 &quot; غير موجودة</translation>
+        <translation>أداة " %1 " غير موجودة</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13378,7 +13450,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>تأكيد حذف مفتاح &quot; %1 &quot;؟
+        <translation>تأكيد حذف مفتاح " %1 "؟
 سيتم حذف الملفات الرئيسية الخاصة والعامة ولا يمكن استردادها.</translation>
     </message>
     <message>
@@ -13580,8 +13652,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>تحديث Claude الرمز ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>فتح المحطة لتثبيت Claude الرمز. انقر فوق &quot;إعادة الوضع&quot; بعد الانتهاء من التثبيت...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>فتح المحطة لتثبيت Claude الرمز. انقر فوق "إعادة الوضع" بعد الانتهاء من التثبيت...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13860,6 +13932,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>هل تم تعديل الوثيقة ، هل تم حفظها قبل إغلاقها؟</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 التالي · %2 السابق</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>المباراة السابقة ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>المباراة القادمة ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>قفز إلى الخط المحدد ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13925,7 +14013,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>تأكيد حذف النفق &quot; %1 &quot;؟</translation>
+        <translation>تأكيد حذف النفق " %1 "؟</translation>
     </message>
 </context>
 <context>
@@ -13958,7 +14046,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>العثور على &quot; %1 &quot;</translation>
+        <translation>العثور على " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14102,7 +14190,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>لا تحفظ</translation>
     </message>
 </context>

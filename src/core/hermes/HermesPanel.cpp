@@ -2,6 +2,7 @@
 // 对应Python: core/hermes/hermes_panel.py + cron_widget.py + gateway_widget.py
 //             + skills_widget.py 的 UI 部分
 
+#include "widgets/FlowLayout.h"
 #include "widgets/LiveUiText.h"
 #include "hermes/HermesPanel.h"
 
@@ -16,8 +17,6 @@
 #include <QDateTime>
 #include <QFormLayout>
 #include <QFrame>
-#include <QGridLayout>
-#include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonDocument>
@@ -29,9 +28,11 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSplitter>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTextEdit>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 
@@ -75,7 +76,9 @@ HermesPanel::HermesPanel(QWidget *parent)
 void HermesPanel::buildUi()
 {
     auto *rootLayout = new QVBoxLayout(this);
-    rootLayout->setContentsMargins(4, 4, 4, 4);
+    rootLayout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                                   theme::spacing::md, theme::spacing::md);
+    rootLayout->setSpacing(theme::spacing::sm);
 
     // --- 连接模式选择 --- 对应Python: hermes_panel 顶部的连接下拉框
     //(与 ClaudeCodePanel 的连接模式同款;index 0 恒为"本地")
@@ -95,7 +98,8 @@ void HermesPanel::buildUi()
     rootLayout->addLayout(topLayout);
 
     auto *splitter = new QSplitter(Qt::Vertical, this);
-    rootLayout->addWidget(splitter);
+    m_splitter = splitter;
+    rootLayout->addWidget(splitter, 1);
 
     auto *tabs = new QTabWidget(splitter);
     m_tabWidget = tabs;
@@ -108,6 +112,8 @@ void HermesPanel::buildUi()
     // --- 部署状态 Tab --- 对应Python: status_widget.StatusWidget
     m_statusWidget = new HermesStatusWidget(tabs);
     m_statusWidget->setBackend(m_backend);
+    connect(m_statusWidget, &HermesStatusWidget::logMessage,
+            this, &HermesPanel::appendLog);
     i18n::addTab(tabs, m_statusWidget, [] { return QCoreApplication::translate("HermesPanel", "部署状态"); });
 
     // --- 配置管理 Tab --- 对应Python: config_widget.ConfigWidget
@@ -120,12 +126,19 @@ void HermesPanel::buildUi()
     m_memoryWidget->setBackend(m_backend);
     i18n::addTab(tabs, m_memoryWidget, [] { return QCoreApplication::translate("HermesPanel", "Memory 浏览"); });
 
-    // --- 定时任务 Tab --- 对应Python: cron_widget.CronWidget
-    auto *cronTab = new QWidget(tabs);
-    m_cronTab = cronTab;
+    // --- 定时任务 Tab（外包 QScrollArea 避免小窗纵向拥挤） ---
+    auto *cronScroll = new QScrollArea(tabs);
+    cronScroll->setWidgetResizable(true);
+    cronScroll->setFrameShape(QFrame::NoFrame);
+    auto *cronTab = new QWidget(cronScroll);
+    m_cronTab = cronScroll;
     auto *cronLayout = new QVBoxLayout(cronTab);
+    cronLayout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                                   theme::spacing::md, theme::spacing::md);
+    cronLayout->setSpacing(theme::spacing::sm);
 
     m_jobTable = new QTableWidget(0, 6, cronTab);
+    m_jobTable->setMinimumHeight(140);
     i18n::bind(m_jobTable, [this] {
         m_jobTable->setHorizontalHeaderLabels({QCoreApplication::translate("HermesPanel", "名称"), QCoreApplication::translate("HermesPanel", "计划"),
          QCoreApplication::translate("HermesPanel", "状态"), QCoreApplication::translate("HermesPanel", "上次运行"),
@@ -141,6 +154,7 @@ void HermesPanel::buildUi()
 
     m_jobDetail = new QTextEdit(cronTab);
     m_jobDetail->setReadOnly(true);
+    m_jobDetail->setMinimumHeight(90);
     i18n::bind(m_jobDetail, [this] {
         m_jobDetail->setPlaceholderText(QCoreApplication::translate("HermesPanel", "选择任务查看详情"));
     });
@@ -182,7 +196,8 @@ void HermesPanel::buildUi()
     i18n::bind(m_promptEdit, [this] {
         m_promptEdit->setPlaceholderText(QCoreApplication::translate("HermesPanel", "任务提示词"));
     });
-    m_promptEdit->setMaximumHeight(72);
+    m_promptEdit->setMinimumHeight(56);
+    m_promptEdit->setMaximumHeight(84);
     cronLayout->addWidget(m_promptEdit);
 
     auto *cronBtnRow = new QHBoxLayout();
@@ -191,6 +206,8 @@ void HermesPanel::buildUi()
     auto *deleteJobBtn = i18n::text(new QPushButton(cronTab), [] { return QCoreApplication::translate("HermesPanel", "删除"); });
     auto *pauseResumeBtn = i18n::text(new QPushButton(cronTab), [] { return QCoreApplication::translate("HermesPanel", "暂停/恢复"); });
     auto *runNowBtn = i18n::text(new QPushButton(cronTab), [] { return QCoreApplication::translate("HermesPanel", "立即运行"); });
+    theme::setVariant(createJobBtn, theme::Variant::Primary);
+    theme::setVariant(deleteJobBtn, theme::Variant::Danger);
     connect(refreshJobsBtn, &QPushButton::clicked,
             m_tasks, &HermesTaskModel::loadJobs);
     connect(createJobBtn, &QPushButton::clicked,
@@ -208,32 +225,32 @@ void HermesPanel::buildUi()
     cronBtnRow->addWidget(runNowBtn);
     cronBtnRow->addStretch(1);
     cronLayout->addLayout(cronBtnRow);
+    cronScroll->setWidget(cronTab);
 
-    i18n::addTab(tabs, cronTab, [] { return QCoreApplication::translate("HermesPanel", "定时任务"); });
+    i18n::addTab(tabs, cronScroll, [] { return QCoreApplication::translate("HermesPanel", "定时任务"); });
 
-    // --- 网关 Tab --- 对应Python: gateway_widget.GatewayWidget
-    //(addTab 挪到技能 Tab 之后,保持与 Python 的 Tab 顺序一致)
+    // --- 网关 Tab ---
     auto *gatewayTab = new QWidget(tabs);
     m_gatewayTab = gatewayTab;
-    // 对应Python: core/hermes/gateway_widget.py:273-275
     auto *gatewayLayout = new QVBoxLayout(gatewayTab);
-    gatewayLayout->setContentsMargins(8, 8, 8, 8);
+    gatewayLayout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                                      theme::spacing::md, theme::spacing::md);
     gatewayLayout->setSpacing(10);
 
-    // 顶部:网关状态栏 对应Python: core/hermes/gateway_widget.py:277-296
-    //(顺序 = 状态标签 → 伸缩 → 启动 → 停止 → 刷新)
     auto *gwStatusRow = new QHBoxLayout();
-    m_gatewayStatusLabel = new QLabel(tr("网关状态：未知"), gatewayTab);
+    m_gatewayStatusLabel = i18n::text(new QLabel(gatewayTab), [] { return tr("网关状态：未知"); });
     m_gatewayStatusLabel->setStyleSheet(QStringLiteral("font-weight: bold;"));
     gwStatusRow->addWidget(m_gatewayStatusLabel);
     gwStatusRow->addStretch();
 
     m_gatewayStartBtn = i18n::text(new QPushButton(gatewayTab), [] { return tr("启动网关"); });
+    theme::setVariant(m_gatewayStartBtn, theme::Variant::Primary);
     connect(m_gatewayStartBtn, &QPushButton::clicked,
             this, &HermesPanel::onStartGatewayClicked);
     gwStatusRow->addWidget(m_gatewayStartBtn);
 
     m_gatewayStopBtn = i18n::text(new QPushButton(gatewayTab), [] { return tr("停止网关"); });
+    theme::setVariant(m_gatewayStopBtn, theme::Variant::Danger);
     connect(m_gatewayStopBtn, &QPushButton::clicked,
             this, &HermesPanel::onStopGatewayClicked);
     gwStatusRow->addWidget(m_gatewayStopBtn);
@@ -244,34 +261,22 @@ void HermesPanel::buildUi()
     gwStatusRow->addWidget(gwRefreshBtn);
     gatewayLayout->addLayout(gwStatusRow);
 
-    // 主体:平台卡片网格(3 列,可滚动)
-    // 对应Python: core/hermes/gateway_widget.py:298-311
+    // 主体: 响应式 FlowLayout 平台卡片网格，展开某张卡的配置表单不影响同行高度
     auto *gwScroll = new QScrollArea(gatewayTab);
     gwScroll->setWidgetResizable(true);
     gwScroll->setFrameShape(QFrame::NoFrame);
     auto *gwScrollContent = new QWidget(gwScroll);
-    auto *gwGrid = new QGridLayout(gwScrollContent);
-    gwGrid->setSpacing(10);
-    gwGrid->setContentsMargins(0, 0, 0, 0);
-    buildPlatformCards(gwGrid, gwScrollContent);
+    auto *gwFlow = new FlowLayout(gwScrollContent, 10, 260, 380);
+    buildPlatformCards(gwFlow, gwScrollContent);
     gwScroll->setWidget(gwScrollContent);
     gatewayLayout->addWidget(gwScroll, 1);
-
-    // 底部:网关页独立的操作日志
-    // 对应Python: core/hermes/gateway_widget.py:313-320
-    auto *gwLogGroup = new QGroupBox(gatewayTab);
-    i18n::bind(gwLogGroup, [gwLogGroup] { gwLogGroup->setTitle(tr("操作日志")); });
-    auto *gwLogLayout = new QVBoxLayout(gwLogGroup);
-    m_gatewayLogText = new QTextEdit(gwLogGroup);
-    m_gatewayLogText->setReadOnly(true);
-    m_gatewayLogText->setMaximumHeight(150);
-    gwLogLayout->addWidget(m_gatewayLogText);
-    gatewayLayout->addWidget(gwLogGroup);
 
     // --- 技能 Tab --- 对应Python: skills_widget.SkillsWidget
     auto *skillsTab = new QWidget(tabs);
     m_skillsTab = skillsTab;
     auto *skillsLayout = new QHBoxLayout(skillsTab);
+    skillsLayout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                                     theme::spacing::md, theme::spacing::md);
 
     auto *skillLeft = new QVBoxLayout();
     m_skillList = new QListWidget(skillsTab);
@@ -287,6 +292,8 @@ void HermesPanel::buildUi()
     auto *installSkillBtn = i18n::text(new QPushButton(skillsTab), [] { return QCoreApplication::translate("HermesPanel", "安装"); });
     auto *removeSkillBtn = i18n::text(new QPushButton(skillsTab), [] { return QCoreApplication::translate("HermesPanel", "删除"); });
     auto *refreshSkillsBtn = i18n::text(new QPushButton(skillsTab), [] { return QCoreApplication::translate("HermesPanel", "刷新"); });
+    theme::setVariant(installSkillBtn, theme::Variant::Primary);
+    theme::setVariant(removeSkillBtn, theme::Variant::Danger);
     connect(installSkillBtn, &QPushButton::clicked,
             this, &HermesPanel::onInstallSkillClicked);
     connect(removeSkillBtn, &QPushButton::clicked,
@@ -310,40 +317,120 @@ void HermesPanel::buildUi()
     i18n::addTab(tabs, skillsTab, [] { return QCoreApplication::translate("HermesPanel", "Skills 管理"); });
     i18n::addTab(tabs, gatewayTab, [] { return QCoreApplication::translate("HermesPanel", "消息网关"); });
 
-    // --- 下半部:共享日志 ---
-    m_logView = new QTextEdit(splitter);
+    // --- 下半部: 统一可折叠共享日志抽屉（收口状态/定时任务/技能/网关全部日志） ---
+    m_logDrawer = new QWidget(splitter);
+    m_logDrawer->setObjectName(QStringLiteral("hermesLogDrawer"));
+    auto *drawerLayout = new QVBoxLayout(m_logDrawer);
+    drawerLayout->setContentsMargins(0, 2, 0, 0);
+    drawerLayout->setSpacing(4);
+
+    auto *drawerHeader = new QHBoxLayout();
+    drawerHeader->setContentsMargins(0, 0, 0, 0);
+    m_logToggleBtn = new QToolButton(m_logDrawer);
+    m_logToggleBtn->setObjectName(QStringLiteral("hermesLogToggle"));
+    m_logToggleBtn->setCheckable(true);
+    m_logToggleBtn->setAutoRaise(true);
+    m_logToggleBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    connect(m_logToggleBtn, &QToolButton::toggled,
+            this, &HermesPanel::setLogDrawerExpanded);
+    drawerHeader->addWidget(m_logToggleBtn);
+    drawerHeader->addStretch(1);
+
+    auto *clearLogBtn = i18n::text(new QPushButton(m_logDrawer), [] { return tr("清空日志"); });
+    theme::setVariant(clearLogBtn, theme::Variant::Ghost);
+    drawerHeader->addWidget(clearLogBtn);
+    drawerLayout->addLayout(drawerHeader);
+
+    m_logView = new QTextEdit(m_logDrawer);
     m_logView->setReadOnly(true);
     i18n::bind(m_logView, [this] {
         m_logView->setPlaceholderText(QCoreApplication::translate("HermesPanel", "执行状态与操作日志"));
     });
+    connect(clearLogBtn, &QPushButton::clicked, m_logView, &QTextEdit::clear);
+    drawerLayout->addWidget(m_logView, 1);
+
+    i18n::bind(m_logToggleBtn, [this] {
+        m_logToggleBtn->setText(
+            (m_logExpanded ? QStringLiteral("▾ ") : QStringLiteral("▸ "))
+            + tr("操作日志"));
+    });
 
     splitter->addWidget(tabs);
-    splitter->addWidget(m_logView);
-    splitter->setStretchFactor(0, 3);
+    splitter->addWidget(m_logDrawer);
+    splitter->setStretchFactor(0, 4);
     splitter->setStretchFactor(1, 1);
+    splitter->setChildrenCollapsible(false);
+    setLogDrawerExpanded(false);
 
     // Tab 切换懒加载 + 连接模式切换 + Agent 页"在终端中打开"转发。
-    // 所有 Tab 加完后再连,避免 addTab 过程触发多余的 currentChanged 刷新。
     connect(m_tabWidget, &QTabWidget::currentChanged,
             this, &HermesPanel::onTabChanged);
     connect(m_modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &HermesPanel::onModeChanged);
     connect(m_agentWidget, &HermesAgentWidget::openTerminalRequested,
             this, &HermesPanel::openTerminalRequested);
+
+    setupCursors();
+}
+
+void HermesPanel::setupCursors()
+{
+    for (QTabWidget *tw : findChildren<QTabWidget *>())
+        tw->tabBar()->setCursor(Qt::PointingHandCursor);
+    for (QPushButton *btn : findChildren<QPushButton *>())
+        btn->setCursor(Qt::PointingHandCursor);
+    for (QToolButton *btn : findChildren<QToolButton *>())
+        btn->setCursor(Qt::PointingHandCursor);
+    for (QComboBox *cb : findChildren<QComboBox *>())
+        cb->setCursor(Qt::PointingHandCursor);
+}
+
+void HermesPanel::setLogDrawerExpanded(bool expanded)
+{
+    m_logExpanded = expanded;
+    if (m_logToggleBtn && m_logToggleBtn->isChecked() != expanded) {
+        const QSignalBlocker blocker(m_logToggleBtn);
+        m_logToggleBtn->setChecked(expanded);
+    }
+    if (m_logToggleBtn) {
+        m_logToggleBtn->setText(
+            (m_logExpanded ? QStringLiteral("▾ ") : QStringLiteral("▸ "))
+            + tr("操作日志"));
+    }
+    if (m_logView)
+        m_logView->setVisible(expanded);
+    if (m_logDrawer) {
+        if (expanded) {
+            m_logDrawer->setMinimumHeight(110);
+            m_logDrawer->setMaximumHeight(QWIDGETSIZE_MAX);
+            if (m_splitter)
+                m_splitter->setSizes({480, 150});
+        } else {
+            const int headerH = qMax(28, m_logToggleBtn->sizeHint().height() + 6);
+            m_logDrawer->setMinimumHeight(headerH);
+            m_logDrawer->setMaximumHeight(headerH);
+        }
+    }
+}
+
+void HermesPanel::appendLog(const QString &text)
+{
+    if (!m_logView || text.isEmpty())
+        return;
+    m_logView->append(text);
+    if (!m_logExpanded)
+        setLogDrawerExpanded(true);
 }
 
 // ---------------------------------------------------------------------------
 // gateway platform cards
 // ---------------------------------------------------------------------------
 
-// 对应Python: core/hermes/gateway_widget.py:322-328 _build_platform_cards
-// Python 在 _init_ui 里一次性为 PLATFORMS 全表建卡(8 张,3 列),配置加载完成后
-// 只更新卡片内容而不重建,这里照搬同一时机与顺序。
-void HermesPanel::buildPlatformCards(QGridLayout *grid, QWidget *parent)
+void HermesPanel::buildPlatformCards(FlowLayout *flow, QWidget *parent)
 {
     const QList<GatewayPlatform> all = HermesGateway::platforms();
-    for (int idx = 0; idx < all.size(); ++idx)
-        grid->addWidget(createPlatformCard(all.at(idx), parent), idx / 3, idx % 3);
+    for (const GatewayPlatform &platform : all)
+        flow->addWidget(createPlatformCard(platform, parent));
 }
 
 // 对应Python: core/hermes/gateway_widget.py:330-405 _create_platform_card
@@ -360,8 +447,10 @@ QFrame *HermesPanel::createPlatformCard(const GatewayPlatform &platform,
 
     // 平台名称(中文名来自 HermesGateway::platforms(),如 飞书/企业微信/钉钉)
     auto *nameLabel = new QLabel(platform.name, card);
-    nameLabel->setStyleSheet(
-        QStringLiteral("font-weight: bold; font-size: 14px; border: none;"));
+    QFont nameFont = nameLabel->font();
+    nameFont.setBold(true);
+    nameLabel->setFont(nameFont);
+    nameLabel->setStyleSheet(QStringLiteral("border: none;"));
     cardLayout->addWidget(nameLabel);
 
     // 启用/禁用。Python 用 stateChanged,该信号自 Qt 6.7 起已废弃,这里用语义
@@ -756,7 +845,7 @@ void HermesPanel::onStatusChecked(bool isRunning)
 // 对应Python: core/hermes/gateway_widget.py:581-583 _append_log
 void HermesPanel::appendGatewayLog(const QString &text)
 {
-    m_gatewayLogText->append(text);
+    appendLog(text);
 }
 
 // ---------------------------------------------------------------------------
@@ -817,31 +906,21 @@ void HermesPanel::onRemoveSkillClicked()
 
 void HermesPanel::onCommandDone(const QString &description, const QString &output, bool skillOperation)
 {
-    m_logView->append(QStringLiteral("[%1] %2\n%3")
-                          .arg(QDateTime::currentDateTime()
-                                   .toString(QStringLiteral("HH:mm:ss")),
-                               description, output.trimmed()));
+    Q_UNUSED(skillOperation);
+    appendLog(QStringLiteral("[%1] %2\n%3")
+                  .arg(QDateTime::currentDateTime()
+                           .toString(QStringLiteral("HH:mm:ss")),
+                       description, output.trimmed()));
     // 任务操作完成后自动刷新列表
     if (sender() == m_tasks)
         m_tasks->loadJobs();
-    // 网关自身的输出再进网关页的独立日志
-    // 对应Python: core/hermes/gateway_widget.py:534-536 _on_command_done
-    if (sender() == m_gateway && !skillOperation) {
-        appendGatewayLog(
-            QStringLiteral("[%1] %2").arg(description, output.trimmed()));
-    }
 }
 
 void HermesPanel::onErrorOccurred(const QString &message, bool skillOperation)
 {
-    m_logView->append(QCoreApplication::translate("HermesPanel", "[错误] %1").arg(message));
-    // 对应Python: core/hermes/gateway_widget.py:538-543 _on_error
-    // 出错后按真实状态恢复按钮,避免卡在过渡态或误开两个按钮。只处理网关自身
-    // 的错误(Python 每个页面有独立 worker;C++ 这里按 sender + 描述过滤)。
-    if (sender() == m_gateway && !skillOperation) {
-        appendGatewayLog(QCoreApplication::translate("HermesPanel", "[错误] %1").arg(message));
+    appendLog(QCoreApplication::translate("HermesPanel", "[错误] %1").arg(message));
+    if (sender() == m_gateway && !skillOperation)
         m_gateway->checkStatus();
-    }
 }
 
 } // namespace cubeshell

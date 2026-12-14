@@ -2,10 +2,12 @@
 #include "file_browser_path_bar.h"
 #include "file_browser_common.h"
 #include "local_file_browser_widget.h"
+#include "util/ThemeManager.h"
 
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QImage>
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -159,9 +161,11 @@ static bool testLocalActions()
     auto *refresh = bar->findChild<QToolButton *>(QStringLiteral("fileBrowserRefresh"));
     auto *up = bar->findChild<QToolButton *>(QStringLiteral("fileBrowserUp"));
     auto *newFolder = bar->findChild<QToolButton *>(QStringLiteral("fileBrowserNewFolder"));
-    CHECK(hidden && refresh && up && newFolder && hidden->isChecked());
+    CHECK(hidden && refresh && up && newFolder && !hidden->isChecked());
     auto *config = entry(tree, QStringLiteral(".config"));
-    CHECK(config);
+    CHECK(config && config->isHidden() && entry(tree, QStringLiteral(".secret"))->isHidden());
+    hidden->click();
+    CHECK(hidden->isChecked() && !config->isHidden() && !entry(tree, QStringLiteral(".secret"))->isHidden());
     config->setExpanded(true);
     CHECK(config->childCount() == 1 && config->child(0)->text(0) == QStringLiteral("visible.txt"));
     tree->setCurrentItem(config->child(0));
@@ -199,12 +203,74 @@ static bool testLocalActions()
     return true;
 }
 
+static bool testNarrowLayoutAndThemeIcon(QApplication &app)
+{
+    ThemeManager::applyTheme(&app, ThemeManager::Appearance::Dark);
+    // 复现 qdarktheme/dark.qss 里全局 QToolButton 规则（单测未打包 qdarktheme.qrc 时同样能测到）
+    app.setStyleSheet(app.styleSheet() + QStringLiteral(
+        "\nQToolButton { padding: 5px; spacing: 2px; border-radius: 2px; }"
+        "\nQToolButton::menu-indicator { height: 18px; width: 18px; top: 6px; left: 3px; }"));
+    LocalFileBrowserWidget browser;
+    browser.setRootPath(QStringLiteral("/"));
+    auto *bar = browser.findChild<FileBrowserPathBar *>();
+    CHECK(bar);
+    bar->setPath(QStringLiteral("/opt/console"));
+    browser.resize(420, 120);
+    browser.show();
+    QCoreApplication::processEvents();
+
+    auto *crumbs = bar->findChild<QWidget *>(QStringLiteral("fileBrowserBreadcrumbs"));
+    auto *overflow = bar->findChild<QToolButton *>(QStringLiteral("fileBrowserAncestors"));
+    auto *newFolder = bar->findChild<QToolButton *>(QStringLiteral("fileBrowserNewFolder"));
+    CHECK(crumbs && overflow && newFolder);
+    CHECK(!overflow->isVisible());
+    const int normalHeight = crumbs->height();
+
+    const QString previewDir = qEnvironmentVariable("CUBESHELL_PATHBAR_PREVIEW_DIR");
+    if (!previewDir.isEmpty()) {
+        QDir().mkpath(previewDir);
+        browser.grab(QRect(0, 0, browser.width(), 72)).save(previewDir + QStringLiteral("/dark-wide.png"));
+    }
+
+    // 缩到面板最小宽度：折叠按钮可见，但路径框高度不能被 menu-indicator 撑高，
+    // 当前目录段仍可见且文字非空，所有子控件都在路径框内部不溢出。
+    const int minW = browser.minimumSizeHint().width();
+    browser.resize(minW, 120);
+    QCoreApplication::processEvents();
+    CHECK(overflow->isVisible());
+    CHECK(!overflow->menu()->actions().isEmpty());
+    CHECK(crumbs->height() <= normalHeight + 1);
+    auto *current = crumb(*bar, QStringLiteral("/opt/console"));
+    CHECK(current && !current->text().isEmpty());
+    CHECK(crumbs->rect().contains(overflow->geometry()));
+    CHECK(crumbs->rect().contains(current->geometry()));
+
+    if (!previewDir.isEmpty())
+        browser.grab(QRect(0, 0, browser.width(), 72)).save(previewDir + QStringLiteral("/dark-min.png"));
+
+    // 新建文件夹图标应随深浅主题自适应换色（而非静态系统彩色位图）。
+    const QImage darkIcon = newFolder->icon().pixmap(QSize(16, 16)).toImage();
+    ThemeManager::applyTheme(&app, ThemeManager::Appearance::Light);
+    QCoreApplication::processEvents();
+    const QImage lightIcon = newFolder->icon().pixmap(QSize(16, 16)).toImage();
+    CHECK(!darkIcon.isNull() && !lightIcon.isNull() && darkIcon != lightIcon);
+
+    if (!previewDir.isEmpty()) {
+        browser.grab(QRect(0, 0, browser.width(), 72)).save(previewDir + QStringLiteral("/light-min.png"));
+        browser.resize(420, 120);
+        QCoreApplication::processEvents();
+        browser.grab(QRect(0, 0, browser.width(), 72)).save(previewDir + QStringLiteral("/light-wide.png"));
+    }
+    return true;
+}
+
 int main(int argc, char **argv)
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QStandardPaths::setTestModeEnabled(true);
     QApplication app(argc, argv);
-    if (!testPathEditing() || !testRootKinds() || !testLocalActions()) return 1;
+    if (!testPathEditing() || !testRootKinds() || !testLocalActions()
+        || !testNarrowLayoutAndThemeIcon(app)) return 1;
     qInfo() << "File browser navigation checks passed";
     return 0;
 }

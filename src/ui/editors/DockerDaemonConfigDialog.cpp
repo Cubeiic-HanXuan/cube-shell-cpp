@@ -2,16 +2,16 @@
 // 对应Python: core/docker/docker_compose_editor.py:530-589 (DockerDaemonConfigDialog)
 
 #include "DockerDaemonConfigDialog.h"
+#include "CodeEditor.h"
 
-#include <QFont>
-#include <QHBoxLayout>
+#include <QDialogButtonBox>
+#include <QFontDatabase>
 #include <QLabel>
-#include <QMessageBox>
 #include <QPushButton>
-#include <QTextEdit>
 #include <QVBoxLayout>
 
 #include "docker/DockerManager.h"
+#include "util/DesignTokens.h"
 
 namespace cubeshell {
 
@@ -22,48 +22,67 @@ DockerDaemonConfigDialog::DockerDaemonConfigDialog(QWidget *parent)
     setMinimumWidth(600);
     setMinimumHeight(400);
 
-    // 创建主布局
     auto *layout = new QVBoxLayout(this);
 
-    // 创建配置编辑器
-    m_editor = new QTextEdit(this);
-    m_editor->setFont(QFont(QStringLiteral("Courier New"), 10));
+    m_editor = new CodeEditor(this);
+    m_editor->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     m_editor->setPlaceholderText(tr("请输入daemon.json的配置内容..."));
+    m_editor->setPlainText(DockerManager::defaultDaemonJson());
 
-    // 添加默认配置（registry-mirrors）。对应Python: 548-553 行
-    m_editor->setText(DockerManager::defaultDaemonJson());
+    m_errorLabel = new QLabel(this);
+    m_errorLabel->setObjectName(QStringLiteral("daemonConfigStatus"));
+    m_errorLabel->setWordWrap(true);
+    m_errorLabel->setVisible(false);
 
-    // 创建按钮
-    auto *buttonLayout = new QHBoxLayout();
+    connect(m_editor, &QPlainTextEdit::textChanged, this, [this]() {
+        if (m_errorLabel->isVisible())
+            m_errorLabel->setVisible(false);
+    });
 
-    auto *validateButton = new QPushButton(tr("验证配置"), this);
+    auto *buttonBox = new QDialogButtonBox(this);
+    auto *validateButton = buttonBox->addButton(tr("验证配置"), QDialogButtonBox::ActionRole);
+    auto *applyButton = buttonBox->addButton(tr("应用配置"), QDialogButtonBox::AcceptRole);
+    buttonBox->addButton(tr("取消"), QDialogButtonBox::RejectRole);
+    theme::setVariant(applyButton, theme::Variant::Primary);
+
     connect(validateButton, &QPushButton::clicked,
             this, &DockerDaemonConfigDialog::validateConfig);
+    connect(buttonBox, &QDialogButtonBox::accepted, this, &DockerDaemonConfigDialog::accept);
+    connect(buttonBox, &QDialogButtonBox::rejected, this, &DockerDaemonConfigDialog::reject);
 
-    auto *applyButton = new QPushButton(tr("应用配置"), this);
-    connect(applyButton, &QPushButton::clicked, this, &DockerDaemonConfigDialog::accept);
-
-    auto *cancelButton = new QPushButton(tr("取消"), this);
-    connect(cancelButton, &QPushButton::clicked, this, &DockerDaemonConfigDialog::reject);
-
-    buttonLayout->addWidget(validateButton);
-    buttonLayout->addWidget(applyButton);
-    buttonLayout->addWidget(cancelButton);
-
-    // 添加组件到主布局
     layout->addWidget(new QLabel(tr("Docker守护进程配置 (daemon.json):"), this));
-    layout->addWidget(m_editor);
-    layout->addLayout(buttonLayout);
+    layout->addWidget(m_editor, 1);
+    layout->addWidget(m_errorLabel);
+    layout->addWidget(buttonBox);
 }
 
-// 对应Python: validate_config（576-582 行）
+void DockerDaemonConfigDialog::accept()
+{
+    // 关闭前先校验 JSON：非法时原地保留全部用户输入并给出行内提示，避免关闭后丢失编辑。
+    QString error;
+    if (!DockerManager::validateDaemonJson(m_editor->toPlainText(), &error)) {
+        theme::setTone(m_errorLabel, theme::Tone::Danger);
+        m_errorLabel->setText(tr("配置格式错误：%1").arg(error));
+        m_errorLabel->setVisible(true);
+        m_editor->setFocus();
+        return;
+    }
+    QDialog::accept();
+}
+
 void DockerDaemonConfigDialog::validateConfig()
 {
     QString error;
-    if (DockerManager::validateDaemonJson(m_editor->toPlainText(), &error))
-        QMessageBox::information(this, tr("验证成功"), tr("配置格式正确！"));
-    else
-        QMessageBox::warning(this, tr("验证失败"), tr("配置格式错误：%1").arg(error));
+    if (DockerManager::validateDaemonJson(m_editor->toPlainText(), &error)) {
+        theme::setTone(m_errorLabel, theme::Tone::Success);
+        m_errorLabel->setText(tr("配置格式正确！"));
+        m_errorLabel->setVisible(true);
+    } else {
+        theme::setTone(m_errorLabel, theme::Tone::Danger);
+        m_errorLabel->setText(tr("配置格式错误：%1").arg(error));
+        m_errorLabel->setVisible(true);
+        m_editor->setFocus();
+    }
 }
 
 QString DockerDaemonConfigDialog::configText() const

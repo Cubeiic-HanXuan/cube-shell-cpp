@@ -2071,7 +2071,7 @@
         <translation>Неуспешный за %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
+        <source>TOML parse error at line %1: missing '='</source>
         <translation>TOML ошибка парса на строке %1 : отсутствие «=»</translation>
     </message>
     <message>
@@ -2086,11 +2086,11 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
+        <source>The file '%1' was not found.</source>
         <translation>Файл «%1» не был найден.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
+        <source>The file '%1' is not a valid JSON file: %2</source>
         <translation>Файл «%1» не является действительным файлом JSON: %2</translation>
     </message>
     <message>
@@ -2357,7 +2357,7 @@
         <translation>Не найдено: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
         <translation>Пожалуйста, установите zip (например, «апт инсталляция zip» или «Yum инсталляции zip»).</translation>
     </message>
     <message>
@@ -2455,7 +2455,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>недействительный JSON в %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
+        <source>missing "treeData" in %1</source>
         <translation>Пропущенный «трееДата» в %1</translation>
     </message>
     <message>
@@ -3011,13 +3011,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Невозможность создания терминала: запуск шейла провалился ( %1 )]<byte value="xd"/>
-[Текущая платформа может не разрешать локальные процессы /exec]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Невозможность создания терминала: запуск шейла провалился ( %1 )]<byte value="xd" />
+[Текущая платформа может не разрешать локальные процессы /exec]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3040,8 +3040,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Уверены, что хотите вставить этот текст?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;Выход был &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;приостановлен&lt;/a&gt; По давлению Ctrl+SПресс &lt;b&gt;Ctrl+Q&lt;/b&gt; чтобы возобновить .&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;Выход был &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;приостановлен&lt;/a&gt; По давлению Ctrl+SПресс &lt;b&gt;Ctrl+Q&lt;/b&gt; чтобы возобновить .&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3167,23 +3167,23 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Дата окончания: Блок не закрыт</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
+        <source>第 %1 行: 多余的 '}'</source>
         <translation>Линия %1: Излишняя «}»</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
+        <source>第 %1 行: 意外的 '%2'</source>
         <translation>Линия %1: несчастный «%2»</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 линия: инструкция &quot; %2&quot; отсутствует;&quot; или &quot;{&quot;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 линия: инструкция " %2" отсутствует;" или "{"</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
         <translation>%1 линия: инструкция «%2» отсутствует;»</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
         <translation>Линия %1 : Инструкции «%2» не прекращаются</translation>
     </message>
     <message>
@@ -3787,7 +3787,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Не удалось создать freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
         <translation>RDP Адрес хоста пусто (оригинальная стоимость: « %1 «)</translation>
     </message>
     <message>
@@ -3804,9 +3804,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Резолюция хостингового названия провалилась: адрес, переданный резолютору, был &quot;%1&quot;Пожалуйста, убедитесь, что это чистое имя хостинга или IP.</translation>
+Резолюция хостингового названия провалилась: адрес, переданный резолютору, был "%1"Пожалуйста, убедитесь, что это чистое имя хостинга или IP.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -4741,27 +4741,27 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS оплата JSON не является объектом</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
+        <source>JMS 'endpoint'/'token' is not an object</source>
         <translation>JMS «окончательная точка» / «токен» не является объектом</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
+        <source>JMS endpoint missing 'host'</source>
         <translation>JMS Endpoint Missing «гость»</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
+        <source>JMS token missing 'id' or 'value'</source>
         <translation>JMS Токены, которые не имеют «ID» или «Вредность»</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
+        <source>JMS endpoint 'port' is not a number</source>
         <translation>JMS конечная точка «порт» не является номером</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
+        <source>JMS 'asset' is not an object</source>
         <translation>JMS «актив» не является объектом</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
+        <source>JMS legacy 'port' is not a number</source>
         <translation>JMS наследие «порт» не является номером</translation>
     </message>
     <message>
@@ -4797,7 +4797,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>не кубический: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
+        <source>Missing 'path' parameter in cubeshell URL</source>
         <translation>Пропущенный параметр «путешествия» в кубичном шаре URL</translation>
     </message>
     <message>
@@ -5080,7 +5080,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>Auto-login (сравнивается с &quot;login:&apos; /&quot;Password:&apos; prompts)</translation>
+        <translation>Auto-login (сравнивается с "login:' /"Password:' prompts)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -5173,6 +5173,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>Пожалуйста, выберите частный ключевой файл.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Порт должен быть числом от 1 до 65535.</translation>
     </message>
 </context>
 <context>
@@ -6505,6 +6509,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Профиль tui не входит в комплект. Если он не установлен, выполните в терминале %1.</translation>
     </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Ещё ▾</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6566,7 +6574,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Подтвердить удаление плагина %2 из профиля &quot; %1 &quot;?</translation>
+        <translation>Подтвердить удаление плагина %2 из профиля " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6931,6 +6939,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Нельзя найти Hermes главный каталог</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Нет профилей</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Нет совпадений</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Выполнение...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Ошибка выполнения команды (код выхода %1)</translation>
     </message>
 </context>
 <context>
@@ -7325,6 +7353,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Всего %1 персонажей, выделенный дисплей)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Пользователь</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Ассистент</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Инструмент</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Система</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7435,6 +7479,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>网关状态：已停止</source>
         <translation>Статус порта: остановлен</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Очистить журнал</translation>
     </message>
 </context>
 <context>
@@ -7646,8 +7694,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;Первая связь с &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Пожалуйста, проверите, что этот отпечатк соответствует той, которая в &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; На сервере перед принятием.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Ключевые отпечатки пальцев:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Ключевые отпечатки пальцев:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -9278,7 +9326,7 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>Подтвердить удаление</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
         <translation>Удаление MCP сервера «%1»?</translation>
     </message>
     <message>
@@ -9296,6 +9344,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Не удалось сохранить MCP Конфигурировать: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Загрузка конфигурации MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Сохранение конфигурации MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>В этой области нет серверов MCP. Нажмите «Добавить».</translation>
     </message>
 </context>
 <context>
@@ -9334,7 +9394,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Подключение Config for Device &quot;%1&quot; Not Found.</translation>
+        <translation>Подключение Config for Device "%1" Not Found.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9342,7 +9402,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Устройство &quot; %1 &quot; использует ssh-agent Auth; Внутреннее проникновение сети в настоящее время не поддерживает ssh-agent .</translation>
+        <translation>Устройство " %1 " использует ssh-agent Auth; Внутреннее проникновение сети в настоящее время не поддерживает ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9409,7 +9469,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>自动登录（匹配 login: / Password: 提示）</source>
-        <translation>Auto-login (сравнивается с &quot;login:&apos; /&quot;Password:&apos; prompts)</translation>
+        <translation>Auto-login (сравнивается с "login:' /"Password:' prompts)</translation>
     </message>
     <message>
         <source>用户名：</source>
@@ -9525,28 +9585,28 @@ LF Погружается одна линия; только CR возвраща�
         <translation>Подключен к %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Переговоры о инвалидности</translation>
+        <source>　协商已关闭</source>
+        <translation>　Переговоры о инвалидности</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Удаленный эхо</translation>
+        <source>　服务端回显</source>
+        <translation>　Удаленный эхо</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: ждать скорости</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: ждать скорости</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: Послано имя пользователя</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: Послано имя пользователя</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-Login: Посылает пароль</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-Login: Посылает пароль</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Общее количество записей: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Общее количество записей: %1</translation>
     </message>
 </context>
 <context>
@@ -9880,7 +9940,7 @@ LF Погружается одна линия; только CR возвраща�
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Подтвердить удаление профиля &quot; %1 &quot;? эта операция не может быть отказана.</translation>
+        <translation>Подтвердить удаление профиля " %1 "? эта операция не может быть отказана.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -11068,7 +11128,7 @@ PID: %2</translation>
         <translation>Серийный мульти-линейный перевод — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Целевой серийный порт: %1 Линия отправки Окончание: %2</translation>
     </message>
     <message>
@@ -11128,7 +11188,7 @@ PID: %2</translation>
         <translation>Продолжайте</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 линий отправлено %3</translation>
     </message>
     <message>
@@ -11249,8 +11309,8 @@ PID: %2</translation>
         <translation>Подключен к %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Общее количество записей: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Общее количество записей: %1</translation>
     </message>
 </context>
 <context>
@@ -11282,8 +11342,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>Политику перезагрузки:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Пример: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Пример: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12357,6 +12417,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>Не удалось сохранить настройки: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Загрузка настроек...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Сохранённых настроек пока нет</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Сохранение настроек...</translation>
     </message>
 </context>
 <context>
@@ -13499,7 +13571,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>Обновление Claude Код...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
         <translation>Открытие терминала для установки Claude Код. Нажмите на «Статья обновления» после завершения установки...</translation>
     </message>
     <message>
@@ -13779,6 +13851,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Документ был изменен, сохранился до закрытия?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Следующая · %2 Предыдущая</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Предыдущий матч ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Следующий матч ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Прохождение на указанную линию ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -14021,7 +14109,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Не сохранять</translation>
     </message>
 </context>

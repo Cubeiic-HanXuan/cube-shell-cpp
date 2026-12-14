@@ -2,6 +2,7 @@
 // 语法由 Qt 解析；本层只补充视觉格式和交互，不使用正则重写 Markdown 的整体语义。
 
 #include "MarkdownView.h"
+#include "util/DesignTokens.h"
 #include "widgets/CodeHighlighter.h"
 #include "widgets/ConversationWidgets.h"
 
@@ -94,6 +95,24 @@ MarkdownView::MarkdownView(QWidget *parent) : QTextBrowser(parent)
                     setMarkdownText(text, streaming);
                 }
             });
+    });
+    theme::onThemeChanged(this, [this]() { scheduleThemeRefresh(); });
+}
+
+void MarkdownView::scheduleThemeRefresh()
+{
+    m_heightCache.clear();
+    if (m_themePending || m_rendering || m_rendered.isEmpty())
+        return;
+    m_themePending = true;
+    // 延迟到下一轮事件循环再重绘，避免在 QApplication::setPalette / setStyleSheet
+    // 遍历控件期间同步销毁/重建内嵌复制按钮导致悬空指针。
+    QTimer::singleShot(0, this, [this]() {
+        m_themePending = false;
+        if (!m_rendering && !m_rendered.isEmpty()) {
+            const QString snapshot = m_rendered;
+            render(snapshot);
+        }
     });
 }
 
@@ -300,10 +319,14 @@ void MarkdownView::render(const QString &text)
         copy->setToolButtonStyle(Qt::ToolButtonTextBesideIcon); copy->setText(tr("复制"));
         copy->setFixedSize(copy->fontMetrics().horizontalAdvance(tr("已复制")) + 36, qMax(28, copy->fontMetrics().height() + 8));
         copy->setToolTip(tr("复制 %1 代码（不含语言标签）").arg(language));
-        connect(copy, &QToolButton::clicked, copy, [copy, source = it->text, c] {
+        connect(copy, &QToolButton::clicked, copy, [this, copy, source = it->text] {
             QApplication::clipboard()->setText(source);
-            copy->setText(tr("已复制")); copy->setIcon(icon(Glyph::Check, c.success));
-            QTimer::singleShot(1600, copy, [copy, c] { copy->setText(tr("复制")); copy->setIcon(icon(Glyph::Copy, c.muted)); });
+            const auto cur = colors(palette());
+            copy->setText(tr("已复制")); copy->setIcon(icon(Glyph::Check, cur.success));
+            QTimer::singleShot(1600, copy, [this, copy] {
+                const auto now = colors(palette());
+                copy->setText(tr("复制")); copy->setIcon(icon(Glyph::Copy, now.muted));
+            });
         });
         m_actions.append({anchor, copy}); copy->show();
     }
@@ -359,10 +382,15 @@ void MarkdownView::resizeEvent(QResizeEvent *event)
 void MarkdownView::changeEvent(QEvent *event)
 {
     QTextBrowser::changeEvent(event);
+    const bool paletteChanged = (event->type() == QEvent::PaletteChange
+                                 || event->type() == QEvent::ApplicationPaletteChange);
     if (event->type() == QEvent::FontChange || event->type() == QEvent::ApplicationFontChange
-        || event->type() == QEvent::StyleChange || event->type() == QEvent::PaletteChange) {
+        || event->type() == QEvent::StyleChange || paletteChanged) {
         m_heightCache.clear();
-        if (!m_rendering) updateGeometry();
+        if (paletteChanged)
+            scheduleThemeRefresh();
+        else if (!m_rendering)
+            updateGeometry();
     }
 }
 void MarkdownView::wheelEvent(QWheelEvent *event) { event->ignore(); }

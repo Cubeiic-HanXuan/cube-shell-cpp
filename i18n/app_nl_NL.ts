@@ -262,7 +262,7 @@
     </message>
     <message>
         <source>最常用的Linux命令查找</source>
-        <translation>Veelgebruikte Linux Commando&apos;s Zoeken</translation>
+        <translation>Veelgebruikte Linux Commando's Zoeken</translation>
     </message>
     <message>
         <source>&amp;帮助</source>
@@ -1000,7 +1000,7 @@
         <source>本轮没有已执行的命令。
 
 </source>
-        <translation>Geen commando&apos;s uitgevoerd in deze ronde.
+        <translation>Geen commando's uitgevoerd in deze ronde.
 
 </translation>
     </message>
@@ -1673,7 +1673,7 @@ Geen Resultaat Geregistreerd
     </message>
     <message>
         <source>高风险操作需要二次确认</source>
-        <translation>Grote risico&apos;s vereisen dubbele bevestiging</translation>
+        <translation>Grote risico's vereisen dubbele bevestiging</translation>
     </message>
     <message>
         <source>请核对命令与判定依据，输入 CONFIRM 后才能执行。</source>
@@ -1887,7 +1887,7 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
     </message>
     <message>
         <source>排序结果写文件或调用外部程序</source>
-        <translation>Sorteren van resultaten kan schrijven naar bestanden of oproepen naar externe programma&apos;s</translation>
+        <translation>Sorteren van resultaten kan schrijven naar bestanden of oproepen naar externe programma's</translation>
     </message>
     <message>
         <source>uniq 可能指定了输出文件</source>
@@ -1899,11 +1899,11 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
     </message>
     <message>
         <source>sed 脚本可能执行命令或写文件，未确认是只读形式</source>
-        <translation>sed script kan commando&apos;s uitvoeren of op bestanden schrijven, niet bevestigd als lees-only</translation>
+        <translation>sed script kan commando's uitvoeren of op bestanden schrijven, niet bevestigd als lees-only</translation>
     </message>
     <message>
         <source>awk 脚本可能执行命令或写文件，未确认是只读形式</source>
-        <translation>awk script kan commando&apos;s uitvoeren of op bestanden schrijven, niet bevestigd als lees-only</translation>
+        <translation>awk script kan commando's uitvoeren of op bestanden schrijven, niet bevestigd als lees-only</translation>
     </message>
     <message>
         <source>日期参数可能设置系统时间</source>
@@ -2011,7 +2011,7 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Onverifieerde bestellingen en parameters voor &apos;%1&apos; worden alleen gelezen, vereist handmatige bevestiging</translation>
+        <translation>Onverifieerde bestellingen en parameters voor '%1' worden alleen gelezen, vereist handmatige bevestiging</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2143,8 +2143,8 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
         <translation>De vergadering verloor voor %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML parse fout op de lijn %1 : ontbrekende &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML parse fout op de lijn %1 : ontbrekende '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>De bestand &apos;%1&apos; is niet gevonden.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>De bestand '%1' is niet gevonden.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Het bestand &apos;%1&apos; is niet een geldig bestand JSON: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Het bestand '%1' is niet een geldig bestand JSON: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2371,7 +2371,7 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
     </message>
     <message>
         <source>dsh 的插件管理是转发给 pnpm 做的，但 PATH 上找不到 pnpm。请先安装：npm install -g pnpm（macOS 也可 brew install pnpm），然后点「刷新环境」再重试。</source>
-        <translation>dsh&apos;s plugin management wordt overgedragen naar pnpm, maar pnpm werd niet gevonden in PATH . installeren: npm install -g pnpm (of brew install pnpm op macOS ), dan verfrisseren de omgeving en terugtrekken.</translation>
+        <translation>dsh's plugin management wordt overgedragen naar pnpm, maar pnpm werd niet gevonden in PATH . installeren: npm install -g pnpm (of brew install pnpm op macOS ), dan verfrisseren de omgeving en terugtrekken.</translation>
     </message>
     <message>
         <source>执行: dsh plugin --profile %1 %2 %3 ...</source>
@@ -2429,8 +2429,8 @@ Uitvoeren van dit pakket van %1 items na goedkeuring</translation>
         <translation>Directie niet gevonden: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>Zip-bestelling is niet gevonden. installeren van zip (bijvoorbeeld &apos;ap install zip&apos; of &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>Zip-bestelling is niet gevonden. installeren van zip (bijvoorbeeld 'ap install zip' of 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2527,8 +2527,8 @@ Gebruik een port &gt; 1024 (bijvoorbeeld 1080 , 8080 ), of rijd met sudo.</trans
         <translation>invalide JSON in %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>ontbrekende &quot;treeData&quot; in %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>ontbrekende "treeData" in %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3082,13 +3082,13 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Het is niet mogelijk om een terminal te maken: shell start mislukt ( %1 )]<byte value="xd"/>
-[De huidige platform kan niet toestaan dat fork /exec lokale processen]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Het is niet mogelijk om een terminal te maken: shell start mislukt ( %1 )]<byte value="xd" />
+[De huidige platform kan niet toestaan dat fork /exec lokale processen]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3111,8 +3111,8 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
         <translation>Weet u zeker dat u deze tekst wilt plakken?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;De uitkomst is &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;opgeschort&lt;/a&gt; door druk Ctrl+S• druk &lt;b&gt;Ctrl+Q&lt;/b&gt; om te herstellen.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;De uitkomst is &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;opgeschort&lt;/a&gt; door druk Ctrl+S• druk &lt;b&gt;Ctrl+Q&lt;/b&gt; om te herstellen.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3225,7 +3225,7 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># Gemaakt door cube-shell Nginx visuele management; gebruik &quot;text mode&quot; voor aanpassing.
+        <translation># Gemaakt door cube-shell Nginx visuele management; gebruik "text mode" voor aanpassing.
 
 </translation>
     </message>
@@ -3238,24 +3238,24 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
         <translation>Datum eind: blok niet gesloten</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 lijn: Overmatige &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 lijn: Overmatige '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>Lijn %1: Ongelukkig &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>Lijn %1: Ongelukkig ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1-lijn: instructies &apos; %2 &apos; ontbreekt &apos;;&apos; of &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1-lijn: instructies ' %2 ' ontbreekt ';' of '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>%1-lijn: instructies &apos; %2 &apos; verdwenen &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>%1-lijn: instructies ' %2 ' verdwenen ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Lijn %1 : Instructies &apos; %2 &apos; zijn niet beëindigd</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Lijn %1 : Instructies ' %2 ' zijn niet beëindigd</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3858,8 +3858,8 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
         <translation>Het ontbreken van freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Host Address is leeg (original waarde: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Host Address is leeg (original waarde: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3875,9 +3875,9 @@ Gebruik een port groter dan 1024 (bijvoorbeeld 8088, 8888).</translation>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Hostname-resolutie mislukt: het adres dat aan de resolutie is overgedragen was &quot;%1&quot;Vraag dat het een pure hostname is of IP.</translation>
+Hostname-resolutie mislukt: het adres dat aan de resolutie is overgedragen was "%1"Vraag dat het een pure hostname is of IP.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3962,7 +3962,7 @@ Installeer FreeRDP voor volledige ervaring: brew install freerdp</translation>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Validatie mislukt: het wachtwoord voor het apparaat &quot; %1 &quot; kan niet worden teruggenomen uit de sleutelketen</translation>
+        <translation>Validatie mislukt: het wachtwoord voor het apparaat " %1 " kan niet worden teruggenomen uit de sleutelketen</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4812,28 +4812,28 @@ Proxy drager uitkomst: %1</translation>
         <translation>JMS payload JSON is geen object</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos;/&apos;token&apos; is geen object</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint'/'token' is geen object</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS eindpunt ontbrekende &apos;host&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS eindpunt ontbrekende 'host'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token ontbreekt &apos;ID&apos; of &apos;waarde&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token ontbreekt 'ID' of 'waarde'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS eindpunt &apos;port&apos; is geen nummer</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS eindpunt 'port' is geen nummer</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;actief&apos; is geen object</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'actief' is geen object</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS legacy &apos;port&apos; is geen nummer</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS legacy 'port' is geen nummer</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4868,8 +4868,8 @@ Proxy drager uitkomst: %1</translation>
         <translation>niet een kubeshell: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Verlies van &apos;pad&apos; parameter in cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Verlies van 'pad' parameter in cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4932,7 +4932,7 @@ Proxy drager uitkomst: %1</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>CubeShell toegankelijk maken in &quot;Systeeminstellingen → Privacy &amp; Security → Microphone&quot;.</translation>
+        <translation>CubeShell toegankelijk maken in "Systeeminstellingen → Privacy &amp; Security → Microphone".</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5245,6 +5245,10 @@ De veiligheidsagent loopt en de sleutels worden toegevoegd (gebruik ssh-add -l o
         <source>请选择私钥文件。</source>
         <translation>Selecteer dan een privé sleutelbestand.</translation>
     </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>De poort moet een getal tussen 1 en 65535 zijn.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::AddTunnelDialog</name>
@@ -5418,7 +5422,7 @@ Geef aan om te sturen, Shift+Enter naar nieuwslijn</translation>
     </message>
     <message>
         <source>未配置 API Key，请在「设置 → AI 设置」中配置</source>
-        <translation>API Key niet geconfigureerd, stel dan in &apos;Settings → AI Settings&apos;</translation>
+        <translation>API Key niet geconfigureerd, stel dan in 'Settings → AI Settings'</translation>
     </message>
     <message>
         <source>已停止等待模型回复</source>
@@ -5960,11 +5964,11 @@ Gebruik de standaard Zhipu GLM-ASR . Geef de Zhipu Open Platform API Key die toe
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>Geen apparaten nog
-Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te beginnen</translation>
+Klik rechts op het lege gebied en selecteer 'Add Configuration' om te beginnen</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>Geen overeenstemming voor &apos;%1&apos;</translation>
+        <translation>Geen overeenstemming voor '%1'</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6518,7 +6522,7 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Voer eerst de CLI taak die u wilt uitvoeren in de sectie &quot;CLI Taak&quot; in.</translation>
+        <translation>Voer eerst de CLI taak die u wilt uitvoeren in de sectie "CLI Taak" in.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6550,7 +6554,7 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ Web service is klaar: %1 (klik op &quot;Open Web Interface&quot; om toegang te krijgen in de browser)</translation>
+        <translation>✓ Web service is klaar: %1 (klik op "Open Web Interface" om toegang te krijgen in de browser)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6562,7 +6566,7 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>Nieuwe versie gedetecteerd: %1 (current %2 ), klik op &quot;Update dsh&quot;.</translation>
+        <translation>Nieuwe versie gedetecteerd: %1 (current %2 ), klik op "Update dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6575,6 +6579,10 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Het tui-profiel is niet ingebouwd. Voer %1 uit in een terminal als het niet is geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Meer ▾</translation>
     </message>
 </context>
 <context>
@@ -6637,7 +6645,7 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Bevestig het verwijderen van de plugin %2 van het profiel &quot; %1 &quot;?</translation>
+        <translation>Bevestig het verwijderen van de plugin %2 van het profiel " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6732,7 +6740,7 @@ Klik rechts op het lege gebied en selecteer &apos;Add Configuration&apos; om te 
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>Een profiel met een interface (bijvoorbeeld tui) onder de &quot;Plugins&quot; pagina eerst installeer.</translation>
+        <translation>Een profiel met een interface (bijvoorbeeld tui) onder de "Plugins" pagina eerst installeer.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6977,11 +6985,11 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; is het huidige standaardprofiel.Voor het verwijderen, ga dan naar een ander profiel.</translation>
+        <translation>" %1 " is het huidige standaardprofiel.Voor het verwijderen, ga dan naar een ander profiel.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>De &quot;%1&quot; gateway is in werking. laat de gateway stoppen voordat het wordt verwijderd.</translation>
+        <translation>De "%1" gateway is in werking. laat de gateway stoppen voordat het wordt verwijderd.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6989,7 +6997,7 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Bevestig het verwijderen van het profiel &quot; %1 &quot;? deze actie kan niet worden afgewezen.</translation>
+        <translation>Bevestig het verwijderen van het profiel " %1 "? deze actie kan niet worden afgewezen.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7002,6 +7010,26 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Niet in staat om Hermes hoofddirector te vinden</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Laden...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Geen profielen</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Geen overeenkomende resultaten</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Bezig met uitvoeren...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Opdracht mislukt (afsluitcode %1)</translation>
     </message>
 </context>
 <context>
@@ -7169,7 +7197,7 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>De volgende items zijn niet opgeslagen. bewerken ze handmatig met behulp van &quot;Original Configuration&quot;:
+        <translation>De volgende items zijn niet opgeslagen. bewerken ze handmatig met behulp van "Original Configuration":
 %1</translation>
     </message>
     <message>
@@ -7396,6 +7424,22 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Totale %1 tekens, gesmeerde afbeelding)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Gebruiker</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Assistent</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Hulpmiddel</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Systeem</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7506,6 +7550,10 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     <message>
         <source>网关状态：已停止</source>
         <translation>Status van de gateway: gestopt</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Logboek wissen</translation>
     </message>
 </context>
 <context>
@@ -7717,8 +7765,8 @@ Dit script is van NousResearch officiële (hermes-agent.nousresearch.com).</tran
         <translation>&lt;p&gt;Eerste verbinding met &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Controleer deze vingerafdruk overeenkomt met de &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; op de server voor aanvaarding.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;De sleutelvinger:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;De sleutelvinger:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8581,7 +8629,7 @@ Installeer kubectl of ga naar een andere backend en probeer het nogmaals.</trans
     </message>
     <message>
         <source>最常用的Linux命令查找</source>
-        <translation>Veelgebruikte Linux Commando&apos;s Zoeken</translation>
+        <translation>Veelgebruikte Linux Commando's Zoeken</translation>
     </message>
     <message>
         <source>&amp;帮助</source>
@@ -8717,7 +8765,7 @@ Onvolledige reactie: %1</translation>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>Gerelateerd &quot; %1 &quot; Niet gevonden</translation>
+        <translation>Gerelateerd " %1 " Niet gevonden</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8745,7 +8793,7 @@ Onvolledige reactie: %1</translation>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat niet gevonden - gebruik dan &apos;File &gt; Open config.Dat...&apos;</translation>
+        <translation>config.dat niet gevonden - gebruik dan 'File &gt; Open config.Dat...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8803,7 +8851,7 @@ Configuratie bestand wachtwoorden blijven onveranderd; apparaten kunnen nog stee
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Confirm delete &quot; %1 &quot;? deze actie kan niet worden ontzegd.</translation>
+        <translation>Confirm delete " %1 "? deze actie kan niet worden ontzegd.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9073,7 +9121,7 @@ Voer de wachtwoorden opnieuw in na invoer op een andere machine.</translation>
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>Tunnel &quot; %1 &quot; gered</translation>
+        <translation>Tunnel " %1 " gered</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9199,7 +9247,7 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
     </message>
     <message>
         <source>暂无最近连接记录 — 点击上方“添加配置”或在输入框键入 ssh user@host 即可开始</source>
-        <translation>Nog geen recente verbindingen — klik hierboven op &apos;Configuratie toevoegen&apos; of typ ssh user@host</translation>
+        <translation>Nog geen recente verbindingen — klik hierboven op 'Configuratie toevoegen' of typ ssh user@host</translation>
     </message>
     <message>
         <source>未找到匹配的连接记录，按回车可直接发起临时 SSH 连接</source>
@@ -9347,7 +9395,7 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
         <translation>Verwijdering Bevestigen</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
         <translation>MCP-server ‘%1’ verwijderen?</translation>
     </message>
     <message>
@@ -9365,6 +9413,18 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Onmogelijk om MCP te besparen Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>MCP-configuratie laden...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>MCP-configuratie opslaan...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Geen MCP-servers in dit bereik. Klik op 'Toevoegen'.</translation>
     </message>
 </context>
 <context>
@@ -9403,7 +9463,7 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Connection Config for Device &quot; %1 &quot; Niet gevonden.</translation>
+        <translation>Connection Config for Device " %1 " Niet gevonden.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9411,7 +9471,7 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Het apparaat &quot; %1 &quot; maakt gebruik van ssh-agent Auth; Internal Network Penetration Ondersteunt momenteel ssh-agent .</translation>
+        <translation>Het apparaat " %1 " maakt gebruik van ssh-agent Auth; Internal Network Penetration Ondersteunt momenteel ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9419,7 +9479,7 @@ U kunt nu rechtklikken op een map in File Explorer en selecteren
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Het apparaat &quot; %1 &quot; heeft geen geserveerde wachtwoord; Internal Network Penetration vereist een vooraf opgeslagen wachtwoord of een switch naar Private Key Login.</translation>
+        <translation>Het apparaat " %1 " heeft geen geserveerde wachtwoord; Internal Network Penetration vereist een vooraf opgeslagen wachtwoord of een switch naar Private Key Login.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9594,28 +9654,28 @@ Het equivalent van PuTTY’s “Implicit CR in elke LF ”.</translation>
         <translation>Verwijder naar %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;onderhandelingen met een handicap</translation>
+        <source>　协商已关闭</source>
+        <translation>　onderhandelingen met een handicap</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo mogelijk</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo mogelijk</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: wachten op snel</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: wachten op snel</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: Gebruikersnaam verzonden</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: Gebruikersnaam verzonden</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login: een wachtwoord verzonden</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login: een wachtwoord verzonden</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Geplaatst: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Geplaatst: %1</translation>
     </message>
 </context>
 <context>
@@ -9837,7 +9897,7 @@ Laten we het wit laten om de auto-detectie te herstellen</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>De site is gered en heeft nginx -t validatie overgenomen.
-Klik op &quot;Reload Nginx &quot; om wijzigingen toe te passen.</translation>
+Klik op "Reload Nginx " om wijzigingen toe te passen.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9949,7 +10009,7 @@ Voldoen we terug naar vorige content?</translation>
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Confirm delete profiel &quot; %1 &quot;? deze operatie kan niet worden ontzegd.</translation>
+        <translation>Confirm delete profiel " %1 "? deze operatie kan niet worden ontzegd.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10611,7 +10671,7 @@ De gebruikersnaam /password van de bastion wordt hergebruikt van zijn gereservee
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Voeg ten minste één bastionhost toe of verander het proxy-type naar &quot;No Proxy&quot;.</translation>
+        <translation>Voeg ten minste één bastionhost toe of verander het proxy-type naar "No Proxy".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10791,7 +10851,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Geef het wachtwoord in en klik op &quot;Connect&quot;</translation>
+        <translation>Geef het wachtwoord in en klik op "Connect"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10833,7 +10893,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>Windows veranderd naar %1 , klik op &quot;Apply&quot; om opnieuw te verbinden en te voldoen</translation>
+        <translation>Windows veranderd naar %1 , klik op "Apply" om opnieuw te verbinden en te voldoen</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10841,7 +10901,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 verwijderde bestanden gecopieerd, met een totaal van %2 , hoger dan %3 zonder auto-retrieval — klik op &quot;Retrieve&quot; om te bevestigen</translation>
+        <translation>%1 verwijderde bestanden gecopieerd, met een totaal van %2 , hoger dan %3 zonder auto-retrieval — klik op "Retrieve" om te bevestigen</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10877,7 +10937,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>Remote bestanden overschrijden %1 , auto-sync gestopt — klik op &quot;Retreer&quot; om handmatig over te dragen</translation>
+        <translation>Remote bestanden overschrijden %1 , auto-sync gestopt — klik op "Retreer" om handmatig over te dragen</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -11025,7 +11085,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Elke cel kan slechts één commandlijn bevatten; meerlijn content vereist &apos;Edit Text&apos;.</translation>
+        <translation>Elke cel kan slechts één commandlijn bevatten; meerlijn content vereist 'Edit Text'.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11053,7 +11113,7 @@ Kopieerde inhoud op lokaal zal naar de afstandsbediening worden verzonden; wijzi
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>&apos;Sent&apos; wijst op lokale schrijfsucces, geen uitvoering bevestiging op het apparaat.</translation>
+        <translation>'Sent' wijst op lokale schrijfsucces, geen uitvoering bevestiging op het apparaat.</translation>
     </message>
 </context>
 <context>
@@ -11137,7 +11197,7 @@ Stop of sluit het venster kan alleen de latere verzending annuleren, kan de inge
         <translation>Serial Multi-line Sending — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Target Serial Port: %1 Send Line eind: %2</translation>
     </message>
     <message>
@@ -11197,7 +11257,7 @@ Stop of sluit het venster kan alleen de latere verzending annuleren, kan de inge
         <translation>voortgaan</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 lijnen gestuurd %3</translation>
     </message>
     <message>
@@ -11234,8 +11294,8 @@ Stop of sluit het venster kan alleen de latere verzending annuleren, kan de inge
 等价于 PuTTY 的 Implicit CR in every LF。</source>
         <translation>Voeg een CR ( \r ) toe bij het ontvangen van een geïsoleerde LF ( \n ), verplaats de cursor terug naar het begin van de lijn.
 Het ontgrendelen veroorzaakt ruwe LF-uitgang van afstand, wat resulteert in een verstopte weergave - dit is correct VT gedrag
-( LF verplaatst slechts één lijn; terugkeer naar kolom nul is CR&apos;s werk), maar de meeste seriële apparaten verzenden CR niet.
-Het equivalent van PuTTY&apos;s &apos;Implicit CR in elke LF&apos;.</translation>
+( LF verplaatst slechts één lijn; terugkeer naar kolom nul is CR's werk), maar de meeste seriële apparaten verzenden CR niet.
+Het equivalent van PuTTY's 'Implicit CR in elke LF'.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11259,7 +11319,7 @@ Het equivalent van PuTTY&apos;s &apos;Implicit CR in elke LF&apos;.</translation
     </message>
     <message>
         <source>预览并逐行发送命令，不改变普通粘贴行为</source>
-        <translation>Voorzien en stuur commando&apos;s lijn per lijn zonder het normale paste gedrag te veranderen.</translation>
+        <translation>Voorzien en stuur commando's lijn per lijn zonder het normale paste gedrag te veranderen.</translation>
     </message>
     <message>
         <source>串口：</source>
@@ -11318,8 +11378,8 @@ Het equivalent van PuTTY&apos;s &apos;Implicit CR in elke LF&apos;.</translation
         <translation>Verbinding naar %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Geplaatst: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Geplaatst: %1</translation>
     </message>
 </context>
 <context>
@@ -11351,8 +11411,8 @@ Onverstopt: herstart, tenzij handmatig gestopt</translation>
         <translation>Terugstart van het beleid:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Voorbeeld: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Voorbeeld: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -12024,7 +12084,7 @@ Samenvatting van het begin en het einde van de log, details beschikbaar in volle
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Selecteer en voorzien in real-time, klik op &apos;OK&apos; om te toepassen en te redden.</translation>
+        <translation>Selecteer en voorzien in real-time, klik op 'OK' om te toepassen en te redden.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12089,7 +12149,7 @@ Samenvatting van het begin en het einde van de log, details beschikbaar in volle
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Het aantal terminale geschiedenis-uitgangslijnen om te behouden, ook het bereik voor &apos;Find&apos;.
+        <translation>Het aantal terminale geschiedenis-uitgangslijnen om te behouden, ook het bereik voor 'Find'.
 Meer lijnen verbruiken meer geheugen; 10000 + wordt aanbevolen voor het oplossen van problemen online logs.</translation>
     </message>
     <message>
@@ -12236,7 +12296,7 @@ Accepteer nieuw mode schrijft stil nieuwe sleutels, maar weigert de sleutels ver
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>Automatisch noemen als &quot;tools + tijd&quot;</translation>
+        <translation>Automatisch noemen als "tools + tijd"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12293,8 +12353,8 @@ Accepteer nieuw mode schrijft stil nieuwe sleutels, maar weigert de sleutels ver
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Hiermee wordt de &quot;Global Proxy&quot; geconfigureerd: apparaten met een proxy-type die is ingesteld op &quot;Global proxy&quot; zullen deze configuratie gebruiken.
-Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. apparaten kunnen ook hun eigen proxy&apos;s onafhankelijk configureren zonder deze wereldwijde setting te beïnvloeden.</translation>
+        <translation>Hiermee wordt de "Global Proxy" geconfigureerd: apparaten met een proxy-type die is ingesteld op "Global proxy" zullen deze configuratie gebruiken.
+Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. apparaten kunnen ook hun eigen proxy's onafhankelijk configureren zonder deze wereldwijde setting te beïnvloeden.</translation>
     </message>
     <message>
         <source>AI 助手</source>
@@ -12426,6 +12486,18 @@ Modifieer eenmaal en alle apparaten die het gebruiken, worden bijgewerkt. appara
     <message>
         <source>保存设置失败: %1</source>
         <translation>Niet-opgeslagen instellingen: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Instellingen laden...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Nog geen opgeslagen instellingen</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Instellingen opslaan...</translation>
     </message>
 </context>
 <context>
@@ -12848,7 +12920,7 @@ Afstand: %2</translation>
     <message>
         <source>直接编辑 SKILL.md。YAML 字段与正文原样保留；description 建议说明使用场景。
 disable-model-invocation: true 仅禁止自动调用，并不等于完全停用。</source>
-        <translation>Edit SKILL .md rechtstreeks. YAML velden en lichaam worden bewaard als-is; beschrijving wordt aanbevolen om gebruiksscenario&apos;s te verklaren.
+        <translation>Edit SKILL .md rechtstreeks. YAML velden en lichaam worden bewaard als-is; beschrijving wordt aanbevolen om gebruiksscenario's te verklaren.
 De invoering van de invoering: de invoeringen van het model worden niet volledig uitgeschakeld, maar alleen de automatische invoering wordt verboden.</translation>
     </message>
     <message>
@@ -12956,7 +13028,7 @@ De invoering van de invoering: de invoeringen van het model worden niet volledig
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Oorspronkelijke tekst (klik op &apos;Edit&apos; om te wijzigen)</translation>
+        <translation>SKILL .md Oorspronkelijke tekst (klik op 'Edit' om te wijzigen)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13321,7 +13393,7 @@ Volledige route: %3</translation>
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>Geen sleutels nog; klik op &quot;Generate Key&quot; om de eerste te maken.</translation>
+        <translation>Geen sleutels nog; klik op "Generate Key" om de eerste te maken.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13333,7 +13405,7 @@ Volledige route: %3</translation>
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Gerelateerd &quot; %1 &quot; ( %2 )</translation>
+        <translation>Gerelateerd " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13353,7 +13425,7 @@ Volledige route: %3</translation>
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>Gerelateerd &quot; %1 &quot; Niet gevonden</translation>
+        <translation>Gerelateerd " %1 " Niet gevonden</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13366,7 +13438,7 @@ Volledige route: %3</translation>
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>Bevestig het verwijderen van de sleutel &quot;%1 &quot;?
+        <translation>Bevestig het verwijderen van de sleutel "%1 "?
 Privé- en openbare sleutelbestanden worden verwijderd en niet hersteld.</translation>
     </message>
     <message>
@@ -13478,7 +13550,7 @@ De openbare sleutel:
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s wachtwoord:</translation>
+        <translation>%1 @ %2 's wachtwoord:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13568,8 +13640,8 @@ De openbare sleutel:
         <translation>Update Claude Code...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Terminal openen om Claude Code te installeren.Klik op &quot;Refresh Status&quot; na installatie voltooid...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Terminal openen om Claude Code te installeren.Klik op "Refresh Status" na installatie voltooid...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13848,6 +13920,22 @@ De openbare sleutel:
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Het document is gewijzigd, bewaard vóór het sluiten?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Volgende · %2 Vorig</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Vorige wedstrijd ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Volgende wedstrijd ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Naar de opgegeven regel gaan (%1)</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13946,7 +14034,7 @@ De openbare sleutel:
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>Zoek naar &quot; %1 &quot;</translation>
+        <translation>Zoek naar " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14090,7 +14178,7 @@ De openbare sleutel:
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Niet opslaan</translation>
     </message>
 </context>

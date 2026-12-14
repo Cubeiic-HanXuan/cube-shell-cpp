@@ -4,6 +4,7 @@
 #include "AiChatPanel.h"
 #include "AiConversationView.h"
 #include "AiPreferences.h"
+#include "util/DesignTokens.h"
 #include "widgets/ConversationWidgets.h"
 #ifdef CUBESHELL_WITH_VOICE
 #include "VoiceInput.h"
@@ -67,7 +68,9 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     setMinimumWidth(300);
     auto *layout = new QVBoxLayout(this); layout->setContentsMargins(0, 0, 0, 0); layout->setSpacing(0);
     auto *header = new QWidget(this);
-    auto *headerLayout = new QVBoxLayout(header); headerLayout->setContentsMargins(14, 10, 14, 10); headerLayout->setSpacing(3);
+    auto *headerLayout = new QVBoxLayout(header);
+    headerLayout->setContentsMargins(theme::spacing::md, 10, theme::spacing::md, 10);
+    headerLayout->setSpacing(3);
     m_statusLabel = new QLabel(header); m_statusLabel->setTextFormat(Qt::PlainText);
     auto headingFont = m_statusLabel->font(); headingFont.setBold(true); m_statusLabel->setFont(headingFont);
     headerLayout->addWidget(m_statusLabel);
@@ -79,7 +82,8 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
 
     auto *composer = new QWidget(this);
     auto *composerLayout = new QVBoxLayout(composer);
-    composerLayout->setContentsMargins(10, 4, 10, 10);
+    composerLayout->setContentsMargins(theme::spacing::md, theme::spacing::xs,
+                                       theme::spacing::md, theme::spacing::md);
     auto *inputFrame = m_inputFrame = new QFrame(composer);
     inputFrame->setObjectName(QStringLiteral("aiInputFrame"));
     inputFrame->setProperty("inputFocused", false);
@@ -163,6 +167,7 @@ AiChatPanel::AiChatPanel(QWidget *parent) : QWidget(parent)
     connect(m_micBtn, &QToolButton::toggled, this, &AiChatPanel::applyTheme);
 #endif
     retranslate(); applyTheme(); updateSendButton();
+    theme::onThemeChanged(this, [this]() { applyTheme(); });
     m_composerTimer.start(0);
 }
 
@@ -247,61 +252,80 @@ bool AiChatPanel::eventFilter(QObject *object, QEvent *event)
 
 void AiChatPanel::applyTheme()
 {
+    const theme::Tokens t = theme::tokens(palette());
     const auto c = sessionui::colors(palette());
-    using sessionui::css;
-    m_modelLabel->setStyleSheet(QStringLiteral("color:%1;").arg(css(c.muted)));
-    m_notice->setStyleSheet(QStringLiteral("color:%1; background:%2;").arg(css(c.error), css(c.raised)));
+    using theme::css;
+    const QColor sendFill = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.28) : t.accent;
+    const QColor sendHover = t.dark ? theme::mix(t.accent, QColor(0, 0, 0), 0.18)
+                                    : theme::mix(t.accent, QColor(255, 255, 255), 0.12);
+    const QColor sendPressed = theme::mix(t.accent, QColor(0, 0, 0), t.dark ? 0.38 : 0.20);
+
+    theme::setTone(m_modelLabel, theme::Tone::Muted);
+    m_notice->setStyleSheet(QStringLiteral("color:%1; background:%2;").arg(css(t.danger), css(t.raised)));
     m_inputFrame->setStyleSheet(QStringLiteral(
-        "QFrame#aiInputFrame { background:%1; border:1px solid %2; border-radius:12px; }"
-        "QFrame#aiInputFrame[inputFocused=\"true\"] { border-color:%3; }")
-        .arg(css(c.raised), css(c.border), css(c.accent)));
+        "QFrame#aiInputFrame { background:%1; border:1px solid %2; border-radius:%3px; }"
+        "QFrame#aiInputFrame[inputFocused=\"true\"] { border-color:%4; }")
+        .arg(css(t.raised), css(t.border)).arg(theme::radius::lg).arg(css(t.accent)));
     m_inputEdit->setStyleSheet(QStringLiteral(
         "QPlainTextEdit#aiInput { border:0; padding:0; background:transparent; color:%1; selection-background-color:%2; }")
-        .arg(css(c.text), css(c.accent)));
+        .arg(css(t.text), css(t.accent)));
     auto inputPalette = m_inputEdit->palette();
-    inputPalette.setColor(QPalette::PlaceholderText, c.muted);
+    inputPalette.setColor(QPalette::PlaceholderText, t.muted);
     m_inputEdit->setPalette(inputPalette);
     m_modeCombo->setStyleSheet(QStringLiteral(
-        "QComboBox#aiChatMode { background:%1; color:%2; border:1px solid %3; border-radius:8px;"
+        "QComboBox#aiChatMode { background:%1; color:%2; border:1px solid %3; border-radius:%4px;"
         " min-width:0; min-height:0; padding:2px 10px; combobox-popup:0; }"
-        "QComboBox#aiChatMode:hover { background:%4; border-color:%5; }"
-        "QComboBox#aiChatMode:focus, QComboBox#aiChatMode:on { border-color:%6; }"
-        "QComboBox#aiChatMode:on { background:%4; }"
+        "QComboBox#aiChatMode:hover { background:%5; border-color:%6; }"
+        "QComboBox#aiChatMode:focus, QComboBox#aiChatMode:on { border-color:%7; }"
+        "QComboBox#aiChatMode:on { background:%5; }"
         "QComboBox#aiChatMode::drop-down { subcontrol-origin:padding; subcontrol-position:top right;"
         " border:0; margin:0; width:24px; }"
         "QComboBox#aiChatMode::down-arrow { width:14px; height:14px; }")
-        .arg(css(c.surface), css(c.text), css(c.border), css(c.accentSoft), css(c.muted), css(c.accent)));
+        .arg(css(t.surface), css(t.text), css(t.border)).arg(theme::radius::md)
+        .arg(css(t.accentSoft), css(t.muted), css(t.accent)));
     m_modeCombo->view()->setStyleSheet(QStringLiteral(
-        "QListView { background:%1; color:%2; border:1px solid %3; border-radius:8px;"
+        "QListView { background:%1; color:%2; border:1px solid %3; border-radius:%4px;"
         " padding:4px; outline:0; }")
-        .arg(css(c.surface), css(c.text), css(c.border)));
+        .arg(css(t.surface), css(t.text), css(t.border)).arg(theme::radius::md));
     auto popupPalette = m_modeCombo->view()->palette();
-    popupPalette.setColor(QPalette::Base, c.surface);
-    popupPalette.setColor(QPalette::Text, c.text);
-    popupPalette.setColor(QPalette::Highlight, c.accentSoft);
-    popupPalette.setColor(QPalette::HighlightedText, c.text);
+    popupPalette.setColor(QPalette::Base, t.surface);
+    popupPalette.setColor(QPalette::Text, t.text);
+    popupPalette.setColor(QPalette::Highlight, t.accentSoft);
+    popupPalette.setColor(QPalette::HighlightedText, t.text);
     m_modeCombo->view()->setPalette(popupPalette);
     sessionui::styleIconButton(m_clearBtn, c);
 #ifdef CUBESHELL_WITH_VOICE
     sessionui::styleIconButton(m_micBtn, c);
-    m_micBtn->setIcon(sessionui::icon(sessionui::Glyph::Microphone, m_micBtn->isChecked() ? c.error : c.muted));
+    m_micBtn->setIcon(sessionui::icon(sessionui::Glyph::Microphone, m_micBtn->isChecked() ? t.danger : t.muted));
 #endif
-    const QString actionStyle = QStringLiteral(
-        "QPushButton { background:%1; border:1px solid transparent; border-radius:9px; padding:0; min-width:0; min-height:0; }"
-        "QPushButton:hover { border-color:%2; }"
-        "QPushButton:pressed { background:%3; }"
-        "QPushButton:focus { border-color:%2; }"
-        "QPushButton:disabled { background:%1; }")
-        .arg(css(c.accentSoft), css(c.accent), css(c.border));
-    m_sendBtn->setStyleSheet(actionStyle); m_stopBtn->setStyleSheet(actionStyle);
-    m_sendBtn->setIcon(sessionui::icon(sessionui::Glyph::Send, c.text));
-    m_stopBtn->setIcon(sessionui::icon(sessionui::Glyph::Stop, c.error));
+    // 发送按钮：启用态走主色实心，禁用态降为柔和表面底+淡描边，明确区分可发送/不可发送态。
+    m_sendBtn->setStyleSheet(QStringLiteral(
+        "QPushButton { background:%1; border:1px solid %1; border-radius:%2px; padding:0; min-width:0; min-height:0; }"
+        "QPushButton:hover { background:%3; border-color:%3; }"
+        "QPushButton:pressed { background:%4; border-color:%4; }"
+        "QPushButton:focus { border-color:%5; }"
+        "QPushButton:disabled { background:%6; border-color:%7; }")
+        .arg(css(sendFill)).arg(theme::radius::md)
+        .arg(css(sendHover), css(sendPressed), css(t.accent), css(t.surface), css(t.border)));
+    m_stopBtn->setStyleSheet(QStringLiteral(
+        "QPushButton { background:%1; border:1px solid %2; border-radius:%3px; padding:0; min-width:0; min-height:0; }"
+        "QPushButton:hover { border-color:%4; }"
+        "QPushButton:pressed { background:%5; }"
+        "QPushButton:focus { border-color:%4; }")
+        .arg(css(theme::mix(t.surface, t.danger, 0.14)), css(theme::mix(t.border, t.danger, 0.45)))
+        .arg(theme::radius::md)
+        .arg(css(t.danger), css(t.raised)));
+    m_sendBtn->setIcon(sessionui::icon(sessionui::Glyph::Send, m_sendBtn->isEnabled() ? t.onFill : t.disabled));
+    m_stopBtn->setIcon(sessionui::icon(sessionui::Glyph::Stop, t.danger));
     m_composerTimer.start(0);
 }
 
 void AiChatPanel::updateSendButton()
 {
-    m_sendBtn->setEnabled(!m_busy && !m_inputEdit->toPlainText().trimmed().isEmpty());
+    const bool enabled = !m_busy && !m_inputEdit->toPlainText().trimmed().isEmpty();
+    m_sendBtn->setEnabled(enabled);
+    const theme::Tokens t = theme::tokens(palette());
+    m_sendBtn->setIcon(sessionui::icon(sessionui::Glyph::Send, enabled ? t.onFill : t.disabled));
 }
 
 void AiChatPanel::updateComposerMetrics()

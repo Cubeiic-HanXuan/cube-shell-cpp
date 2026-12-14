@@ -169,6 +169,8 @@ private:
     void buildUi();
     // 对应Python: _render_profile_list(保持刷新前的选中项)
     void renderProfileList();
+    void updateListStateHint();
+    void setBusy(bool busy, const QString &hint = QString());
     // 对应Python: _clear_detail
     void clearDetail();
     // 对应Python: _update_action_buttons
@@ -195,6 +197,7 @@ private:
     QPushButton *m_btnDelete = nullptr;
     // 左侧
     QLineEdit *m_searchInput = nullptr;
+    QLabel *m_listStateLabel = nullptr;
     QListWidget *m_profileList = nullptr;
     // 右侧详情
     QLabel *m_lblName = nullptr;

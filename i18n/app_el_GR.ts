@@ -1967,7 +1967,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Η μη επαληθευμένη εντολή και οι παραμέτρους για το &apos;%1 &apos; είναι μόνο ανάγνωση, απαιτεί εγχειρίδια επιβεβαίωση</translation>
+        <translation>Η μη επαληθευμένη εντολή και οι παραμέτρους για το '%1 ' είναι μόνο ανάγνωση, απαιτεί εγχειρίδια επιβεβαίωση</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2099,8 +2099,8 @@
         <translation>Απαλλαγή από το %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>TOML σφάλμα σφάλματος στην γραμμή %1 : λείπει &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>TOML σφάλμα σφάλματος στην γραμμή %1 : λείπει '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2114,12 +2114,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
+        <source>The file '%1' was not found.</source>
         <translation>Το αρχείο «%1» δεν βρέθηκε.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Το αρχείο &apos;%1&apos; δεν είναι ένα έγκυρο αρχείο JSON: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Το αρχείο '%1' δεν είναι ένα έγκυρο αρχείο JSON: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2385,8 +2385,8 @@
         <translation>Οδηγίες που δεν βρέθηκαν: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>Παρακαλούμε εγκαταστήστε το zip (π.χ., &apos;ap install zip&apos; ή &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>Παρακαλούμε εγκαταστήστε το zip (π.χ., 'ap install zip' ή 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2483,8 +2483,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Ακυρώσεις JSON σε %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>Απεβίωσε το &quot;treeData&quot; στο %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>Απεβίωσε το "treeData" στο %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3038,13 +3038,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Δεν είναι σε θέση να δημιουργήσει ένα τερματικό: η έναρξη του σκάφους αποτύχει ( %1 )]<byte value="xd"/>
-[Η τρέχουσα πλατφόρμα μπορεί να μην επιτρέπει τις τοπικές διαδικασίες του Fork /exec]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Δεν είναι σε θέση να δημιουργήσει ένα τερματικό: η έναρξη του σκάφους αποτύχει ( %1 )]<byte value="xd" />
+[Η τρέχουσα πλατφόρμα μπορεί να μην επιτρέπει τις τοπικές διαδικασίες του Fork /exec]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3067,8 +3067,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Επιθυμείτε σίγουρα την επικόλληση του κειμένου;</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;Η έξοδο ήταν &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Ανασταλεί&lt;/a&gt; Με την πίεση Ctrl+SΤύπος &lt;b&gt;Ctrl+Q&lt;/b&gt; να επαναλάβει.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;Η έξοδο ήταν &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Ανασταλεί&lt;/a&gt; Με την πίεση Ctrl+SΤύπος &lt;b&gt;Ctrl+Q&lt;/b&gt; να επαναλάβει.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3181,7 +3181,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># Δημιουργήθηκε από cube-shell Nginx οπτική διαχείριση. χρησιμοποιήστε &quot;τύπωμα κειμένου&quot; για προσαρμογή.
+        <translation># Δημιουργήθηκε από cube-shell Nginx οπτική διαχείριση. χρησιμοποιήστε "τύπωμα κειμένου" για προσαρμογή.
 
 </translation>
     </message>
@@ -3194,24 +3194,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>ΤΕΛΟΣ ΠΛΗΡΟΦΟΡΙΟΥ: Ανεκλειστός μπλοκ</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>Σελίδα %1 : απροσδόκητο &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>Σελίδα %1 : απροσδόκητο '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>Σελίδα %1 : απροσδόκητο &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>Σελίδα %1 : απροσδόκητο ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>Σημείο %1 : η οδηγία &apos; %2 &apos; λείπει &apos;;&apos; ή &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>Σημείο %1 : η οδηγία ' %2 ' λείπει ';' ή '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>Σελίδα %1 : η οδηγία &apos; %2 &apos; λείπει &apos;·&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>Σελίδα %1 : η οδηγία ' %2 ' λείπει '·'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Σελίδα %1 : υποτιμημένη οδηγία &apos; %2 &apos;</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Σελίδα %1 : υποτιμημένη οδηγία ' %2 '</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3814,8 +3814,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Δεν καταφέραμε να δημιουργήσουμε freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Η διεύθυνση φιλοξενίας είναι κενή (αρχική αξία: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Η διεύθυνση φιλοξενίας είναι κενή (αρχική αξία: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3831,9 +3831,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Η ανάλυση του ονόματος φιλοξενίας απέτυχε: Η διεύθυνση που παραδόθηκε στον διευθυντή ήταν &quot; %1 &quot;. Παρακαλούμε βεβαιωθείτε ότι είναι καθαρό ονόματός του ή IP .</translation>
+Η ανάλυση του ονόματος φιλοξενίας απέτυχε: Η διεύθυνση που παραδόθηκε στον διευθυντή ήταν " %1 ". Παρακαλούμε βεβαιωθείτε ότι είναι καθαρό ονόματός του ή IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3918,7 +3918,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Η επικύρωση απέτυχε: Ο κωδικός πρόσβασης για τη συσκευή &quot; %1 &quot; δεν μπορεί να ανακτηθεί από την κλειδιά</translation>
+        <translation>Η επικύρωση απέτυχε: Ο κωδικός πρόσβασης για τη συσκευή " %1 " δεν μπορεί να ανακτηθεί από την κλειδιά</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4768,28 +4768,28 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>JMS Πληρωμή JSON Δεν είναι αντικείμενο</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
+        <source>JMS 'endpoint'/'token' is not an object</source>
         <translation>JMS «έκτακτο» / «τοκενικό» δεν είναι αντικείμενο</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS τελικό σημείο λείπουν &apos;επιμελητής&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS τελικό σημείο λείπουν 'επιμελητής'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token που λείπει &apos;ID&apos; ή &apos;αξία&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token που λείπει 'ID' ή 'αξία'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS τελικό σημείο &apos;port&apos; δεν είναι ένας αριθμός</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS τελικό σημείο 'port' δεν είναι ένας αριθμός</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
+        <source>JMS 'asset' is not an object</source>
         <translation>JMS «υπηρεσία» δεν είναι αντικείμενο</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS κληρονομιά &apos;port&apos; δεν είναι ένας αριθμός</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS κληρονομιά 'port' δεν είναι ένας αριθμός</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4824,8 +4824,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Όχι ένα κουμπί: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Λείπει παράμετρος &quot;δρόμου&quot; στο cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Λείπει παράμετρος "δρόμου" στο cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -5200,6 +5200,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>Παρακαλούμε επιλέξτε ένα ιδιωτικό αρχείο κλειδιού.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Η θύρα πρέπει να είναι αριθμός μεταξύ 1 και 65535.</translation>
     </message>
 </context>
 <context>
@@ -5916,11 +5920,11 @@ Enter 发送，Shift+Enter 换行</source>
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>Δεν υπάρχουν συσκευές ακόμα
-Κάντε δεξιά κλικ στην κενή περιοχή και επιλέξτε &quot;Αποθήκευση&quot; για να ξεκινήσετε</translation>
+Κάντε δεξιά κλικ στην κενή περιοχή και επιλέξτε "Αποθήκευση" για να ξεκινήσετε</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>Δεν υπάρχει συσκευή που να ταιριάζει με το &apos;%1 &apos;</translation>
+        <translation>Δεν υπάρχει συσκευή που να ταιριάζει με το '%1 '</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6474,7 +6478,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Παρακαλούμε εισαγάγετε την εργασία CLI που θέλετε να εκτελέσετε στην ενότητα &quot;CLI εργασία&quot; πρώτα.</translation>
+        <translation>Παρακαλούμε εισαγάγετε την εργασία CLI που θέλετε να εκτελέσετε στην ενότητα "CLI εργασία" πρώτα.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6506,7 +6510,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ Η υπηρεσία Web είναι έτοιμη: %1 (κάντε κλικ στο &quot;Ανοιχτή Διασύνδεση Web&quot; για πρόσβαση στο πρόγραμμα περιήγησης)</translation>
+        <translation>✓ Η υπηρεσία Web είναι έτοιμη: %1 (κάντε κλικ στο "Ανοιχτή Διασύνδεση Web" για πρόσβαση στο πρόγραμμα περιήγησης)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6518,7 +6522,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>Νέα έκδοση ανιχνεύθηκε: %1 (σήμερα %2 ), κάντε κλικ στην επιλογή &quot;Αναβαθμίστε dsh&quot;.</translation>
+        <translation>Νέα έκδοση ανιχνεύθηκε: %1 (σήμερα %2 ), κάντε κλικ στην επιλογή "Αναβαθμίστε dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6531,6 +6535,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Το προφίλ tui δεν περιλαμβάνεται. Αν δεν είναι εγκατεστημένο, εκτελέστε %1 σε ένα τερματικό.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Περισσότερα ▾</translation>
     </message>
 </context>
 <context>
@@ -6593,7 +6601,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Επιβεβαιώστε την αφαίρεση του plugin %2 από το προφίλ &quot; %1 &quot;;</translation>
+        <translation>Επιβεβαιώστε την αφαίρεση του plugin %2 από το προφίλ " %1 ";</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6688,7 +6696,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>Παρακαλούμε εγκαταστήστε ένα προφίλ με μια διεπαφή (π.χ. tui) κάτω από τη σελίδα &quot;Plugins&quot; πρώτα.</translation>
+        <translation>Παρακαλούμε εγκαταστήστε ένα προφίλ με μια διεπαφή (π.χ. tui) κάτω από τη σελίδα "Plugins" πρώτα.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6933,11 +6941,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>Το &quot;%1&quot; είναι το τρέχον προεπιλεγμένο προφίλ. Παρακαλούμε μεταβείτε σε άλλο προφίλ πριν διαγράψετε.</translation>
+        <translation>Το "%1" είναι το τρέχον προεπιλεγμένο προφίλ. Παρακαλούμε μεταβείτε σε άλλο προφίλ πριν διαγράψετε.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>Η πύλη &quot;%1&quot; τρέχει. παρακαλούμε σταματήστε την πύλη πριν διαγράψετε.</translation>
+        <translation>Η πύλη "%1" τρέχει. παρακαλούμε σταματήστε την πύλη πριν διαγράψετε.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6945,7 +6953,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Επιβεβαιώστε τη διαγραφή του προφίλ &quot; %1 &quot;; Αυτή η ενέργεια δεν μπορεί να απορριφθεί.</translation>
+        <translation>Επιβεβαιώστε τη διαγραφή του προφίλ " %1 "; Αυτή η ενέργεια δεν μπορεί να απορριφθεί.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -6958,6 +6966,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Δεν μπορεί να εντοπίσει το Hermes κύριο κατάλογο</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Φόρτωση...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Δεν υπάρχουν προφίλ</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Δεν βρέθηκαν αποτελέσματα</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Εκτέλεση...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Η εντολή απέτυχε (κωδικός εξόδου %1)</translation>
     </message>
 </context>
 <context>
@@ -7352,6 +7380,22 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Συνολικά %1 χαρακτήρες, διακοσμημένη οθόνη)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Χρήστης</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Βοηθός</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Εργαλείο</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Σύστημα</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7462,6 +7506,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>网关状态：已停止</source>
         <translation>Σταθερότητα πύλης: Σταμάτησαν</translation>
+    </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Εκκαθάριση αρχείου καταγραφής</translation>
     </message>
 </context>
 <context>
@@ -7673,8 +7721,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>&lt;p&gt;Η πρώτη σύνδεση με &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Παρακαλούμε ελέγξτε ότι το αποτύπωμα του δακτύλου ταιριάζει με το &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; Στο διακομιστή πριν την αποδοχή.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Κλειδιά αποτυπώματος δακτύλου:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Κλειδιά αποτυπώματος δακτύλου:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8673,7 +8721,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>Η συσκευή &quot; %1 &quot; δεν βρέθηκε</translation>
+        <translation>Η συσκευή " %1 " δεν βρέθηκε</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8701,7 +8749,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat δεν βρέθηκε - παρακαλούμε χρησιμοποιήστε το &apos;File &gt; Open config.d...&apos;</translation>
+        <translation>config.dat δεν βρέθηκε - παρακαλούμε χρησιμοποιήστε το 'File &gt; Open config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8759,7 +8807,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Επιβεβαιώστε να διαγράψετε το &quot; %1 &quot;; Αυτή η ενέργεια δεν μπορεί να απορριφθεί.</translation>
+        <translation>Επιβεβαιώστε να διαγράψετε το " %1 "; Αυτή η ενέργεια δεν μπορεί να απορριφθεί.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9303,8 +9351,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>Confirm Delete</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>Διαγράψτε το MCP Server &quot; %1 &quot;;</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Διαγράψτε το MCP Server " %1 ";</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9321,6 +9369,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Αποτυγχάνει να αποθηκεύσει MCP Ελέγξτε: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Φόρτωση ρυθμίσεων MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Αποθήκευση ρυθμίσεων MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Δεν υπάρχουν διακομιστές MCP σε αυτό το εύρος. Κάντε κλικ στο «Προσθήκη».</translation>
     </message>
 </context>
 <context>
@@ -9359,7 +9419,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Η σύνδεση Ελέγχεται για τη συσκευή &quot; %1 &quot; Δεν βρέθηκε.</translation>
+        <translation>Η σύνδεση Ελέγχεται για τη συσκευή " %1 " Δεν βρέθηκε.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9367,7 +9427,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Η συσκευή &quot; %1 &quot; χρησιμοποιεί ssh-agent Auth; Η εσωτερική διείσδυση δικτύου δεν υποστηρίζει επί του παρόντος ssh-agent .</translation>
+        <translation>Η συσκευή " %1 " χρησιμοποιεί ssh-agent Auth; Η εσωτερική διείσδυση δικτύου δεν υποστηρίζει επί του παρόντος ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9375,7 +9435,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Η συσκευή &quot; %1 &quot; δεν έχει αποθηκευμένο κωδικό πρόσβασης. η εσωτερική διείσδυση δικτύου απαιτεί προ-συσκευασμένο κωδικό ή μετασχηματισμό στο ιδιωτικό κλειδί σύνδεσης.</translation>
+        <translation>Η συσκευή " %1 " δεν έχει αποθηκευμένο κωδικό πρόσβασης. η εσωτερική διείσδυση δικτύου απαιτεί προ-συσκευασμένο κωδικό ή μετασχηματισμό στο ιδιωτικό κλειδί σύνδεσης.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9550,28 +9610,28 @@ LF Μία γραμμή κατεβαίνει, μόνο CR επιστρέφει σ
         <translation>Σύνδεση με %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Η διαπραγμάτευση με αναπηρία</translation>
+        <source>　协商已关闭</source>
+        <translation>　Η διαπραγμάτευση με αναπηρία</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Απομακρυσμένο echo</translation>
+        <source>　服务端回显</source>
+        <translation>　Απομακρυσμένο echo</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: Περιμένετε γρήγορα</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: Περιμένετε γρήγορα</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: Στείλτε το όνομα χρήστη</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: Στείλτε το όνομα χρήστη</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login: Εισάγετε τον κωδικό πρόσβασης</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login: Εισάγετε τον κωδικό πρόσβασης</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Εισαγωγή: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Εισαγωγή: %1</translation>
     </message>
 </context>
 <context>
@@ -9793,7 +9853,7 @@ LF Μία γραμμή κατεβαίνει, μόνο CR επιστρέφει σ
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>Η ιστοσελίδα έχει αποθηκευτεί και έχει περάσει την επικύρωση nginx -t.
-Κάντε κλικ στο &quot;Reload Nginx &quot; για να εφαρμόσετε τις αλλαγές.</translation>
+Κάντε κλικ στο "Reload Nginx " για να εφαρμόσετε τις αλλαγές.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9905,7 +9965,7 @@ LF Μία γραμμή κατεβαίνει, μόνο CR επιστρέφει σ
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Επιβεβαιώστε να διαγράψετε το προφίλ &quot; %1 &quot;; Αυτή η λειτουργία δεν μπορεί να απορριφθεί.</translation>
+        <translation>Επιβεβαιώστε να διαγράψετε το προφίλ " %1 "; Αυτή η λειτουργία δεν μπορεί να απορριφθεί.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10567,7 +10627,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Παρακαλούμε προσθέστε τουλάχιστον ένα host bastion ή αλλάξτε τον τύπο proxy σε &quot;No Proxy&quot;.</translation>
+        <translation>Παρακαλούμε προσθέστε τουλάχιστον ένα host bastion ή αλλάξτε τον τύπο proxy σε "No Proxy".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10747,7 +10807,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Παρακαλούμε εισάγετε τον κωδικό πρόσβασης και κάντε κλικ στο &quot;Συνδεθείτε&quot;</translation>
+        <translation>Παρακαλούμε εισάγετε τον κωδικό πρόσβασης και κάντε κλικ στο "Συνδεθείτε"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10789,7 +10849,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>Το παράθυρο άλλαξε στο %1 , κάντε κλικ στο &quot;Αναθέστε&quot; για να συνδεθείτε και να ταιριάζει</translation>
+        <translation>Το παράθυρο άλλαξε στο %1 , κάντε κλικ στο "Αναθέστε" για να συνδεθείτε και να ταιριάζει</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10797,7 +10857,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 απομακρυσμένα αρχεία αντιγράφονται, συνολικά %2 , υπερβαίνουν τα %3 χωρίς αυτο-αποκάλυψη — κάντε κλικ στο &quot;Αποκάλυψτε&quot; για να επιβεβαιώσετε</translation>
+        <translation>%1 απομακρυσμένα αρχεία αντιγράφονται, συνολικά %2 , υπερβαίνουν τα %3 χωρίς αυτο-αποκάλυψη — κάντε κλικ στο "Αποκάλυψτε" για να επιβεβαιώσετε</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10833,7 +10893,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>Απομακρυσμένα αρχεία υπερβαίνουν το %1 , αυτο-sync σταματήσει – κάντε κλικ στο &quot;Retrieve&quot; για να μεταφέρετε με μη αυτόματο τρόπο</translation>
+        <translation>Απομακρυσμένα αρχεία υπερβαίνουν το %1 , αυτο-sync σταματήσει – κάντε κλικ στο "Retrieve" για να μεταφέρετε με μη αυτόματο τρόπο</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -10981,7 +11041,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Κάθε κύτταρο μπορεί να περιέχει μόνο μία γραμμή εντολών. πολυγραμμικό περιεχόμενο απαιτεί &quot;Επεξεργασία κειμένου&quot;.</translation>
+        <translation>Κάθε κύτταρο μπορεί να περιέχει μόνο μία γραμμή εντολών. πολυγραμμικό περιεχόμενο απαιτεί "Επεξεργασία κειμένου".</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11009,7 +11069,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>Δεν υπάρχουν γραμμές αναμονής για να στείλετε. &quot;Sent&quot; υποδεικνύει τοπική επιτυχία γραφής, όχι επιβεβαίωση εκτέλεσης στη συσκευή.</translation>
+        <translation>Δεν υπάρχουν γραμμές αναμονής για να στείλετε. "Sent" υποδεικνύει τοπική επιτυχία γραφής, όχι επιβεβαίωση εκτέλεσης στη συσκευή.</translation>
     </message>
 </context>
 <context>
@@ -11093,7 +11153,7 @@ PID: %2</translation>
         <translation>Σειρά Πολυγραμμική Αποστολή — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Στόχος Σειρά Πύλη: %1 Σελίδα Αποστολή Τέλος: %2</translation>
     </message>
     <message>
@@ -11153,7 +11213,7 @@ PID: %2</translation>
         <translation>Συνεχίστε</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 γραμμές αποστέλλονται %3</translation>
     </message>
     <message>
@@ -11191,7 +11251,7 @@ PID: %2</translation>
         <translation>Προσθέστε ένα CR ( \r ) όταν λαμβάνετε ένα απομονωμένο LF ( \n ), μετακινώντας τον κούρσο πίσω στην αρχή της γραμμής.
 Η απενεργοποίηση προκαλεί ριζική παραγωγή LF από απόσταση, η οποία οδηγεί σε σκληρή οθόνη – αυτό είναι σωστό VT συμπεριφορά
 (Το LF μετακινεί μόνο μία γραμμή· η επιστροφή στη στήλη μηδέν είναι η δουλειά του CR), αλλά οι περισσότερες σειριακές συσκευές δεν στέλνουν το CR .
-Το ισοδύναμο με το &apos;Implicit CR σε κάθε LF&apos; του PuTTY.</translation>
+Το ισοδύναμο με το 'Implicit CR σε κάθε LF' του PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11274,8 +11334,8 @@ PID: %2</translation>
         <translation>Σύνδεση στο %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Εισαγωγή: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Εισαγωγή: %1</translation>
     </message>
 </context>
 <context>
@@ -11307,8 +11367,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>Ανανεώστε την πολιτική:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Παράδειγμα: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Παράδειγμα: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11980,7 +12040,7 @@ ID: %3
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Επιλέξτε και προβλέψτε σε πραγματικό χρόνο, κάντε κλικ στο &apos; OK &apos; για να εφαρμόσετε και να αποθηκεύσετε.</translation>
+        <translation>Επιλέξτε και προβλέψτε σε πραγματικό χρόνο, κάντε κλικ στο ' OK ' για να εφαρμόσετε και να αποθηκεύσετε.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12045,7 +12105,7 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Ο αριθμός των γραμμών εκκίνησης τερματικού ιστορικού που πρέπει να διατηρηθούν, καθώς και το εύρος για το &apos;Εμφάνιση&apos;.
+        <translation>Ο αριθμός των γραμμών εκκίνησης τερματικού ιστορικού που πρέπει να διατηρηθούν, καθώς και το εύρος για το 'Εμφάνιση'.
 Περισσότερες γραμμές καταναλώνουν περισσότερη μνήμη. συνιστάται 10000 + για την επίλυση προβλημάτων σε απευθείας σύνδεση καταλόγους.</translation>
     </message>
     <message>
@@ -12249,7 +12309,7 @@ ID: %3
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Αυτό ρυθμίζει το &quot;Global Proxy&quot;: Οι συσκευές με τον τύπο proxy που ορίζεται στο &quot;Global proxy&quot; θα χρησιμοποιήσουν αυτή τη διαμόρφωση.
+        <translation>Αυτό ρυθμίζει το "Global Proxy": Οι συσκευές με τον τύπο proxy που ορίζεται στο "Global proxy" θα χρησιμοποιήσουν αυτή τη διαμόρφωση.
 Αλλαγή μία φορά και όλες οι συσκευές που το χρησιμοποιούν θα ενημερωθούν. συσκευές μπορούν επίσης να ρυθμίσουν τα δικά τους proxy ανεξάρτητα χωρίς να επηρεάσουν αυτή την παγκόσμια ρύθμιση.</translation>
     </message>
     <message>
@@ -12382,6 +12442,18 @@ ID: %3
     <message>
         <source>保存设置失败: %1</source>
         <translation>Δεν καταφέραμε να αποθηκεύσουμε τις ρυθμίσεις: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Φόρτωση ρυθμίσεων...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Δεν υπάρχουν αποθηκευμένες ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Αποθήκευση ρυθμίσεων...</translation>
     </message>
 </context>
 <context>
@@ -12912,7 +12984,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Πρωτότυπο κείμενο (κάντε κλικ στο &quot;Επεξεργασία&quot; για να τροποποιήσετε)</translation>
+        <translation>SKILL .md Πρωτότυπο κείμενο (κάντε κλικ στο "Επεξεργασία" για να τροποποιήσετε)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13277,7 +13349,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>Δεν υπάρχουν ακόμη κλειδιά, κάντε κλικ στο &quot;Γενήστε κλειδί&quot; για να δημιουργήσετε το πρώτο.</translation>
+        <translation>Δεν υπάρχουν ακόμη κλειδιά, κάντε κλικ στο "Γενήστε κλειδί" για να δημιουργήσετε το πρώτο.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13289,7 +13361,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Γεννήθηκε &quot; %1 &quot; ( %2 )</translation>
+        <translation>Γεννήθηκε " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13309,7 +13381,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>Η συσκευή &quot; %1 &quot; δεν βρέθηκε</translation>
+        <translation>Η συσκευή " %1 " δεν βρέθηκε</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13322,7 +13394,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>Επιβεβαιώστε το κλειδί διαγραφής &quot;%1 &quot;;
+        <translation>Επιβεβαιώστε το κλειδί διαγραφής "%1 ";
 Τα ιδιωτικά και δημόσια αρχεία κλειδιών θα διαγραφούν και δεν μπορούν να ανακωθούν.</translation>
     </message>
     <message>
@@ -13524,8 +13596,8 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>Ενημέρωση Claude Κώδικας...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Ανοίξτε το τερματικό για να εγκαταστήσετε το Claude Κώδικα. Κάντε κλικ στο &quot;Ανανεβάστε την κατάσταση&quot; μετά την ολοκλήρωση της εγκατάστασης...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Ανοίξτε το τερματικό για να εγκαταστήσετε το Claude Κώδικα. Κάντε κλικ στο "Ανανεβάστε την κατάσταση" μετά την ολοκλήρωση της εγκατάστασης...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13804,6 +13876,22 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Το έγγραφο έχει τροποποιηθεί, αποθηκεύεται πριν από το κλείσιμο;</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Επόμενο · %2 Προηγούμενο</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Προηγούμενο παιχνίδι ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Επόμενο Ματς ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Περπατήστε στην καθορισμένη γραμμή ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -14046,7 +14134,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Μην σώσει</translation>
     </message>
 </context>

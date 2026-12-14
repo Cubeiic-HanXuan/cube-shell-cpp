@@ -14,6 +14,7 @@ public:
 protected:
     void highlightBlock(const QString &text) override;
 private:
+    void refreshPalette();
     QString m_language;
     bool m_markdown;
     QColor m_keyword, m_string, m_number, m_comment, m_symbol, m_error;

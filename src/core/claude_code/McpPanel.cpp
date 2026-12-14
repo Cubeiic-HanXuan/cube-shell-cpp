@@ -39,8 +39,9 @@ McpPanel::McpPanel(ClaudeCodeBackend *backend, QWidget *parent)
 void McpPanel::buildUi()
 {
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(8);
+    layout->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                               theme::spacing::md, theme::spacing::md);
+    layout->setSpacing(theme::spacing::sm);
 
     // --- 顶部工具栏 ---
     auto *toolbar = new QHBoxLayout;
@@ -74,6 +75,7 @@ void McpPanel::buildUi()
     toolbar->addWidget(m_refreshBtn);
 
     m_addBtn = i18n::text(new QPushButton(this), [] { return tr("添加"); });
+    theme::setVariant(m_addBtn, theme::Variant::Primary);
     connect(m_addBtn, &QPushButton::clicked, this, &McpPanel::onAdd);
     toolbar->addWidget(m_addBtn);
 
@@ -82,11 +84,22 @@ void McpPanel::buildUi()
     toolbar->addWidget(m_editBtn);
 
     m_deleteBtn = i18n::text(new QPushButton(this), [] { return tr("删除"); });
+    theme::setVariant(m_deleteBtn, theme::Variant::Danger);
     connect(m_deleteBtn, &QPushButton::clicked, this, &McpPanel::onDelete);
     toolbar->addWidget(m_deleteBtn);
 
     toolbar->addStretch();
     layout->addLayout(toolbar);
+
+    // --- 加载 / 空态提示条 ---
+    m_stateLabel = new QLabel(this);
+    m_stateLabel->setObjectName(QStringLiteral("mcpStateLabel"));
+    m_stateLabel->setAlignment(Qt::AlignCenter);
+    m_stateLabel->setWordWrap(true);
+    m_stateLabel->setContentsMargins(8, 8, 8, 8);
+    theme::setTone(m_stateLabel, theme::Tone::Muted);
+    m_stateLabel->setVisible(false);
+    layout->addWidget(m_stateLabel);
 
     // --- MCP Server 表格 ---
     m_table = new QTableWidget(this);
@@ -105,15 +118,48 @@ void McpPanel::buildUi()
     m_table->setSelectionBehavior(QTableWidget::SelectRows);
     m_table->setSelectionMode(QTableWidget::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
-    layout->addWidget(m_table);
+    connect(m_table, &QTableWidget::itemSelectionChanged,
+            this, &McpPanel::updateActionButtons);
+    layout->addWidget(m_table, 1);
 
     // --- 底部说明 ---
     m_hintLabel = new QLabel(this);
-    // 颜色走 tone（随主题切换），局部 QSS 只留字号。
-    m_hintLabel->setStyleSheet(QStringLiteral("font-size: 11px;"));
     theme::setTone(m_hintLabel, theme::Tone::Muted);
     layout->addWidget(m_hintLabel);
-    updateHint();
+    i18n::bind(this, [this] {
+        updateHint();
+        updateStateBanner();
+    });
+    updateActionButtons();
+    updateStateBanner();
+}
+
+void McpPanel::updateActionButtons()
+{
+    const bool busy = m_loadPending || m_savePending;
+    const bool hasRow = m_table && m_table->currentRow() >= 0 && !m_table->selectedItems().isEmpty();
+    if (m_refreshBtn) m_refreshBtn->setEnabled(!busy);
+    if (m_addBtn)     m_addBtn->setEnabled(!busy);
+    if (m_editBtn)    m_editBtn->setEnabled(!busy && hasRow);
+    if (m_deleteBtn)  m_deleteBtn->setEnabled(!busy && hasRow);
+}
+
+void McpPanel::updateStateBanner()
+{
+    if (!m_stateLabel)
+        return;
+    if (m_loadPending) {
+        m_stateLabel->setText(tr("正在加载 MCP 配置..."));
+        m_stateLabel->setVisible(true);
+    } else if (m_savePending) {
+        m_stateLabel->setText(tr("正在保存 MCP 配置..."));
+        m_stateLabel->setVisible(true);
+    } else if (m_table && m_table->rowCount() == 0) {
+        m_stateLabel->setText(tr("当前作用域暂无 MCP Server，点击「添加」新建"));
+        m_stateLabel->setVisible(true);
+    } else {
+        m_stateLabel->setVisible(false);
+    }
 }
 
 // 对应Python: _current_scope（行 236-238）
@@ -165,10 +211,11 @@ void McpPanel::refresh()
 // 对应Python: _load_mcp_config（行 269-283）
 void McpPanel::loadMcpConfig()
 {
-    if (!m_backend || m_loadPending)
+    if (!m_backend || m_loadPending || m_savePending)
         return;
     m_loadPending = true;
-    m_refreshBtn->setEnabled(false);
+    updateActionButtons();
+    updateStateBanner();
     m_backend->refreshMcpConfig(currentScope(), currentProjectPath());
 }
 
@@ -176,9 +223,10 @@ void McpPanel::loadMcpConfig()
 void McpPanel::onMcpLoaded(const QJsonObject &config)
 {
     m_loadPending = false;
-    m_refreshBtn->setEnabled(true);
     m_mcpData = config;
     populateTable();
+    updateActionButtons();
+    updateStateBanner();
 }
 
 // 对应Python: _populate_table（行 293-319）
@@ -308,9 +356,11 @@ void McpPanel::saveMcpConfig()
         QMessageBox::warning(this, tr("警告"), tr("请先填写项目路径"));
         return;
     }
-    if (m_savePending)
+    if (m_savePending || m_loadPending)
         return;
     m_savePending = true;
+    updateActionButtons();
+    updateStateBanner();
     m_backend->saveMcpConfig(m_mcpData, currentScope(), currentProjectPath());
 }
 
@@ -325,6 +375,8 @@ void McpPanel::onMcpSaved(bool ok, const QString &message)
         QMessageBox::critical(this, tr("错误"),
                               tr("保存 MCP 配置失败: %1").arg(message));
     }
+    updateActionButtons();
+    updateStateBanner();
 }
 
 } // namespace cubeshell

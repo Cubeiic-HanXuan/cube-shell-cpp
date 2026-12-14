@@ -14,9 +14,11 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
+#include <QtConcurrent>
 
 namespace cubeshell {
 
@@ -38,10 +40,17 @@ DshSessionPanel::DshSessionPanel(DshManager *manager, QWidget *parent)
     });
 }
 
+DshSessionPanel::~DshSessionPanel()
+{
+    for (QFuture<void> &f : m_futures)
+        f.waitForFinished();
+}
+
 void DshSessionPanel::buildUi()
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
+    root->setContentsMargins(theme::spacing::md, theme::spacing::md,
+                             theme::spacing::md, theme::spacing::md);
     root->setSpacing(8);
 
     // --- 顶部：摘要 + 刷新 ---
@@ -85,7 +94,9 @@ void DshSessionPanel::buildUi()
     opRow->addWidget(m_profileCombo);
     opRow->addStretch();
     m_resumeBtn = i18n::text(new QPushButton(this), [] { return tr("在终端恢复"); });
+    theme::setVariant(m_resumeBtn, theme::Variant::Primary);
     m_deleteBtn = i18n::text(new QPushButton(this), [] { return tr("删除会话"); });
+    theme::setVariant(m_deleteBtn, theme::Variant::Danger);
     opRow->addWidget(m_resumeBtn);
     opRow->addWidget(m_deleteBtn);
     root->addLayout(opRow);
@@ -127,60 +138,74 @@ QString DshSessionPanel::prettySize(qint64 bytes)
 
 void DshSessionPanel::refresh()
 {
-    // profile 下拉：默认选 tui（它提供 --resume 交互恢复）。
+    for (int i = m_futures.size() - 1; i >= 0; --i) {
+        if (m_futures.at(i).isFinished())
+            m_futures.removeAt(i);
+    }
+    const quint64 gen = ++m_refreshGen;
     const QString keep = m_profileCombo->currentText();
-    const QStringList profiles = DshManager::listProfiles();
-    {
-        const QSignalBlocker blocker(m_profileCombo);
-        m_profileCombo->clear();
-        m_profileCombo->addItems(profiles);
-        int idx = keep.isEmpty() ? -1 : m_profileCombo->findText(keep);
-        if (idx < 0)
-            idx = m_profileCombo->findText(QStringLiteral("tui"));
-        if (idx >= 0)
-            m_profileCombo->setCurrentIndex(idx);
-    }
+    m_refreshBtn->setEnabled(false);
+    QPointer<DshSessionPanel> guard(this);
+    m_futures.append(QtConcurrent::run([guard, gen, keep]() {
+        const QStringList profiles = DshManager::listProfiles();
+        const QList<DshManager::SessionInfo> sessions = DshManager::listSessions();
+        const QString dir = DshManager::sessionsDir();
+        if (!guard)
+            return;
+        QMetaObject::invokeMethod(guard, [guard, gen, keep, profiles, sessions, dir]() {
+            if (!guard || guard->m_refreshGen != gen)
+                return;
+            guard->m_refreshBtn->setEnabled(true);
+            {
+                const QSignalBlocker blocker(guard->m_profileCombo);
+                guard->m_profileCombo->clear();
+                guard->m_profileCombo->addItems(profiles);
+                int idx = keep.isEmpty() ? -1 : guard->m_profileCombo->findText(keep);
+                if (idx < 0)
+                    idx = guard->m_profileCombo->findText(QStringLiteral("tui"));
+                if (idx >= 0)
+                    guard->m_profileCombo->setCurrentIndex(idx);
+            }
 
-    m_sessions = DshManager::listSessions();
-    const QBrush mutedBrush(theme::tokens().muted);
-    m_table->setRowCount(m_sessions.size());
-    for (int i = 0; i < m_sessions.size(); ++i) {
-        const DshManager::SessionInfo &s = m_sessions.at(i);
+            guard->m_sessions = sessions;
+            const QBrush mutedBrush(theme::tokens().muted);
+            guard->m_table->setRowCount(guard->m_sessions.size());
+            for (int i = 0; i < guard->m_sessions.size(); ++i) {
+                const DshManager::SessionInfo &s = guard->m_sessions.at(i);
 
-        // ID 列只显示 uuid 前 8 位（全长挤掉别的列），完整 id 放 tooltip。
-        auto *idItem = new QTableWidgetItem(shortId(s.id));
-        idItem->setToolTip(s.id);
-        m_table->setItem(i, 0, idItem);
+                auto *idItem = new QTableWidgetItem(shortId(s.id));
+                idItem->setToolTip(s.id);
+                guard->m_table->setItem(i, 0, idItem);
 
-        auto *titleItem = new QTableWidgetItem(displayTitle(s));
-        if (s.title.isEmpty())
-            titleItem->setForeground(mutedBrush);
-        else
-            titleItem->setToolTip(s.title); // 长标题被列宽截断时可悬停看全
-        m_table->setItem(i, 1, titleItem);
+                auto *titleItem = new QTableWidgetItem(displayTitle(s));
+                if (s.title.isEmpty())
+                    titleItem->setForeground(mutedBrush);
+                else
+                    titleItem->setToolTip(s.title);
+                guard->m_table->setItem(i, 1, titleItem);
 
-        // 工作目录：精确值直接显示；反解的近似值明确标注，避免误以为能恢复。
-        auto *cwdItem = new QTableWidgetItem(
-            s.cwdExact ? s.cwd : tr("%1 (近似)").arg(s.cwd));
-        cwdItem->setToolTip(
-            s.cwdExact ? tr("会话目录：%1").arg(s.workspace)
-                       : tr("storages 缓存中无此会话，路径由目录名 %1 反解，可能不准")
-                             .arg(s.workspace));
-        m_table->setItem(i, 2, cwdItem);
+                auto *cwdItem = new QTableWidgetItem(
+                    s.cwdExact ? s.cwd : tr("%1 (近似)").arg(s.cwd));
+                cwdItem->setToolTip(
+                    s.cwdExact ? tr("会话目录：%1").arg(s.workspace)
+                               : tr("storages 缓存中无此会话，路径由目录名 %1 反解，可能不准")
+                                     .arg(s.workspace));
+                guard->m_table->setItem(i, 2, cwdItem);
 
-        m_table->setItem(i, 3, new QTableWidgetItem(
-            s.turns < 0 ? QStringLiteral("-") : QString::number(s.turns)));
-        m_table->setItem(i, 4, new QTableWidgetItem(
-            s.modified.toString(QStringLiteral("yyyy-MM-dd HH:mm"))));
-        m_table->setItem(i, 5, new QTableWidgetItem(prettySize(s.sizeBytes)));
-    }
+                guard->m_table->setItem(i, 3, new QTableWidgetItem(
+                    s.turns < 0 ? QStringLiteral("-") : QString::number(s.turns)));
+                guard->m_table->setItem(i, 4, new QTableWidgetItem(
+                    s.modified.toString(QStringLiteral("yyyy-MM-dd HH:mm"))));
+                guard->m_table->setItem(i, 5, new QTableWidgetItem(prettySize(s.sizeBytes)));
+            }
 
-    m_summaryLabel->setText(
-        m_sessions.isEmpty()
-            ? tr("暂无会话（%1）").arg(DshManager::sessionsDir())
-            : tr("共 %1 个会话 · 目录 %2")
-                  .arg(m_sessions.size()).arg(DshManager::sessionsDir()));
-    onSelectionChanged();
+            guard->m_summaryLabel->setText(
+                guard->m_sessions.isEmpty()
+                    ? tr("暂无会话（%1）").arg(dir)
+                    : tr("共 %1 个会话 · 目录 %2").arg(guard->m_sessions.size()).arg(dir));
+            guard->onSelectionChanged();
+        }, Qt::QueuedConnection);
+    }));
 }
 
 const DshManager::SessionInfo *DshSessionPanel::selectedSession() const

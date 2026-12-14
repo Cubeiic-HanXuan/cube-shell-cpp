@@ -162,7 +162,7 @@
     </message>
     <message>
         <source>内存</source>
-        <translation>Пам&apos;ять</translation>
+        <translation>Пам'ять</translation>
     </message>
     <message>
         <source>地址</source>
@@ -523,7 +523,7 @@
     </message>
     <message>
         <source>断开连接</source>
-        <translation>Від&apos;єднатися</translation>
+        <translation>Від'єднатися</translation>
     </message>
     <message>
         <source>切换主题</source>
@@ -773,11 +773,11 @@
     </message>
     <message>
         <source>用户名：</source>
-        <translation>Ім&apos;я користувача:</translation>
+        <translation>Ім'я користувача:</translation>
     </message>
     <message>
         <source>请输入终端用户名</source>
-        <translation>Будь ласка, введіть ім&apos;я користувача терміналу</translation>
+        <translation>Будь ласка, введіть ім'я користувача терміналу</translation>
     </message>
     <message>
         <source>IP地址：</source>
@@ -824,11 +824,11 @@
     </message>
     <message>
         <source>请输入本地绑定地址，例如:localhost:8080</source>
-        <translation>Будь ласка, введіть локальну адресу прив&apos;язки, напр:localhost:8080</translation>
+        <translation>Будь ласка, введіть локальну адресу прив'язки, напр:localhost:8080</translation>
     </message>
     <message>
         <source>远程绑定地址</source>
-        <translation>Віддалена адреса прив&apos;язки</translation>
+        <translation>Віддалена адреса прив'язки</translation>
     </message>
     <message>
         <source>转发模式</source>
@@ -836,7 +836,7 @@
     </message>
     <message>
         <source>本地绑定地址</source>
-        <translation>Локальна адреса прив&apos;язки</translation>
+        <translation>Локальна адреса прив'язки</translation>
     </message>
     <message>
         <source>SSH 服务器</source>
@@ -856,7 +856,7 @@
     </message>
     <message>
         <source>请输入远程绑定地址，例如:localhost:8080</source>
-        <translation>Будь ласка, введіть віддалену адресу прив&apos;язки, напр:localhost:8080</translation>
+        <translation>Будь ласка, введіть віддалену адресу прив'язки, напр:localhost:8080</translation>
     </message>
     <message>
         <source>隧道名称</source>
@@ -879,7 +879,7 @@
     </message>
     <message>
         <source>Base URL(可选)</source>
-        <translation>Базова URL (необов&apos;язково)</translation>
+        <translation>Базова URL (необов'язково)</translation>
     </message>
     <message>
         <source>启用深度思考</source>
@@ -1264,7 +1264,7 @@
     </message>
     <message>
         <source>资源路径包含不可移植的文件名：%1</source>
-        <translation>Шлях ресурсу містить ненадійне ім&apos;я файлу: %1</translation>
+        <translation>Шлях ресурсу містить ненадійне ім'я файлу: %1</translation>
     </message>
     <message>
         <source>资源文件超过 16 MiB 或目录数据无效：%1</source>
@@ -1335,7 +1335,7 @@
     </message>
     <message>
         <source>无效的技能目录名</source>
-        <translation>Ім&apos;я інвалідних навичок</translation>
+        <translation>Ім'я інвалідних навичок</translation>
     </message>
     <message>
         <source>远程技能返回格式无效</source>
@@ -1351,7 +1351,7 @@
     </message>
     <message>
         <source>存在无效的技能目录名</source>
-        <translation>Ім&apos;я інвалідного каталогу навичок існує</translation>
+        <translation>Ім'я інвалідного каталогу навичок існує</translation>
     </message>
     <message>
         <source>技能原文总量超过 64 MiB</source>
@@ -1363,11 +1363,11 @@
     </message>
     <message>
         <source>符号链接技能只读</source>
-        <translation>Символичні зв&apos;язки вміння читається тільки</translation>
+        <translation>Символичні зв'язки вміння читається тільки</translation>
     </message>
     <message>
         <source>技能资源超过 2048 项</source>
-        <translation>Загальна кількість об&apos;єктів перевищує 2048</translation>
+        <translation>Загальна кількість об'єктів перевищує 2048</translation>
     </message>
     <message>
         <source>资源清单格式无效</source>
@@ -1403,7 +1403,7 @@
     </message>
     <message>
         <source>不能导入符号链接</source>
-        <translation>Не можна імпортувати символічні зв&apos;язки</translation>
+        <translation>Не можна імпортувати символічні зв'язки</translation>
     </message>
     <message>
         <source>导入源必须是 SKILL.md 或完整技能目录</source>
@@ -1431,7 +1431,7 @@
     </message>
     <message>
         <source>目录名须为 1–64 位小写字母、数字、连字符，且不能使用保留名称</source>
-        <translation>Адміністративне ім&apos;я повинно бути 1 - 64 нижчезаписні букви, номери, гіфен, і не може використовувати зарезервовані імена</translation>
+        <translation>Адміністративне ім'я повинно бути 1 - 64 нижчезаписні букви, номери, гіфен, і не може використовувати зарезервовані імена</translation>
     </message>
     <message>
         <source>符号链接管理目录只读</source>
@@ -1439,7 +1439,7 @@
     </message>
     <message>
         <source>同名技能已存在（含停用目录）</source>
-        <translation>Здатність з одним і тим же ім&apos;ям вже існує (включаючи дефіцитні каталоги)</translation>
+        <translation>Здатність з одним і тим же ім'ям вже існує (включаючи дефіцитні каталоги)</translation>
     </message>
     <message>
         <source>无法创建技能目录</source>
@@ -1455,7 +1455,7 @@
     </message>
     <message>
         <source>目标已有同名技能，未覆盖</source>
-        <translation>Мета вже має навички з одним і тим же ім&apos;ям, не переписується</translation>
+        <translation>Мета вже має навички з одним і тим же ім'ям, не переписується</translation>
     </message>
     <message>
         <source>删除技能目录失败</source>
@@ -1752,7 +1752,7 @@
     <name>CommandExecutor</name>
     <message>
         <source>SSH 连接不可用，请重新连接后重试</source>
-        <translation>SSH зв&apos;язок недоступний, будь ласка, перезв&apos;яжіться і відкликайте</translation>
+        <translation>SSH зв'язок недоступний, будь ласка, перезв'яжіться і відкликайте</translation>
     </message>
     <message>
         <source>关闭命令通道失败</source>
@@ -1947,11 +1947,11 @@
     </message>
     <message>
         <source>ip 选项或对象未识别</source>
-        <translation>Невизнаний IP варіант або об&apos;єкт</translation>
+        <translation>Невизнаний IP варіант або об'єкт</translation>
     </message>
     <message>
         <source>网络链路、地址或路由配置修改</source>
-        <translation>Мережа зв&apos;язку, адреса або зміна маршрутної конфігурації</translation>
+        <translation>Мережа зв'язку, адреса або зміна маршрутної конфігурації</translation>
     </message>
     <message>
         <source>ip 子命令未确认是只读查询</source>
@@ -1975,7 +1975,7 @@
     </message>
     <message>
         <source>NetworkManager 配置或连接操作</source>
-        <translation>Конфігурація NetworkManager або операція зв&apos;язку</translation>
+        <translation>Конфігурація NetworkManager або операція зв'язку</translation>
     </message>
     <message>
         <source>Docker 操作未确认是只读查询</source>
@@ -2011,7 +2011,7 @@
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Неперевірені команди та параметри для &quot;%1&quot; читаються тільки, вимагають ручної підтвердження</translation>
+        <translation>Неперевірені команди та параметри для "%1" читаються тільки, вимагають ручної підтвердження</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2128,7 +2128,7 @@
     </message>
     <message>
         <source>JSON root must be object or array</source>
-        <translation>JSON коріння повинно бути об&apos;єктом або розрізом</translation>
+        <translation>JSON коріння повинно бути об'єктом або розрізом</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -2143,8 +2143,8 @@
         <translation>Недостатня кількість учасників – %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
-        <translation>Помилка TOML на лінії %1 : відсутній &apos;=&apos;</translation>
+        <source>TOML parse error at line %1: missing '='</source>
+        <translation>Помилка TOML на лінії %1 : відсутній '='</translation>
     </message>
     <message>
         <source>unsupported config format: %1</source>
@@ -2158,12 +2158,12 @@
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
+        <source>The file '%1' was not found.</source>
         <translation>Файл «%1» не знайдено.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>Файл &quot;%1&quot; не є дійсним файлом JSON: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>Файл "%1" не є дійсним файлом JSON: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2269,7 +2269,7 @@
     </message>
     <message>
         <source>daemon.json 必须是 JSON 对象</source>
-        <translation>daemon.json має бути JSON об&apos;єктів</translation>
+        <translation>daemon.json має бути JSON об'єктів</translation>
     </message>
 </context>
 <context>
@@ -2371,7 +2371,7 @@
     </message>
     <message>
         <source>dsh 的插件管理是转发给 pnpm 做的，但 PATH 上找不到 pnpm。请先安装：npm install -g pnpm（macOS 也可 brew install pnpm），然后点「刷新环境」再重试。</source>
-        <translation>dsh&apos;s plugin management передається до pnpm, але pnpm не знайдено в PATH . Будь ласка, встановіть: npm install -g pnpm (або brew install pnpm on macOS ), а потім оновити навколишнє середовище і вивести.</translation>
+        <translation>dsh's plugin management передається до pnpm, але pnpm не знайдено в PATH . Будь ласка, встановіть: npm install -g pnpm (або brew install pnpm on macOS ), а потім оновити навколишнє середовище і вивести.</translation>
     </message>
     <message>
         <source>执行: dsh plugin --profile %1 %2 %3 ...</source>
@@ -2395,7 +2395,7 @@
     </message>
     <message>
         <source>不是会话目录名：%1</source>
-        <translation>Ім&apos;я каталогу не сесії: %1</translation>
+        <translation>Ім'я каталогу не сесії: %1</translation>
     </message>
     <message>
         <source>会话目录不存在：%1</source>
@@ -2429,7 +2429,7 @@
         <translation>Докладніше: Не знайдено: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
         <translation>Будь ласка, встановіть zip (наприклад, «апт-інсталювати zip» або «ям-інстатувати zip»).</translation>
     </message>
     <message>
@@ -2473,7 +2473,7 @@
     <name>Filter</name>
     <message>
         <source>打开链接</source>
-        <translation>Відкритий зв&apos;язок</translation>
+        <translation>Відкритий зв'язок</translation>
     </message>
     <message>
         <source>复制链接地址</source>
@@ -2499,7 +2499,7 @@
     <name>ForwarderManager</name>
     <message>
         <source>SSH authentication failed — check username/password/key: %1</source>
-        <translation>SSH аутентифікація провалилася — перевірте ім&apos;я користувача /password/key: %1</translation>
+        <translation>SSH аутентифікація провалилася — перевірте ім'я користувача /password/key: %1</translation>
     </message>
     <message>
         <source>Cannot connect to SSH server %1:%2: %3</source>
@@ -2508,7 +2508,7 @@
     <message>
         <source>Binding port %1 requires root privileges.
 Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
-        <translation>Зв&apos;язнений порт %1 вимагає корінних привілеїв.
+        <translation>Зв'язнений порт %1 вимагає корінних привілеїв.
 Будь ласка, використовуйте порт &gt; 1024 (наприклад, 1080 , 8080 ), або працюйте з судо.</translation>
     </message>
     <message>
@@ -2527,7 +2527,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>недійсний JSON в %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
+        <source>missing "treeData" in %1</source>
         <translation>«Дія» в %1</translation>
     </message>
     <message>
@@ -2543,7 +2543,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <name>FrpConnectWorker</name>
     <message>
         <source>正在检查服务器连接...</source>
-        <translation>Перевірка серверного зв&apos;язку.</translation>
+        <translation>Перевірка серверного зв'язку.</translation>
     </message>
     <message>
         <source>服务器无法连接，请检查网络或服务器状态。</source>
@@ -2551,7 +2551,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>正在建立 SSH 连接...</source>
-        <translation>Створення SSH зв&apos;язку ...</translation>
+        <translation>Створення SSH зв'язку ...</translation>
     </message>
     <message>
         <source>端口号无效，请输入 1-65535 之间的数字。</source>
@@ -2777,7 +2777,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>计划</source>
@@ -2857,7 +2857,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>技能名称</source>
-        <translation>Ім&apos;я вміння</translation>
+        <translation>Ім'я вміння</translation>
     </message>
     <message>
         <source>安装</source>
@@ -3083,13 +3083,13 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[Неможливо створити термінал: запуск шейла не вдалося ( %1 )]<byte value="xd"/>
-[Теперішня платформа може не дозволяти локальних процесів fork /exec]<byte value="xd"/>
+        <translation><byte value="xd" />
+[Неможливо створити термінал: запуск шейла не вдалося ( %1 )]<byte value="xd" />
+[Теперішня платформа може не дозволяти локальних процесів fork /exec]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3112,8 +3112,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Ви впевнені, що хочете вставити цей текст?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;Вихід був &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Призупинено&lt;/a&gt; Натисніть Ctrl+SПрес &lt;b&gt;Ctrl+Q&lt;/b&gt; Щоб відновити.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;Вихід був &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Призупинено&lt;/a&gt; Натисніть Ctrl+SПрес &lt;b&gt;Ctrl+Q&lt;/b&gt; Щоб відновити.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3217,7 +3217,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>%1 项</source>
-        <translation>%1 об&apos;єкти</translation>
+        <translation>%1 об'єкти</translation>
     </message>
 </context>
 <context>
@@ -3239,24 +3239,24 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Дата закінчення: блок не закритий</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 лінія: надмірний &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 лінія: надмірний '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>%1 лінія: Нещасний &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>%1 лінія: Нещасний ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>%1 лінія: інструкції « %2» відсутній;» або «{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>%1 лінія: інструкції « %2» відсутній;» або «{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
         <translation>%1 лінія: інструкції «%2» відсутній;»</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Лінія %1 : Інструкція &quot;%2&quot; не закінчується</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Лінія %1 : Інструкція "%2" не закінчується</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3338,7 +3338,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>bad memo get</source>
-        <translation>Недостатня пам&apos;ять</translation>
+        <translation>Недостатня пам'ять</translation>
     </message>
     <message>
         <source>SETITEM stack too small</source>
@@ -3415,7 +3415,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>libssh2 侧已关闭连接</source>
-        <translation>libssh2 сторінка закрила зв&apos;язок</translation>
+        <translation>libssh2 сторінка закрила зв'язок</translation>
     </message>
     <message>
         <source>读取 libssh2 侧失败：%1</source>
@@ -3441,7 +3441,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>连接已取消</source>
-        <translation>Зв&apos;язок скасований</translation>
+        <translation>Зв'язок скасований</translation>
     </message>
     <message>
         <source>代理命令启动超时（%1 ms）：%2</source>
@@ -3449,7 +3449,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>代理命令没有可用的建连预算（超时已耗尽）</source>
-        <translation>Немає доступного бюджету зв&apos;язку для проксі-команд (час вичерпаний)</translation>
+        <translation>Немає доступного бюджету зв'язку для проксі-команд (час вичерпаний)</translation>
     </message>
     <message>
         <source>内部错误：代理命令的载体句柄无人接管</source>
@@ -3464,7 +3464,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>跳板机配置有环或重复引用：%1 在链路上出现了多次</source>
-        <translation>Конфігурація бастіону має круглий або подвійний посилання: %1 з&apos;являється кілька разів в ланцюзі</translation>
+        <translation>Конфігурація бастіону має круглий або подвійний посилання: %1 з'являється кілька разів в ланцюзі</translation>
     </message>
     <message>
         <source>跳板机 %1 已不存在（可能已被删除）</source>
@@ -3479,7 +3479,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>SOCKS5 代理规则不允许该连接</source>
-        <translation>SOCKS5 прокси правило заперечує цю зв&apos;язок</translation>
+        <translation>SOCKS5 прокси правило заперечує цю зв'язок</translation>
     </message>
     <message>
         <source>SOCKS5 代理报告网络不可达</source>
@@ -3491,11 +3491,11 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>目标主机拒绝连接</source>
-        <translation>Мета гостя відмовляється зв&apos;язатися</translation>
+        <translation>Мета гостя відмовляється зв'язатися</translation>
     </message>
     <message>
         <source>SOCKS5 连接超时（TTL 过期）</source>
-        <translation>SOCKS5 зв&apos;язок закінчено ( TTL закінчено)</translation>
+        <translation>SOCKS5 зв'язок закінчено ( TTL закінчено)</translation>
     </message>
     <message>
         <source>SOCKS5 代理不支持 CONNECT 命令</source>
@@ -3535,7 +3535,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>（代理要求认证，请检查用户名/密码）</source>
-        <translation>(Прокси вимагає аутентифікації, перевірте ім&apos;я користувача /password )</translation>
+        <translation>(Прокси вимагає аутентифікації, перевірте ім'я користувача /password )</translation>
     </message>
     <message>
         <source>（代理策略禁止访问该目标）</source>
@@ -3563,7 +3563,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>SOCKS5 代理要求认证，但未配置用户名/密码</source>
-        <translation>Прокси SOCKS5 вимагає аутентифікації, але ім&apos;я користувача /password не встановлено</translation>
+        <translation>Прокси SOCKS5 вимагає аутентифікації, але ім'я користувача /password не встановлено</translation>
     </message>
     <message>
         <source>SOCKS5 代理不接受用户名/密码认证方式</source>
@@ -3583,7 +3583,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>SOCKS5 代理认证失败：用户名或密码错误</source>
-        <translation>SOCKS5 Проксі аутентифікація провалилася: недійсне ім&apos;я користувача або пароль</translation>
+        <translation>SOCKS5 Проксі аутентифікація провалилася: недійсне ім'я користувача або пароль</translation>
     </message>
     <message>
         <source>SOCKS5 代理选择了不支持的认证方式 0x%1</source>
@@ -3631,7 +3631,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>连接已取消</source>
-        <translation>Зв&apos;язок скасований</translation>
+        <translation>Зв'язок скасований</translation>
     </message>
     <message>
         <source>当前构建不支持代理命令（未启用本地进程能力）</source>
@@ -3859,8 +3859,8 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>Не вдалося створити freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Адреса гостя порожня (оригінальна вартість: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Адреса гостя порожня (оригінальна вартість: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3868,7 +3868,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>RDP 连接失败 %1:%2</source>
-        <translation>RDP З&apos;єднання не вдалося %1 : %2</translation>
+        <translation>RDP З'єднання не вдалося %1 : %2</translation>
     </message>
     <message>
         <source>（FreeRDP 未报告错误码）</source>
@@ -3876,9 +3876,9 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Резолюція хостингової назви не вдалася: адреса, передана вирішенню, була &quot;%1Будь ласка, переконайтеся, що це чисте прізвище або IP.</translation>
+Резолюція хостингової назви не вдалася: адреса, передана вирішенню, була "%1Будь ласка, переконайтеся, що це чисте прізвище або IP.</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3963,7 +3963,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Валідація провалилася: пароль для пристрою &quot;%1 &quot; не може бути вилучено з ключової ланцюга</translation>
+        <translation>Валідація провалилася: пароль для пристрою "%1 " не може бути вилучено з ключової ланцюга</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4035,7 +4035,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <name>SftpClient</name>
     <message>
         <source>SFTP: connection is closing</source>
-        <translation>SFTP: зв&apos;язок закривається</translation>
+        <translation>SFTP: зв'язок закривається</translation>
     </message>
     <message>
         <source>SFTP: not connected</source>
@@ -4130,7 +4130,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>libssh2_sftp_init failed on transfer connection</source>
-        <translation>libssh 2 _sftp_init провалився на передачі зв&apos;язку</translation>
+        <translation>libssh 2 _sftp_init провалився на передачі зв'язку</translation>
     </message>
 </context>
 <context>
@@ -4184,11 +4184,11 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>连接 %1 已取消</source>
-        <translation>З&apos;єднання %1 було скасовано</translation>
+        <translation>З'єднання %1 було скасовано</translation>
     </message>
     <message>
         <source>连接 %1 超时</source>
-        <translation>Зв&apos;язок %1 вимкнений</translation>
+        <translation>Зв'язок %1 вимкнений</translation>
     </message>
     <message>
         <source>主机 %1 没有可用地址</source>
@@ -4224,7 +4224,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>Cannot resolve bind address %1</source>
-        <translation>Не можна вирішити зв&apos;язок адреса %1</translation>
+        <translation>Не можна вирішити зв'язок адреса %1</translation>
     </message>
     <message>
         <source>Port %1 is already in use</source>
@@ -4236,7 +4236,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>Failed to bind %1:%2 (errno %3)</source>
-        <translation>Не вдалося зв&apos;язати %1 : %2 (errno %3 )</translation>
+        <translation>Не вдалося зв'язати %1 : %2 (errno %3 )</translation>
     </message>
     <message>
         <source>建立本地 socket 对失败：%1</source>
@@ -4248,7 +4248,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>取不到本端端口，无法认领 accept 出来的连接</source>
-        <translation>Не зможе отримати місцевий порт, не може претендувати на прийнятий зв&apos;язок</translation>
+        <translation>Не зможе отримати місцевий порт, не може претендувати на прийнятий зв'язок</translation>
     </message>
     <message>
         <source>等待 accept 超时</source>
@@ -4284,7 +4284,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>对端提前关闭了连接（已收到 %1/%2 字节）</source>
-        <translation>Перехідний зв&apos;язок заздалегідь закритий (приймано %1 /%2 байтів)</translation>
+        <translation>Перехідний зв'язок заздалегідь закритий (приймано %1 /%2 байтів)</translation>
     </message>
     <message>
         <source>sendAll: 参数无效</source>
@@ -4317,7 +4317,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>未绑定 SSH 连接，无法执行命令</source>
-        <translation>No SSH зв&apos;язок зв&apos;язаний, не в змозі виконувати команду</translation>
+        <translation>No SSH зв'язок зв'язаний, не в змозі виконувати команду</translation>
     </message>
     <message>
         <source>。未取得完整的模型报告。</source>
@@ -4356,7 +4356,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>主机密钥与 known_hosts 中记录不一致，连接已被拒绝（%1）</source>
-        <translation>Ключ хостингу не відповідає записаній записі в known_hosts , зв&apos;язок відхилений ( %1 )</translation>
+        <translation>Ключ хостингу не відповідає записаній записі в known_hosts , зв'язок відхилений ( %1 )</translation>
     </message>
     <message>
         <source>主机密钥已变更：%1</source>
@@ -4372,7 +4372,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>主机 %1:%2 未在 known_hosts 中记录，连接已被拒绝</source>
-        <translation>Гость %1 : %2 не зареєстровано в known_hosts , зв&apos;язок відхилено</translation>
+        <translation>Гость %1 : %2 не зареєстровано в known_hosts , зв'язок відхилено</translation>
     </message>
     <message>
         <source>自动接受新主机密钥但保存失败：%1</source>
@@ -4380,7 +4380,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>主机密钥未记录，但未配置确认回调</source>
-        <translation>Ключ хостинг не записується і не встановлюється підтвердження зворотного зв&apos;язку</translation>
+        <translation>Ключ хостинг не записується і не встановлюється підтвердження зворотного зв'язку</translation>
     </message>
     <message>
         <source>用户拒绝了未记录的主机密钥</source>
@@ -4424,7 +4424,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>Not connected</source>
-        <translation>Не пов&apos;язані</translation>
+        <translation>Не пов'язані</translation>
     </message>
     <message>
         <source>
@@ -4485,7 +4485,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>连接失败</source>
-        <translation>Зв&apos;язок провалився</translation>
+        <translation>Зв'язок провалився</translation>
     </message>
     <message>
         <source>初始化 ~/.ssh 失败：%1</source>
@@ -4520,7 +4520,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>本地侧已关闭连接</source>
-        <translation>Місцева сторона закрита зв&apos;язок</translation>
+        <translation>Місцева сторона закрита зв'язок</translation>
     </message>
     <message>
         <source>写回本地侧失败：%1</source>
@@ -4552,11 +4552,11 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>跳板链没有可用的建连预算（超时已耗尽）</source>
-        <translation>Jump Chain не має доступного бюджету зв&apos;язку (час вичерпаний)</translation>
+        <translation>Jump Chain не має доступного бюджету зв'язку (час вичерпаний)</translation>
     </message>
     <message>
         <source>连接已取消</source>
-        <translation>Зв&apos;язок скасований</translation>
+        <translation>Зв'язок скасований</translation>
     </message>
     <message>
         <source>内部错误：跳板链的载体句柄无人接管</source>
@@ -4733,11 +4733,11 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>Invalid local bind address: %1</source>
-        <translation>Інвалідний місцевий зв&apos;язок адреса: %1</translation>
+        <translation>Інвалідний місцевий зв'язок адреса: %1</translation>
     </message>
     <message>
         <source>Invalid remote bind address: %1</source>
-        <translation>Інвалідний дистанційний зв&apos;язок адреса: %1</translation>
+        <translation>Інвалідний дистанційний зв'язок адреса: %1</translation>
     </message>
 </context>
 <context>
@@ -4810,31 +4810,31 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <name>UrlHandler</name>
     <message>
         <source>JMS payload JSON is not an object</source>
-        <translation>JMS оплата JSON не є об&apos;єктом</translation>
+        <translation>JMS оплата JSON не є об'єктом</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS «точка» / «токен» не є об&apos;єктом</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS «точка» / «токен» не є об'єктом</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS кінцевий пункт відсутній &quot;гостем&quot;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS кінцевий пункт відсутній "гостем"</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
+        <source>JMS token missing 'id' or 'value'</source>
         <translation>JMS токен відсутній «ID» або «Відповідальність»</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS кінцева точка &quot;порт&quot; не є числом</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS кінцева точка "порт" не є числом</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS «активи» не є об&apos;єктом</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS «активи» не є об'єктом</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS спадщина &quot;порт&quot; не є номером</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS спадщина "порт" не є номером</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4869,7 +4869,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
         <translation>не кубічний кубік: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
+        <source>Missing 'path' parameter in cubeshell URL</source>
         <translation>Помилка параметру «доріг» в кубішеті URL</translation>
     </message>
     <message>
@@ -5010,7 +5010,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>请输入终端用户名</source>
-        <translation>Будь ласка, введіть ім&apos;я користувача терміналу</translation>
+        <translation>Будь ласка, введіть ім'я користувача терміналу</translation>
     </message>
     <message>
         <source>请输入IP地址（支持IPv6）</source>
@@ -5030,7 +5030,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>留空则在连接时输入</source>
-        <translation>Залишити білий для входу в час зв&apos;язку</translation>
+        <translation>Залишити білий для входу в час зв'язку</translation>
     </message>
     <message>
         <source>密码：</source>
@@ -5064,7 +5064,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>连接类型：</source>
-        <translation>Тип зв&apos;язку :</translation>
+        <translation>Тип зв'язку :</translation>
     </message>
     <message>
         <source>配置名：</source>
@@ -5072,7 +5072,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>用户名：</source>
-        <translation>Ім&apos;я користувача:</translation>
+        <translation>Ім'я користувача:</translation>
     </message>
     <message>
         <source>IP地址：</source>
@@ -5168,7 +5168,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>测试连接</source>
-        <translation>Тест зв&apos;язку</translation>
+        <translation>Тест зв'язку</translation>
     </message>
     <message>
         <source>已保存，留空则不修改</source>
@@ -5188,7 +5188,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>正在测试连接…</source>
-        <translation>Тест зв&apos;язку ...</translation>
+        <translation>Тест зв'язку ...</translation>
     </message>
     <message>
         <source>✓ </source>
@@ -5204,7 +5204,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>留空则在连接面板中输入</source>
-        <translation>Залишити білий для входу в панель зв&apos;язку</translation>
+        <translation>Залишити білий для входу в панель зв'язку</translation>
     </message>
     <message>
         <source>留空则在终端里自己输入</source>
@@ -5224,7 +5224,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>配置名不能为空。</source>
-        <translation>Ім&apos;я конфігурації не може бути порожнім.</translation>
+        <translation>Ім'я конфігурації не може бути порожнім.</translation>
     </message>
     <message>
         <source>请选择或输入串口设备。</source>
@@ -5236,7 +5236,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>启用自动登录时必须填写用户名。</source>
-        <translation>Користувальне ім&apos;я повинно бути заповнене, коли дозволяється автоматичний вхід.</translation>
+        <translation>Користувальне ім'я повинно бути заповнене, коли дозволяється автоматичний вхід.</translation>
     </message>
     <message>
         <source>用户名不能为空。</source>
@@ -5245,6 +5245,10 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     <message>
         <source>请选择私钥文件。</source>
         <translation>Будь ласка, виберіть приватний ключовий файл.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>Порт має бути числом від 1 до 65535.</translation>
     </message>
 </context>
 <context>
@@ -5303,7 +5307,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>远程绑定地址</source>
-        <translation>Віддалена адреса прив&apos;язки</translation>
+        <translation>Віддалена адреса прив'язки</translation>
     </message>
     <message>
         <source>例如：127.0.0.1:8080</source>
@@ -5311,7 +5315,7 @@ Please use a port &gt; 1024 (e.g. 1080, 8080), or run with sudo.</source>
     </message>
     <message>
         <source>本地绑定地址</source>
-        <translation>Локальна адреса прив&apos;язки</translation>
+        <translation>Локальна адреса прив'язки</translation>
     </message>
     <message>
         <source>可选：http://127.0.0.1:8080</source>
@@ -5404,7 +5408,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>已连接 · %1</source>
-        <translation>Зв&apos;язаний · %1</translation>
+        <translation>Зв'язаний · %1</translation>
     </message>
     <message>
         <source>%1 · %2</source>
@@ -5517,7 +5521,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>Base URL(可选)</source>
-        <translation>Базова URL (необов&apos;язково)</translation>
+        <translation>Базова URL (необов'язково)</translation>
     </message>
     <message>
         <source>启用深度思考</source>
@@ -5733,7 +5737,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>用户名：</source>
-        <translation>Ім&apos;я користувача:</translation>
+        <translation>Ім'я користувача:</translation>
     </message>
     <message>
         <source>认证方式：</source>
@@ -5752,7 +5756,7 @@ Enter 发送，Shift+Enter 换行</source>
     <name>cubeshell::ClaudeCodePanel</name>
     <message>
         <source>连接模式：</source>
-        <translation>Спосіб зв&apos;язку :</translation>
+        <translation>Спосіб зв'язку :</translation>
     </message>
     <message>
         <source>本地</source>
@@ -5844,11 +5848,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>连接成功，认证通过</source>
-        <translation>Зв&apos;язаний успішно, аутентифікація пройшла</translation>
+        <translation>Зв'язаний успішно, аутентифікація пройшла</translation>
     </message>
     <message>
         <source>认证失败：用户名或密码/密钥错误</source>
-        <translation>Недійсненна аутентифікація: Недійсне ім&apos;я користувача /password або ключ</translation>
+        <translation>Недійсненна аутентифікація: Недійсне ім'я користувача /password або ключ</translation>
     </message>
     <message>
         <source>认证失败：%1</source>
@@ -5856,11 +5860,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>连接失败</source>
-        <translation>Зв&apos;язок провалився</translation>
+        <translation>Зв'язок провалився</translation>
     </message>
     <message>
         <source>连接成功</source>
-        <translation>Зв&apos;язок встановлений</translation>
+        <translation>Зв'язок встановлений</translation>
     </message>
     <message>
         <source>无法连接 %1</source>
@@ -5903,7 +5907,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>编辑配置</source>
@@ -6577,6 +6581,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>Профіль tui не вбудовано. Якщо його не встановлено, виконайте в терміналі %1.</translation>
     </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Ще ▾</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6630,7 +6638,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先填写要安装的 npm 包名。</source>
-        <translation>Будь ласка, введіть ім&apos;я пакету npm для установки.</translation>
+        <translation>Будь ласка, введіть ім'я пакету npm для установки.</translation>
     </message>
     <message>
         <source>卸载插件</source>
@@ -6638,7 +6646,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Повернути відключення плагіна %2 з профілю &quot; %1 &quot;?</translation>
+        <translation>Повернути відключення плагіна %2 з профілю " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6811,7 +6819,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>展开调用参数、返回内容和关联信息</source>
-        <translation>Розширення аргументів, відповідей та пов&apos;язаної інформації</translation>
+        <translation>Розширення аргументів, відповідей та пов'язаної інформації</translation>
     </message>
     <message>
         <source>复制命令</source>
@@ -6978,11 +6986,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; є поточним стандартним профілем. будь ласка, перейдіть до іншого профілю перед видаленням.</translation>
+        <translation>" %1 " є поточним стандартним профілем. будь ласка, перейдіть до іншого профілю перед видаленням.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>&quot;%1&quot; ворота працює. будь ласка, зупиніть ворота перед видаленням.</translation>
+        <translation>"%1" ворота працює. будь ласка, зупиніть ворота перед видаленням.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6990,7 +6998,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Повернути видалення профілю &quot; %1 &quot;?Цей крок не може бути відхилений.</translation>
+        <translation>Повернути видалення профілю " %1 "?Цей крок не може бути відхилений.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -7003,6 +7011,26 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>Неможливо знайти Hermes головного каталогу</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Завантаження...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Немає профілів</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Немає збігів</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Виконання...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Помилка виконання команди (код виходу %1)</translation>
     </message>
 </context>
 <context>
@@ -7133,7 +7161,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>变量名 (如 OPENAI_API_KEY):</source>
-        <translation>Зменне ім&apos;я (наприклад, OPENAI_API_KEY ):</translation>
+        <translation>Зменне ім'я (наприклад, OPENAI_API_KEY ):</translation>
     </message>
     <message>
         <source>%1 的值:</source>
@@ -7236,7 +7264,7 @@ Enter 发送，Shift+Enter 换行</source>
     <name>cubeshell::HermesGateway</name>
     <message>
         <source>Skill 名称不能为空</source>
-        <translation>Ім&apos;я не може бути порожнім.</translation>
+        <translation>Ім'я не може бути порожнім.</translation>
     </message>
     <message>
         <source>安装 Skill: %1</source>
@@ -7319,7 +7347,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>Memory 文件</source>
-        <translation>Файли пам&apos;яті</translation>
+        <translation>Файли пам'яті</translation>
     </message>
     <message>
         <source>数据库未找到: state.db 不存在</source>
@@ -7397,12 +7425,28 @@ Enter 发送，Shift+Enter 换行</source>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Всього %1 персонажів, зображений дисплей)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Користувач</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Асистент</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Інструмент</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Система</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
     <message>
         <source>连接模式：</source>
-        <translation>Спосіб зв&apos;язку :</translation>
+        <translation>Спосіб зв'язку :</translation>
     </message>
     <message>
         <source>本地</source>
@@ -7508,6 +7552,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>网关状态：已停止</source>
         <translation>Статус ворота: зупинено</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Очистити журнал</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7561,7 +7609,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>命令输出将显示在此处...</source>
-        <translation>Вихід команди з&apos;явиться тут...</translation>
+        <translation>Вихід команди з'явиться тут...</translation>
     </message>
     <message>
         <source>获取版本</source>
@@ -7715,11 +7763,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>&lt;p&gt;首次连接 &lt;b&gt;%1&lt;/b&gt;。&lt;/p&gt;&lt;p&gt;请核对此指纹与服务器上 &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; 的指纹一致后再接受。&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Перший зв&apos;язок з &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Будь ласка, перевірте, що відбиток пальців відповідає тому, що в &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; На сервері перед прийняттям.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Перший зв'язок з &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Будь ласка, перевірте, що відбиток пальців відповідає тому, що в &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; На сервері перед прийняттям.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Ключові відбитки пальців:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Ключові відбитки пальців:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -7793,7 +7841,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>状态</source>
@@ -7829,7 +7877,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先选中一个资源对象。</source>
-        <translation>Перш за все, будь ласка, виберіть об&apos;єкт ресурсу.</translation>
+        <translation>Перш за все, будь ласка, виберіть об'єкт ресурсу.</translation>
     </message>
     <message>
         <source>输入远程 kubeconfig 路径…</source>
@@ -8177,7 +8225,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>目标位置已有 %1 个同名文件：</source>
-        <translation>Достоїнство вже має %1 файли з одним і тим же ім&apos;ям:</translation>
+        <translation>Достоїнство вже має %1 файли з одним і тим же ім'ям:</translation>
     </message>
     <message>
         <source>覆盖</source>
@@ -8311,7 +8359,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>文件名不能为空</source>
-        <translation>Ім&apos;я не може бути порожнім</translation>
+        <translation>Ім'я не може бути порожнім</translation>
     </message>
     <message>
         <source>压缩失败</source>
@@ -8450,7 +8498,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>合并所有分屏</source>
-        <translation>З&apos;єднайте всі розбіжності</translation>
+        <translation>З'єднайте всі розбіжності</translation>
     </message>
     <message>
         <source>终端</source>
@@ -8470,7 +8518,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>新建 Telnet 连接</source>
-        <translation>Новий телевізійний зв&apos;язок</translation>
+        <translation>Новий телевізійний зв'язок</translation>
     </message>
     <message>
         <source>新建 TCP 连接</source>
@@ -8674,7 +8722,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请先连接一个 SSH 会话。</source>
-        <translation>Будь ласка, зв&apos;яжіться з сесією SSH в першу чергу.</translation>
+        <translation>Будь ласка, зв'яжіться з сесією SSH в першу чергу.</translation>
     </message>
     <message>
         <source>上一任务仍在执行或等待清理，请稍后发送。</source>
@@ -8698,7 +8746,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>⚠️ 命令所属的 SSH 会话已关闭，无法执行命令。</source>
-        <translation>SSH сесія, пов&apos;язана з командою, закрита і не може виконувати команду.</translation>
+        <translation>SSH сесія, пов'язана з командою, закрита і не може виконувати команду.</translation>
     </message>
     <message>
         <source>用户终止了全部命令，尚未下发的批准项也未执行</source>
@@ -8710,7 +8758,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>会话所属的 SSH 连接已断开，请重新连接后刷新会话列表。</source>
-        <translation>З&apos;єднання SSH, пов&apos;язане з сесією, було відключено. будь ласка, перезв&apos;яжіться і оновити список сесій.</translation>
+        <translation>З'єднання SSH, пов'язане з сесією, було відключено. будь ласка, перезв'яжіться і оновити список сесій.</translation>
     </message>
     <message>
         <source>当前构建不支持本地终端，请复制恢复命令到外部终端执行。</source>
@@ -8746,7 +8794,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat не знайдено - будь ласка, скористайтеся &quot;Файл &gt; Відкрийте config.d...&quot;</translation>
+        <translation>config.dat не знайдено - будь ласка, скористайтеся "Файл &gt; Відкрийте config.d..."</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8804,7 +8852,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Повідомляється, що видаляється &quot;%1 &quot;?Цей крок не може бути відхилений.</translation>
+        <translation>Повідомляється, що видаляється "%1 "?Цей крок не може бути відхилений.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -8880,7 +8928,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>连接将被断开，正在运行的任务会中止。</source>
-        <translation>Зв&apos;язок буде закритий, а виконання завдань припиниться.</translation>
+        <translation>Зв'язок буде закритий, а виконання завдань припиниться.</translation>
     </message>
     <message numerus="yes">
         <source>将关闭 %n 个活动会话，连接都会断开。</source>
@@ -8988,19 +9036,19 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>正在连接 %1@%2…</source>
-        <translation>З&apos;єднання до %1 @ %2 ...</translation>
+        <translation>З'єднання до %1 @ %2 ...</translation>
     </message>
     <message>
         <source>已连接：%1@%2</source>
-        <translation>Зв&apos;язаний: %1 @ %2</translation>
+        <translation>Зв'язаний: %1 @ %2</translation>
     </message>
     <message>
         <source>连接失败</source>
-        <translation>Зв&apos;язок провалився</translation>
+        <translation>Зв'язок провалився</translation>
     </message>
     <message>
         <source>SSH 连接失败</source>
-        <translation>SSH Зв&apos;язок не вдався</translation>
+        <translation>SSH Зв'язок не вдався</translation>
     </message>
     <message>
         <source>已断开：%1</source>
@@ -9016,11 +9064,11 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>RDP 连接</source>
-        <translation>RDP Зв&apos;язок</translation>
+        <translation>RDP Зв'язок</translation>
     </message>
     <message>
         <source>RDP 已连接：%1</source>
-        <translation>RDP Зв&apos;язаний: %1</translation>
+        <translation>RDP Зв'язаний: %1</translation>
     </message>
     <message>
         <source>RDP 已断开：%1</source>
@@ -9040,7 +9088,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>串口连接</source>
-        <translation>Серіальний порт зв&apos;язку</translation>
+        <translation>Серіальний порт зв'язку</translation>
     </message>
     <message>
         <source>串口已连接：%1 @%2 %3</source>
@@ -9048,7 +9096,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>串口已断开：%1</source>
-        <translation>Серійний порт роз&apos;єднаний: %1</translation>
+        <translation>Серійний порт роз'єднаний: %1</translation>
     </message>
     <message>
         <source>正在打开串口 %1…</source>
@@ -9056,7 +9104,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>%1 连接</source>
-        <translation>%1 Зв&apos;язок</translation>
+        <translation>%1 Зв'язок</translation>
     </message>
     <message>
         <source>已连接：%1</source>
@@ -9064,7 +9112,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>正在连接 %1…</source>
-        <translation>Зв&apos;язок до %1 ...</translation>
+        <translation>Зв'язок до %1 ...</translation>
     </message>
     <message>
         <source>保存代理口令失败</source>
@@ -9295,7 +9343,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>Command</source>
@@ -9335,7 +9383,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>Server 名称不能为空</source>
-        <translation>Ім&apos;я сервера не може бути порожнім</translation>
+        <translation>Ім'я сервера не може бути порожнім</translation>
     </message>
     <message>
         <source>提示</source>
@@ -9350,8 +9398,8 @@ Enter 发送，Shift+Enter 换行</source>
         <translation>Підтвердити видалення</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
-        <translation>Повернути видалити MCP сервер &quot; %1 &quot;?</translation>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Повернути видалити MCP сервер " %1 "?</translation>
     </message>
     <message>
         <source>未连接后端</source>
@@ -9368,6 +9416,18 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>Не вдалося зберегти MCP Конфігурувати: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Завантаження конфігурації MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Збереження конфігурації MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>У цій області немає серверів MCP. Натисніть «Додати».</translation>
     </message>
 </context>
 <context>
@@ -9406,7 +9466,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Підключення Конфігуруйте для пристрою &quot;%1&quot; Не знайдено.</translation>
+        <translation>Підключення Конфігуруйте для пристрою "%1" Не знайдено.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9414,7 +9474,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>Пристрій &quot; %1 &quot; використовує ssh-agent Auth; Внутрішня мережева проникнення в даний час не підтримує ssh-agent .</translation>
+        <translation>Пристрій " %1 " використовує ssh-agent Auth; Внутрішня мережева проникнення в даний час не підтримує ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9422,7 +9482,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>Пристрій &quot;%1&quot; не має збереженого пароля; внутрішня мережа проникнення вимагає заздалегідь зберіганого пароля або переключає до приватного ключа вхід.</translation>
+        <translation>Пристрій "%1" не має збереженого пароля; внутрішня мережа проникнення вимагає заздалегідь зберіганого пароля або переключає до приватного ключа вхід.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9445,7 +9505,7 @@ Enter 发送，Shift+Enter 换行</source>
     <name>cubeshell::NetConnectDialog</name>
     <message>
         <source>新建 Telnet 连接</source>
-        <translation>Новий телевізійний зв&apos;язок</translation>
+        <translation>Новий телевізійний зв'язок</translation>
     </message>
     <message>
         <source>新建 TCP 连接</source>
@@ -9453,7 +9513,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>请输入主机名或IP地址（支持IPv6）</source>
-        <translation>Введіть ім&apos;я хостингу або адресу IP (IPv 6 підтримується)</translation>
+        <translation>Введіть ім'я хостингу або адресу IP (IPv 6 підтримується)</translation>
     </message>
     <message>
         <source>本地回显（对端不回显输入时勾选）</source>
@@ -9485,7 +9545,7 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>用户名：</source>
-        <translation>Ім&apos;я користувача:</translation>
+        <translation>Ім'я користувача:</translation>
     </message>
     <message>
         <source>密码：</source>
@@ -9501,15 +9561,15 @@ Enter 发送，Shift+Enter 换行</source>
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>请输入主机名或IP地址。</source>
-        <translation>Будь ласка, введіть ім&apos;я хостингу або адресу IP.</translation>
+        <translation>Будь ласка, введіть ім'я хостингу або адресу IP.</translation>
     </message>
     <message>
         <source>启用自动登录时必须填写用户名。</source>
-        <translation>Користувальне ім&apos;я повинно бути заповнене, коли дозволяється автоматичний вхід.</translation>
+        <translation>Користувальне ім'я повинно бути заповнене, коли дозволяється автоматичний вхід.</translation>
     </message>
 </context>
 <context>
@@ -9546,7 +9606,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>断开</source>
@@ -9570,15 +9630,15 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>未连接</source>
-        <translation>Не пов&apos;язані</translation>
+        <translation>Не пов'язані</translation>
     </message>
     <message>
         <source>请输入主机名或IP地址。</source>
-        <translation>Будь ласка, введіть ім&apos;я хостингу або адресу IP.</translation>
+        <translation>Будь ласка, введіть ім'я хостингу або адресу IP.</translation>
     </message>
     <message>
         <source>正在连接 %1…</source>
-        <translation>Зв&apos;язок до %1 ...</translation>
+        <translation>Зв'язок до %1 ...</translation>
     </message>
     <message>
         <source>无法连接 %1。</source>
@@ -9594,31 +9654,31 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>已连接 %1</source>
-        <translation>Зв&apos;язаний до %1</translation>
+        <translation>Зв'язаний до %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Переговори з інвалідністю</translation>
+        <source>　协商已关闭</source>
+        <translation>　Переговори з інвалідністю</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Віддалений ехо</translation>
+        <source>　服务端回显</source>
+        <translation>　Віддалений ехо</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: Чекаємо на швидкість</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: Чекаємо на швидкість</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-Login: Послано ім&apos;я користувача</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-Login: Послано ім'я користувача</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-Login: Завантажити пароль</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-Login: Завантажити пароль</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Реєстрація: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Реєстрація: %1</translation>
     </message>
 </context>
 <context>
@@ -9840,7 +9900,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>Сайт врятував і пройшов валідацію nginx -t.
-Натисніть &quot;Завантажити Nginx &quot; для внесення змін.</translation>
+Натисніть "Завантажити Nginx " для внесення змін.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9952,7 +10012,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Повернути видаляти профіль &quot; %1 &quot;?Ця операція не може бути скасована.</translation>
+        <translation>Повернути видаляти профіль " %1 "?Ця операція не може бути скасована.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10031,7 +10091,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>域名 server_name</source>
-        <translation>Доменне ім&apos;я server_name</translation>
+        <translation>Доменне ім'я server_name</translation>
     </message>
     <message>
         <source>请求体上限</source>
@@ -10141,7 +10201,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>请填写站点配置文件名（如 app.conf）。</source>
-        <translation>Будь ласка, введіть ім&apos;я файлу конфігурації сайту (наприклад, app.conf).</translation>
+        <translation>Будь ласка, введіть ім'я файлу конфігурації сайту (наприклад, app.conf).</translation>
     </message>
 </context>
 <context>
@@ -10171,7 +10231,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>按文字匹配所有字段，支持完整命令行和文件路径。%1 定位搜索框。</source>
-        <translation>Зв&apos;язує всі поля за текстом, підтримує повні командні лінії та шляхів файлу. %1 для зосередження пошукової скриньки.</translation>
+        <translation>Зв'язує всі поля за текстом, підтримує повні командні лінії та шляхів файлу. %1 для зосередження пошукової скриньки.</translation>
     </message>
     <message>
         <source>选择一个进程查看详情</source>
@@ -10223,7 +10283,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>SSH 连接已断开，请重新连接后刷新</source>
-        <translation>SSH зв&apos;язок відключений, будь ласка, відновлюйте і оновлюйте</translation>
+        <translation>SSH зв'язок відключений, будь ласка, відновлюйте і оновлюйте</translation>
     </message>
     <message>
         <source>尚未获取进程列表，请刷新</source>
@@ -10231,7 +10291,7 @@ LF 1 лінія; тільки 1 лінія CR Повернення до поча
     </message>
     <message>
         <source>SSH 连接不可用，请重新连接后刷新</source>
-        <translation>SSH зв&apos;язок недоступний, будь ласка, відновлюйте і оновлюйте</translation>
+        <translation>SSH зв'язок недоступний, будь ласка, відновлюйте і оновлюйте</translation>
     </message>
     <message>
         <source>未能启动进程列表刷新，请稍后重试</source>
@@ -10273,7 +10333,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>PID %1 · 用户 %2 · CPU %3% · 内存 %4%</source>
-        <translation>PID %1 · Користувач %2 · CPU %3 % · Пам&apos;ять %4 %</translation>
+        <translation>PID %1 · Користувач %2 · CPU %3 % · Пам'ять %4 %</translation>
     </message>
     <message>
         <source>旧数据 · </source>
@@ -10374,7 +10434,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>进程驻留内存占物理内存的百分比；点击按数值排序。</source>
-        <translation>Відсоток фізичної пам&apos;яті, що використовується процесом; натисніть для розподілу за вартістю.</translation>
+        <translation>Відсоток фізичної пам'яті, що використовується процесом; натисніть для розподілу за вартістю.</translation>
     </message>
     <message>
         <source>点击排序，拖动列边界调整宽度。</source>
@@ -10576,7 +10636,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>直接连接目标主机，不经过任何代理。</source>
-        <translation>Зв&apos;яжіться безпосередньо до цільового хоста без будь-якого проксі.</translation>
+        <translation>Зв'яжіться безпосередньо до цільового хоста без будь-якого проксі.</translation>
     </message>
     <message>
         <source>使用「设置 → 代理」里配置的那一份代理。
@@ -10588,7 +10648,7 @@ PID: %2</translation>
         <source>使用操作系统的代理设置（含 PAC / 自动配置）。
 系统未配置代理时等同于直连。</source>
         <translation>Використовуйте налаштування прокси системи (включаючи PAC / автоматичну конфігурацію).
-Еквивалент прямого зв&apos;язку, якщо на рівні системи не встановлено жодного проксі.</translation>
+Еквивалент прямого зв'язку, якщо на рівні системи не встановлено жодного проксі.</translation>
     </message>
     <message>
         <source>还没有可作跳板机的 SSH 设备。请先在左侧保存一台跳板机，再回来配置。</source>
@@ -10597,7 +10657,7 @@ PID: %2</translation>
     <message>
         <source>按拨号顺序排列：先连第 1 跳，再经它连下一跳，最后到本设备。
 跳板机的用户名/口令直接复用它自己保存的那份，不必在这里重复录入。</source>
-        <translation>Зареєстровано за діалоговою послідовністю: зв&apos;яжіться з Hop 1 спочатку, потім через нього до наступного hop, нарешті до цього пристрою.
+        <translation>Зареєстровано за діалоговою послідовністю: зв'яжіться з Hop 1 спочатку, потім через нього до наступного hop, нарешті до цього пристрою.
 Користувальна назва /password бастіону використовується з її збережених налаштувань; тут не потрібно знову входити.</translation>
     </message>
     <message>
@@ -10614,7 +10674,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Будь ласка, додайте щонайменше один бастичний хост або змініть тип прокси на &quot;Ні прокси&quot;.</translation>
+        <translation>Будь ласка, додайте щонайменше один бастичний хост або змініть тип прокси на "Ні прокси".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10653,7 +10713,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>远端文件名不安全，已中止：%1</source>
-        <translation>Небезпечне віддалене фінаменне ім&apos;я виявлено; операція абортована: %1</translation>
+        <translation>Небезпечне віддалене фінаменне ім'я виявлено; операція абортована: %1</translation>
     </message>
     <message>
         <source>无法创建目录：%1</source>
@@ -10697,7 +10757,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>连接已断开，文件取回中止</source>
-        <translation>Зв&apos;язок відключений; файл відновлення аборт.</translation>
+        <translation>Зв'язок відключений; файл відновлення аборт.</translation>
     </message>
     <message>
         <source>剪贴板初始化失败，本次会话不同步剪贴板</source>
@@ -10752,7 +10812,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>断开</source>
@@ -10770,11 +10830,11 @@ PID: %2</translation>
     </message>
     <message>
         <source>把远端剪贴板里的文件传回本机临时目录，完成后可在文件管理器里粘贴</source>
-        <translation>Передача файлів з віддаленого клавіатури в тимчасовий каталог на місцевому комп&apos;ютері, доступний для зберігання в файловому менеджері після завершення</translation>
+        <translation>Передача файлів з віддаленого клавіатури в тимчасовий каталог на місцевому комп'ютері, доступний для зберігання в файловому менеджері після завершення</translation>
     </message>
     <message>
         <source>未连接</source>
-        <translation>Не пов&apos;язані</translation>
+        <translation>Не пов'язані</translation>
     </message>
     <message>
         <source>分辨率</source>
@@ -10786,7 +10846,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>剪贴板同步已开启（如不生效请重连）</source>
-        <translation>Сінхронізація клавіатури включена (перез&apos;єднується, якщо не працює)</translation>
+        <translation>Сінхронізація клавіатури включена (перез'єднується, якщо не працює)</translation>
     </message>
     <message>
         <source>剪贴板同步已关闭，重连后完全断开通道</source>
@@ -10794,7 +10854,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Будь ласка, введіть пароль і натисніть «Зв&apos;яжіться»</translation>
+        <translation>Будь ласка, введіть пароль і натисніть «Зв'яжіться»</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10818,7 +10878,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>正在连接 %1…</source>
-        <translation>Зв&apos;язок до %1 ...</translation>
+        <translation>Зв'язок до %1 ...</translation>
     </message>
     <message>
         <source>连接错误</source>
@@ -10827,7 +10887,7 @@ PID: %2</translation>
     <message>
         <source>RDP 连接失败：
 </source>
-        <translation>RDP зв&apos;язок провалився:
+        <translation>RDP зв'язок провалився:
 </translation>
     </message>
     <message>
@@ -10985,7 +11045,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>请选择或输入串口设备。</source>
@@ -11028,7 +11088,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Кожна клітина може містити лише одну командну лінію; багатолінійний вміст вимагає &quot;Редагувати текст&quot;.</translation>
+        <translation>Кожна клітина може містити лише одну командну лінію; багатолінійний вміст вимагає "Редагувати текст".</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -11056,7 +11116,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>&quot;Сент&quot; вказує на місцевий успіх написання, а не на підтвердження виконання на пристрої.</translation>
+        <translation>"Сент" вказує на місцевий успіх написання, а не на підтвердження виконання на пристрої.</translation>
     </message>
 </context>
 <context>
@@ -11140,7 +11200,7 @@ PID: %2</translation>
         <translation>Серійний багатоповерховий відправлення — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Кінцевий серійний порт: %1 Послання лінії Закінчення: %2</translation>
     </message>
     <message>
@@ -11200,7 +11260,7 @@ PID: %2</translation>
         <translation>Продовжуйте</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 лінії відправлення %3</translation>
     </message>
     <message>
@@ -11209,7 +11269,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>串口未连接</source>
-        <translation>Серія розв&apos;язана</translation>
+        <translation>Серія розв'язана</translation>
     </message>
     <message>
         <source>自动发送中…</source>
@@ -11246,7 +11306,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>连接</source>
-        <translation>Зв&apos;язок</translation>
+        <translation>Зв'язок</translation>
     </message>
     <message>
         <source>断开</source>
@@ -11294,7 +11354,7 @@ PID: %2</translation>
     </message>
     <message>
         <source>未连接</source>
-        <translation>Не пов&apos;язані</translation>
+        <translation>Не пов'язані</translation>
     </message>
     <message>
         <source>逐行粘贴…</source>
@@ -11321,8 +11381,8 @@ PID: %2</translation>
         <translation>Підключений до %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Реєстрація: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Реєстрація: %1</translation>
     </message>
 </context>
 <context>
@@ -11354,8 +11414,8 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <translation>Повторне розпочаття політики:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Приклад: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Приклад: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11434,7 +11494,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>输入服务名称搜索...</source>
-        <translation>Введіть ім&apos;я служби для пошуку...</translation>
+        <translation>Введіть ім'я служби для пошуку...</translation>
     </message>
     <message>
         <source>服务名称</source>
@@ -11577,7 +11637,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>打开链接</source>
-        <translation>Відкритий зв&apos;язок</translation>
+        <translation>Відкритий зв'язок</translation>
     </message>
     <message>
         <source>在浏览器中打开此历史记录中的链接？
@@ -11744,7 +11804,7 @@ unless-stopped: 除非手动停止，否则总是重启</source>
     </message>
     <message>
         <source>连接已切换，等待刷新</source>
-        <translation>З&apos;єднання відключено, чекаючи на відновлення</translation>
+        <translation>З'єднання відключено, чекаючи на відновлення</translation>
     </message>
     <message>
         <source>今天</source>
@@ -12092,8 +12152,8 @@ ID: %3
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Кількість вихідних ліній термінальної історії зберігати, а також діапазон для &quot;Знайти&quot;.
-Більше ліній споживає більше пам&apos;яті; рекомендується 10000 + для вирішення проблем онлайн-записів.</translation>
+        <translation>Кількість вихідних ліній термінальної історії зберігати, а також діапазон для "Знайти".
+Більше ліній споживає більше пам'яті; рекомендується 10000 + для вирішення проблем онлайн-записів.</translation>
     </message>
     <message>
         <source>终端回滚行数：</source>
@@ -12139,7 +12199,7 @@ ID: %3
     </message>
     <message>
         <source>建立连接</source>
-        <translation>Створення зв&apos;язку</translation>
+        <translation>Створення зв'язку</translation>
     </message>
     <message>
         <source> 秒</source>
@@ -12151,7 +12211,7 @@ ID: %3
     </message>
     <message>
         <source>询问（首次连接确认，变更时阻断）</source>
-        <translation>Запитайте (перша підтвердження зв&apos;язку, блокування змін)</translation>
+        <translation>Запитайте (перша підтвердження зв'язку, блокування змін)</translation>
     </message>
     <message>
         <source>自动接受新密钥并保存</source>
@@ -12170,7 +12230,7 @@ ID: %3
 询问模式会在首次连接时弹窗确认；
 自动接受新模式会静默记录首次密钥但拒绝变更。</source>
         <translation>Строгий режим відкидає хостинги з невідомими або зміненими ключами.
-Запитайте про моди на першому зв&apos;язку.
+Запитайте про моди на першому зв'язку.
 Прийнятий новий режим тихо записує нові ключі, але відхилення змінює ключі.</translation>
     </message>
     <message>
@@ -12187,7 +12247,7 @@ ID: %3
     </message>
     <message>
         <source>周期性发送 SSH keepalive，防止 NAT/防火墙切断空闲连接。</source>
-        <translation>Периодично відправляти SSH контейнерів, щоб запобігти NAT /firewalls від розриву ідлі зв&apos;язків.</translation>
+        <translation>Периодично відправляти SSH контейнерів, щоб запобігти NAT /firewalls від розриву ідлі зв'язків.</translation>
     </message>
     <message>
         <source>SSH 保活：</source>
@@ -12203,7 +12263,7 @@ ID: %3
     </message>
     <message>
         <source>连续多久未收到 keepalive 应答后判定连接已断开。</source>
-        <translation>Тривалість без отримання постійних відповідей перед оголошенням про втрату зв&apos;язку.</translation>
+        <translation>Тривалість без отримання постійних відповідей перед оголошенням про втрату зв'язку.</translation>
     </message>
     <message>
         <source>无响应判定断开：</source>
@@ -12247,7 +12307,7 @@ ID: %3
     </message>
     <message>
         <source>日志命名：</source>
-        <translation>Завантажити на ім&apos;я:</translation>
+        <translation>Завантажити на ім'я:</translation>
     </message>
     <message>
         <source>行首加时间戳</source>
@@ -12430,6 +12490,18 @@ ID: %3
         <source>保存设置失败: %1</source>
         <translation>Не вдалося зберегти налаштування: %1</translation>
     </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Завантаження налаштувань...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Збережених налаштувань ще немає</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Збереження налаштувань...</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SftpBrowserWidget</name>
@@ -12499,15 +12571,15 @@ ID: %3
     </message>
     <message>
         <source>此连接经 JumpServer 代理，代理端未提供 SFTP 文件浏览。文件传输请在 JumpServer 网页端进行。</source>
-        <translation>Цей зв&apos;язок прокидається через JumpServer , який не підтримує перегляд файлів SFTP. перекази файлів повинні здійснюватися через інтерфейс JumpServer.</translation>
+        <translation>Цей зв'язок прокидається через JumpServer , який не підтримує перегляд файлів SFTP. перекази файлів повинні здійснюватися через інтерфейс JumpServer.</translation>
     </message>
     <message>
         <source>已连接 · SFTP 不可用</source>
-        <translation>Зв&apos;язаний · SFTP недоступний</translation>
+        <translation>Зв'язаний · SFTP недоступний</translation>
     </message>
     <message>
         <source>此连接经 JumpServer 代理，代理端未提供 SFTP 文件传输。请在 JumpServer 网页端进行文件传输。</source>
-        <translation>Цей зв&apos;язок закріплений через JumpServerякі не підтримують SFTP Передача файлів. будь ласка, здійснюйте передачі файлів через JumpServer Інтерфейс сайту.</translation>
+        <translation>Цей зв'язок закріплений через JumpServerякі не підтримують SFTP Передача файлів. будь ласка, здійснюйте передачі файлів через JumpServer Інтерфейс сайту.</translation>
     </message>
     <message>
         <source>正在加载…</source>
@@ -12738,7 +12810,7 @@ ID: %3
     </message>
     <message>
         <source>重试全部失败项</source>
-        <translation>Відновлення всіх невдалих об&apos;єктів</translation>
+        <translation>Відновлення всіх невдалих об'єктів</translation>
     </message>
     <message>
         <source>清除记录</source>
@@ -12856,7 +12928,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>目录名须为 1–64 位小写字母、数字和连字符，且不能是保留名称。</source>
-        <translation>Адміністративне ім&apos;я повинно бути 1 - 64 нижчезапних букв, номерів і гіфенів, і не може бути резервним ім&apos;ям.</translation>
+        <translation>Адміністративне ім'я повинно бути 1 - 64 нижчезапних букв, номерів і гіфенів, і не може бути резервним ім'ям.</translation>
     </message>
     <message>
         <source>正在保存…</source>
@@ -12939,7 +13011,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>描述</source>
@@ -13095,7 +13167,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 来源：%1
 作用域：%2
 完整路径：%3</source>
-        <translation>Підтверджує постійне видалення цієї навички та всіх пов&apos;язаних файлів?
+        <translation>Підтверджує постійне видалення цієї навички та всіх пов'язаних файлів?
 
 Джерело: %1
 Обсяг: %2
@@ -13114,7 +13186,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>快捷键</source>
@@ -13202,7 +13274,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>名称和内容不能为空。</source>
-        <translation>Ім&apos;я і вміст не можуть бути порожніми.</translation>
+        <translation>Ім'я і вміст не можуть бути порожніми.</translation>
     </message>
     <message>
         <source>填写参数：%1</source>
@@ -13273,7 +13345,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>SSH 连接中断，未能确认的命令结果已标记为未知。请重连后核实远端状态，不要直接重跑命令。</source>
-        <translation>SSH зв&apos;язок перерваний; невизначені результати замовлення означені як невідомі. будь ласка, перевірте віддалений стан після відновлення зв&apos;язку; не відновлюйте замовлення безпосередньо.</translation>
+        <translation>SSH зв'язок перерваний; невизначені результати замовлення означені як невідомі. будь ласка, перевірте віддалений стан після відновлення зв'язку; не відновлюйте замовлення безпосередньо.</translation>
     </message>
 </context>
 <context>
@@ -13284,7 +13356,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>类型</source>
@@ -13485,11 +13557,11 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
-        <translation>Відключити зв&apos;язок. закрити цю кнопку і знову підключити.</translation>
+        <translation>Відключити зв'язок. закрити цю кнопку і знову підключити.</translation>
     </message>
     <message>
         <source>正在连接 %1…</source>
-        <translation>Зв&apos;язок до %1 ...</translation>
+        <translation>Зв'язок до %1 ...</translation>
     </message>
     <message>
         <source>认证失败，请重试。</source>
@@ -13501,7 +13573,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>连接已断开：%1</source>
-        <translation>Загублений зв&apos;язок: %1</translation>
+        <translation>Загублений зв'язок: %1</translation>
     </message>
     <message>
         <source>MFA 验证</source>
@@ -13571,7 +13643,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <translation>Оновлення Claude Кодекс ...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
         <translation>Відкриття терміналу для установки Claude Код. Натисніть «Поновлення Статусу» після завершення установки...</translation>
     </message>
     <message>
@@ -13627,7 +13699,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>连接 %1:%2 失败：%3</source>
-        <translation>Зв&apos;язок до %1 : %2 провалився: %3</translation>
+        <translation>Зв'язок до %1 : %2 провалився: %3</translation>
     </message>
     <message>
         <source>连接 %1:%2 超时（%3 秒）。</source>
@@ -13851,12 +13923,28 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
         <source>文档已修改，关闭前是否保存？</source>
         <translation>Документ був змінений, збережений до закриття?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Наступна · %2 Попередня</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Попередній матч ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Наступний матч ( %1 )</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Перейти до визначеної лінії ( %1 )</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
     <message>
         <source>名称</source>
-        <translation>Ім&apos;я</translation>
+        <translation>Ім'я</translation>
     </message>
     <message>
         <source>转发模式</source>
@@ -13868,7 +13956,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     </message>
     <message>
         <source>本地绑定地址</source>
-        <translation>Локальна адреса прив&apos;язки</translation>
+        <translation>Локальна адреса прив'язки</translation>
     </message>
     <message>
         <source>状态</source>
@@ -14093,7 +14181,7 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>Не зберігати</translation>
     </message>
 </context>

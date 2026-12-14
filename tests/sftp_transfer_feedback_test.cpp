@@ -330,15 +330,13 @@ struct SftpTransferFeedbackTest {
         directory.mode = 0040755;
         w.populate(w.currentPath(), {visible, hidden, directory});
         auto *toggle = w.findChild<QToolButton *>(QStringLiteral("fileBrowserHiddenFiles"));
-        CHECK(toggle && toggle->isChecked() && toggle->isEnabled());
+        CHECK(toggle && !toggle->isChecked() && toggle->isEnabled());
         auto *folder = w.findDirectoryItem(QStringLiteral("/srv/project/.config"));
-        CHECK(folder);
+        CHECK(folder && folder->isHidden());
         w.populateDirectory(folder, QStringLiteral("/srv/project/.config"), {visible});
         folder->setData(0, kChildrenStateRole, ChildrenLoaded);
-        w.m_tree->setCurrentItem(folder->child(0));
-        toggle->click();
+        w.applyFilter();
         CHECK(folder->isHidden() && folder->child(0)->isHidden());
-        CHECK(w.m_tree->selectedItems().isEmpty());
         w.m_filterEdit->setText(QStringLiteral("visible"));
         CHECK(w.m_status->toolTip().endsWith(QStringLiteral("匹配 1 项")));
         w.populate(w.currentPath(), {visible, hidden, directory}, true);
@@ -346,6 +344,10 @@ struct SftpTransferFeedbackTest {
         toggle->click();
         CHECK(!folder->isHidden() && !folder->child(0)->isHidden());
         CHECK(w.m_status->toolTip().endsWith(QStringLiteral("匹配 2 项")));
+        w.m_tree->setCurrentItem(folder->child(0));
+        toggle->click();
+        CHECK(folder->isHidden() && folder->child(0)->isHidden());
+        CHECK(w.m_tree->selectedItems().isEmpty());
         return true;
     }
 

@@ -1939,7 +1939,7 @@ Ejecutar este conjunto de %1 artículos después de la aprobación</translation>
     </message>
     <message>
         <source>未确认“%1”的命令及参数是只读操作，需人工确认</source>
-        <translation>Los comandos no verificados y los parámetros para &apos;%1&apos; son leídos únicamente, requieren confirmación manual</translation>
+        <translation>Los comandos no verificados y los parámetros para '%1' son leídos únicamente, requieren confirmación manual</translation>
     </message>
     <message>
         <source>命令过长或嵌套过深，需人工确认</source>
@@ -2071,7 +2071,7 @@ Ejecutar este conjunto de %1 artículos después de la aprobación</translation>
         <translation>Compromiso fallido por %1</translation>
     </message>
     <message>
-        <source>TOML parse error at line %1: missing &apos;=&apos;</source>
+        <source>TOML parse error at line %1: missing '='</source>
         <translation>TOML Errores en la línea %1La falta de ‘=’</translation>
     </message>
     <message>
@@ -2086,12 +2086,12 @@ Ejecutar este conjunto de %1 artículos después de la aprobación</translation>
 <context>
     <name>DataParser</name>
     <message>
-        <source>The file &apos;%1&apos; was not found.</source>
-        <translation>No se encontró el archivo &apos;%1&apos;.</translation>
+        <source>The file '%1' was not found.</source>
+        <translation>No se encontró el archivo '%1'.</translation>
     </message>
     <message>
-        <source>The file &apos;%1&apos; is not a valid JSON file: %2</source>
-        <translation>El archivo &apos;%1No es válido JSON El archivo: %2</translation>
+        <source>The file '%1' is not a valid JSON file: %2</source>
+        <translation>El archivo '%1No es válido JSON El archivo: %2</translation>
     </message>
     <message>
         <source>cannot open %1 for writing</source>
@@ -2357,8 +2357,8 @@ Ejecutar este conjunto de %1 artículos después de la aprobación</translation>
         <translation>No se ha encontrado: %1</translation>
     </message>
     <message>
-        <source>zip command not found. Please install zip (e.g., &apos;apt install zip&apos; or &apos;yum install zip&apos;).</source>
-        <translation>Por favor, instale zip (por ejemplo, &apos;apt install zip&apos; o &apos;yum install zip&apos;).</translation>
+        <source>zip command not found. Please install zip (e.g., 'apt install zip' or 'yum install zip').</source>
+        <translation>Por favor, instale zip (por ejemplo, 'apt install zip' o 'yum install zip').</translation>
     </message>
     <message>
         <source>Compression task finished</source>
@@ -2455,8 +2455,8 @@ Por favor, utilice un puerto &gt; 1024 (por ejemplo, 1080 , 8080 ), o rule con s
         <translation>Invalida JSON en %1 : %2</translation>
     </message>
     <message>
-        <source>missing &quot;treeData&quot; in %1</source>
-        <translation>&quot;Data de madera&quot; desaparecido en %1</translation>
+        <source>missing "treeData" in %1</source>
+        <translation>"Data de madera" desaparecido en %1</translation>
     </message>
     <message>
         <source>cannot write %1</source>
@@ -3010,13 +3010,13 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
 <context>
     <name>Konsole::Session</name>
     <message>
-        <source><byte value="xd"/>
-[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd"/>
-[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd"/>
+        <source><byte value="xd" />
+[无法创建本机终端：shell 启动失败 (%1)]<byte value="xd" />
+[当前平台可能不允许应用 fork/exec 本地进程]<byte value="xd" />
 </source>
-        <translation><byte value="xd"/>
-[No se puede crear un terminal: el comienzo de la shell se ha fallado ( %1 )]<byte value="xd"/>
-[La plataforma actual puede no permitir fork /exec procesos locales]<byte value="xd"/>
+        <translation><byte value="xd" />
+[No se puede crear un terminal: el comienzo de la shell se ha fallado ( %1 )]<byte value="xd" />
+[La plataforma actual puede no permitir fork /exec procesos locales]<byte value="xd" />
 </translation>
     </message>
 </context>
@@ -3039,8 +3039,8 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
         <translation>¿Esta seguro que quiere pegar este texto?</translation>
     </message>
     <message>
-        <source>&lt;qt&gt;Output has been &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
-        <translation>&lt;qt&gt;La salida ha sido &lt;a href=&quot;http://en.wikipedia.org/wiki/Flow_control&quot;&gt;Suspensión&lt;/a&gt; por presiones Ctrl+SLa prensa &lt;b&gt;Ctrl+Q&lt;/b&gt; para reanudar.&lt;/qt&gt;</translation>
+        <source>&lt;qt&gt;Output has been &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;suspended&lt;/a&gt; by pressing Ctrl+S. Press &lt;b&gt;Ctrl+Q&lt;/b&gt; to resume.&lt;/qt&gt;</source>
+        <translation>&lt;qt&gt;La salida ha sido &lt;a href="http://en.wikipedia.org/wiki/Flow_control"&gt;Suspensión&lt;/a&gt; por presiones Ctrl+SLa prensa &lt;b&gt;Ctrl+Q&lt;/b&gt; para reanudar.&lt;/qt&gt;</translation>
     </message>
 </context>
 <context>
@@ -3153,7 +3153,7 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
         <source># 由 cube-shell Nginx 可视化管理生成；需要自定义时请改用「文本模式」。
 
 </source>
-        <translation># Generado por cube-shell Nginx Gestión visual; use &quot;modo de texto&quot; para la personalización.
+        <translation># Generado por cube-shell Nginx Gestión visual; use "modo de texto" para la personalización.
 
 </translation>
     </message>
@@ -3166,24 +3166,24 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
         <translation>Fecha final: Bloqueo no cerrado</translation>
     </message>
     <message>
-        <source>第 %1 行: 多余的 &apos;}&apos;</source>
-        <translation>%1 línea: Excesivo &apos;}&apos;</translation>
+        <source>第 %1 行: 多余的 '}'</source>
+        <translation>%1 línea: Excesivo '}'</translation>
     </message>
     <message>
-        <source>第 %1 行: 意外的 &apos;%2&apos;</source>
-        <translation>línea %1: Desgraciado &apos; %2 &apos;</translation>
+        <source>第 %1 行: 意外的 '%2'</source>
+        <translation>línea %1: Desgraciado ' %2 '</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos; 或 &apos;{&apos;</source>
-        <translation>línea %1: instrucciones &apos; %2 &apos; falta &apos;;&apos; o &apos;{&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';' 或 '{'</source>
+        <translation>línea %1: instrucciones ' %2 ' falta ';' o '{'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 缺少 &apos;;&apos;</source>
-        <translation>línea %1: instrucciones &apos; %2 &apos; desaparecido &apos;;&apos;</translation>
+        <source>第 %1 行: 指令 '%2' 缺少 ';'</source>
+        <translation>línea %1: instrucciones ' %2 ' desaparecido ';'</translation>
     </message>
     <message>
-        <source>第 %1 行: 指令 &apos;%2&apos; 未结束</source>
-        <translation>Linea %1 : Las instrucciones &apos; %2 &apos; no se terminan</translation>
+        <source>第 %1 行: 指令 '%2' 未结束</source>
+        <translation>Linea %1 : Las instrucciones ' %2 ' no se terminan</translation>
     </message>
     <message>
         <source>块未闭合</source>
@@ -3786,8 +3786,8 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
         <translation>Falta de crear freerdp_context</translation>
     </message>
     <message>
-        <source>RDP 主机地址为空（原始值：&quot;%1&quot;）</source>
-        <translation>RDP Dirección de alojamiento está vacía (valor original: &quot; %1 &quot;)</translation>
+        <source>RDP 主机地址为空（原始值："%1"）</source>
+        <translation>RDP Dirección de alojamiento está vacía (valor original: " %1 ")</translation>
     </message>
     <message>
         <source>RDP 连接断开: %1 (0x%2)</source>
@@ -3803,9 +3803,9 @@ Por favor, utilice un puerto más grande de 1024 (por ejemplo, 8088, 8888).</tra
     </message>
     <message>
         <source>
-主机名解析失败：实际送入解析器的地址为 &quot;%1&quot;，请确认它是纯主机名或 IP。</source>
+主机名解析失败：实际送入解析器的地址为 "%1"，请确认它是纯主机名或 IP。</source>
         <translation>
-Resolución del nombre de host falló: La dirección que se transmitió al resuelto fue &quot; %1 &quot;. Por favor asegúrese de que es un nombre de host puro o IP .</translation>
+Resolución del nombre de host falló: La dirección que se transmitió al resuelto fue " %1 ". Por favor asegúrese de que es un nombre de host puro o IP .</translation>
     </message>
     <message>
         <source>未找到可用的 RDP 客户端（sdl-freerdp/sdl3-freerdp/xfreerdp3/xfreerdp/mstsc），且本构建未启用 FreeRDP 库</source>
@@ -3890,7 +3890,7 @@ Instalar FreeRDP para la experiencia completa: instalar freerdp</translation>
     </message>
     <message>
         <source>校验失败：设备「%1」的密码无法从钥匙串读回</source>
-        <translation>Validación fallada: la contraseña para el dispositivo &quot; %1 &quot; no se puede recuperar de la cadena clave</translation>
+        <translation>Validación fallada: la contraseña para el dispositivo " %1 " no se puede recuperar de la cadena clave</translation>
     </message>
     <message>
         <source>删除明文失败：%1</source>
@@ -4740,28 +4740,28 @@ Producción del portador de proxy: %1</translation>
         <translation>JMS payload JSON no es un objeto</translation>
     </message>
     <message>
-        <source>JMS &apos;endpoint&apos;/&apos;token&apos; is not an object</source>
-        <translation>JMS &apos;endpoint&apos; / &apos;token&apos; no es un objeto</translation>
+        <source>JMS 'endpoint'/'token' is not an object</source>
+        <translation>JMS 'endpoint' / 'token' no es un objeto</translation>
     </message>
     <message>
-        <source>JMS endpoint missing &apos;host&apos;</source>
-        <translation>JMS punto final desaparecido &apos;host&apos;</translation>
+        <source>JMS endpoint missing 'host'</source>
+        <translation>JMS punto final desaparecido 'host'</translation>
     </message>
     <message>
-        <source>JMS token missing &apos;id&apos; or &apos;value&apos;</source>
-        <translation>JMS token que no tiene &apos;ID&apos; o &apos;valor&apos;</translation>
+        <source>JMS token missing 'id' or 'value'</source>
+        <translation>JMS token que no tiene 'ID' o 'valor'</translation>
     </message>
     <message>
-        <source>JMS endpoint &apos;port&apos; is not a number</source>
-        <translation>JMS punto final &apos;port&apos; no es un número</translation>
+        <source>JMS endpoint 'port' is not a number</source>
+        <translation>JMS punto final 'port' no es un número</translation>
     </message>
     <message>
-        <source>JMS &apos;asset&apos; is not an object</source>
-        <translation>JMS &apos;activo&apos; no es un objeto</translation>
+        <source>JMS 'asset' is not an object</source>
+        <translation>JMS 'activo' no es un objeto</translation>
     </message>
     <message>
-        <source>JMS legacy &apos;port&apos; is not a number</source>
-        <translation>JMS herencia &apos;port&apos; no es un número</translation>
+        <source>JMS legacy 'port' is not a number</source>
+        <translation>JMS herencia 'port' no es un número</translation>
     </message>
     <message>
         <source>not a jms:// URL</source>
@@ -4796,8 +4796,8 @@ Producción del portador de proxy: %1</translation>
         <translation>No un cubeshell: // URL</translation>
     </message>
     <message>
-        <source>Missing &apos;path&apos; parameter in cubeshell URL</source>
-        <translation>Parámetro de &apos;caminato&apos; perdido en cubeshell URL</translation>
+        <source>Missing 'path' parameter in cubeshell URL</source>
+        <translation>Parámetro de 'caminato' perdido en cubeshell URL</translation>
     </message>
     <message>
         <source>Path does not exist: </source>
@@ -4860,7 +4860,7 @@ Producción del portador de proxy: %1</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在「系统设置 → 隐私与安全性 → 麦克风」中允许 CubeShell 访问</source>
-        <translation>Por favor, permita el acceso de CubeShell en &quot;Settings System → Privacy &amp; Security → Microphone&quot;.</translation>
+        <translation>Por favor, permita el acceso de CubeShell en "Settings System → Privacy &amp; Security → Microphone".</translation>
     </message>
     <message>
         <source>麦克风权限未开启，请在系统隐私设置中允许访问麦克风后重试</source>
@@ -5172,6 +5172,10 @@ El agente de seguridad está en funcionamiento y se añaden las llaves (uso ssh-
     <message>
         <source>请选择私钥文件。</source>
         <translation>Por favor, seleccione un archivo clave privado.</translation>
+    </message>
+    <message>
+        <source>端口必须是 1-65535 之间的数字。</source>
+        <translation>El puerto debe ser un número entre 1 y 65535.</translation>
     </message>
 </context>
 <context>
@@ -5888,11 +5892,11 @@ El uso de Zhipu GLM-ASRPor favor, entre en la plataforma Zhipu Open. API clave q
         <source>还没有设备
 右键空白处选择“添加配置”开始</source>
         <translation>No hay dispositivos
-Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&apos; para comenzar</translation>
+Haz clic derecho en el área vacía y seleccione 'Añadir Configuración' para comenzar</translation>
     </message>
     <message>
         <source>没有匹配“%1”的设备</source>
-        <translation>No hay un dispositivo de ajuste para &apos;%1&apos;</translation>
+        <translation>No hay un dispositivo de ajuste para '%1'</translation>
     </message>
     <message>
         <source>请输入分组名称</source>
@@ -6446,7 +6450,7 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     </message>
     <message>
         <source>请先在「CLI 任务」里填写要交给 dsh 的任务。</source>
-        <translation>Por favor, introduzca la tarea CLI que desea ejecutar en la sección &quot;Tarea CLI&quot; primero.</translation>
+        <translation>Por favor, introduzca la tarea CLI que desea ejecutar en la sección "Tarea CLI" primero.</translation>
     </message>
     <message>
         <source>选择项目文件夹</source>
@@ -6478,7 +6482,7 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     </message>
     <message>
         <source>✓ Web 服务已就绪：%1（点「打开 Web 界面」在浏览器中访问）</source>
-        <translation>✓ El servicio web está listo: %1 (clicar en &quot;Open Web Interface&quot; para acceder en el navegador)</translation>
+        <translation>✓ El servicio web está listo: %1 (clicar en "Open Web Interface" para acceder en el navegador)</translation>
     </message>
     <message>
         <source>✗ %1</source>
@@ -6490,7 +6494,7 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     </message>
     <message>
         <source>发现新版本：%1（当前 %2），可点「更新 dsh」。</source>
-        <translation>Nueva versión detectada: %1 (actual %2 ), haga clic en &quot;Atualización dsh&quot;.</translation>
+        <translation>Nueva versión detectada: %1 (actual %2 ), haga clic en "Atualización dsh".</translation>
     </message>
     <message>
         <source>最新版本：%1。</source>
@@ -6503,6 +6507,10 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     <message>
         <source>提示：tui 非内置。未安装时，请在终端运行 %1。</source>
         <translation>El perfil tui no viene incluido. Si no está instalado, ejecuta %1 en un terminal.</translation>
+    </message>
+    <message>
+        <source>更多 ▾</source>
+        <translation>Más ▾</translation>
     </message>
 </context>
 <context>
@@ -6565,7 +6573,7 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     </message>
     <message>
         <source>确定从 profile「%1」卸载插件 %2 ?</source>
-        <translation>Confirmar desinstalar el plugin %2 del perfil &quot; %1 &quot;?</translation>
+        <translation>Confirmar desinstalar el plugin %2 del perfil " %1 "?</translation>
     </message>
     <message>
         <source>✓ %1</source>
@@ -6660,7 +6668,7 @@ Haz clic derecho en el área vacía y seleccione &apos;Añadir Configuración&ap
     </message>
     <message>
         <source>没有可用 profile。请先在「插件」页安装一个带界面的 profile（如 tui）。</source>
-        <translation>No hay perfiles disponibles.Por favor instale un perfil con una interfaz (por ejemplo, tui) debajo de la página &quot;Plugins&quot; primero.</translation>
+        <translation>No hay perfiles disponibles.Por favor instale un perfil con una interfaz (por ejemplo, tui) debajo de la página "Plugins" primero.</translation>
     </message>
     <message>
         <source>这条会话没有任何对话内容（0 轮），恢复后是一个空白界面。仍要继续?</source>
@@ -6905,11 +6913,11 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     </message>
     <message>
         <source>「%1」是当前默认 Profile，请先切换到其他 Profile 再删除。</source>
-        <translation>&quot; %1 &quot; es el perfil de default actual. por favor, vaya a otro perfil antes de borrarlo.</translation>
+        <translation>" %1 " es el perfil de default actual. por favor, vaya a otro perfil antes de borrarlo.</translation>
     </message>
     <message>
         <source>「%1」的网关正在运行，请先停止网关再删除。</source>
-        <translation>El portal &quot;%1&quot; está en funcionamiento. por favor, detenga el portal antes de borrarlo.</translation>
+        <translation>El portal "%1" está en funcionamiento. por favor, detenga el portal antes de borrarlo.</translation>
     </message>
     <message>
         <source>确认删除</source>
@@ -6917,7 +6925,7 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     </message>
     <message>
         <source>确定要删除 Profile「%1」吗？此操作不可撤销。</source>
-        <translation>Confirmar la eliminación del perfil &quot; %1 &quot;? esta acción no puede ser negada.</translation>
+        <translation>Confirmar la eliminación del perfil " %1 "? esta acción no puede ser negada.</translation>
     </message>
     <message>
         <source>重命名 Profile</source>
@@ -6930,6 +6938,26 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     <message>
         <source>无法定位 Hermes 主目录</source>
         <translation>No puede localizar el directorio principal Hermes</translation>
+    </message>
+    <message>
+        <source>加载中...</source>
+        <translation>Cargando...</translation>
+    </message>
+    <message>
+        <source>暂无 Profile</source>
+        <translation>Sin perfiles</translation>
+    </message>
+    <message>
+        <source>无匹配结果</source>
+        <translation>Sin resultados coincidentes</translation>
+    </message>
+    <message>
+        <source>执行中...</source>
+        <translation>Ejecutando...</translation>
+    </message>
+    <message>
+        <source>命令执行失败（退出码 %1）</source>
+        <translation>Error al ejecutar el comando (código de salida %1)</translation>
     </message>
 </context>
 <context>
@@ -7097,7 +7125,7 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     <message>
         <source>以下项保存失败，请改用「原始配置」手动编辑：
 %1</source>
-        <translation>Los siguientes artículos no se salvaron. por favor, edite los manualmente utilizando &quot;Configuracin original&quot;:
+        <translation>Los siguientes artículos no se salvaron. por favor, edite los manualmente utilizando "Configuracin original":
 %1</translation>
     </message>
     <message>
@@ -7324,6 +7352,22 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
         <source>（共 %1 字符，已截断显示）</source>
         <translation>(Total %1 caracteres, pantalla truncada)</translation>
     </message>
+    <message>
+        <source>用户</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>助手</source>
+        <translation>Asistente</translation>
+    </message>
+    <message>
+        <source>工具</source>
+        <translation>Herramienta</translation>
+    </message>
+    <message>
+        <source>系统</source>
+        <translation>Sistema</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7435,6 +7479,10 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
         <source>网关状态：已停止</source>
         <translation>El estado de Gateway: Stop</translation>
     </message>
+    <message>
+        <source>清空日志</source>
+        <translation>Limpiar registro</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesStatusWidget</name>
@@ -7520,7 +7568,7 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
 
   %1
 
-Después de la instalación, haga clic en &quot;Refresh Status&quot;.</translation>
+Después de la instalación, haga clic en "Refresh Status".</translation>
     </message>
     <message>
         <source>确认安装 Hermes</source>
@@ -7645,8 +7693,8 @@ Este guión es de NousResearch oficial (hermes-agent.nousresearch.com).</transla
         <translation>&lt;p&gt;Primera conexión con &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Por favor, verifique que esta imprenta se ajusta a la &lt;code&gt;/etc/ssh/ssh_host_%2_key.pub&lt;/code&gt; en el servidor antes de aceptar.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</source>
-        <translation>&lt;b&gt;Principios de la imprenta clave:&lt;/b&gt;&lt;code style=&apos;font-size:13px;&apos;&gt;%1&lt;/code&gt;</translation>
+        <source>&lt;b&gt;主机密钥指纹：&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</source>
+        <translation>&lt;b&gt;Principios de la imprenta clave:&lt;/b&gt;&lt;code style='font-size:13px;'&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
         <source>接受新密钥并保存</source>
@@ -8645,7 +8693,7 @@ Respuesta incompleta: %1</translation>
     </message>
     <message>
         <source>未找到设备“%1”</source>
-        <translation>No se ha encontrado el dispositivo &quot;%1&quot;</translation>
+        <translation>No se ha encontrado el dispositivo "%1"</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；端口转发暂不支持 ssh-agent。</source>
@@ -8673,7 +8721,7 @@ Respuesta incompleta: %1</translation>
     </message>
     <message>
         <source>未找到 config.dat — 请使用“文件 ▸ 打开 config.dat…”</source>
-        <translation>config.dat no encontrado - por favor, utilice &apos;File &gt; Open config.d...&apos;</translation>
+        <translation>config.dat no encontrado - por favor, utilice 'File &gt; Open config.d...'</translation>
     </message>
     <message>
         <source>当前平台暂不支持系统密钥库，设备密码仍以明文保存（文件权限已限制为仅本人可读）</source>
@@ -8731,7 +8779,7 @@ Las contraseñas de archivo de configuración permanecen inalteradas; los dispos
     </message>
     <message>
         <source>确定要删除“%1”吗？此操作无法恢复。</source>
-        <translation>Confirm delimina &quot; %1 &quot;? esta acción no puede ser negada.</translation>
+        <translation>Confirm delimina " %1 "? esta acción no puede ser negada.</translation>
     </message>
     <message>
         <source>…（其余 %1 项）</source>
@@ -9001,7 +9049,7 @@ Reintroduce las contraseñas después de importarlas en otra máquina.</translat
     </message>
     <message>
         <source>隧道“%1”已保存</source>
-        <translation>El túnel &quot;%1&quot; fue rescatado</translation>
+        <translation>El túnel "%1" fue rescatado</translation>
     </message>
     <message>
         <source>发现新版本 v%1，是否立即下载？</source>
@@ -9275,7 +9323,7 @@ Terminal abierto en CubeShell ”.</translation>
         <translation>Confirmar eliminación</translation>
     </message>
     <message>
-        <source>确定要删除 MCP Server &quot;%1&quot; 吗？</source>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
         <translation>¿Eliminar el servidor MCP «%1»?</translation>
     </message>
     <message>
@@ -9293,6 +9341,18 @@ Terminal abierto en CubeShell ”.</translation>
     <message>
         <source>保存 MCP 配置失败: %1</source>
         <translation>No se salvó MCP Config: %1</translation>
+    </message>
+    <message>
+        <source>正在加载 MCP 配置...</source>
+        <translation>Cargando configuración de MCP...</translation>
+    </message>
+    <message>
+        <source>正在保存 MCP 配置...</source>
+        <translation>Guardando configuración de MCP...</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>No hay servidores MCP en este ámbito. Haz clic en "Añadir".</translation>
     </message>
 </context>
 <context>
@@ -9331,7 +9391,7 @@ Terminal abierto en CubeShell ”.</translation>
     </message>
     <message>
         <source>未找到设备“%1”的连接配置。</source>
-        <translation>Configuración de conexión para el dispositivo &quot; %1 &quot; No se encontró.</translation>
+        <translation>Configuración de conexión para el dispositivo " %1 " No se encontró.</translation>
     </message>
     <message>
         <source>不支持的认证方式</source>
@@ -9339,7 +9399,7 @@ Terminal abierto en CubeShell ”.</translation>
     </message>
     <message>
         <source>设备“%1”使用 ssh-agent 认证；内网穿透暂不支持 ssh-agent。</source>
-        <translation>El dispositivo &quot; %1 &quot; usa ssh-agent Auth; la penetración de la red interna no soporta actualmente ssh-agent .</translation>
+        <translation>El dispositivo " %1 " usa ssh-agent Auth; la penetración de la red interna no soporta actualmente ssh-agent .</translation>
     </message>
     <message>
         <source>缺少密码</source>
@@ -9347,7 +9407,7 @@ Terminal abierto en CubeShell ”.</translation>
     </message>
     <message>
         <source>设备“%1”未保存密码；内网穿透需要预存密码，或改用私钥登录。</source>
-        <translation>El dispositivo &quot; %1 &quot; no tiene una contraseña salvada; la penetración de la red interna requiere una contraseína pre-estojada o un switch para la entrada de clave privada.</translation>
+        <translation>El dispositivo " %1 " no tiene una contraseña salvada; la penetración de la red interna requiere una contraseína pre-estojada o un switch para la entrada de clave privada.</translation>
     </message>
     <message>
         <source>正在停止服务...</source>
@@ -9522,28 +9582,28 @@ Es equivalente a la “Implicit CR en cada LF ”.</translation>
         <translation>Conectado a %1</translation>
     </message>
     <message>
-        <source>&#x3000;协商已关闭</source>
-        <translation>&#x3000;Negociación con discapacidad</translation>
+        <source>　协商已关闭</source>
+        <translation>　Negociación con discapacidad</translation>
     </message>
     <message>
-        <source>&#x3000;服务端回显</source>
-        <translation>&#x3000;Remote echo activado</translation>
+        <source>　服务端回显</source>
+        <translation>　Remote echo activado</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：等待提示</source>
-        <translation>&#x3000;Auto-login: Esperando por pronto</translation>
+        <source>　自动登录：等待提示</source>
+        <translation>　Auto-login: Esperando por pronto</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发用户名</source>
-        <translation>&#x3000;Auto-login: Nombre de usuario enviado</translation>
+        <source>　自动登录：已发用户名</source>
+        <translation>　Auto-login: Nombre de usuario enviado</translation>
     </message>
     <message>
-        <source>&#x3000;自动登录：已发密码</source>
-        <translation>&#x3000;Auto-login: Envío de contraseña</translation>
+        <source>　自动登录：已发密码</source>
+        <translation>　Auto-login: Envío de contraseña</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Recopilación: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Recopilación: %1</translation>
     </message>
 </context>
 <context>
@@ -9765,7 +9825,7 @@ Deja blanco para restaurar la auto-detección</translation>
         <source>站点已保存并通过 nginx -t 校验。
 点「重载 Nginx」使其生效。</source>
         <translation>El sitio salvó y pasó la validación nginx -t.
-Haz clic en &quot;Reload Nginx&quot; para aplicar los cambios.</translation>
+Haz clic en "Reload Nginx" para aplicar los cambios.</translation>
     </message>
     <message>
         <source>配置校验未通过</source>
@@ -9877,7 +9937,7 @@ Haz clic en &quot;Reload Nginx&quot; para aplicar los cambios.</translation>
     </message>
     <message>
         <source>确定删除配置文件「%1」？此操作不可撤销。</source>
-        <translation>Confirm delimina el perfil &quot; %1 &quot;? esta operación no puede ser anulada.</translation>
+        <translation>Confirm delimina el perfil " %1 "? esta operación no puede ser anulada.</translation>
     </message>
     <message>
         <source>配置</source>
@@ -10539,7 +10599,7 @@ El nombre de usuario /password de la basción se reutilizan desde sus configurac
     </message>
     <message>
         <source>请至少添加一台跳板机，或把代理类型改为「不使用代理」。</source>
-        <translation>Por favor, añade al menos un host de basción o cambie el tipo de proxy a &quot;No Proxy&quot;.</translation>
+        <translation>Por favor, añade al menos un host de basción o cambie el tipo de proxy a "No Proxy".</translation>
     </message>
     <message>
         <source>第 %1 跳还没有选择跳板机。</source>
@@ -10719,7 +10779,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>请输入密码后点击「连接」</source>
-        <translation>Por favor, introduzca la contraseña y haga clic en &quot;Conectar&quot;</translation>
+        <translation>Por favor, introduzca la contraseña y haga clic en "Conectar"</translation>
     </message>
     <message>
         <source>请填写主机地址</source>
@@ -10761,7 +10821,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>窗口已变为 %1，点「应用」重连以匹配</source>
-        <translation>La ventana cambió a %1 , haga clic en &quot;Aplicar&quot; para reconectar y ajustar</translation>
+        <translation>La ventana cambió a %1 , haga clic en "Aplicar" para reconectar y ajustar</translation>
     </message>
     <message>
         <source>取回 %1 个文件（%2）</source>
@@ -10769,7 +10829,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>远端复制了 %1 个文件，共 %2，超过 %3 未自动取回——点「取回」确认</source>
-        <translation>%1 archivos remotos copiados, total de %2 , superando %3 sin auto-retrival — haga clic en &quot;Retrieve&quot; para confirmar</translation>
+        <translation>%1 archivos remotos copiados, total de %2 , superando %3 sin auto-retrival — haga clic en "Retrieve" para confirmar</translation>
     </message>
     <message>
         <source>取回失败：拿不到临时目录</source>
@@ -10805,7 +10865,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>远端文件超过 %1，已停止自动同步——点「取回」手动传回</source>
-        <translation>Los archivos remotos superan los %1 , auto-sync se detuvo — haga clic en &quot;Retrieve&quot; para transferir manualmente</translation>
+        <translation>Los archivos remotos superan los %1 , auto-sync se detuvo — haga clic en "Retrieve" para transferir manualmente</translation>
     </message>
     <message>
         <source>正在取回文件… %1%</source>
@@ -10953,7 +11013,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>每个单元格只能包含一行命令；多行内容请使用“编辑文本”。</source>
-        <translation>Cada célula sólo puede contener una línea de comando; el contenido de múltiples líneas requiere &apos;Edit Text&apos;.</translation>
+        <translation>Cada célula sólo puede contener una línea de comando; el contenido de múltiples líneas requiere 'Edit Text'.</translation>
     </message>
     <message>
         <source>文本过大，请分批发送。</source>
@@ -10981,7 +11041,7 @@ El contenido copiado en local se enviará al host remoto; los cambios requieren 
     </message>
     <message>
         <source>没有待发送的行。已发送仅表示本机写出，不代表设备执行成功。</source>
-        <translation>No hay líneas pendiente para enviar. &apos;Sent&apos; indica el éxito de la escritura local, no la confirmación de ejecución en el dispositivo.</translation>
+        <translation>No hay líneas pendiente para enviar. 'Sent' indica el éxito de la escritura local, no la confirmación de ejecución en el dispositivo.</translation>
     </message>
 </context>
 <context>
@@ -11065,7 +11125,7 @@ La ventana puede cancelar o cerrar sólo la entrega posterior, no puede retirar 
         <translation>Envío multi-line de serie — %1</translation>
     </message>
     <message>
-        <source>目标串口：%1&#x3000;发送换行：%2</source>
+        <source>目标串口：%1　发送换行：%2</source>
         <translation>Port Serial de destino: %1 Envío de línea Final: %2</translation>
     </message>
     <message>
@@ -11125,7 +11185,7 @@ La ventana puede cancelar o cerrar sólo la entrega posterior, no puede retirar 
         <translation>Continuar</translation>
     </message>
     <message>
-        <source>已发送 %1 / %2 行&#x3000;%3</source>
+        <source>已发送 %1 / %2 行　%3</source>
         <translation>%1 / %2 líneas enviadas %3</translation>
     </message>
     <message>
@@ -11163,7 +11223,7 @@ La ventana puede cancelar o cerrar sólo la entrega posterior, no puede retirar 
         <translation>Añadir un CR ( \r ) cuando recibe un LF ( \n ) aislado, mover el cursor de vuelta al comienzo de la línea.
 El deshabilitación causa la salida de LF cruda desde el remoto, lo que resulta en una pantalla estragada - esto es correcto el comportamiento de VT
 ( LF sólo mide una línea; regresar a la columna cero es el trabajo de CR), pero la mayoría de los dispositivos de serie no envían CR .
-Es equivalente al &apos;Implicit CR en cada LF&apos; de PuTTY.</translation>
+Es equivalente al 'Implicit CR en cada LF' de PuTTY.</translation>
     </message>
     <message>
         <source>录制日志</source>
@@ -11246,8 +11306,8 @@ Es equivalente al &apos;Implicit CR en cada LF&apos; de PuTTY.</translation>
         <translation>Conectado a %1 @ %2 %3</translation>
     </message>
     <message>
-        <source>&#x3000;录制中：%1</source>
-        <translation>&#x3000;Recopilación: %1</translation>
+        <source>　录制中：%1</source>
+        <translation>　Recopilación: %1</translation>
     </message>
 </context>
 <context>
@@ -11279,8 +11339,8 @@ No interrumpido: reinicio a menos que se detenga manualmente</translation>
         <translation>Reinicio de la política:</translation>
     </message>
     <message>
-        <source>例如: nginx -g &apos;daemon off;&apos;</source>
-        <translation>Exemplo: nginx -g &apos;daemon off;&apos;&gt;</translation>
+        <source>例如: nginx -g 'daemon off;'</source>
+        <translation>Exemplo: nginx -g 'daemon off;'&gt;</translation>
     </message>
     <message>
         <source>命令:</source>
@@ -11952,7 +12012,7 @@ Resumen del inicio y fin del log, detalles disponibles en el registro completo.<
     </message>
     <message>
         <source>选中即可实时预览，点“确定”后应用并保存。</source>
-        <translation>Seleccione y previe en tiempo real, haga clic en &apos; OK &apos; para aplicar y guardar.</translation>
+        <translation>Seleccione y previe en tiempo real, haga clic en ' OK ' para aplicar y guardar.</translation>
     </message>
     <message>
         <source>语言</source>
@@ -12017,7 +12077,7 @@ Resumen del inicio y fin del log, detalles disponibles en el registro completo.<
     <message>
         <source>终端保留的历史输出行数，也是“查找”能检索的范围。
 行数越大越占内存，排查线上日志建议 10000 以上。</source>
-        <translation>Número de líneas de salida de la historia terminal para conservar, también el rango de &apos;Encontrar&apos;.
+        <translation>Número de líneas de salida de la historia terminal para conservar, también el rango de 'Encontrar'.
 Más líneas consumen más memoria; recomendado 10000 + para resolver problemas en los registros en línea.</translation>
     </message>
     <message>
@@ -12164,7 +12224,7 @@ El nuevo modo de aceptación registra silenciosamente nuevas claves, pero las re
     </message>
     <message>
         <source>自动按“设备名 + 时间”命名</source>
-        <translation>Automáticamente nombrar como &quot;dispositivo + tiempo&quot;</translation>
+        <translation>Automáticamente nombrar como "dispositivo + tiempo"</translation>
     </message>
     <message>
         <source>开启后录制直接落到上面目录，无需每次另存为。</source>
@@ -12221,7 +12281,7 @@ El nuevo modo de aceptación registra silenciosamente nuevas claves, pero las re
     <message>
         <source>这里配置的是「全局代理」：在设备的代理类型里选「全局代理」的设备都走这一份，
 改一处即全部生效。设备也可以各自配自己的代理，与这份互不影响。</source>
-        <translation>Esto configura el &quot;Proxy Global&quot;: los dispositivos con tipo de proxy establecido en &quot;Proxy global&quot; utilizarán esta configuración.
+        <translation>Esto configura el "Proxy Global": los dispositivos con tipo de proxy establecido en "Proxy global" utilizarán esta configuración.
 Modificar una vez y todos los dispositivos que lo utilicen serán actualizados. los dispositivos también pueden configurar sus propios proxies independientemente sin afectar a este enfoque global.</translation>
     </message>
     <message>
@@ -12354,6 +12414,18 @@ Modificar una vez y todos los dispositivos que lo utilicen serán actualizados. 
     <message>
         <source>保存设置失败: %1</source>
         <translation>No se salvó las configuraciones: %1</translation>
+    </message>
+    <message>
+        <source>正在加载设置...</source>
+        <translation>Cargando configuración...</translation>
+    </message>
+    <message>
+        <source>当前暂无已保存的设置</source>
+        <translation>Aún no hay configuración guardada</translation>
+    </message>
+    <message>
+        <source>正在保存设置...</source>
+        <translation>Guardando configuración...</translation>
     </message>
 </context>
 <context>
@@ -12884,7 +12956,7 @@ Invocatoria de modelo desactivada: la verdad sólo prohíbe la invocación autom
     </message>
     <message>
         <source>SKILL.md 原文（点击“编辑”修改）</source>
-        <translation>SKILL .md Texto original (click &apos;Edit&apos; para modificar)</translation>
+        <translation>SKILL .md Texto original (click 'Edit' para modificar)</translation>
     </message>
     <message>
         <source>辅助文件</source>
@@ -13249,7 +13321,7 @@ Paseo completo: %3</translation>
     </message>
     <message>
         <source>还没有密钥，点「生成密钥」创建第一把。</source>
-        <translation>No hay claves todavía; haga clic en &quot;Generate Key&quot; para crear la primera.</translation>
+        <translation>No hay claves todavía; haga clic en "Generate Key" para crear la primera.</translation>
     </message>
     <message>
         <source>共 %1 把密钥</source>
@@ -13261,7 +13333,7 @@ Paseo completo: %3</translation>
     </message>
     <message>
         <source>已生成「%1」（%2）</source>
-        <translation>Generado &quot; %1 &quot; ( %2 )</translation>
+        <translation>Generado " %1 " ( %2 )</translation>
     </message>
     <message>
         <source>请先选中一把密钥</source>
@@ -13281,7 +13353,7 @@ Paseo completo: %3</translation>
     </message>
     <message>
         <source>找不到设备「%1」</source>
-        <translation>No se ha encontrado el dispositivo &quot;%1&quot;</translation>
+        <translation>No se ha encontrado el dispositivo "%1"</translation>
     </message>
     <message>
         <source>正在部署到 %1 …</source>
@@ -13294,7 +13366,7 @@ Paseo completo: %3</translation>
     <message>
         <source>确定删除密钥「%1」吗？
 私钥与公钥文件将一并删除，且无法恢复。</source>
-        <translation>Confirmar la llave de eliminación &quot;%1 &quot;?
+        <translation>Confirmar la llave de eliminación "%1 "?
 Los archivos de clave privada y pública serán eliminados y no podrán ser recuperados.</translation>
     </message>
     <message>
@@ -13406,7 +13478,7 @@ La clave pública:
     </message>
     <message>
         <source>%1@%2 的密码：</source>
-        <translation>%1 @ %2 &apos;s contraseña:</translation>
+        <translation>%1 @ %2 's contraseña:</translation>
     </message>
     <message>
         <source>已取消连接。可关闭本标签页后重新连接。</source>
@@ -13496,8 +13568,8 @@ La clave pública:
         <translation>Actualizado el código Claude...</translation>
     </message>
     <message>
-        <source>正在打开终端安装 Claude Code，安装完成后请点击&quot;刷新状态&quot;...</source>
-        <translation>Abrir el terminal para instalar Claude Código.Clique &quot;Refresh Status&quot; después de la instalación se completa...</translation>
+        <source>正在打开终端安装 Claude Code，安装完成后请点击"刷新状态"...</source>
+        <translation>Abrir el terminal para instalar Claude Código.Clique "Refresh Status" después de la instalación se completa...</translation>
     </message>
     <message>
         <source>更新完成</source>
@@ -13776,6 +13848,22 @@ La clave pública:
         <source>文档已修改，关闭前是否保存？</source>
         <translation>El documento ha sido modificado, salvo antes de cerrar?</translation>
     </message>
+    <message>
+        <source>%1 下一个 · %2 上一个</source>
+        <translation>%1 Siguiente · %2 Anterior</translation>
+    </message>
+    <message>
+        <source>上一个 (%1)</source>
+        <translation>Juego anterior ( %1 )</translation>
+    </message>
+    <message>
+        <source>下一个 (%1)</source>
+        <translation>Siguiente Entrada siguiente: %1</translation>
+    </message>
+    <message>
+        <source>跳转到指定行 (%1)</source>
+        <translation>Ir a la línea indicada (%1)</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::TunnelConfigWidget</name>
@@ -13841,7 +13929,7 @@ La clave pública:
     </message>
     <message>
         <source>确定要删除隧道“%1”吗？</source>
-        <translation>¿Confirmo que el túnel &quot;%1&quot; se apaga?</translation>
+        <translation>¿Confirmo que el túnel "%1" se apaga?</translation>
     </message>
 </context>
 <context>
@@ -13874,7 +13962,7 @@ La clave pública:
     </message>
     <message>
         <source>查找 “%1”</source>
-        <translation>Encuentra &quot; %1 &quot;</translation>
+        <translation>Encuentra " %1 "</translation>
     </message>
     <message>
         <source>查找…</source>
@@ -14018,7 +14106,7 @@ La clave pública:
 <context>
     <name>QCocoaTheme</name>
     <message>
-        <source>Don&apos;t Save</source>
+        <source>Don't Save</source>
         <translation>No guardar</translation>
     </message>
 </context>

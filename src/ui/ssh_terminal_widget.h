@@ -77,6 +77,8 @@ signals:
     void connected();
     void connectionFailed(const QString &message);
     void disconnected();            // channel closed (remote exit / drop)
+    // 用户在断线覆盖层主动点击"关闭标签页"：仅关闭标签，不走 connectionFailed 报错弹窗。
+    void closeRequested();
     void mfaRequested(const QString &prompt);
     // 正在终端里等用户输密码（还没开始建连），供状态栏改文案——否则会一直
     // 挂着 MainWindow::openSshSession 设的"正在连接…"。

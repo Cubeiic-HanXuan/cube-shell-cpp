@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QIcon>
+#include <QIntValidator>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -73,6 +74,7 @@ AddDeviceDialog::AddDeviceDialog(QWidget *parent)
     m_host = new QLineEdit(this);
     m_host->setPlaceholderText(tr("请输入IP地址（支持IPv6）"));
     m_port = new QLineEdit(QStringLiteral("22"), this);
+    m_port->setValidator(new QIntValidator(1, 65535, m_port));
     m_portDefaultFor = QStringLiteral("ssh");
 
     m_authMethod = new QComboBox(this);
@@ -452,7 +454,7 @@ void AddDeviceDialog::onTestConnection()
         m_tester->cancel();
         setTestingUi(false);
         m_testStatus->setText(tr("已取消测试"));
-        m_testStatus->setStyleSheet(QString());
+        theme::setTone(m_testStatus, theme::Tone::Default);
         m_testStatus->setVisible(true);
         return;
     }
@@ -488,7 +490,7 @@ void AddDeviceDialog::onTestConnection()
 
     setTestingUi(true);
     m_testStatus->setText(tr("正在测试连接…"));
-    m_testStatus->setStyleSheet(QString());
+    theme::setTone(m_testStatus, theme::Tone::Default);
     m_testStatus->setVisible(true);
 
     // 把这一刻选中的跳板机推给建连路径。必须在起测之**前**：建链跑在工作线程上，
@@ -790,13 +792,26 @@ bool AddDeviceDialog::validate(QString *err) const
         return true;
     }
 #endif
+    const auto checkPort = [this, err]() -> bool {
+        bool ok = false;
+        const uint port = m_port->text().trimmed().toUInt(&ok);
+        if (!ok || port == 0 || port > 65535) {
+            *err = tr("端口必须是 1-65535 之间的数字。");
+            m_port->setFocus();
+            m_port->selectAll();
+            return false;
+        }
+        return true;
+    };
     if (tcpSelected()) {
         // 裸 TCP 只要能定位到对端就行，没有用户名/凭据的概念。
         if (m_host->text().trimmed().isEmpty()) { *err = tr("IP地址不能为空。"); return false; }
-        return true;
+        return checkPort();
     }
     if (telnetSelected()) {
         if (m_host->text().trimmed().isEmpty()) { *err = tr("IP地址不能为空。"); return false; }
+        if (!checkPort())
+            return false;
         // 用户名平时可留空（很多设备只问密码，或直接给 shell），
         // 但勾了自动登录就必须有——状态机拿它去应答 login: 提示。
         if (m_autoLogin->isChecked() && m_username->text().trimmed().isEmpty()) {
@@ -807,6 +822,8 @@ bool AddDeviceDialog::validate(QString *err) const
     }
     if (m_username->text().trimmed().isEmpty()) { *err = tr("用户名不能为空。"); return false; }
     if (m_host->text().trimmed().isEmpty()) { *err = tr("IP地址不能为空。"); return false; }
+    if (!checkPort())
+        return false;
 #ifdef CUBESHELL_WITH_RDP
     if (rdpSelected()) {
         // 密码不再必填：留空就等连接时在 RDP 面板里现填（见 RdpPanel::promptForPassword）。

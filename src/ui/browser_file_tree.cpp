@@ -115,7 +115,10 @@ BrowserFileTree::BrowserFileTree(QWidget *parent) : QTreeWidget(parent)
     setDefaultDropAction(Qt::CopyAction);
     setDropIndicatorShown(false); // a model insertion line isn't a filesystem destination
     // Some platforms show the context menu during the press.
-    connect(this, &QWidget::customContextMenuRequested, this, [this] { m_leftDragArmed = false; });
+    connect(this, &QWidget::customContextMenuRequested, this, [this] {
+        m_leftDragArmed = false;
+        m_iconPressIndex = QModelIndex();
+    });
 }
 
 // Create a private staging directory for in-app remote drag transfers. Also sweep
@@ -146,8 +149,48 @@ QStringList BrowserFileTree::localFiles(const QMimeData *mime)
     return files;
 }
 
+QRect BrowserFileTree::folderIconRect(const QModelIndex &index) const
+{
+    if (!index.isValid() || index.column() != 0)
+        return {};
+    const QTreeWidgetItem *item = itemFromIndex(index);
+    if (!item || !item->data(0, kIsDirRole).toBool()
+        || item->data(0, kIsUpRole).toBool()
+        || item->data(0, kIsPlaceholderRole).toBool())
+        return {};
+    const QIcon icon = item->icon(0);
+    if (icon.isNull())
+        return {};
+    QStyleOptionViewItem opt;
+    initViewItemOption(&opt);
+    opt.index = index;
+    opt.rect = visualRect(index);
+    if (!opt.rect.isValid())
+        return {};
+    opt.icon = icon;
+    opt.text = item->text(0);
+    opt.features |= QStyleOptionViewItem::HasDecoration;
+    if (!opt.text.isEmpty())
+        opt.features |= QStyleOptionViewItem::HasDisplay;
+    if (!opt.decorationSize.isValid()) {
+        const int pm = style()->pixelMetric(QStyle::PM_SmallIconSize, &opt, this);
+        opt.decorationSize = QSize(pm, pm);
+    }
+    const QSize actual = icon.actualSize(opt.decorationSize);
+    if (actual.isValid())
+        opt.decorationSize = actual;
+    QRect iconRect = style()->subElementRect(QStyle::SE_ItemViewItemDecoration, &opt, this);
+    if (!iconRect.isValid())
+        return {};
+    // 纵向对齐整行高度，避免图标上下留白漏点；横向严格限定在图标区域，不抢占文件名点击。
+    iconRect.setTop(opt.rect.top());
+    iconRect.setBottom(opt.rect.bottom());
+    return iconRect;
+}
+
 void BrowserFileTree::mousePressEvent(QMouseEvent *event)
 {
+    m_iconPressIndex = QModelIndex();
     m_leftDragArmed = event->button() == Qt::LeftButton && event->buttons() == Qt::LeftButton;
 #ifdef Q_OS_MACOS
     // A physical Control-click is also a context click on macOS.
@@ -156,13 +199,27 @@ void BrowserFileTree::mousePressEvent(QMouseEvent *event)
     if (event->modifiers().testFlag(control))
         m_leftDragArmed = false;
 #endif
+    if (m_leftDragArmed && event->modifiers() == Qt::NoModifier) {
+        const QPoint pos = event->position().toPoint();
+        const QModelIndex idx = indexAt(pos);
+        if (folderIconRect(idx).contains(pos)) {
+            m_iconPressIndex = idx;
+            m_iconPressPos = pos;
+        }
+    }
     QTreeWidget::mousePressEvent(event);
 }
 
 void BrowserFileTree::mouseMoveEvent(QMouseEvent *event)
 {
-    if (event->buttons() != Qt::LeftButton)
+    if (event->buttons() != Qt::LeftButton) {
         m_leftDragArmed = false;
+        m_iconPressIndex = QModelIndex();
+    } else if (m_iconPressIndex.isValid()
+               && (event->position().toPoint() - m_iconPressPos).manhattanLength()
+                      >= QApplication::startDragDistance()) {
+        m_iconPressIndex = QModelIndex();
+    }
     if (!m_leftDragArmed && event->buttons() != Qt::NoButton) {
         event->accept();
         return;
@@ -172,8 +229,30 @@ void BrowserFileTree::mouseMoveEvent(QMouseEvent *event)
 
 void BrowserFileTree::mouseReleaseEvent(QMouseEvent *event)
 {
+    const QModelIndex pressedIcon = m_iconPressIndex;
+    m_iconPressIndex = QModelIndex();
     m_leftDragArmed = false;
     QTreeWidget::mouseReleaseEvent(event);
+    if (!pressedIcon.isValid() || event->button() != Qt::LeftButton
+        || event->modifiers() != Qt::NoModifier)
+        return;
+    const QPoint pos = event->position().toPoint();
+    if (indexAt(pos) != pressedIcon || !folderIconRect(pressedIcon).contains(pos))
+        return;
+    if ((pos - m_iconPressPos).manhattanLength() >= QApplication::startDragDistance())
+        return;
+    if (QTreeWidgetItem *item = itemFromIndex(pressedIcon)) {
+        if (item->childCount() > 0
+            || item->data(0, kChildrenStateRole).toInt() == ChildrenNotLoaded) {
+            item->setExpanded(!item->isExpanded());
+        }
+    }
+}
+
+void BrowserFileTree::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    m_iconPressIndex = QModelIndex();
+    QTreeWidget::mouseDoubleClickEvent(event);
 }
 
 std::unique_ptr<QMimeData> BrowserFileTree::selectionMimeData()
@@ -210,6 +289,7 @@ std::unique_ptr<QMimeData> BrowserFileTree::selectionMimeData()
 
 void BrowserFileTree::startDrag(Qt::DropActions)
 {
+    m_iconPressIndex = QModelIndex();
     if (!m_leftDragArmed) return;
     m_leftDragArmed = false;
     auto mime = selectionMimeData();
@@ -414,6 +494,7 @@ void BrowserFileTree::confirmCopy(const Selection &files, const QString &target)
 
 void BrowserFileTree::invalidateSession()
 {
+    m_iconPressIndex = QModelIndex();
     ++m_session;
     if (!m_copyPrompt) return;
     auto *box = m_copyPrompt.data();

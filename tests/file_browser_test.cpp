@@ -292,12 +292,13 @@ static void testNestedTreeSortAndFilter()
     CHECK(!placeholder->isHidden()); // 清空筛选后恢复加载提示
 }
 
-// 本地面板端到端：使用临时目录验证与 SFTP 相同的懒加载树交互，不访问网络。
+// 本地面板端到端：使用临时目录验证 macOS 风格交互——单击文件夹图标展开/收起子级，
+// 单击名称仅选中，双击（或回车）直接进入文件夹，不访问网络。
 static void testLocalLazyLoadingTree()
 {
     QTemporaryDir tmp;
     CHECK(tmp.isValid());
-    const QString root = tmp.path();
+    const QString root = QDir(tmp.path()).canonicalPath();
     CHECK(QDir().mkpath(root + QStringLiteral("/alpha/sub")));
     QFile deep(root + QStringLiteral("/alpha/sub/deep.txt"));
     CHECK(deep.open(QIODevice::WriteOnly));
@@ -308,8 +309,11 @@ static void testLocalLazyLoadingTree()
     top.close();
 
     LocalFileBrowserWidget browser;
+    browser.resize(480, 360);
     browser.setRootPath(root);
-    auto *tree = browser.findChild<QTreeWidget *>();
+    browser.show();
+    QApplication::processEvents();
+    auto *tree = dynamic_cast<BrowserFileTree *>(browser.findChild<QTreeWidget *>());
     CHECK(tree);
     if (!tree)
         return;
@@ -330,52 +334,133 @@ static void testLocalLazyLoadingTree()
         }
         return nullptr;
     };
-    const auto doubleClick = [&browser](QTreeWidgetItem *item) {
-        return QMetaObject::invokeMethod(&browser, "onItemDoubleClicked", Qt::DirectConnection,
-                                         Q_ARG(QTreeWidgetItem *, item), Q_ARG(int, 0));
+    QWidget *vp = tree->viewport();
+    const auto sendMouse = [vp](QEvent::Type type, const QPoint &pos, Qt::MouseButton button,
+                                Qt::MouseButtons buttons, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+        QMouseEvent ev(type, pos, vp->mapToGlobal(pos), button, buttons, mods);
+        QApplication::sendEvent(vp, &ev);
+    };
+    const auto clickAt = [&](const QPoint &pos, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+        sendMouse(QEvent::MouseButtonPress, pos, Qt::LeftButton, Qt::LeftButton, mods);
+        sendMouse(QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::NoButton, mods);
+    };
+    const auto doubleClickAt = [&](const QPoint &pos) {
+        sendMouse(QEvent::MouseButtonPress, pos, Qt::LeftButton, Qt::LeftButton);
+        sendMouse(QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::NoButton);
+        sendMouse(QEvent::MouseButtonDblClick, pos, Qt::LeftButton, Qt::LeftButton);
+        sendMouse(QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::NoButton);
     };
 
     QTreeWidgetItem *alpha = topLevel(QStringLiteral("alpha"));
-    CHECK(alpha);
-    if (!alpha)
+    QTreeWidgetItem *topFile = topLevel(QStringLiteral("top.txt"));
+    QTreeWidgetItem *upItem = topLevel(QStringLiteral(".."));
+    CHECK(alpha && topFile && upItem);
+    if (!alpha || !topFile || !upItem)
         return;
     CHECK(alpha->childCount() == 1); // 未加载目录只有占位项
     CHECK(alpha->child(0)->data(0, kIsPlaceholderRole).toBool());
-    CHECK(doubleClick(alpha));
-    CHECK(browser.rootPath() == root); // 展开不改变树根
+
+    // 文件与 ".." 行不返回目录图标点击热区。
+    CHECK(!tree->folderIconRect(tree->indexFromItem(topFile, 0)).isValid());
+    CHECK(!tree->folderIconRect(tree->indexFromItem(upItem, 0)).isValid());
+
+    const QRect alphaIconRect = tree->folderIconRect(tree->indexFromItem(alpha, 0));
+    const QRect alphaRowRect = tree->visualItemRect(alpha);
+    CHECK(alphaIconRect.isValid());
+    const QPoint alphaTextPos(alphaIconRect.right() + 12, alphaRowRect.center().y());
+
+    // 单击目录文字区域只选中，不展开、不切换根目录。
+    clickAt(alphaTextPos);
+    CHECK(tree->currentItem() == alpha);
+    CHECK(!alpha->isExpanded());
+    CHECK(browser.rootPath() == root);
+
+    // 修饰键+单击目录图标只用于多选，不展开。
+    clickAt(alphaIconRect.center(), Qt::ShiftModifier);
+    CHECK(!alpha->isExpanded());
+
+    // 从目录图标起手拖动也不应误触展开。
+    QTimer::singleShot(0, tree, &QDrag::cancel);
+    sendMouse(QEvent::MouseButtonPress, alphaIconRect.center(), Qt::LeftButton, Qt::LeftButton);
+    sendMouse(QEvent::MouseMove, alphaIconRect.center() + QPoint(QApplication::startDragDistance() + 6, 0),
+              Qt::NoButton, Qt::LeftButton);
+    sendMouse(QEvent::MouseButtonRelease, alphaIconRect.center(), Qt::LeftButton, Qt::NoButton);
+    CHECK(!alpha->isExpanded());
+
+    // 单击文件夹图标：原地展开并懒加载子级，不改变树根。
+    clickAt(alphaIconRect.center());
+    CHECK(browser.rootPath() == root);
     CHECK(alpha->isExpanded());
     QTreeWidgetItem *sub = directChild(alpha, QStringLiteral("sub"));
     CHECK(sub);
     if (!sub)
         return;
-    CHECK(doubleClick(sub));
+
+    const QRect subIconRect = tree->folderIconRect(tree->indexFromItem(sub, 0));
+    CHECK(subIconRect.isValid());
+    clickAt(subIconRect.center());
     CHECK(sub->isExpanded());
     CHECK(directChild(sub, QStringLiteral("deep.txt")));
+    CHECK(browser.rootPath() == root);
 
     // 从顶层文件触发根目录刷新，两个已展开层级都必须保留。
-    tree->setCurrentItem(topLevel(QStringLiteral("top.txt")));
+    tree->setCurrentItem(topFile);
     CHECK(QMetaObject::invokeMethod(&browser, "refresh", Qt::DirectConnection));
     CHECK(alpha->isExpanded());
     CHECK(sub->isExpanded());
     CHECK(directChild(sub, QStringLiteral("deep.txt")));
 
-    CHECK(doubleClick(alpha));
+    // 再次单击文件夹图标：收起目录；再点一次重新展开且子项不丢。
+    clickAt(alphaIconRect.center());
     CHECK(!alpha->isExpanded());
     CHECK(browser.rootPath() == root);
-    CHECK(doubleClick(alpha)); // 已加载分支重新展开，不丢失子项
+    clickAt(alphaIconRect.center());
     CHECK(alpha->isExpanded());
     CHECK(directChild(sub, QStringLiteral("deep.txt")));
 
-    // 键盘：回车等同双击（折叠/展开目录），退格回上级目录。
+    // 双击展开状态下的嵌套文件夹名称：直接进入该文件夹，路径栏与树根同步更新。
+    const QRect subRowRect = tree->visualItemRect(sub);
+    const QPoint subTextPos(tree->folderIconRect(tree->indexFromItem(sub, 0)).right() + 12,
+                            subRowRect.center().y());
+    doubleClickAt(subTextPos);
+    CHECK(QDir(browser.rootPath()) == QDir(root + QStringLiteral("/alpha/sub")));
+    CHECK(topLevel(QStringLiteral("deep.txt")) != nullptr);
+
+    // 双击 ".." 返回上级目录。
+    QTreeWidgetItem *subUp = topLevel(QStringLiteral(".."));
+    CHECK(subUp);
+    if (subUp)
+        doubleClickAt(tree->visualItemRect(subUp).center());
+    CHECK(QDir(browser.rootPath()) == QDir(root + QStringLiteral("/alpha")));
+
+    // 双击文件夹图标区域同样直接进入文件夹。
+    QTreeWidgetItem *subInAlpha = topLevel(QStringLiteral("sub"));
+    CHECK(subInAlpha);
+    if (subInAlpha) {
+        const QRect iconRect = tree->folderIconRect(tree->indexFromItem(subInAlpha, 0));
+        CHECK(iconRect.isValid());
+        doubleClickAt(iconRect.center());
+    }
+    CHECK(QDir(browser.rootPath()) == QDir(root + QStringLiteral("/alpha/sub")));
+
+    // 键盘：退格回上级目录，回车等同双击（直接进入选中文件夹）。
     const auto press = [tree](int key) {
         QKeyEvent ev(QEvent::KeyPress, key, Qt::NoModifier);
         QApplication::sendEvent(tree, &ev);
     };
-    tree->setCurrentItem(alpha);
-    press(Qt::Key_Return);
-    CHECK(!alpha->isExpanded());
-    press(Qt::Key_Return);
-    CHECK(alpha->isExpanded());
+    press(Qt::Key_Backspace);
+    CHECK(QDir(browser.rootPath()) == QDir(root + QStringLiteral("/alpha")));
+    press(Qt::Key_Backspace);
+    CHECK(QDir(browser.rootPath()) == QDir(root));
+    QTreeWidgetItem *alphaAgain = topLevel(QStringLiteral("alpha"));
+    CHECK(alphaAgain);
+    if (alphaAgain) {
+        tree->setCurrentItem(alphaAgain);
+        press(Qt::Key_Return);
+        CHECK(QDir(browser.rootPath()) == QDir(root + QStringLiteral("/alpha")));
+    }
+    press(Qt::Key_Backspace);
+    CHECK(QDir(browser.rootPath()) == QDir(root));
     press(Qt::Key_Backspace);
     CHECK(QDir(browser.rootPath()) == QDir(QFileInfo(root).absolutePath()));
 }
@@ -912,6 +997,58 @@ static void testFileTreeSelectionMatchesHover(QApplication &app)
     }
 }
 
+// 深浅 qdarktheme 主题下：本机与远程文件树的文件夹图标热区均准确落在行内，
+// 单击图标触发展开/收起，单击文字仅选中不展开。
+static void testFolderIconClickWithThemes(QApplication &app)
+{
+    for (const auto mode : {ThemeManager::Appearance::Dark, ThemeManager::Appearance::Light}) {
+        ThemeManager::applyTheme(&app, mode);
+        SftpBrowserWidget remote;
+        remote.resize(480, 320);
+        auto *tree = dynamic_cast<BrowserFileTree *>(remote.findChild<QTreeWidget *>());
+        CHECK(tree);
+        if (!tree)
+            return;
+        tree->setEnabled(true);
+        auto *dir = new QTreeWidgetItem(tree);
+        dir->setText(0, QStringLiteral("projects"));
+        dir->setIcon(0, iconForFile(QStringLiteral("projects"), true));
+        dir->setData(0, kIsDirRole, true);
+        dir->setData(0, kPathRole, QStringLiteral("/projects"));
+        dir->setData(0, kChildrenStateRole, ChildrenLoaded);
+        auto *child = new QTreeWidgetItem(dir);
+        child->setText(0, QStringLiteral("readme.md"));
+        remote.show();
+        QApplication::processEvents();
+
+        const QModelIndex idx = tree->indexFromItem(dir, 0);
+        const QRect rowRect = tree->visualItemRect(dir);
+        const QRect iconRect = tree->folderIconRect(idx);
+        CHECK(rowRect.isValid() && iconRect.isValid());
+        CHECK(rowRect.contains(iconRect));
+
+        QWidget *vp = tree->viewport();
+        const auto clickAt = [vp](const QPoint &pos) {
+            QMouseEvent press(QEvent::MouseButtonPress, pos, vp->mapToGlobal(pos),
+                              Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QMouseEvent release(QEvent::MouseButtonRelease, pos, vp->mapToGlobal(pos),
+                                Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+            QApplication::sendEvent(vp, &press);
+            QApplication::sendEvent(vp, &release);
+        };
+
+        const QPoint textPos(iconRect.right() + 12, rowRect.center().y());
+        clickAt(textPos);
+        CHECK(!dir->isExpanded());
+
+        clickAt(iconRect.center());
+        CHECK(dir->isExpanded());
+
+        clickAt(iconRect.center());
+        CHECK(!dir->isExpanded());
+    }
+}
+
 int main(int argc, char *argv[])
 {
     // sortFileTree/applyFileFilter 要建 QTreeWidget，需要 QApplication；
@@ -937,6 +1074,7 @@ int main(int argc, char *argv[])
     testFileTreeFontSize();
     testSftpFontSettingControl();
     testFileTreeSelectionMatchesHover(app);
+    testFolderIconClickWithThemes(app);
     if (failures) {
         qWarning() << failures << "check(s) failed";
         return 1;

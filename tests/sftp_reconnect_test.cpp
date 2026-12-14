@@ -294,9 +294,8 @@ static int testLiveReconnect()
     auto *child = findEntry(browser, QStringLiteral("child"));
     CHECK(child);
     if (child) {
-        CHECK(QMetaObject::invokeMethod(&browser, "onItemDoubleClicked", Qt::DirectConnection,
-                                       Q_ARG(QTreeWidgetItem *, child), Q_ARG(int, 0)));
-        // 双击目录改为原地展开并懒加载，不再清空整棵树或切换根目录。
+        // 展开目录原地懒加载子项，不切换根目录。
+        child->setExpanded(true);
         CHECK(waitUntil([&]() {
             for (int i = 0; i < child->childCount(); ++i) {
                 if (child->child(i)->text(0) == QStringLiteral("hello.txt"))
@@ -307,6 +306,14 @@ static int testLiveReconnect()
         CHECK(browser.currentPath() == base);
         CHECK(child->isExpanded());
         CHECK(findEntry(browser, QStringLiteral("child")) == child);
+
+        // 双击目录直接进入该目录并更新当前路径。
+        CHECK(QMetaObject::invokeMethod(&browser, "onItemDoubleClicked", Qt::DirectConnection,
+                                       Q_ARG(QTreeWidgetItem *, child), Q_ARG(int, 0)));
+        CHECK(waitUntil([&]() {
+            return browser.currentPath() == base + QStringLiteral("/child")
+                && findEntry(browser, QStringLiteral("hello.txt")) != nullptr;
+        }));
     }
 
     QTemporaryDir local;

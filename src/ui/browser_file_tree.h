@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QPersistentModelIndex>
+#include <QPoint>
 #include <QPointer>
+#include <QRect>
 #include <QTreeWidget>
 #include <functional>
 #include <memory>
@@ -35,10 +37,12 @@ public:
     static bool hasFileSelection(const QDropEvent *event);
     void invalidateSession();
     QString highlightedDirectory() const { return m_target; }
+    QRect folderIconRect(const QModelIndex &index) const;
 protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
     void startDrag(Qt::DropActions) override;
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dragMoveEvent(QDragMoveEvent *event) override;
@@ -57,6 +61,8 @@ private:
     void clearFeedback();
     QString m_target;
     QPersistentModelIndex m_row;
+    QPersistentModelIndex m_iconPressIndex;
+    QPoint m_iconPressPos;
     QPointer<QMimeData> m_dragMime;
     QPointer<QMessageBox> m_copyPrompt;
     bool m_rightButtonDrop = false;

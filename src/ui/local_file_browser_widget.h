@@ -3,8 +3,8 @@
 // local_file_browser_widget.h — 本机终端左侧的本地文件目录面板。
 // 对应Python: cube-shell.py 本机终端 (is_local) 分支的文件树
 //（refreshDirs → _get_local_dir_now 本地目录列表）
-// 外观与 SftpBrowserWidget 统一：路径栏 + 五列多层级目录树；目录首次展开时
-// 按需读取子项，双击只展开/收起，不再替换整棵树。
+// 外观与 SftpBrowserWidget 统一：路径栏 + 五列多层级目录树；单击文件夹图标或
+// 展开箭头时按需展开/收起子项，双击目录（或按回车）直接进入该目录。
 
 #include <QList>
 #include <QStringList>

@@ -21,6 +21,7 @@
 class QIcon;
 class QPalette;
 class QTreeWidget;
+class QTreeWidgetItem;
 
 namespace cubeshell {
 
@@ -71,7 +72,9 @@ bool fileTreeSortLess(int column, Qt::SortOrder order,
 
 // 递归对每组兄弟条目按 column/order 重排：顶层 ".." 条目恒置顶，其余按
 // fileTreeSortLess 排序后原序插回（不销毁 item，选中态/展开态/隐藏态都保留）。
-void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order);
+// root 非空时仅重排 root 的子树，避免摘除/插回祖先或兄弟节点导致持久索引失效。
+void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order,
+                  QTreeWidgetItem *root = nullptr);
 
 // ---- 列表字号 -------------------------------------------------------------
 // 设置文件目录树的字号，不逐个修改 item：已有节点与后续懒加载节点都会继承

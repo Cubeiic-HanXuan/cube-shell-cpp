@@ -155,8 +155,8 @@ LocalFileBrowserWidget::LocalFileBrowserWidget(QWidget *parent)
     filterLayout->addWidget(m_filterEdit, 1);
     m_filterBar->setVisible(false);
 
-    // 与 SFTP 面板一致的多层级目录树：首次展开时读取子目录，双击由槽函数
-    // 自己切换展开态，避免 Qt 默认行为重复切换。
+    // 与 SFTP 面板一致的多层级目录树：单击文件夹图标或展开箭头按需展开/收起子级，
+    // 双击目录直接进入该目录（关闭 Qt 默认的双击展开，由 onItemDoubleClicked 处理）。
     auto *tree = new BrowserFileTree(this);
     m_tree = tree;
     tree->rootDirectory = [this] { return m_rootPath; };
@@ -375,7 +375,7 @@ void LocalFileBrowserWidget::loadChildren(QTreeWidgetItem *item, bool force)
     item->setData(0, kChildrenStateRole, ChildrenLoading);
     populateDirectory(item, item->data(0, kPathRole).toString());
     item->setData(0, kChildrenStateRole, ChildrenLoaded);
-    sortFileTree(m_tree, m_sortColumn, m_sortOrder);
+    sortFileTree(m_tree, m_sortColumn, m_sortOrder, item);
     applyFilter();
 }
 
@@ -561,11 +561,9 @@ void LocalFileBrowserWidget::onItemDoubleClicked(QTreeWidgetItem *item, int)
     }
     if (!item->data(0, kIsDirRole).toBool())
         return;
-    m_tree->setCurrentItem(item);
-    const bool expand = !item->isExpanded();
-    item->setExpanded(expand);
-    if (expand && item->data(0, kChildrenStateRole).toInt() == ChildrenNotLoaded)
-        loadChildren(item);
+    const QString path = item->data(0, kPathRole).toString();
+    if (!path.isEmpty())
+        setRootPath(path);
 }
 
 void LocalFileBrowserWidget::refresh()

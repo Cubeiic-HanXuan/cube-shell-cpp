@@ -7,9 +7,10 @@
 //
 // A lazy-loading tree of the remote file system backed by SftpClient over an
 // already-open SshClient. The path bar identifies the tree's root directory;
-// expanding or double-clicking a directory loads only that node's children,
-// leaving every other loaded branch visible. Navigation actions are also
-// available in the path bar. Listing runs on worker threads so the UI stays responsive
+// clicking a folder icon or disclosure chevron expands/collapses its children
+// inline while leaving other loaded branches visible, and double-clicking a
+// folder navigates directly into it. Navigation actions are also available in
+// the path bar. Listing runs on worker threads so the UI stays responsive
 // (SftpClient serializes libssh2 internally).
 
 #include <QHash>

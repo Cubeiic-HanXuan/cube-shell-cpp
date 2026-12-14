@@ -133,22 +133,30 @@ static FileSortKey sortKeyOf(const QTreeWidgetItem *item)
     return k;
 }
 
-void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order)
+void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order,
+                  QTreeWidgetItem *root)
 {
     if (!tree)
         return;
     // take/add 会让视图丢失展开和选中状态；节点本身不销毁，先记下指针，
-    // 排序结束后统一恢复。
+    // 排序结束后统一恢复。root 非空时只记录其子孙，避免触碰 root 自身。
     QList<QTreeWidgetItem *> expandedItems, selectedItems;
     QTreeWidgetItem *currentItem = tree->currentItem();
-    QTreeWidgetItemIterator it(tree);
-    while (*it) {
-        if ((*it)->isExpanded())
-            expandedItems.append(*it);
-        if ((*it)->isSelected())
-            selectedItems.append(*it);
-        ++it;
-    }
+    bool currentInScope = false;
+    const std::function<void(QTreeWidgetItem *)> collect = [&](QTreeWidgetItem *parent) {
+        const int count = parent ? parent->childCount() : tree->topLevelItemCount();
+        for (int i = 0; i < count; ++i) {
+            QTreeWidgetItem *item = parent ? parent->child(i) : tree->topLevelItem(i);
+            if (item == currentItem)
+                currentInScope = true;
+            if (item->isExpanded())
+                expandedItems.append(item);
+            if (item->isSelected())
+                selectedItems.append(item);
+            collect(item);
+        }
+    };
+    collect(root);
 
     // 每组兄弟节点独立排序，不能把不同目录的条目混在一起。take/add 只改变
     // 顺序，不销毁节点，因此已加载子树保留。
@@ -179,12 +187,12 @@ void sortFileTree(QTreeWidget *tree, int column, Qt::SortOrder order)
             sortLevel(item);
         }
     };
-    sortLevel(nullptr);
+    sortLevel(root);
     for (QTreeWidgetItem *item : std::as_const(expandedItems))
         item->setExpanded(true);
     for (QTreeWidgetItem *item : std::as_const(selectedItems))
         item->setSelected(true);
-    if (currentItem)
+    if (currentInScope && currentItem)
         tree->setCurrentItem(currentItem, 0, QItemSelectionModel::NoUpdate);
 }
 

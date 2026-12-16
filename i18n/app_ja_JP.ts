@@ -2345,6 +2345,22 @@
         <source>写入不完整：%1</source>
         <translation>未完成: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>このコンピューターの IPv4 または IPv6 アドレスを指定してください。</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>プロジェクトディレクトリが存在しません</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>プロファイル名または npm パッケージ名が無効です</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>プラグインを更新しました：%1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6511,6 +6527,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>その他 ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>作業ディレクトリ</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>起動時にブラウザーを開く</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>さらなる行動</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>推奨：Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>サービスを停止中...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>開かない %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>プラグインインストール</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6585,6 +6629,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>利用可能なプロファイルがありません。リストから選ぶか、先にターミナルで次のコマンドを実行してください：%1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>選択項目を更新</translation>
     </message>
 </context>
 <context>
@@ -6683,6 +6731,26 @@ Enter 发送，Shift+Enter 换行</source>
 職場番号: %3
 この行動は無効にはならない。</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>検索セッション</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>コピーセッション ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>追加の質問を入力</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>充電...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>検索基準を調整する 検索基准を調整する</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6735,6 +6803,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml 保存されました. 新しい設定を適用するために再起動 dsh を実行します。</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>範囲:</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>既定のモデル</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>グローバル設定はプロファイル設定より優先されます。</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>グローバル</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>未定の変化</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>文書は変更され、閉鎖前に保存されていますか?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>充電...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>モデルプロバイダー</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>モデル</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>既定のモデルは YAML で編集してください。</translation>
     </message>
 </context>
 <context>
@@ -14202,6 +14310,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>元のセッションが切断されました</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>パッチは YAML オブジェクトのリストにしてください。</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>YAML 形式エラー: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>ファイルが外部で変更されました。再読み込みしてください。</translation>
     </message>
 </context>
 </TS>

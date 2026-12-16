@@ -2417,6 +2417,22 @@ Melakukan paket ini dari %1 item setelah kelulusan</translation>
         <source>写入不完整：%1</source>
         <translation>Tidak selesai: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Masukkan alamat IPv4 atau IPv6 spesifik komputer ini.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Direktorat proyek tidak ada</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Nama profil atau paket npm tidak valid</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Plugin diperbarui: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6583,6 +6599,34 @@ Klik kanan area kosong dan pilih 'Tambah Konfigurasi' untuk memulai</translation
         <source>更多 ▾</source>
         <translation>Lainnya ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>direktori kerja</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Buka peramban saat mulai</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Lebih banyak tindakan</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Disarankan: Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Menghentikan layanan...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Tidak Terbuka %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Menginstal plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6657,6 +6701,10 @@ Klik kanan area kosong dan pilih 'Tambah Konfigurasi' untuk memulai</translation
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Tidak ada profil yang tersedia. Pilih profil dari daftar atau jalankan perintah ini di terminal terlebih dahulu: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Perbarui pilihan</translation>
     </message>
 </context>
 <context>
@@ -6755,6 +6803,26 @@ Jumlah : %2
 Daftar Pekerjaan : %3
 Tindakan ini tidak dapat dibatalkan.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>Sesi pencarian</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Sesi Keterangan ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Ajukan pertanyaan lanjutan</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Pengisian...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Tidak ada sesi yang sesuai. menyesuaikan kriteria pencarian.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6807,6 +6875,46 @@ Interface theme: %4 · Pre-set default: %5</translation>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>setings.yaml disimpan. memulai kembali menjalankan dsh untuk menerapkan konfigurasi baru.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>jangkauan :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Model bawaan</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Pengaturan global lebih diutamakan daripada pengaturan profil.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Perubahan yang tidak diselesaikan</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Dokumen telah diubah, disimpan sebelum penutupan?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Pengisian...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Model Pembekal</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Edit model bawaan di YAML.</translation>
     </message>
 </context>
 <context>
@@ -14274,6 +14382,21 @@ Klik untuk mengedit jalur (Ctrl+L)</translation>
     <message>
         <source>来源会话已断开</source>
         <translation>Sesi sumber terputus</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Patch harus berupa daftar objek YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>Kesalahan format YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Berkas telah diubah oleh aplikasi lain. Muat ulang berkas.</translation>
     </message>
 </context>
 </TS>

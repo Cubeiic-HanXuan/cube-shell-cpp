@@ -4,7 +4,7 @@
 #include "dsh/DshPluginPanel.h"
 
 #include <QComboBox>
-#include <QFormLayout>
+#include <QCompleter>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -19,6 +19,7 @@
 #include <QtConcurrent>
 
 #include "util/DesignTokens.h"
+#include "util/UiIcons.h"
 
 namespace cubeshell {
 
@@ -49,19 +50,26 @@ void DshPluginPanel::buildUi()
     auto *topRow = new QHBoxLayout();
     topRow->addWidget(i18n::text(new QLabel(this), [] { return tr("Profile:"); }));
     m_profileCombo = new QComboBox(this);
+    m_profileCombo->setObjectName("dshPluginProfile");
+    m_profileCombo->setEditable(true);
+    m_profileCombo->setInsertPolicy(QComboBox::NoInsert);
+    m_profileCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_profileCombo->setCurrentText("web");
     m_profileCombo->setMinimumWidth(160);
     topRow->addWidget(m_profileCombo);
     topRow->addSpacing(16);
     m_bundlesLabel = new QLabel(this);
+    m_bundlesLabel->setTextFormat(Qt::PlainText);
+    m_bundlesLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_bundlesLabel->setWordWrap(true);
     m_bundlesLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     topRow->addWidget(m_bundlesLabel, 1);
     m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新"); });
+    m_refreshBtn->setIcon(uiicon::icon(uiicon::Icon::Refresh));
     topRow->addWidget(m_refreshBtn);
     root->addLayout(topRow);
 
-    connect(m_profileCombo, &QComboBox::currentIndexChanged,
-            this, &DshPluginPanel::onProfileChanged);
+    connect(m_profileCombo, &QComboBox::currentTextChanged, this, &DshPluginPanel::reloadPlugins);
     connect(m_refreshBtn, &QPushButton::clicked, this, &DshPluginPanel::refresh);
 
     // --- 已装插件表 ---
@@ -81,24 +89,46 @@ void DshPluginPanel::buildUi()
     connect(m_table, &QTableWidget::itemSelectionChanged,
             this, &DshPluginPanel::onSelectionChanged);
 
-    // --- 安装 / 卸载 ---
-    auto *opBox = new QGroupBox(this);
-    i18n::bind(opBox, [opBox] { opBox->setTitle(tr("安装 / 卸载")); });
-    auto *opLay = new QHBoxLayout(opBox);
-    m_packageEdit = new QLineEdit(this);
-    i18n::bind(m_packageEdit, [this] {
-        m_packageEdit->setPlaceholderText(tr("npm 包名，例如 deepseek-harness-tui / dsh-mcp-adapter"));
-    });
-    opLay->addWidget(m_packageEdit, 1);
+    // dsh-official-bundles: on-demand agents and connectors, not bundled defaults.
+    auto *opLay = new QHBoxLayout;
+    m_package = new QComboBox(this);
+    m_package->setEditable(true);
+    m_package->setInsertPolicy(QComboBox::NoInsert);
+    m_package->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    for (const auto *name : {"feishu", "wecom", "dingtalk", "tencent-meeting", "tencent-docs",
+                             "notion", "linear", "subagent-claude-code", "subagent-codex"})
+        m_package->addItem(QStringLiteral("@deepseek-ai/dsh-") + name);
+    m_package->setCurrentIndex(-1);
+    m_package->completer()->setCompletionMode(QCompleter::PopupCompletion);
+    m_package->completer()->setFilterMode(Qt::MatchContains);
+    m_package->lineEdit()->setObjectName("dshPackage");
+    m_package->lineEdit()->setClearButtonEnabled(true);
+    m_package->lineEdit()->setPlaceholderText("@scope/package@version");
+    opLay->addWidget(m_package, 1);
     m_installBtn = i18n::text(new QPushButton(this), [] { return tr("安装插件"); });
+    m_installBtn->setIcon(uiicon::fixedIcon(uiicon::Icon::Download, theme::tokens().onFill));
     theme::setVariant(m_installBtn, theme::Variant::Primary);
+    m_updateBtn = i18n::text(new QPushButton(this), [] { return tr("更新所选"); });
+    m_updateBtn->setObjectName("dshUpdatePlugin");
+    m_updateBtn->setIcon(uiicon::icon(uiicon::Icon::Refresh));
     m_removeBtn = i18n::text(new QPushButton(this), [] { return tr("卸载所选"); });
+    m_removeBtn->setObjectName("dshRemovePlugin");
+    m_removeBtn->setIcon(uiicon::fixedIcon(uiicon::Icon::Trash, theme::tokens().onFill));
     theme::setVariant(m_removeBtn, theme::Variant::Danger);
     opLay->addWidget(m_installBtn);
+    opLay->addWidget(m_updateBtn);
     opLay->addWidget(m_removeBtn);
-    root->addWidget(opBox);
+    root->addLayout(opLay);
 
     connect(m_installBtn, &QPushButton::clicked, this, &DshPluginPanel::onInstallClicked);
+    connect(m_package->lineEdit(), &QLineEdit::returnPressed, m_installBtn, &QPushButton::click);
+    connect(m_package, &QComboBox::currentTextChanged, this, &DshPluginPanel::onSelectionChanged);
+    connect(m_updateBtn, &QPushButton::clicked, this, [this] {
+        auto *item = m_table->item(m_table->currentRow(), 0);
+        if (!item) return;
+        setBusy(true);
+        m_manager->updatePlugin(currentProfile(), item->text());
+    });
     connect(m_removeBtn, &QPushButton::clicked, this, &DshPluginPanel::onRemoveClicked);
 
     // --- 操作日志 ---
@@ -112,12 +142,20 @@ void DshPluginPanel::buildUi()
     logLay->addWidget(m_logView);
     root->addWidget(logBox);
 
-    m_removeBtn->setEnabled(false);
+    onSelectionChanged();
 }
 
 QString DshPluginPanel::currentProfile() const
 {
-    return m_profileCombo->currentText();
+    return m_profileCombo->currentText().trimmed();
+}
+
+void DshPluginPanel::selectProfile(const QString &profile)
+{
+    if (m_manager->isPluginBusy()) return;
+    m_profileCombo->setCurrentText(profile);
+    if (profile == "tui") m_package->setEditText("deepseek-harness-tui");
+    m_package->setFocus();
 }
 
 void DshPluginPanel::refresh()
@@ -128,31 +166,22 @@ void DshPluginPanel::refresh()
             m_futures.removeAt(i);
     }
     const quint64 gen = ++m_refreshGen;
-    const QString keep = currentProfile();
     m_refreshBtn->setEnabled(false);
     QPointer<DshPluginPanel> guard(this);
-    m_futures.append(QtConcurrent::run([guard, gen, keep]() {
-        const QStringList profiles = DshManager::listProfiles();
-        const QString dir = DshManager::profilesDir();
+    m_futures.append(QtConcurrent::run([guard, gen]() {
+        const QStringList profiles = DshManager::availableProfiles();
         if (!guard)
             return;
-        QMetaObject::invokeMethod(guard, [guard, gen, keep, profiles, dir]() {
+        QMetaObject::invokeMethod(guard, [guard, gen, profiles]() {
             if (!guard || guard->m_refreshGen != gen)
                 return;
             guard->m_refreshBtn->setEnabled(!guard->m_manager->isPluginBusy());
             {
+                const auto keep = guard->currentProfile();
                 const QSignalBlocker blocker(guard->m_profileCombo);
                 guard->m_profileCombo->clear();
                 guard->m_profileCombo->addItems(profiles);
-                if (!keep.isEmpty()) {
-                    const int idx = guard->m_profileCombo->findText(keep);
-                    if (idx >= 0)
-                        guard->m_profileCombo->setCurrentIndex(idx);
-                }
-            }
-            if (profiles.isEmpty()) {
-                guard->m_bundlesLabel->setText(
-                    tr("未发现任何 profile（%1）。可先安装插件创建，例如 tui。").arg(dir));
+                guard->m_profileCombo->setCurrentText(keep);
             }
             guard->reloadPlugins();
         }, Qt::QueuedConnection);
@@ -161,11 +190,12 @@ void DshPluginPanel::refresh()
 
 void DshPluginPanel::reloadPlugins()
 {
+    const quint64 gen = ++m_pluginGen;
     const QString profile = currentProfile();
     m_table->setRowCount(0);
-    if (profile.isEmpty()) {
+    onSelectionChanged();
+    if (!DshManager::validProfile(profile)) {
         m_bundlesLabel->clear();
-        onSelectionChanged();
         return;
     }
 
@@ -173,7 +203,7 @@ void DshPluginPanel::reloadPlugins()
         if (m_futures.at(i).isFinished())
             m_futures.removeAt(i);
     }
-    const quint64 gen = ++m_pluginGen;
+    m_bundlesLabel->clear();
     QPointer<DshPluginPanel> guard(this);
     m_futures.append(QtConcurrent::run([guard, gen, profile]() {
         const QStringList bundles = DshManager::profileBundles(profile);
@@ -197,41 +227,31 @@ void DshPluginPanel::reloadPlugins()
     }));
 }
 
-void DshPluginPanel::onProfileChanged(int)
-{
-    reloadPlugins();
-}
-
 void DshPluginPanel::onSelectionChanged()
 {
+    m_installBtn->setEnabled(!m_manager->isPluginBusy() && !currentProfile().isEmpty()
+                            && !m_package->currentText().trimmed().isEmpty());
     const bool hasSel = !m_table->selectedItems().isEmpty();
+    m_updateBtn->setEnabled(hasSel && !m_manager->isPluginBusy());
     m_removeBtn->setEnabled(hasSel && !m_manager->isPluginBusy());
 }
 
 void DshPluginPanel::setBusy(bool busy)
 {
-    m_installBtn->setEnabled(!busy);
-    m_removeBtn->setEnabled(!busy && !m_table->selectedItems().isEmpty());
+    m_package->setEnabled(!busy);
+    m_table->setEnabled(!busy);
+    m_installBtn->setEnabled(false);
+    m_updateBtn->setEnabled(false);
+    m_removeBtn->setEnabled(false);
     m_profileCombo->setEnabled(!busy);
     m_refreshBtn->setEnabled(!busy);
+    if (!busy) onSelectionChanged();
 }
 
 void DshPluginPanel::onInstallClicked()
 {
     const QString profile = currentProfile();
-    const QString pkg = m_packageEdit->text().trimmed();
-    if (pkg.isEmpty()) {
-        QMessageBox::information(this, tr("安装插件"), tr("请先填写要安装的 npm 包名。"));
-        return;
-    }
-    if (profile.isEmpty()) {
-        // 没有任何 profile 时，dsh plugin add 会顺带创建它，这里提示预期行为。
-        QMessageBox::information(this, tr("安装插件"),
-                                 tr("当前没有可选 profile。请在下拉框中选择，"
-                                    "或先用终端执行：%1")
-                                     .arg(QStringLiteral("dsh plugin --profile <name> add %1").arg(pkg)));
-        return;
-    }
+    const QString pkg = m_package->currentText().trimmed();
     setBusy(true);
     m_manager->addPlugin(profile, pkg);
 }
@@ -245,7 +265,8 @@ void DshPluginPanel::onRemoveClicked()
     const QString profile = currentProfile();
     const auto btn = QMessageBox::question(
         this, tr("卸载插件"),
-        tr("确定从 profile「%1」卸载插件 %2 ?").arg(profile, pkg));
+        tr("确定从 profile「%1」卸载插件 %2 ?").arg(profile, pkg),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (btn != QMessageBox::Yes)
         return;
     setBusy(true);
@@ -262,7 +283,8 @@ void DshPluginPanel::onPluginOpFinished(bool ok, const QString &message)
     appendLog(ok ? tr("✓ %1").arg(message) : tr("✗ %1").arg(message));
     setBusy(false);
     if (ok) {
-        m_packageEdit->clear();
+        m_package->setCurrentIndex(-1);
+        m_package->clearEditText();
         refresh(); // 插件列表/新建的 profile 都可能变了
     }
 }

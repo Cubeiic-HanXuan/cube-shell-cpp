@@ -2417,6 +2417,22 @@
         <source>写入不完整：%1</source>
         <translation>अभी तक नहीं किया गया: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>इस कंप्यूटर का कोई विशिष्ट IPv4 या IPv6 पता दर्ज करें।</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>प्रोजेक्ट निर्देशिका मौजूद नहीं है</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>प्रोफ़ाइल या npm पैकेज का नाम अमान्य है</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>प्लगइन अपडेट हुआ: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6584,6 +6600,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>अधिक ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>कार्य निर्देशिका</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>शुरू होने पर ब्राउज़र खोलें</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>अधिक कार्रवाई</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>सुझाया गया संस्करण: Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>सेवा रोकी जा रही है...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>%1 नहीं खोला गया</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>प्लगइन स्थापित</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6658,6 +6702,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>कोई प्रोफ़ाइल उपलब्ध नहीं है। सूची से प्रोफ़ाइल चुनें या पहले टर्मिनल में यह कमांड चलाएँ: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>चयनित अपडेट करें</translation>
     </message>
 </context>
 <context>
@@ -6756,6 +6804,26 @@ Enter 发送，Shift+Enter 换行</source>
 कार्य निर्देशिका: %3
 इस कार्रवाई को अस्वीकार नहीं किया जा सकता है।</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>खोज सत्र</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>सत्र की प्रतिलिपि ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>अगला प्रश्न पूछें</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>लोड...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>कोई अनुकूलन नहीं है. खोज मानदंडों को समायोजित करें.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6808,6 +6876,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml बचाया गया. नई कॉन्फ़िगरेशन लागू करने के लिए पुनरारंभ करें.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>स्कोप :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>डिफ़ॉल्ट मॉडल</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>वैश्विक सेटिंग को प्रोफ़ाइल सेटिंग पर प्राथमिकता मिलती है।</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>वैश्विक</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>असफल बदलाव</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>दस्तावेज़ को संशोधित किया गया है, बंद होने से पहले बचाया गया है?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>लोड...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>मॉडल प्रदाता</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>मॉडल</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>डिफ़ॉल्ट मॉडल को YAML में संपादित करें।</translation>
     </message>
 </context>
 <context>
@@ -14277,6 +14385,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>स्रोत सत्र डिस्कनेक्ट हो गया</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>पैच YAML ऑब्जेक्ट की सूची होनी चाहिए।</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>YAML प्रारूप त्रुटि: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>फ़ाइल को किसी अन्य ऐप में बदला गया है। इसे फिर से लोड करें।</translation>
     </message>
 </context>
 </TS>

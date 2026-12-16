@@ -1,235 +1,241 @@
-// DshSettingsPanel.cpp — 设置管理 Tab。见 DshSettingsPanel.h 的说明。
-
-#include "widgets/LiveUiText.h"
 #include "dsh/DshSettingsPanel.h"
 
-#include <QFont>
+#include "dsh/DshManager.h"
+#include "hermes/HermesHighlighters.h"
+#include "util/DesignTokens.h"
+#include "util/UiIcons.h"
+#include "widgets/LiveUiText.h"
+
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFontDatabase>
-#include <QGroupBox>
-#include <QHBoxLayout>
-#include <QLabel>
+#include <QFormLayout>
+#include <QFutureWatcher>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
-#include <QPointer>
 #include <QPushButton>
+#include <QShortcut>
+#include <QTextBlock>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent>
 
-// 通用的 header-only YAML 高亮器（无 hermes 依赖，那边也只是引用者之一）。
-// 直接复用而不另写一份，是为了让本页与 Hermes 的 config.yaml 编辑器配色一致。
-#include "hermes/HermesHighlighters.h"
-#include "util/DesignTokens.h"
-
 namespace cubeshell {
 
-DshSettingsPanel::DshSettingsPanel(DshManager *manager, QWidget *parent)
-    : QWidget(parent)
-    , m_manager(manager)
-{
-    buildUi();
-}
-
-DshSettingsPanel::~DshSettingsPanel()
-{
-    for (QFuture<void> &f : m_futures)
-        f.waitForFinished();
-}
-
-void DshSettingsPanel::buildUi()
+DshSettingsPanel::DshSettingsPanel(QWidget *parent) : QWidget(parent)
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(theme::spacing::md, theme::spacing::md,
-                             theme::spacing::md, theme::spacing::md);
-    root->setSpacing(8);
+    auto *tools = new QHBoxLayout;
+    tools->addWidget(i18n::text(new QLabel(this), [] { return tr("作用域："); }));
+    m_profile = new QComboBox(this);
+    m_profile->setObjectName("dshConfigProfile");
+    tools->addWidget(m_profile);
+    m_path = new QLabel(this);
+    m_path->setTextFormat(Qt::PlainText);
+    m_path->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_path->setWordWrap(true);
+    m_path->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    theme::setTone(m_path, theme::Tone::Muted);
+    tools->addWidget(m_path, 1);
+    root->addLayout(tools);
 
-    // --- 顶部：文件路径 ---
-    m_pathLabel = new QLabel(this);
-    m_pathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    root->addWidget(m_pathLabel);
+    auto *row = new QHBoxLayout;
+    m_summary = new QLabel(this);
+    m_summary->setWordWrap(true);
+    m_summary->setTextFormat(Qt::PlainText);
+    m_summary->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    row->addWidget(m_summary, 1);
+    m_model = i18n::text(new QPushButton(this), [] { return tr("默认模型"); });
+    m_model->setObjectName("dshEditModel");
+    m_model->setIcon(uiicon::icon(uiicon::Icon::Edit));
+    row->addWidget(m_model);
+    root->addLayout(row);
 
-    // --- 关键项摘要 ---
-    auto *sumBox = new QGroupBox(this);
-    i18n::bind(sumBox, [sumBox] { sumBox->setTitle(tr("关键设置")); });
-    auto *sumLay = new QVBoxLayout(sumBox);
-    m_summaryLabel = new QLabel(this);
-    m_summaryLabel->setWordWrap(true);
-    m_summaryLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    sumLay->addWidget(m_summaryLabel);
-    root->addWidget(sumBox);
-
-    // --- 全文编辑器 ---
-    auto *editBox = new QGroupBox(this);
-    i18n::bind(editBox, [editBox] { editBox->setTitle(tr("settings.yaml")); });
-    auto *editLay = new QVBoxLayout(editBox);
     m_editor = new QPlainTextEdit(this);
-    // 等宽字体：YAML 靠缩进表达层级，等宽才看得准。
     m_editor->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     m_editor->setLineWrapMode(QPlainTextEdit::NoWrap);
-    m_editor->setTabChangesFocus(false);
-    // 语法高亮（键名/字符串/数字/布尔/注释）。挂在 document 上，由其接管生命周期；
-    // 后续 setPlainText 会自动触发重新着色。
-    m_highlighter = new YamlHighlighter(m_editor->document());
-    editLay->addWidget(m_editor);
-    root->addWidget(editBox, 1);
+    m_editor->setAccessibleName("cordis.patch.yml");
+    m_editor->setEnabled(false);
+    new YamlHighlighter(m_editor->document());
+    root->addWidget(m_editor, 1);
 
-    connect(m_editor, &QPlainTextEdit::textChanged, this, &DshSettingsPanel::onTextChanged);
+    auto *actions = new QHBoxLayout;
+    auto *priority = i18n::text(new QLabel(this), [] { return tr("全局设置优先于 Profile 设置。"); });
+    priority->setWordWrap(true);
+    theme::setTone(priority, theme::Tone::Muted);
+    actions->addWidget(priority, 1);
+    m_reload = i18n::text(new QPushButton(this), [] { return tr("重新载入"); });
+    m_reload->setIcon(uiicon::icon(uiicon::Icon::Refresh));
+    m_save = i18n::text(new QPushButton(this), [] { return tr("保存"); });
+    m_save->setObjectName("dshSavePatch");
+    theme::setVariant(m_save, theme::Variant::Primary);
+    m_save->setEnabled(false);
+    actions->addWidget(m_reload);
+    actions->addWidget(m_save);
+    root->addLayout(actions);
 
-    // --- 操作行 ---
-    auto *opRow = new QHBoxLayout();
-    opRow->addStretch();
-    m_reloadBtn = i18n::text(new QPushButton(this), [] { return tr("重新载入"); });
-    m_saveBtn = i18n::text(new QPushButton(this), [] { return tr("保存"); });
-    theme::setVariant(m_saveBtn, theme::Variant::Primary);
-    opRow->addWidget(m_reloadBtn);
-    opRow->addWidget(m_saveBtn);
-    root->addLayout(opRow);
-
-    connect(m_reloadBtn, &QPushButton::clicked, this, &DshSettingsPanel::onReloadClicked);
-    connect(m_saveBtn, &QPushButton::clicked, this, &DshSettingsPanel::onSaveClicked);
-
-    m_saveBtn->setEnabled(false);
+    m_delay = new QTimer(this);
+    m_delay->setSingleShot(true);
+    connect(m_delay, &QTimer::timeout, this, &DshSettingsPanel::updateSummary);
+    connect(m_editor, &QPlainTextEdit::textChanged, this, [this] { m_delay->start(200); });
+    connect(m_editor->document(), &QTextDocument::modificationChanged, this, [this](bool modified) {
+        m_save->setEnabled(modified && m_editor->isEnabled());
+        m_path->setText((modified ? "* " : "") + m_config.path);
+    });
+    connect(m_profile, &QComboBox::currentIndexChanged, this, [this] {
+        if (confirmChanges()) load(m_profile->currentData().toString());
+        else {
+            QSignalBlocker block(m_profile);
+            m_profile->setCurrentIndex(m_profile->findData(m_config.profile));
+        }
+    });
+    connect(m_reload, &QPushButton::clicked, this, [this] {
+        if (!hasChanges() || QMessageBox::question(this, tr("重新载入"),
+                tr("当前有未保存的修改，重新载入会丢弃它们。继续?"),
+                QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Discard)
+            load(m_profile->currentData().toString());
+    });
+    connect(m_model, &QPushButton::clicked, this, &DshSettingsPanel::editModel);
+    connect(m_save, &QPushButton::clicked, this, &DshSettingsPanel::save);
+    auto *shortcut = new QShortcut(QKeySequence::Save, this);
+    shortcut->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(shortcut, &QShortcut::activated, m_save, &QPushButton::click);
+    i18n::bind(this, [this] {
+        if (m_profile->count()) m_profile->setItemText(m_profile->count() - 1, tr("全局"));
+        if (m_editor->isEnabled()) updateSummary();
+    });
 }
 
-// 在 "section:" 块内找 "  key: value"（两级、空格缩进的常见形态）。
-QString DshSettingsPanel::yamlValue(const QString &yaml, const QString &section,
-                                    const QString &key)
+bool DshSettingsPanel::hasChanges() const
 {
-    const QStringList lines = yaml.split(QLatin1Char('\n'));
-    bool inSection = false;
-    for (const QString &raw : lines) {
-        const QString line = raw;
-        if (line.trimmed().isEmpty() || line.trimmed().startsWith(QLatin1Char('#')))
-            continue;
-        // 顶层键（无前导空格）
-        if (!line.startsWith(QLatin1Char(' ')) && !line.startsWith(QLatin1Char('\t'))) {
-            inSection = line.trimmed().startsWith(section + QLatin1Char(':'));
-            continue;
-        }
-        if (!inSection)
-            continue;
-        const QString t = line.trimmed();
-        if (t.startsWith(key + QLatin1Char(':'))) {
-            QString v = t.mid(key.size() + 1).trimmed();
-            // 去掉可能的引号
-            if (v.size() >= 2 && ((v.startsWith(QLatin1Char('"')) && v.endsWith(QLatin1Char('"')))
-                                  || (v.startsWith(QLatin1Char('\'')) && v.endsWith(QLatin1Char('\'')))))
-                v = v.mid(1, v.size() - 2);
-            return v;
-        }
-    }
-    return QString();
+    return m_editor->document()->isModified();
 }
 
-void DshSettingsPanel::updateSummary(const QString &yaml)
+bool DshSettingsPanel::confirmChanges()
 {
-    if (yaml.trimmed().isEmpty()) {
-        m_summaryLabel->setText(
-            tr("settings.yaml 尚未生成或为空。首次运行 dsh（web/tui）后会自动创建。"));
-        return;
-    }
-    const QString provider =
-        yamlValue(yaml, QStringLiteral("agent-default-model"), QStringLiteral("provider"));
-    const QString model =
-        yamlValue(yaml, QStringLiteral("agent-default-model"), QStringLiteral("model"));
-    const QString effort =
-        yamlValue(yaml, QStringLiteral("agent-default-model"), QStringLiteral("reasoningEffort"));
-    const QString theme =
-        yamlValue(yaml, QStringLiteral("ui-theme"), QStringLiteral("preference"));
-    const QString preset =
-        yamlValue(yaml, QStringLiteral("agent-presets"), QStringLiteral("default"));
-
-    const auto orDash = [](const QString &s) {
-        return s.isEmpty() ? QStringLiteral("-") : s;
-    };
-    m_summaryLabel->setText(tr("默认模型: %1 / %2 · 推理强度: %3\n"
-                               "界面主题: %4 · 默认预设: %5")
-                                .arg(orDash(provider), orDash(model), orDash(effort),
-                                     orDash(theme), orDash(preset)));
+    if (!hasChanges()) return true;
+    QMessageBox box(QMessageBox::Question, tr("未保存的修改"), tr("文档已修改，关闭前是否保存？"),
+                    QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+    box.setInformativeText(m_config.path);
+    box.setDefaultButton(QMessageBox::Save);
+    const auto choice = box.exec();
+    return choice == QMessageBox::Discard || (choice == QMessageBox::Save && save());
 }
 
 void DshSettingsPanel::refresh()
 {
-    for (int i = m_futures.size() - 1; i >= 0; --i) {
-        if (m_futures.at(i).isFinished())
-            m_futures.removeAt(i);
-    }
-    const quint64 gen = ++m_refreshGen;
-    m_reloadBtn->setEnabled(false);
-    QPointer<DshSettingsPanel> guard(this);
-    m_futures.append(QtConcurrent::run([guard, gen]() {
-        const QString path = DshManager::settingsPath();
-        QString error;
-        const QString yaml = DshManager::readSettings(&error);
-        if (!guard)
-            return;
-        QMetaObject::invokeMethod(guard, [guard, gen, path, error, yaml]() {
-            if (!guard || guard->m_refreshGen != gen)
-                return;
-            guard->m_reloadBtn->setEnabled(true);
-            guard->m_pathLabel->setText(tr("配置文件：%1").arg(path));
-            if (!error.isEmpty()) {
-                guard->m_summaryLabel->setText(error);
-                return;
-            }
-            {
-                const QSignalBlocker blocker(guard->m_editor);
-                guard->m_editor->setPlainText(yaml);
-            }
-            guard->m_dirty = false;
-            guard->m_saveBtn->setEnabled(false);
-            guard->updateSummary(yaml);
-        }, Qt::QueuedConnection);
+    if (hasChanges() || !m_reload->isEnabled()) return;
+    load(m_profile->count() ? m_config.profile : QStringLiteral("web"));
+}
+
+void DshSettingsPanel::load(const QString &profile)
+{
+    m_delay->stop();
+    m_profile->setEnabled(false);
+    m_editor->setEnabled(false);
+    m_save->setEnabled(false);
+    m_reload->setEnabled(false);
+    m_model->setEnabled(false);
+    m_summary->setText(tr("正在加载…"));
+    using Result = QPair<QStringList, DshConfig>;
+    auto *watcher = new QFutureWatcher<Result>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher] {
+        const auto result = watcher->result();
+        watcher->deleteLater();
+        m_config = result.second;
+        const QSignalBlocker block(m_profile);
+        m_profile->clear();
+        for (const QString &name : result.first) m_profile->addItem(name, name);
+        if (!m_config.profile.isEmpty() && !result.first.contains(m_config.profile))
+            m_profile->addItem(m_config.profile, m_config.profile);
+        m_profile->addItem(tr("全局"), QStringLiteral(""));
+        m_profile->setCurrentIndex(m_profile->findData(m_config.profile));
+        m_profile->setEnabled(true);
+        m_reload->setEnabled(true);
+        m_path->setText(m_config.path);
+        m_path->setToolTip(m_config.path);
+        m_editor->setPlainText(m_config.existed ? QString::fromUtf8(m_config.bytes) : QStringLiteral("[]\n"));
+        m_delay->stop();
+        m_editor->setEnabled(m_config.error.isEmpty());
+        m_save->setEnabled(false);
+        updateSummary();
+    });
+    watcher->setFuture(QtConcurrent::run([profile] {
+        return Result{DshManager::availableProfiles(), DshConfig::load(profile)};
     }));
 }
 
-void DshSettingsPanel::onTextChanged()
+void DshSettingsPanel::updateSummary()
 {
-    m_dirty = true;
-    m_saveBtn->setEnabled(true);
+    const auto info = DshConfig::inspect(m_editor->toPlainText());
+    const QString error = m_config.error.isEmpty() ? info.error : m_config.error;
+    theme::setTone(m_summary, error.isEmpty() ? theme::Tone::Default : theme::Tone::Danger);
+    m_model->setEnabled(error.isEmpty());
+    if (!error.isEmpty()) {
+        m_summary->setText(error);
+    } else if (info.model.isEmpty()) {
+        m_summary->setText(tr("关键设置") + ": " + (info.entries.isEmpty() ? QStringLiteral("—") : info.entries.join(", ")));
+    } else {
+        m_summary->setText(tr("默认模型") + ": " + info.provider + " / " + info.model
+                           + (info.effort.isEmpty() ? QString() : " · " + info.effort));
+    }
 }
 
-void DshSettingsPanel::onReloadClicked()
+void DshSettingsPanel::editModel()
 {
-    if (m_dirty) {
-        const auto btn = QMessageBox::question(
-            this, tr("重新载入"),
-            tr("当前有未保存的修改，重新载入会丢弃它们。继续?"));
-        if (btn != QMessageBox::Yes)
-            return;
+    QString text = m_editor->toPlainText();
+    const auto info = DshConfig::inspect(text);
+    if (!info.error.isEmpty()) { updateSummary(); return; }
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("默认模型"));
+    auto *form = new QFormLayout(&dialog);
+    auto *provider = new QLineEdit(info.provider.isEmpty() ? "deepseek-official" : info.provider, &dialog);
+    auto *model = new QComboBox(&dialog);
+    model->setObjectName("dshModelId");
+    model->setEditable(true);
+    model->addItems({"deepseek-flash", "deepseek-v4-pro"});
+    if (!info.model.isEmpty()) model->setCurrentText(info.model);
+    form->addRow(tr("模型提供商"), provider);
+    form->addRow(tr("模型"), model);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    form->addRow(buttons);
+    const auto validate = [provider, model, buttons] {
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(!provider->text().trimmed().isEmpty()
+                                                         && !model->currentText().trimmed().isEmpty());
+    };
+    connect(provider, &QLineEdit::textChanged, &dialog, validate);
+    connect(model, &QComboBox::currentTextChanged, &dialog, validate);
+    validate();
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (!DshConfig::setModel(text, provider->text().trimmed(), model->currentText().trimmed())) {
+        m_summary->setText(tr("请在 YAML 中编辑默认模型。"));
+        m_editor->setTextCursor(QTextCursor(m_editor->document()->findBlockByNumber(qMax(0, info.modelLine))));
+    } else {
+        QTextCursor cursor(m_editor->document());
+        cursor.select(QTextCursor::Document);
+        cursor.insertText(text);
+        updateSummary();
     }
-    refresh();
+    m_editor->setFocus();
 }
 
-void DshSettingsPanel::onSaveClicked()
+bool DshSettingsPanel::save()
 {
-    const QString content = m_editor->toPlainText();
-    // 最小校验：YAML 禁止用 Tab 缩进，误用会让 dsh 启动即报解析错。
-    const QStringList lines = content.split(QLatin1Char('\n'));
-    for (int i = 0; i < lines.size(); ++i) {
-        const QString &line = lines.at(i);
-        const int firstNonSpace = int(line.size() - QStringView(line).trimmed().size());
-        Q_UNUSED(firstNonSpace);
-        if (line.startsWith(QLatin1Char('\t'))
-            || line.left(line.size() - line.trimmed().size()).contains(QLatin1Char('\t'))) {
-            QMessageBox::warning(
-                this, tr("保存失败"),
-                tr("第 %1 行用 Tab 缩进了。YAML 只允许空格缩进，请改掉后再保存。")
-                    .arg(i + 1));
-            return;
-        }
+    m_delay->stop();
+    const auto error = m_config.save(m_editor->toPlainText());
+    if (!error.isEmpty()) {
+        theme::setTone(m_summary, theme::Tone::Danger);
+        m_summary->setText(tr("保存失败") + ": " + error);
+        return false;
     }
-
-    QString error;
-    if (!DshManager::writeSettings(content, &error)) {
-        QMessageBox::warning(this, tr("保存失败"), error);
-        return;
-    }
-    m_dirty = false;
-    m_saveBtn->setEnabled(false);
-    updateSummary(content);
-    QMessageBox::information(
-        this, tr("已保存"),
-        tr("settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。"));
+    m_editor->document()->setModified(false);
+    updateSummary();
+    m_path->setText(tr("已保存") + " · " + m_config.path);
+    return true;
 }
 
 } // namespace cubeshell

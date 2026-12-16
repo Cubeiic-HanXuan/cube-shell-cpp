@@ -8,10 +8,8 @@
 // Tab 组成（与 Claude Code 面板的多页形态对齐，但按 dsh 的真实能力取舍）：
 //   * 状态   —— 运行状态/版本/启停/Web 与 CLI 入口/运行日志
 //   * 插件   —— profile 的插件安装与卸载（dsh 的核心概念是「一切皆插件」）
-//   * 会话   —— <DSH_HOME>/sessions 历史会话，可在终端 --resume 或删除
-//   * 设置   —— <DSH_HOME>/settings.yaml 摘要与全文编辑
-// 不设 MCP 页：dsh 官方无内置 MCP（不存在 @deepseek-ai/dsh-mcp），MCP 由第三方
-// 插件（如 dsh-mcp-adapter）提供，装它就是在「插件」页装一个插件。
+//   * 会话   —— 历史会话搜索、继续对话与删除
+//   * 设置   —— Profile / Home 的 cordis.patch.yml
 //
 // Tab 切换时才刷新当前页（懒加载），与 ClaudeCodePanel::onTabChanged 一致。
 //
@@ -23,6 +21,7 @@
 #include "dsh/DshManager.h"
 
 class QAction;
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -42,6 +41,7 @@ class DshPanel : public QWidget {
     Q_OBJECT
 public:
     explicit DshPanel(QWidget *parent = nullptr);
+    bool confirmClose();
 
 signals:
     // 请求在本机终端运行 dsh CLI（命令由面板按 模式/任务 构造，或由会话页构造
@@ -84,20 +84,20 @@ private:
     void setupCursors();
     void loadSettings();
     void saveSettings();
+    void prepareWebLaunch();
     // 发起异步环境检测（不阻塞 UI）；结果到达走 onEnvironmentDetected。
     void refreshEnvironment();
     void updateStatusUi();       // 按当前 status 刷新状态灯/按钮可用性
     void refreshVersionUi();     // 按 已装/最新 版本刷新版本行与安装/更新按钮
-    QString buildCliCommand() const; // 按 CLI 模式/任务构造终端命令
+    void showEnvironment();
+    void chooseProject();
     void appendLog(const QString &text);
 
     DshManager *m_manager = nullptr; // owned（作为子对象）
     bool m_envDetecting = false;     // 环境检测在途（此时 m_envOk 尚不可信）
-    bool m_envOk = false;            // 最近一次环境检测：npx 是否可用
-    bool m_dshInstalled = false;     // 是否已全局安装 dsh
-    QString m_dshVersion;            // 已装 dsh 版本
+    DshManager::Environment m_env;
     QString m_latestVersion;         // 查询到的 latest 版本（空=未查询/查询失败）
-    QString m_lastCliDir;            // 上次「终端运行 CLI」选的项目文件夹（持久化）
+    bool m_openWhenReady = false;
 
     // Tab 容器与各子页
     QTabWidget *m_tabWidget = nullptr;
@@ -115,6 +115,8 @@ private:
     // 监听配置区
     QLineEdit *m_hostEdit = nullptr;
     QSpinBox *m_portSpin = nullptr;
+    QLineEdit *m_project = nullptr;
+    QCheckBox *m_autoOpen = nullptr;
     // CLI 区（与监听配置同一分组）
     QComboBox *m_cliModeCombo = nullptr;
     QLineEdit *m_cliTaskEdit = nullptr;
@@ -123,7 +125,6 @@ private:
     QPushButton *m_startBtn = nullptr;
     QPushButton *m_stopBtn = nullptr;
     QPushButton *m_restartBtn = nullptr;
-    QPushButton *m_openWebBtn = nullptr;
     QToolButton *m_moreBtn = nullptr;
     QAction *m_installAction = nullptr;
     QAction *m_updateAction = nullptr;

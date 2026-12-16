@@ -2252,9 +2252,17 @@ void MainWindow::showDshPanel()
     auto *panel = new cubeshell::DshPanel(this);
 #ifdef CUBESHELL_WITH_LOCALPTY
     // CLI 页请求"在终端运行"→ 新开本机终端跑 dsh CLI（headless/tui）。
-    // 鸿蒙：无本地 shell，不接线（面板按钮已在 LOCALPROC 下才存在，二者桌面同开）。
     connect(panel, &cubeshell::DshPanel::openCliRequested,
             this, &MainWindow::openDshTerminal);
+#else
+    connect(panel, &cubeshell::DshPanel::openCliRequested, this, [this](const QString &command) {
+        QMessageBox box(QMessageBox::Information, QStringLiteral("DeepSeek Harness"),
+                        tr("当前构建不支持本地终端，请复制恢复命令到外部终端执行。"), QMessageBox::Ok, this);
+        box.setTextFormat(Qt::PlainText);
+        box.setInformativeText(command);
+        box.setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+        box.exec();
+    });
 #endif
     TerminalTabWidget *pane = targetPane();
     const int idx = pane->addTab(panel, uiicon::brandIcon(uiicon::Brand::DeepSeek), tabName);
@@ -3093,6 +3101,12 @@ bool MainWindow::isLiveSession(QWidget *page) const
 // 没有活动会话、或用户此前勾过"不再提示"时不弹框直接放行。
 bool MainWindow::confirmDiscardSessions(const QList<QPointer<QWidget>> &pages, bool quitting)
 {
+#ifdef CUBESHELL_WITH_LOCALPROC
+    for (const auto &page : pages) {
+        auto *dsh = qobject_cast<cubeshell::DshPanel *>(page.data());
+        if (dsh && !dsh->confirmClose()) return false;
+    }
+#endif
     QStringList liveNames;
     for (QWidget *page : pages) {
         if (!isLiveSession(page))

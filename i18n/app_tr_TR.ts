@@ -2417,6 +2417,22 @@ Onaylandıktan sonra %1 öğenin bu paketini gerçekleştirin</translation>
         <source>写入不完整：%1</source>
         <translation>Tamamlanmamış: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Bu bilgisayara ait belirli bir IPv4 veya IPv6 adresi girin.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Proje dizinleri yok</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Geçersiz profil veya npm paket adı</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Eklenti güncellendi: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6583,6 +6599,34 @@ Sağ tıklayın boş alan ve başlatmak için 'Add Configuration' seçin</transl
         <source>更多 ▾</source>
         <translation>Diğer ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Çalışma Direktifi</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Başlatıldığında tarayıcıyı aç</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Daha fazla eylem</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Önerilen: Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Hizmet durduruluyor...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Açılmamış %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Plugin Yükleme</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6657,6 +6701,10 @@ Sağ tıklayın boş alan ve başlatmak için 'Add Configuration' seçin</transl
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Kullanılabilir profil yok. Listeden bir profil seçin veya önce terminalde şu komutu çalıştırın: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Seçileni güncelle</translation>
     </message>
 </context>
 <context>
@@ -6755,6 +6803,26 @@ Sağ tıklayın boş alan ve başlatmak için 'Add Configuration' seçin</transl
 Çalışma dizinleri: %3
 Bu eylem reddedilemez.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>arama oturumları</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Toplantı Sesi ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Yeni bir soru sor</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Yükleme...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Arama kriterlerini ayarlayın. arama kriterlerini değiştirin.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6807,6 +6875,46 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml kaydedildi. yeni bir yapılandırma uygulamak için dsh çalıştırmayı yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Çerçeve :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Varsayılan model</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Genel ayarlar profil ayarlarına göre önceliklidir.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Genel</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Kayıp Değişiklikler</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Belge değiştirildi, kapatılmadan önce kaydedildi mi?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Yükleme...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Model Tedarikçi</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Varsayılan modeli YAML dosyasında düzenleyin.</translation>
     </message>
 </context>
 <context>
@@ -14274,6 +14382,21 @@ Yolu düzenlemek için tıklayın (Ctrl+L)</translation>
     <message>
         <source>来源会话已断开</source>
         <translation>Kaynak oturum bağlantısı kesildi</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Yama, YAML nesnelerinden oluşan bir liste olmalıdır.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>YAML format hata: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Dosya başka bir uygulamada değiştirildi. Yeniden yükleyin.</translation>
     </message>
 </context>
 </TS>

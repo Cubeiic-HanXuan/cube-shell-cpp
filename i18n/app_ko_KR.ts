@@ -2345,6 +2345,22 @@
         <source>写入不完整：%1</source>
         <translation>완료되지 않은 : %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>이 컴퓨터의 특정 IPv4 또는 IPv6 주소를 입력하세요.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>프로젝트 디렉터리가 존재하지 않습니다</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>잘못된 프로필 또는 npm 패키지 이름</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>플러그인 업데이트 완료: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6511,6 +6527,34 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>更多 ▾</source>
         <translation>더보기 ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>작업 디렉토리</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>시작 시 브라우저 열기</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>더 많은 행동</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>권장 버전: Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>서비스 중지 중...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>개방되지 않음 %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>플러그인 설치</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6585,6 +6629,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>사용할 수 있는 프로필이 없습니다. 목록에서 선택하거나 먼저 터미널에서 다음 명령을 실행하세요: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>선택 항목 업데이트</translation>
     </message>
 </context>
 <context>
@@ -6683,6 +6731,26 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
 작업 디렉토리 : %3
 이 행동은 무시할 수 없다.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>검색 세션</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>녹음기 ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>추가 질문하기</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>충전...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>검색 기준을 조정하지 않음 검색 기준을 수정하지 않음</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6735,6 +6803,46 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml 저장. 다시 시작하여 새로운 구성을 적용합니다.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>범위 :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>기본 모델</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>전역 설정이 프로필 설정보다 우선합니다.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>전역</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>잃어버린 변화</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>문서가 수정되었으며, 닫기 전에 저장되었습니까?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>충전...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>모델 공급자</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>모델</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>YAML에서 기본 모델을 편집하세요.</translation>
     </message>
 </context>
 <context>
@@ -14202,6 +14310,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>원본 세션 연결이 끊어졌습니다</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>패치는 YAML 객체 목록이어야 합니다.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>YAML 형식 오류: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>다른 프로그램에서 파일을 변경했습니다. 다시 불러오세요.</translation>
     </message>
 </context>
 </TS>

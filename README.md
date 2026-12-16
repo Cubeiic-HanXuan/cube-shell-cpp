@@ -69,7 +69,11 @@
   - SSH 隧道管理
   - Hermes Agent
   - Claude code
-  - Deepseek Harness
+  - DeepSeek Harness（桌面版）
+    - 状态：选择工作目录后启动 Web，端口设为「自动」可分配空闲端口；「更多操作」中可检查版本、安装或更新 dsh。优先使用本机 `dsh`，找不到时通过 `npx` 运行。
+    - 插件：选择或输入 Profile 名称，从官方按需插件列表选择或填写 npm 包名，可安装、更新或卸载插件；包操作需要 pnpm。
+    - 会话：按标题、ID 或目录查找会话，用内置 headless 继续提问，或用已安装的 tui 恢复交互。
+    - 设置：编辑 Profile 或全局的 `cordis.patch.yml`，支持快捷设置默认模型。全局配置优先于同名的 Profile 配置。与本机 CLI 共用 `DSH_HOME`（默认 `~/.dsh`），不会自动改写旧的 `settings.yaml`。
 - 设置
   - AI 设置
   - 通用设置

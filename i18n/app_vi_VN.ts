@@ -2417,6 +2417,22 @@ Thực hiện gói này của %1 mục sau khi phê duyệt</translation>
         <source>写入不完整：%1</source>
         <translation>Không hoàn thành: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Nhập địa chỉ IPv4 hoặc IPv6 cụ thể của máy này.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Project Directory không tồn tại</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Tên hồ sơ hoặc gói npm không hợp lệ</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Đã cập nhật tiện ích: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6583,6 +6599,34 @@ Nhấp phải bên phải vào khu vực trống và chọn 'Hãy thêm cấu h�
         <source>更多 ▾</source>
         <translation>Thêm ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Directory hoạt động</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Mở trình duyệt khi khởi động</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Hơn hành động</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Khuyên dùng Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Đang dừng dịch vụ...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Không mở %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Cài đặt Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6657,6 +6701,10 @@ Nhấp phải bên phải vào khu vực trống và chọn 'Hãy thêm cấu h�
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Không có hồ sơ nào. Chọn một hồ sơ trong danh sách hoặc chạy lệnh sau trong trình đầu cuối trước: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Cập nhật mục đã chọn</translation>
     </message>
 </context>
 <context>
@@ -6755,6 +6803,26 @@ Số lượng: %2
 Địa chỉ làm việc: %3
 Hành động này không thể được phủ nhận.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>Tìm kiếm Session</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Bản sao phiên ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Hỏi tiếp</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>tải...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Không phù hợp với các phiên. điều chỉnh các tiêu chí tìm kiếm.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6807,6 +6875,46 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml được tiết kiệm. khởi động lại chạy dsh để áp dụng cấu hình mới.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Khối lượng :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Mô hình mặc định</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Cài đặt chung được ưu tiên hơn cài đặt hồ sơ.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Chung</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Những thay đổi không được</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Tài liệu đã được sửa đổi, lưu trước khi đóng cửa?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>tải...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Mô hình nhà cung cấp</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Mô hình</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Hãy chỉnh sửa mô hình mặc định trong YAML.</translation>
     </message>
 </context>
 <context>
@@ -14274,6 +14382,21 @@ Nhấp để sửa đường dẫn (Ctrl+L)</translation>
     <message>
         <source>来源会话已断开</source>
         <translation>Phiên nguồn đã ngắt kết nối</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Bản vá phải là danh sách các đối tượng YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>Lỗi định dạng YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Tệp đã bị thay đổi từ bên ngoài. Hãy tải lại tệp.</translation>
     </message>
 </context>
 </TS>

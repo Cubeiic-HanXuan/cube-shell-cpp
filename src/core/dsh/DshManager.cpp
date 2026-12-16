@@ -2,25 +2,36 @@
 
 #include "dsh/DshManager.h"
 
+#include "util/FileUtil.h"
+
 #include <QCoreApplication>
+#include <QDesktopServices>
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLoggingCategory>
+#include <QNetworkInterface>
 #include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QStandardPaths>
-#include <QTcpSocket>
 #include <QTimer>
+#include <QUrl>
+#include <QVersionNumber>
 #include <QtConcurrent>
 
 #include <algorithm>
 #include <memory>
+#include <utility>
+#ifdef Q_OS_UNIX
+#include <signal.h>
+#include <unistd.h>
+#endif
 
 Q_LOGGING_CATEGORY(dshLog, "cubeshell.dsh")
 
@@ -28,9 +39,12 @@ namespace cubeshell {
 
 namespace {
 const QString kPackage = QStringLiteral("@deepseek-ai/dsh");
-// 健康检查：Starting 后每 800ms 探一次端口，最多 ~40s（首次要 compose 插件层）。
-constexpr int kHealthIntervalMs = 800;
-constexpr int kHealthMaxAttempts = 50;
+
+bool isSegment(const QString &name)
+{
+    return !name.isEmpty() && name != "." && name != ".." && !name.contains('/')
+        && !name.contains('\\') && !name.contains(':') && !name.contains(QChar::Null);
+}
 } // namespace
 
 DshManager::DshManager(QObject *parent)
@@ -45,51 +59,39 @@ DshManager::DshManager(QObject *parent)
             emit environmentDetected(m_envWatcher.result());
     });
 
-    m_healthTimer = new QTimer(this);
-    m_healthTimer->setInterval(kHealthIntervalMs);
-    connect(m_healthTimer, &QTimer::timeout, this, [this]() {
-        if (m_status != Status::Starting) {
-            stopHealthCheck();
-            return;
-        }
-        if (++m_healthAttempts > kHealthMaxAttempts) {
-            stopHealthCheck();
-            // 超时不算致命：进程仍在跑，可能只是端口非默认。提示看日志。
-            emit errorOccurred(QCoreApplication::translate("DshManager", "等待 web 服务就绪超时（%1:%2）。dsh 首次启动需下载/compose "
-                "插件层，可稍候用浏览器直连，或查看下方日志确认实际监听端口。")
-                                   .arg(m_host)
-                                   .arg(m_port));
-            return;
-        }
-        // 用一次性 QTcpSocket 探端口连通性；连得上即认为 web 服务就绪。
-        auto *probe = new QTcpSocket(this);
-        connect(probe, &QTcpSocket::connected, this, [this, probe]() {
-            probe->disconnectFromHost();
-            probe->deleteLater();
-            stopHealthCheck();
-            setStatus(Status::Running);
-            emit webReady(webUrl());
-        });
-        connect(probe, &QTcpSocket::errorOccurred, this, [probe](QAbstractSocket::SocketError) {
-            probe->deleteLater(); // 未就绪，下一拍再试
-        });
-        probe->connectToHost(m_host, quint16(m_port > 0 ? m_port : kDefaultPort));
+    m_startTimer = new QTimer(this);
+    m_startTimer->setSingleShot(true);
+    connect(m_startTimer, &QTimer::timeout, this, [this]() {
+        if (m_status != Status::Starting) return;
+        m_timedOut = true;
+        stop();
+        emit errorOccurred(QCoreApplication::translate("DshManager", "dsh 启动超时（npx 首次解析/下载可能较慢）。"));
     });
 }
 
 DshManager::~DshManager()
 {
     // 析构时收掉托管的子进程，避免留下孤儿 dsh/node。
-    stop(1000);
+    if (m_proc) {
+        m_proc->disconnect(this);
+        terminateWeb(false);
+        if (!m_proc->waitForFinished(1000)) {
+            terminateWeb(true);
+            m_proc->waitForFinished(1000);
+        }
+    }
     if (m_installer) {
+        m_installer->disconnect(this);
         m_installer->kill();
         m_installer->waitForFinished(1000);
     }
     if (m_versionChecker) {
+        m_versionChecker->disconnect(this);
         m_versionChecker->kill();
         m_versionChecker->waitForFinished(1000);
     }
     if (m_pluginProc) {
+        m_pluginProc->disconnect(this);
         m_pluginProc->kill();
         m_pluginProc->waitForFinished(1000);
     }
@@ -124,14 +126,11 @@ QString DshManager::logPath()
 QString DshManager::dshHome()
 {
     const QString fromEnv = qEnvironmentVariable("DSH_HOME");
-    if (!fromEnv.trimmed().isEmpty())
-        return QDir::cleanPath(fromEnv.trimmed());
-    return QDir::cleanPath(QDir::home().filePath(QStringLiteral(".dsh")));
-}
-
-QString DshManager::settingsPath()
-{
-    return QDir(dshHome()).filePath(QStringLiteral("settings.yaml"));
+    if (fromEnv.trimmed().isEmpty()) return QDir::home().filePath(".dsh");
+    if (fromEnv == "~") return QDir::homePath();
+    if (fromEnv.startsWith("~/") || fromEnv.startsWith("~\\"))
+        return QDir::cleanPath(QDir::home().filePath(fromEnv.mid(2)));
+    return QDir(fromEnv).absolutePath();
 }
 
 QString DshManager::profilesDir()
@@ -156,18 +155,45 @@ QString DshManager::storagesDir()
 QStringList DshManager::listProfiles()
 {
     QDir dir(profilesDir());
-    if (!dir.exists())
-        return {};
-    QStringList names = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
-    // profiles 目录下的 node_modules 是 pnpm 的存储，不是 profile。
-    names.removeAll(QStringLiteral("node_modules"));
+    QStringList profiles;
+    for (const QString &name : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks)) {
+        if (validProfile(name))
+            profiles << name;
+    }
+    return profiles;
+}
+
+bool DshManager::validProfile(const QString &name)
+{
+    return isSegment(name) && name.compare("desktop", Qt::CaseInsensitive) != 0
+        && name.compare("node_modules", Qt::CaseInsensitive) != 0 && !name.startsWith('-')
+        && name == name.trimmed() && !QFileInfo(QDir(profilesDir()).filePath(name)).isSymLink();
+}
+
+QStringList DshManager::availableProfiles()
+{
+    // Official templates are materialized by dsh on first use, not on install.
+    QStringList names{"web", "headless", "acp", "sdk", "sdk-preset", "sdk-minimal", "cua-mcp"};
+    names.append(listProfiles());
+    names.removeDuplicates();
     return names;
+}
+
+bool DshManager::hasTui()
+{
+    // A failed install or uninstall can leave a base-only profile behind.
+    const auto bundles = profileBundles("tui");
+    if (!bundles.isEmpty()) return !bundles.filter("tui", Qt::CaseInsensitive).isEmpty();
+    for (const auto &plugin : listPlugins("tui")) {
+        if (plugin.name.contains("tui", Qt::CaseInsensitive)) return true;
+    }
+    return false;
 }
 
 // 读 <profiles>/<profile>/package.json。
 static QJsonObject readProfilePackageJson(const QString &profile)
 {
-    if (profile.isEmpty())
+    if (!DshManager::validProfile(profile))
         return {};
     const QString path = QDir(DshManager::profilesDir())
                              .filePath(profile + QStringLiteral("/package.json"));
@@ -182,17 +208,24 @@ static QJsonObject readProfilePackageJson(const QString &profile)
 QList<DshManager::PluginInfo> DshManager::listPlugins(const QString &profile)
 {
     const QJsonObject root = readProfilePackageJson(profile);
-    const QJsonObject deps = root.value(QStringLiteral("dependencies")).toObject();
+    QJsonObject deps;
+    for (const auto &field : {"devDependencies", "dependencies", "optionalDependencies"}) {
+        const auto group = root.value(QLatin1String(field)).toObject();
+        for (auto it = group.constBegin(); it != group.constEnd(); ++it)
+            deps.insert(it.key(), it.value());
+    }
     QList<PluginInfo> out;
     for (auto it = deps.constBegin(); it != deps.constEnd(); ++it) {
         PluginInfo info;
         info.name = it.key();
-        // package.json 里是版本范围（"^0.3.0"）；去掉范围前缀更贴近实际展示。
-        QString v = it.value().toString();
-        while (!v.isEmpty() && (v.front() == QLatin1Char('^') || v.front() == QLatin1Char('~')
-                                || v.front() == QLatin1Char('=') || v.front() == QLatin1Char('v')))
-            v.remove(0, 1);
-        info.version = v;
+        info.version = it.value().toString();
+        if (validPackage(info.name, false)) {
+            QFile installed(QDir(profilesDir()).filePath(profile + "/node_modules/" + info.name + "/package.json"));
+            if (installed.open(QIODevice::ReadOnly)) {
+                const auto manifest = QJsonDocument::fromJson(installed.readAll()).object();
+                info.version = manifest.value("version").toString(info.version);
+            }
+        }
         out.append(info);
     }
     std::sort(out.begin(), out.end(), [](const PluginInfo &a, const PluginInfo &b) {
@@ -230,7 +263,7 @@ namespace {
 struct SessionMetaCache {
     QString cwd;
     QString title;
-    int turns = 0;
+    int turns = -1;
 };
 
 // 读 <storages>/<fileName> 的 tables.<table> 对象；读不到返回空对象。
@@ -250,25 +283,43 @@ QJsonValue rowValue(const QJsonObject &rows, const QString &key)
     return rows.value(key).toObject().value(QStringLiteral("val"));
 }
 
-// session-<uuid> → 元信息。
+SessionMetaCache decodeMeta(const QJsonObject &o)
+{
+    const QJsonObject rows = o.value("rows").toObject();
+    SessionMetaCache m;
+    m.cwd = o.value("identity").toObject().value("cwd").toString();
+    m.title = rowValue(rows, "title").toString();
+    m.turns = rowValue(rows, "sessionStats").toObject().value("turns").toInt(-1);
+    return m;
+}
+
+// Legacy single-document cache. Newer releases store one {version, record} per session.
 QHash<QString, SessionMetaCache> readSessionMetaCache()
 {
     QHash<QString, SessionMetaCache> out;
     const QJsonObject sessions = readStorageTable(
         QStringLiteral("session_projcache.json"), QStringLiteral("sessions"));
-    for (auto it = sessions.constBegin(); it != sessions.constEnd(); ++it) {
-        const QJsonObject o = it.value().toObject();
-        const QJsonObject rows = o.value(QStringLiteral("rows")).toObject();
-        SessionMetaCache m;
-        m.cwd = o.value(QStringLiteral("identity")).toObject()
-                    .value(QStringLiteral("cwd")).toString();
-        // title 为 null 时 toString() 得空串，正好表示“未命名”。
-        m.title = rowValue(rows, QStringLiteral("title")).toString();
-        m.turns = rowValue(rows, QStringLiteral("sessionStats")).toObject()
-                      .value(QStringLiteral("turns")).toInt(0);
-        out.insert(it.key(), m);
-    }
+    for (auto it = sessions.constBegin(); it != sessions.constEnd(); ++it)
+        out.insert(it.key(), decodeMeta(it.value().toObject()));
     return out;
+}
+
+QFileInfo latestGeneration(const QDir &dir)
+{
+    static const QRegularExpression pattern(QStringLiteral(
+        R"(^session(?:\.v([1-9][0-9]*))?\.jsonl(?:\.zstd)?$)"));
+    qint64 highest = -1;
+    QFileInfo current;
+    for (const auto &file : dir.entryInfoList({"session*.jsonl*"}, QDir::Files | QDir::NoSymLinks)) {
+        const auto match = pattern.match(file.fileName());
+        if (!match.hasMatch()) continue;
+        const auto generation = match.captured(1).toLongLong();
+        if (generation > highest) {
+            highest = generation;
+            current = file;
+        }
+    }
+    return current;
 }
 
 // session-<uuid> → 工作目录（projcache 里没有该会话时的第二来源）。
@@ -314,65 +365,41 @@ QList<DshManager::SessionInfo> DshManager::listSessions()
     // 两份缓存各读一次，供下面所有会话查表。
     const QHash<QString, SessionMetaCache> metaByDir = readSessionMetaCache();
     const QHash<QString, QString> cwdByDir = readWorkspaceCwdMap();
-    // 工作区目录名 → 已确证的真实 cwd。同一工作区目录下的会话 cwd 必然相同
-    // （目录名就是 cwd 的编码），所以任一条会话的精确值可供同目录其他会话复用。
-    QHash<QString, QString> exactCwdByWs;
+    const QDir records(QDir(storagesDir()).filePath("session_projcache/sessions"));
 
     // <sessions>/<workspace>/session-<uuid>/session.jsonl.zstd
     const QStringList workspaces =
-        root.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        root.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name);
     for (const QString &ws : workspaces) {
         QDir wsDir(root.filePath(ws));
         const QFileInfoList entries =
             wsDir.entryInfoList({QStringLiteral("session-*")},
-                                QDir::Dirs | QDir::NoDotAndDotDot);
+                                QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
         for (const QFileInfo &fi : entries) {
+            const auto body = latestGeneration(QDir(fi.absoluteFilePath()));
+            if (!body.exists()) continue;
             SessionInfo info;
             // 目录名就是 dsh 的会话 id（含 "session-" 前缀），也是 storages 的
             // 键与 --resume 的实参，原样保留，别剥前缀。
             info.id = fi.fileName();
             info.workspace = ws;
-            info.modified = fi.lastModified();
-
-            // 工作目录第一/二来源：projcache → workspace.json（都是精确值）。
-            const auto it = metaByDir.constFind(info.id);
-            if (it != metaByDir.constEnd()) {
-                info.cwd = it->cwd;
-                info.title = it->title;
-                info.turns = it->turns;
+            info.modified = body.lastModified();
+            info.sizeBytes = body.size();
+            auto meta = metaByDir.value(info.id);
+            QFile file(records.filePath(info.id + ".json"));
+            if (file.open(QIODevice::ReadOnly)) {
+                const auto record = QJsonDocument::fromJson(file.readAll()).object().value("record").toObject();
+                if (record.value("rows").isObject()) meta = decodeMeta(record);
             }
+            info.cwd = meta.cwd;
+            info.title = meta.title;
+            info.turns = meta.turns;
             if (info.cwd.isEmpty())
                 info.cwd = cwdByDir.value(info.id);
             info.cwdExact = !info.cwd.isEmpty();
-            if (info.cwdExact)
-                exactCwdByWs.insert(ws, info.cwd);
-
-            // 体积取会话正文文件（zstd 压缩，内容不可在此解析）。
-            const QFileInfo body(fi.absoluteFilePath()
-                                 + QStringLiteral("/session.jsonl.zstd"));
-            info.sizeBytes = body.exists() ? body.size() : 0;
-            if (info.sizeBytes == 0) {
-                // 兼容未来可能的非压缩/改名：取目录下最大文件。
-                const QFileInfoList files =
-                    QDir(fi.absoluteFilePath()).entryInfoList(QDir::Files);
-                for (const QFileInfo &f : files)
-                    info.sizeBytes = qMax(info.sizeBytes, f.size());
-            }
+            // Slashes and hyphens collide in workspace names. Never borrow a different session's cwd.
+            if (!info.cwdExact) info.cwd = decodeWorkspaceDir(ws);
             out.append(info);
-        }
-    }
-
-    // 缓存里没有的会话（手工拷入等）：先借同工作区已确证的 cwd，再退到目录名反解。
-    // 反解不可逆（见 decodeWorkspaceDir），故只有它标 cwdExact=false。
-    for (SessionInfo &info : out) {
-        if (info.cwdExact)
-            continue;
-        const auto borrowed = exactCwdByWs.constFind(info.workspace);
-        if (borrowed != exactCwdByWs.constEnd()) {
-            info.cwd = *borrowed;
-            info.cwdExact = true;
-        } else {
-            info.cwd = decodeWorkspaceDir(info.workspace);
         }
     }
 
@@ -392,14 +419,17 @@ bool DshManager::deleteSession(const QString &workspace, const QString &id,
         return false;
     }
     // 防目录穿越：两段都必须是单层名字。
-    if (workspace.contains(QLatin1Char('/')) || id.contains(QLatin1Char('/'))) {
+    const QFileInfo parent(QDir(sessionsDir()).filePath(workspace));
+    const QFileInfo folder(QDir(parent.filePath()).filePath(id));
+    if (!isSegment(workspace) || !isSegment(id) || parent.isSymLink() || folder.isSymLink()
+        || QFileInfo(sessionsDir()).isSymLink()) {
         if (errorOut)
             *errorOut = QCoreApplication::translate("DshManager", "非法的会话路径。");
         return false;
     }
     // id 是 SessionInfo::id，本身含 "session-" 前缀（= 目录名），这里不再拼。
     // 校验前缀既是防呆，也把删除范围锁在会话目录上。
-    if (!id.startsWith(QStringLiteral("session-"))) {
+    if (!id.startsWith(QStringLiteral("session-")) || !latestGeneration(QDir(folder.filePath())).exists()) {
         if (errorOut)
             *errorOut = QCoreApplication::translate("DshManager", "不是会话目录名：%1").arg(id);
         return false;
@@ -420,42 +450,70 @@ bool DshManager::deleteSession(const QString &workspace, const QString &id,
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// settings.yaml 读写（纯文本，显式 UTF-8）
-// ---------------------------------------------------------------------------
-
-QString DshManager::readSettings(QString *errorOut)
+bool DshManager::validPackage(const QString &name, bool allowVersion)
 {
-    QFile f(settingsPath());
-    if (!f.exists())
-        return QString(); // 尚未生成，视为空内容
-    if (!f.open(QIODevice::ReadOnly)) {
-        if (errorOut)
-            *errorOut = QCoreApplication::translate("DshManager", "无法读取 %1").arg(settingsPath());
-        return QString();
-    }
-    return QString::fromUtf8(f.readAll());
+    static const QRegularExpression spec(QStringLiteral(
+        R"(\A(?:@[a-zA-Z0-9][\w.-]*/)?[a-zA-Z0-9][\w.-]*(@[a-zA-Z0-9~^*][\w.*~-]*)?\z)"));
+    const auto match = spec.match(name);
+    return match.hasMatch() && (allowVersion || match.captured(1).isEmpty());
 }
 
-bool DshManager::writeSettings(const QString &content, QString *errorOut)
+QString DshManager::cliCommand(bool installed, const QString &profile, const QString &task,
+                               const QString &sessionId)
 {
-    const QString path = settingsPath();
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        if (errorOut)
-            *errorOut = QCoreApplication::translate("DshManager", "无法写入 %1").arg(path);
-        return false;
+    static const QRegularExpression idPattern(QStringLiteral(R"(\Asession-[a-zA-Z0-9_.-]+\z)"));
+    if ((!sessionId.isEmpty() && !idPattern.match(sessionId).hasMatch())
+        || (profile != "headless" && profile != "tui")) return {};
+    QString cmd = installed ? QStringLiteral("dsh") : QStringLiteral("npx -y @deepseek-ai/dsh@latest");
+    cmd += " --profile " + profile;
+    if (profile == "tui") return sessionId.isEmpty() ? cmd : cmd + " --resume " + sessionId;
+    QString prompt = task.trimmed();
+    if (prompt.isEmpty() || prompt == "-") return {};
+    for (QChar c : prompt) {
+        if (c.category() == QChar::Other_Control) return {};
     }
-    const QByteArray utf8 = content.toUtf8();
-    const qint64 n = f.write(utf8);
-    f.close();
-    if (n != utf8.size()) {
-        if (errorOut)
-            *errorOut = QCoreApplication::translate("DshManager", "写入不完整：%1").arg(path);
-        return false;
+    // Both the launcher and the headless app parse options. The launcher consumes
+    // the first -- unless an app option (e.g. --session-id) already started argv.
+    if (!sessionId.isEmpty()) cmd += " --session-id " + sessionId;
+    else cmd += " --";
+#ifdef Q_OS_WIN
+    // QTermWidget starts PowerShell; avoid sending arbitrary text to the cmd fallback.
+    if (QStandardPaths::findExecutable("pwsh.exe").isEmpty()
+        && QStandardPaths::findExecutable("powershell.exe").isEmpty()) return {};
+    return cmd + " -- '" + prompt.replace('\'', "''") + "'";
+#else
+    return cmd + " -- " + FileUtil::shellQuote(prompt);
+#endif
+}
+
+bool DshManager::supportsNode(const QString &version)
+{
+    const auto node = QVersionNumber::fromString(version.startsWith('v') ? version.mid(1) : version);
+    return (node.majorVersion() == 24 && node >= QVersionNumber(24, 22, 3))
+        || node >= QVersionNumber(26, 13, 1);
+}
+
+bool DshManager::newerVersion(const QString &candidate, const QString &installed)
+{
+    if (candidate.isEmpty() || installed.isEmpty()) return false;
+    const auto clean = [](QString s) {
+        if (s.startsWith('v')) s.remove(0, 1);
+        return s.section('+', 0, 0);
+    };
+    const QString a = clean(candidate), b = clean(installed);
+    const auto av = QVersionNumber::fromString(a), bv = QVersionNumber::fromString(b);
+    if (av.isNull() || bv.isNull()) return false;
+    if (av != bv) return av > bv;
+    if (!a.contains('-') || !b.contains('-')) return !a.contains('-') && b.contains('-');
+    const auto ap = a.section('-', 1).split('.'), bp = b.section('-', 1).split('.');
+    for (qsizetype i = 0; i < qMin(ap.size(), bp.size()); ++i) {
+        if (ap[i] == bp[i]) continue;
+        bool an, bn;
+        const auto ai = ap[i].toULongLong(&an), bi = bp[i].toULongLong(&bn);
+        if (an != bn) return bn;
+        return an ? ai > bi : ap[i] > bp[i];
     }
-    return true;
+    return ap.size() > bp.size();
 }
 
 // ---------------------------------------------------------------------------
@@ -556,7 +614,7 @@ static QString extractVersion(const QString &text)
     const QRegularExpressionMatch m = re.match(text);
     if (m.hasMatch())
         return m.captured(0);
-    return text.trimmed().section(QLatin1Char('\n'), 0, 0);
+    return {};
 }
 
 // 运行一个短命令并取其 stdout 里的版本号（用于 node/npm/dsh --version）。
@@ -576,6 +634,7 @@ static QString probeVersion(const QString &program, const QStringList &args,
         proc.waitForFinished(1000);
         return QString();
     }
+    if (proc.exitCode() != 0 || proc.exitStatus() != QProcess::NormalExit) return {};
     return extractVersion(QString::fromUtf8(proc.readAllStandardOutput()));
 }
 
@@ -623,14 +682,22 @@ void DshManager::detectEnvironmentAsync()
 
 void DshManager::setListen(const QString &host, int port)
 {
+    // A running service keeps its announced URL until restart.
+    if (m_status == Status::Starting || m_status == Status::Stopping) return;
     m_host = host.trimmed().isEmpty() ? QLatin1String(kDefaultHost) : host.trimmed();
+    if (m_host.compare("localhost", Qt::CaseInsensitive) == 0) m_host = kDefaultHost;
     m_port = (port < 0 || port > 65535) ? kDefaultPort : port;
 }
 
 QString DshManager::webUrl() const
 {
-    const int p = (m_port > 0) ? m_port : kDefaultPort;
-    return QStringLiteral("http://%1:%2").arg(m_host).arg(p);
+    if (m_entryUrl.isEmpty()) return {};
+    return m_entryUrl.toString(QUrl::RemoveQuery | QUrl::RemoveFragment | QUrl::RemovePath);
+}
+
+bool DshManager::openWeb() const
+{
+    return m_status == Status::Running && !m_entryUrl.isEmpty() && QDesktopServices::openUrl(m_entryUrl);
 }
 
 // 构造子进程环境：不覆盖 DSH_HOME —— 让面板托管的 web 进程与终端里的
@@ -639,6 +706,8 @@ QString DshManager::webUrl() const
 QProcessEnvironment DshManager::childEnvironment(const QString &toolPath)
 {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    // Resolve relative overrides before switching the child to the project directory.
+    if (env.contains("DSH_HOME")) env.insert("DSH_HOME", dshHome());
     const QString pathKey =
 #ifdef Q_OS_WIN
         QStringLiteral("Path"); // Windows 环境变量名大小写不敏感，但约定为 Path
@@ -695,128 +764,165 @@ void DshManager::appendLog(const QByteArray &utf8Bytes)
 
 void DshManager::wireProcess(QProcess *proc)
 {
-    // 合并 stdout/stderr。
     proc->setProcessChannelMode(QProcess::MergedChannels);
-
+#ifdef Q_OS_UNIX
+    // npx may start both a shell and a node child. Stop only our own process group.
+    proc->setChildProcessModifier([] { ::setpgid(0, 0); });
+#endif
     connect(proc, &QProcess::readyReadStandardOutput, this, [this, proc]() {
-        const QByteArray chunk = proc->readAllStandardOutput();
-        appendLog(chunk);
-        m_buf.append(chunk);
+        m_buf.append(proc->readAllStandardOutput());
         int idx;
         while ((idx = m_buf.indexOf('\n')) >= 0) {
             const QByteArray lineBytes = m_buf.left(idx);
             m_buf.remove(0, idx + 1);
-            QString line = QString::fromUtf8(lineBytes);
-            if (line.endsWith(QLatin1Char('\r')))
-                line.chop(1);
-            emit logOutput(line);
+            processWebLine(lineBytes);
         }
     });
 
     connect(proc, &QProcess::started, this, [this, proc]() {
+        if (m_status == Status::Stopping) {
+            terminateWeb(false);
+            return;
+        }
         emit started(proc->processId());
-        // 进程起来了，但 web 服务还要 compose 插件层才就绪 → 开始健康检查。
-        startHealthCheck();
     });
 
-    connect(proc, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) {
-            stopHealthCheck();
+            m_startTimer->stop();
+            m_proc = nullptr;
+            m_restartPending = false;
+            proc->deleteLater();
             setStatus(Status::Failed);
-            emit errorOccurred(QCoreApplication::translate("DshManager", "dsh 启动失败：无法执行 npx。请确认已安装 Node.js（含 npm/npx）。"));
+            emit errorOccurred(proc->errorString());
         }
     });
 
     connect(proc, &QProcess::finished, this,
-            [this](int exitCode, QProcess::ExitStatus exitStatus) {
-                stopHealthCheck();
-                if (!m_buf.isEmpty()) {
-                    emit logOutput(QString::fromUtf8(m_buf));
-                    m_buf.clear();
-                }
-                const bool crashed = (exitStatus == QProcess::CrashExit);
-                const bool abnormal = !m_stopping && (crashed || exitCode != 0);
-                setStatus(abnormal ? Status::Failed : Status::Stopped);
-                if (abnormal) {
+            [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+                m_startTimer->stop();
+                const bool abnormal = m_status == Status::Starting || (m_status != Status::Stopping
+                    && (exitStatus == QProcess::CrashExit || exitCode != 0));
+                m_entryUrl.clear();
+                m_proc = nullptr;
+                proc->deleteLater();
+                const bool restart = std::exchange(m_restartPending, false);
+                setStatus(abnormal || m_timedOut ? Status::Failed : Status::Stopped);
+                if (!m_buf.isEmpty()) processWebLine(std::exchange(m_buf, QByteArray{}));
+                if (abnormal && !m_timedOut) {
                     emit errorOccurred(QCoreApplication::translate("DshManager", "dsh 异常退出(code=%1)，详见日志。")
                                            .arg(exitCode));
                 }
                 emit stopped(exitCode);
+                if (restart) start();
             });
 }
 
-void DshManager::startHealthCheck()
+void DshManager::processWebLine(const QByteArray &bytes)
 {
-    m_healthAttempts = 0;
-    m_healthTimer->start();
+    // Only consume the CLI's own announcement, never open arbitrary URLs from plugin output.
+    static const QRegularExpression announcement(QStringLiteral(R"(^dsh web:\s+(https?://\S+)$)"));
+    static const QRegularExpression query(QStringLiteral(R"((https?://[^\s?#]+)[?#]\S+)"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression token(QStringLiteral(R"((\btoken=)[^\s&]+)"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    QString line = QString::fromUtf8(bytes);
+    if (line.endsWith('\r')) line.chop(1);
+    const auto match = announcement.match(line.trimmed());
+    const QUrl url(match.captured(1), QUrl::StrictMode);
+    // Redact after line assembly: a chunk may split the query or even the word 'token'.
+    line.replace(query, "\\1").replace(token, "\\1***");
+    appendLog(line.toUtf8() + '\n');
+    emit logOutput(line);
+    if (m_status != Status::Starting || !url.isValid() || !url.userInfo().isEmpty()
+        || QHostAddress(url.host()) != QHostAddress(m_host)
+        || url.port() <= 0 || (m_port && url.port() != m_port)) return;
+    m_startTimer->stop();
+    m_entryUrl = url;
+    setStatus(Status::Running);
+    emit webReady(webUrl());
 }
 
-void DshManager::stopHealthCheck()
+QString DshManager::webConfigError() const
 {
-    m_healthTimer->stop();
-    m_healthAttempts = 0;
+    const QHostAddress host(m_host);
+    if (host.isNull() || host == QHostAddress::AnyIPv4 || host == QHostAddress::AnyIPv6
+        || host.isMulticast() || !host.scopeId().isEmpty()
+        || (!host.isLoopback() && !QNetworkInterface::allAddresses().contains(host)))
+        return QCoreApplication::translate("DshManager", "请填写本机的具体 IPv4 或 IPv6 地址。");
+    if (!m_workingDir.isEmpty() && !QFileInfo(m_workingDir).isDir())
+        return QCoreApplication::translate("DshManager", "项目目录不存在");
+    return {};
 }
 
 bool DshManager::start(QString *errorOut)
 {
-    if (m_proc && m_proc->state() != QProcess::NotRunning)
-        return true; // 已在运行（幂等）
-
-    const QString npx = findNodeTool(QStringLiteral("npx"));
-    if (npx.isEmpty()) {
+    if (m_proc) return m_status != Status::Stopping;
+    const auto fail = [this, errorOut](const QString &msg) {
         setStatus(Status::Failed);
-        const QString msg = QCoreApplication::translate("DshManager", "未找到 npx。请先安装 Node.js（https://nodejs.org，自带 npm/npx）。");
-        if (errorOut)
-            *errorOut = msg;
+        if (errorOut) *errorOut = msg;
         emit errorOccurred(msg);
         return false;
-    }
-
-    if (m_proc) {
-        m_proc->deleteLater();
-        m_proc = nullptr;
-    }
-    m_proc = new QProcess(this);
-    m_stopping = false;
-    m_proc->setWorkingDirectory(dshDir());
-    m_proc->setProcessEnvironment(childEnvironment(npx));
-    wireProcess(m_proc);
-
-    setStatus(Status::Starting);
-    // -y：跳过 npx 的安装确认。web profile 的 --host/--port 传监听地址。
-    const QStringList args = {
-        QStringLiteral("-y"), kPackage, QStringLiteral("web"),
-        QStringLiteral("--host"), m_host,
-        QStringLiteral("--port"), QString::number(m_port),
     };
-    qCInfo(dshLog) << "start:" << npx << args;
-    m_proc->start(npx, args);
-    if (!m_proc->waitForStarted(8000)) {
-        setStatus(Status::Failed);
-        const QString msg = QCoreApplication::translate("DshManager", "dsh 启动超时（npx 首次解析/下载可能较慢）。");
-        if (errorOut)
-            *errorOut = msg;
-        emit errorOccurred(msg);
-        return false;
+    const auto error = webConfigError();
+    if (!error.isEmpty()) return fail(error);
+    QString program = findNodeTool("dsh");
+    QStringList args;
+    if (program.isEmpty()) {
+        program = findNodeTool("npx");
+        if (program.isEmpty())
+            return fail(QCoreApplication::translate("DshManager", "未找到 dsh 或 npx，请先安装 Node.js。"));
+        args << "-y" << kPackage + "@latest";
     }
+    args << "web" << "--host" << QHostAddress(m_host).toString() << "--port" << QString::number(m_port) << "--no-open";
+    m_buf.clear();
+    m_timedOut = false;
+    m_proc = new QProcess(this);
+    m_proc->setWorkingDirectory(m_workingDir.isEmpty() ? dshDir() : m_workingDir);
+    m_proc->setProcessEnvironment(childEnvironment(program));
+    wireProcess(m_proc);
+    setStatus(Status::Starting);
+    m_startTimer->start(90000);
+    m_proc->start(program, args);
     return true;
+}
+
+void DshManager::terminateWeb(bool force)
+{
+    if (!m_proc || m_proc->state() != QProcess::Running) return;
+#ifdef Q_OS_UNIX
+    const auto pid = static_cast<pid_t>(m_proc->processId());
+    if (pid > 1 && ::kill(-pid, force ? SIGKILL : SIGTERM) == 0) return;
+#endif
+    if (force) m_proc->kill();
+    else m_proc->terminate();
 }
 
 void DshManager::stop(int msecs)
 {
-    if (!m_proc)
-        return;
-    m_stopping = true;
-    stopHealthCheck();
-    if (m_proc->state() != QProcess::NotRunning) {
-        m_proc->terminate(); // 先 SIGTERM，让 dsh 正常收尾
-        if (!m_proc->waitForFinished(msecs))
-            m_proc->kill();
-        m_proc->waitForFinished(1000);
+    m_restartPending = false;
+    if (!m_proc || m_status == Status::Stopping) return;
+    m_startTimer->stop();
+    m_entryUrl.clear();
+    setStatus(Status::Stopping);
+    QTimer::singleShot(msecs, m_proc, [this, proc = m_proc] {
+        if (proc == m_proc) terminateWeb(true);
+    });
+    terminateWeb(false);
+}
+
+bool DshManager::restart()
+{
+    if (!m_proc) return start();
+    if (m_status != Status::Running) return false;
+    const auto error = webConfigError();
+    if (!error.isEmpty()) {
+        emit errorOccurred(error);
+        return false;
     }
-    m_proc->deleteLater();
-    m_proc = nullptr;
-    setStatus(Status::Stopped);
+    stop();
+    m_restartPending = true;
+    return true;
 }
 
 bool DshManager::isRunning() const
@@ -851,13 +957,18 @@ void DshManager::runNpmGlobal(const QStringList &args, const QString &startMsg,
         for (const QString &line : lines)
             emit installLog(line);
     });
+    connect(m_installer, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        auto *proc = std::exchange(m_installer, nullptr);
+        proc->deleteLater();
+        emit installFinished(false, proc->errorString());
+    });
     connect(m_installer, &QProcess::finished, this,
-            [this, okMsg](int exitCode, QProcess::ExitStatus) {
-                const bool ok = (exitCode == 0);
+            [this, okMsg](int exitCode, QProcess::ExitStatus status) {
+                const bool ok = status == QProcess::NormalExit && exitCode == 0;
+                std::exchange(m_installer, nullptr)->deleteLater();
                 emit installFinished(ok, ok ? okMsg
                                             : QCoreApplication::translate("DshManager", "npm 操作失败(code=%1)。").arg(exitCode));
-                m_installer->deleteLater();
-                m_installer = nullptr;
             });
 
     emit installLog(startMsg);
@@ -901,15 +1012,20 @@ void DshManager::checkLatestVersion()
     m_versionChecker->setProcessEnvironment(childEnvironment(npm));
     m_versionChecker->setWorkingDirectory(dshDir());
 
+    connect(m_versionChecker, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        std::exchange(m_versionChecker, nullptr)->deleteLater();
+        emit latestVersionChecked(false, {});
+    });
+    QTimer::singleShot(20000, m_versionChecker, &QProcess::kill);
     connect(m_versionChecker, &QProcess::finished, this,
-            [this](int exitCode, QProcess::ExitStatus) {
+            [this](int exitCode, QProcess::ExitStatus status) {
                 const QString out =
                     QString::fromUtf8(m_versionChecker->readAllStandardOutput());
                 const QString version = extractVersion(out);
-                const bool ok = (exitCode == 0) && !version.isEmpty();
+                const bool ok = status == QProcess::NormalExit && exitCode == 0 && !version.isEmpty();
+                std::exchange(m_versionChecker, nullptr)->deleteLater();
                 emit latestVersionChecked(ok, ok ? version : QString());
-                m_versionChecker->deleteLater();
-                m_versionChecker = nullptr;
             });
 
     // `npm view <pkg> version` 读 registry 的 latest 标签（走 npmrc 镜像配置）。
@@ -927,26 +1043,23 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
     if (m_pluginProc)
         return; // 已有插件操作在进行
 
-    if (profile.trimmed().isEmpty() || package.trimmed().isEmpty()) {
-        emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "profile 与包名都不能为空。"));
+    if (!validProfile(profile) || !validPackage(package, verb == "add")) {
+        emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "无效的 Profile 或 npm 包名"));
         return;
     }
 
     // 优先用全局 dsh；没装则退回 npx 拉起（与 start() 的策略一致）。
     QString program = findNodeTool(QStringLiteral("dsh"));
     QStringList args;
-    if (!program.isEmpty()) {
-        args = {QStringLiteral("plugin"), QStringLiteral("--profile"), profile,
-                verb, package};
-    } else {
+    if (program.isEmpty()) {
         program = findNodeTool(QStringLiteral("npx"));
         if (program.isEmpty()) {
             emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "未找到 dsh 或 npx，请先安装 Node.js。"));
             return;
         }
-        args = {QStringLiteral("-y"), kPackage, QStringLiteral("plugin"),
-                QStringLiteral("--profile"), profile, verb, package};
+        args << "-y" << kPackage + "@latest";
     }
+    args << "plugin" << "--profile" << profile << verb << package;
 
     m_pluginProc = new QProcess(this);
     m_pluginProc->setProcessChannelMode(QProcess::MergedChannels);
@@ -967,6 +1080,7 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
         const QStringList lines = out.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         for (const QString &line : lines) {
             if (line.contains(QLatin1String("pnpm not found"), Qt::CaseInsensitive)
+                || line.contains(QLatin1String("pnpm was not found"), Qt::CaseInsensitive)
                 || line.contains(QLatin1String("pnpm: command not found"), Qt::CaseInsensitive)
                 || line.contains(QLatin1String("pnpm: not found"), Qt::CaseInsensitive)) {
                 *pnpmMissing = true;
@@ -977,14 +1091,13 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
     connect(m_pluginProc, &QProcess::errorOccurred, this,
             [this](QProcess::ProcessError e) {
                 if (e == QProcess::FailedToStart) {
+                    std::exchange(m_pluginProc, nullptr)->deleteLater();
                     emit pluginOpFinished(false, QCoreApplication::translate("DshManager", "无法执行 dsh plugin 命令。"));
-                    m_pluginProc->deleteLater();
-                    m_pluginProc = nullptr;
                 }
             });
     connect(m_pluginProc, &QProcess::finished, this,
-            [this, okMsg, pnpmMissing](int exitCode, QProcess::ExitStatus) {
-                const bool ok = (exitCode == 0);
+            [this, okMsg, pnpmMissing](int exitCode, QProcess::ExitStatus status) {
+                const bool ok = status == QProcess::NormalExit && exitCode == 0;
                 QString msg = okMsg;
                 if (!ok) {
                     msg = QCoreApplication::translate("DshManager", "插件操作失败(code=%1)。").arg(exitCode);
@@ -994,14 +1107,14 @@ void DshManager::runPluginOp(const QString &profile, const QString &verb,
                             "然后点「刷新环境」再重试。");
                     }
                 }
+                std::exchange(m_pluginProc, nullptr)->deleteLater();
                 emit pluginOpFinished(ok, msg);
-                m_pluginProc->deleteLater();
-                m_pluginProc = nullptr;
             });
 
     emit pluginLog(QCoreApplication::translate("DshManager", "执行: dsh plugin --profile %1 %2 %3 ...")
                        .arg(profile, verb, package));
     m_pluginProc->start(program, args);
+    m_pluginProc->closeWriteChannel();
 }
 
 void DshManager::addPlugin(const QString &profile, const QString &package)
@@ -1014,6 +1127,11 @@ void DshManager::removePlugin(const QString &profile, const QString &package)
 {
     runPluginOp(profile, QStringLiteral("remove"), package,
                 QCoreApplication::translate("DshManager", "插件已卸载：%1").arg(package.trimmed()));
+}
+
+void DshManager::updatePlugin(const QString &profile, const QString &package)
+{
+    runPluginOp(profile, "update", package, QCoreApplication::translate("DshManager", "插件已更新：%1").arg(package));
 }
 
 } // namespace cubeshell

@@ -2345,6 +2345,22 @@ Exécutez ce lot de %1 articles après approbation</translation>
         <source>写入不完整：%1</source>
         <translation>Pas terminé : %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Saisissez une adresse IPv4 ou IPv6 précise de cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Le répertoire du projet n'existe pas</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Nom de profil ou de paquet npm non valide</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Extension mise à jour : %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6512,6 +6528,34 @@ Cliquez droit sur la zone vide et sélectionnez « Ajouter Configuration » pour
         <source>更多 ▾</source>
         <translation>Plus ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Directoire de travail</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Ouvrir le navigateur au démarrage</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Plus d’actions</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Version recommandée : Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Arrêt du service...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Non ouvert %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Installation Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6586,6 +6630,10 @@ Cliquez droit sur la zone vide et sélectionnez « Ajouter Configuration » pour
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Aucun profil disponible. Sélectionnez un profil dans la liste ou exécutez d’abord cette commande dans un terminal : %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Mettre à jour la sélection</translation>
     </message>
 </context>
 <context>
@@ -6684,6 +6732,26 @@ Titre : %2
 Catégorie de travail : %3
 Cette action ne peut être invoquée.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>Séances de recherche</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Session ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Poser une autre question</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Le chargement...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Aucune séance de match. ajuster les critères de recherche.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6736,6 +6804,46 @@ Thème de l'interface: %4 · Pré-sets par défaut: %5</translation>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml sauvé. reboot dsh pour appliquer une nouvelle configuration.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>La portée :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Modèle par défaut</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Les paramètres globaux ont priorité sur ceux du profil.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Des changements inédits</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Le document a-t-il été modifié, sauvé avant la fermeture ?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Le chargement...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Modèle fournisseur</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Modèle</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Modifiez le modèle par défaut dans le fichier YAML.</translation>
     </message>
 </context>
 <context>
@@ -14205,6 +14313,21 @@ Cliquer pour modifier le chemin (Ctrl+L)</translation>
     <message>
         <source>来源会话已断开</source>
         <translation>Session source déconnectée</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Le correctif doit être une liste d’objets YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>Erreur de format YAML : %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Le fichier a été modifié ailleurs. Rechargez-le.</translation>
     </message>
 </context>
 </TS>

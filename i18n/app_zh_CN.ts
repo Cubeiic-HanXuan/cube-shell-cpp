@@ -1496,6 +1496,22 @@
         <source>写入不完整：%1</source>
         <translation>写入不完整：%1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>请填写本机的具体 IPv4 或 IPv6 地址。</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>项目目录不存在</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>无效的 Profile 或 npm 包名</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>插件已更新：%1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -5662,6 +5678,34 @@ Enter 发送，Shift+Enter 换行</translation>
         <source>更多 ▾</source>
         <translation>更多 ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>工作目录</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>启动后打开浏览器</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>更多操作</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>建议使用 Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>正在停止服务...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>无法打开 %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>安装插件</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -5736,6 +5780,10 @@ Enter 发送，Shift+Enter 换行</translation>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>更新所选</translation>
     </message>
 </context>
 <context>
@@ -5834,6 +5882,26 @@ Enter 发送，Shift+Enter 换行</translation>
 工作目录：%3
 此操作不可恢复。</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>搜索会话</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>复制会话 ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>继续提问</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>正在加载…</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>没有匹配的会话，请调整搜索条件。</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -5886,6 +5954,46 @@ Enter 发送，Shift+Enter 换行</translation>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>作用域：</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>默认模型</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>全局设置优先于 Profile 设置。</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>全局</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>未保存的修改</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>文档已修改，关闭前是否保存？</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>正在加载…</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>模型提供商</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>模型</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>请在 YAML 中编辑默认模型。</translation>
     </message>
 </context>
 <context>
@@ -13353,6 +13461,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>来源会话已断开</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>补丁必须是 YAML 对象列表。</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>YAML 格式错误：%1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>文件已被外部修改，请重新载入。</translation>
     </message>
 </context>
 </TS>

@@ -2417,6 +2417,22 @@
         <source>写入不完整：%1</source>
         <translation>לא הושלמה: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>יש להזין כתובת IPv4 או IPv6 מסוימת של המחשב הזה.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>תיעוד הפרויקט אינו קיים</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>שם פרופיל או חבילת npm לא תקין</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>התוסף עודכן: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6584,6 +6600,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>עוד ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>מנהל עבודה</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>פתיחת הדפדפן בהפעלה</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>עוד פעולות</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>גרסה מומלצת: Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>עוצר שירות...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>לא נפתח %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>תגית: Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6658,6 +6702,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>אין פרופילים זמינים. אפשר לבחור פרופיל מהרשימה או להריץ תחילה במסוף את הפקודה: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>עדכון הבחירה</translation>
     </message>
 </context>
 <context>
@@ -6756,6 +6804,26 @@ Enter 发送，Shift+Enter 换行</source>
 מדריך עבודה: %3
 פעולה זו לא יכולה להימנע.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>חיפוש ישיבות</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>עותק ישיבה ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>שאלת המשך</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>טעינה...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>אין פגישות מתאימות.התאמת קריטריונים של חיפוש.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6808,6 +6876,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml saved. restart running dsh כדי ליישם הגדרה חדשה.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>מסגרת :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>מודל ברירת המחדל</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>ההגדרות הכלליות קודמות להגדרות הפרופיל.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>כללי</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>שינויים חסרי תקדים</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>האם התיעוד הוחלף, נשמר לפני הסגירה?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>טעינה...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>מודל ספקים</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>מודל</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>יש לערוך את מודל ברירת המחדל ב־YAML.</translation>
     </message>
 </context>
 <context>
@@ -14277,6 +14385,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>חיבור הפעלת המקור נותק</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>התיקון חייב להיות רשימת אובייקטים ב־YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>ошибка формата YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>הקובץ שונה בתוכנה אחרת. יש לטעון אותו מחדש.</translation>
     </message>
 </context>
 </TS>

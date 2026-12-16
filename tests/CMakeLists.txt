@@ -670,6 +670,15 @@ target_link_libraries(f2_agent_panels_test PRIVATE
 add_test(NAME f2_agent_panels_test COMMAND f2_agent_panels_test)
 set_tests_properties(f2_agent_panels_test PROPERTIES TIMEOUT 30)
 
+if(CUBESHELL_WITH_LOCALPROC)
+    qt_add_executable(dsh_management_test dsh_management_test.cpp
+        ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+        ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc)
+    target_link_libraries(dsh_management_test PRIVATE cube_core Qt6::Widgets Qt6::Network)
+    add_test(NAME dsh_management_test COMMAND dsh_management_test)
+    set_tests_properties(dsh_management_test PROPERTIES TIMEOUT 35)
+endif()
+
 # 关闭确认运行嵌套事件循环：分屏和目标页在用户应答前可能已消失。
 qt_add_executable(session_close_test session_close_test.cpp)
 target_link_libraries(session_close_test PRIVATE cube_ui)

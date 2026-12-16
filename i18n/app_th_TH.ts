@@ -2417,6 +2417,22 @@
         <source>写入不完整：%1</source>
         <translation>ไม่เสร็จสิ้น: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>ระบุที่อยู่ IPv4 หรือ IPv6 ของคอมพิวเตอร์เครื่องนี้ให้ชัดเจน</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>แผนภาพโครงการไม่มี</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>ชื่อโปรไฟล์หรือแพ็กเกจ npm ไม่ถูกต้อง</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>อัปเดตปลั๊กอินแล้ว: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6583,6 +6599,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>เพิ่มเติม ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>หลักสูตรการทํางาน</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>เปิดเบราว์เซอร์เมื่อเริ่มทำงาน</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>การกระทําเพิ่มเติม</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>แนะนำให้ใช้ Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>กำลังหยุดบริการ...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>ไม่เปิด %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>ติดตั้ง Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6657,6 +6701,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>ไม่มีโปรไฟล์ให้เลือก เลือกโปรไฟล์จากรายการหรือเรียกใช้คำสั่งนี้ในเทอร์มินัลก่อน: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>อัปเดตรายการที่เลือก</translation>
     </message>
 </context>
 <context>
@@ -6755,6 +6803,26 @@ Enter 发送，Shift+Enter 换行</source>
 คู่มือการทํางาน: %3
 การกระทํานี้ไม่สามารถปฏิเสธได้</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>ค้นหาเซสชั่น</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>การคัดลอกเซสชั่น ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>ถามต่อ</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>การโหลด...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>ไม่มีเซสชันการเข้ากันได้ การปรับตัว κριτήριαการค้นหา</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6807,6 +6875,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml เก็บ. เริ่มต้นใหม่การทํางาน dsh เพื่อใช้การกําหนดค่าใหม่</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>หมายเลข:</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>โมเดลเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>การตั้งค่าส่วนกลางมีผลเหนือการตั้งค่าโปรไฟล์</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>ส่วนกลาง</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>การเปลี่ยนแปลงที่ไม่มี</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>เอกสารที่ได้รับการแก้ไขบันทึกก่อนปิด?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>การโหลด...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>ผู้ให้บริการแบบจําลอง</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>โมเดล</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>แก้ไขโมเดลเริ่มต้นใน YAML</translation>
     </message>
 </context>
 <context>
@@ -14274,6 +14382,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>เซสชันต้นทางถูกตัดการเชื่อมต่อ</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>แพตช์ต้องเป็นรายการออบเจ็กต์ YAML</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>ข้อผิดพลาดรูปแบบ YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>ไฟล์ถูกแก้ไขจากภายนอก โปรดโหลดใหม่</translation>
     </message>
 </context>
 </TS>

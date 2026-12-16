@@ -2417,6 +2417,22 @@
         <source>写入不完整：%1</source>
         <translation>Не завершено: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Введіть конкретну IPv4- або IPv6-адресу цього комп’ютера.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Проектний каталог не існує</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Недійсна назва профілю або пакета npm</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Плагін оновлено: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6585,6 +6601,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>Ще ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Робочий каталог</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Відкривати браузер під час запуску</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Більше дій</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Рекомендовано Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Зупинка служби...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Не відкрито %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Завантажити Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6659,6 +6703,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Немає доступних профілів. Виберіть профіль зі списку або спершу виконайте в терміналі: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Оновити вибране</translation>
     </message>
 </context>
 <context>
@@ -6757,6 +6805,26 @@ Enter 发送，Shift+Enter 换行</source>
 Докладніше: %3
 Таке втручання не може бути заперечено.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>Пошук сеансів</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Копія сесії ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Поставити ще одне запитання</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Не відповідає відповідним сеансам.Налаштувати пошукові критерії.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6809,6 +6877,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>Повторне запущення запуску dsh для застосування нової конфігурації.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Обсяг :</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Типова модель</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Глобальні налаштування мають пріоритет над налаштуваннями профілю.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Глобальні</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Недостатні зміни</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Документ був змінений, збережений до закриття?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Провайдер моделі</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Модель</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Змініть типову модель у YAML.</translation>
     </message>
 </context>
 <context>
@@ -14280,6 +14388,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>Вихідний сеанс відключено</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Патч має бути списком об’єктів YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>Помилка формату YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Файл змінено іншою програмою. Завантажте його знову.</translation>
     </message>
 </context>
 </TS>

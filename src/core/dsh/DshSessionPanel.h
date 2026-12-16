@@ -2,19 +2,7 @@
 
 // DshSessionPanel.h — DeepSeek Harness 会话管理 Tab。
 //
-// dsh 的会话落在 <DSH_HOME>/sessions/<工作区>/session-<uuid>/session.jsonl.zstd。
-// 正文是 zstd 压缩的 JSONL，本面板不解压；但标题/工作目录/轮次不在正文里，而在
-// <DSH_HOME>/storages/ 的元信息缓存中，所以这几列是精确值（见 DshManager 的
-// listSessions 注释）。
-//
-// 可做的操作：
-//   * 在终端恢复：发 openCliRequested("dsh --profile tui --resume <id>", cwd)，
-//     由主窗口在 cwd 下新开本机终端执行。
-//     两个坑（都实测过）：
-//       - <id> 必须带 "session-" 前缀（即目录名原样），裸 uuid 一律 not found；
-//       - cwd 与能否找到会话无关（--resume 全局按 id 查），传它只是为了让
-//         agent 的文件操作落在会话原本的项目目录上。
-//   * 删除会话：直接删掉该 session-<uuid> 目录。
+// 以原始 session-* 名称恢复。内置 headless 用 --session-id，已安装的 tui 用 --resume。
 
 #include <QFuture>
 #include <QVector>
@@ -24,7 +12,9 @@
 
 class QComboBox;
 class QLabel;
+class QLineEdit;
 class QPushButton;
+class QStackedLayout;
 class QTableWidget;
 
 namespace cubeshell {
@@ -46,6 +36,7 @@ private slots:
     void onSelectionChanged();
     void onResumeClicked();
     void onDeleteClicked();
+    void filterSessions();
 
 private:
     void buildUi();
@@ -57,12 +48,18 @@ private:
     static QString shortId(const QString &id);
     static QString prettySize(qint64 bytes);
 
-    DshManager *m_manager = nullptr; // not owned
     QList<DshManager::SessionInfo> m_sessions;
 
+    QStackedLayout *m_results = nullptr;
+    QLabel *m_empty = nullptr;
     QTableWidget *m_table = nullptr;
     QLabel *m_summaryLabel = nullptr;
-    QComboBox *m_profileCombo = nullptr; // 用哪个 profile 恢复（默认 tui）
+    QComboBox *m_profileCombo = nullptr;
+    QLineEdit *m_filter = nullptr;
+    QLineEdit *m_task = nullptr;
+    QPushButton *m_copyBtn = nullptr;
+    bool m_installed = false;
+    bool m_canRun = false;
     QPushButton *m_resumeBtn = nullptr;
     QPushButton *m_deleteBtn = nullptr;
     QPushButton *m_refreshBtn = nullptr;

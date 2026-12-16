@@ -2373,6 +2373,22 @@
         <source>写入不完整：%1</source>
         <translation>Ανεπαρκής γραφή: %1</translation>
     </message>
+    <message>
+        <source>请填写本机的具体 IPv4 或 IPv6 地址。</source>
+        <translation>Εισαγάγετε μια συγκεκριμένη διεύθυνση IPv4 ή IPv6 αυτού του υπολογιστή.</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Το πρόγραμμα δεν υπάρχει</translation>
+    </message>
+    <message>
+        <source>无效的 Profile 或 npm 包名</source>
+        <translation>Μη έγκυρο όνομα προφίλ ή πακέτου npm</translation>
+    </message>
+    <message>
+        <source>插件已更新：%1</source>
+        <translation>Το πρόσθετο ενημερώθηκε: %1</translation>
+    </message>
 </context>
 <context>
     <name>FileUtil</name>
@@ -6540,6 +6556,34 @@ Enter 发送，Shift+Enter 换行</source>
         <source>更多 ▾</source>
         <translation>Περισσότερα ▾</translation>
     </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Εργασιακή Διεύθυνση</translation>
+    </message>
+    <message>
+        <source>启动后打开浏览器</source>
+        <translation>Άνοιγμα περιηγητή κατά την εκκίνηση</translation>
+    </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Περισσότερες δράσεις</translation>
+    </message>
+    <message>
+        <source>建议使用 Node.js %1</source>
+        <translation>Συνιστάται Node.js %1</translation>
+    </message>
+    <message>
+        <source>正在停止服务...</source>
+        <translation>Stopping service...</translation>
+    </message>
+    <message>
+        <source>无法打开 %1</source>
+        <translation>Δεν μπορεί να ανοίξει %1</translation>
+    </message>
+    <message>
+        <source>安装插件</source>
+        <translation>Εισαγωγή Plugin</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshPluginPanel</name>
@@ -6614,6 +6658,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>当前没有可选 profile。请在下拉框中选择，或先用终端执行：%1</source>
         <translation>Δεν υπάρχουν διαθέσιμα προφίλ. Επιλέξτε ένα από τη λίστα ή εκτελέστε πρώτα στο τερματικό την εντολή: %1</translation>
+    </message>
+    <message>
+        <source>更新所选</source>
+        <translation>Ενημέρωση επιλογής</translation>
     </message>
 </context>
 <context>
@@ -6712,6 +6760,26 @@ Enter 发送，Shift+Enter 换行</source>
 Διεύθυνση εργασίας: %3
 Αυτή η δράση δεν μπορεί να απορριφθεί.</translation>
     </message>
+    <message>
+        <source>搜索会话</source>
+        <translation>Αναζήτηση σεζόν</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Ετικέτες Ετικέτα ID</translation>
+    </message>
+    <message>
+        <source>继续提问</source>
+        <translation>Κάντε άλλη ερώτηση</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Κατεβάστε...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Δεν υπάρχουν ραντεβού. προσαρμόστε τα κριτήρια αναζήτησης.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::DshSettingsPanel</name>
@@ -6764,6 +6832,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>settings.yaml 已保存。已在运行的 dsh 需重启才会读到新配置。</source>
         <translation>settings.yaml saved. επανακινεί την εκτέλεση dsh για να εφαρμόσει τη νέα διαμόρφωση.</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Το πεδίο:</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Προεπιλεγμένο μοντέλο</translation>
+    </message>
+    <message>
+        <source>全局设置优先于 Profile 设置。</source>
+        <translation>Οι καθολικές ρυθμίσεις υπερισχύουν των ρυθμίσεων προφίλ.</translation>
+    </message>
+    <message>
+        <source>全局</source>
+        <translation>Καθολικές</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Ανεπαρκείς αλλαγές</translation>
+    </message>
+    <message>
+        <source>文档已修改，关闭前是否保存？</source>
+        <translation>Το έγγραφο έχει τροποποιηθεί, αποθηκεύεται πριν από το κλείσιμο;</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Κατεβάστε...</translation>
+    </message>
+    <message>
+        <source>模型提供商</source>
+        <translation>Μοντέλο Προμηθευτής</translation>
+    </message>
+    <message>
+        <source>模型</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>请在 YAML 中编辑默认模型。</source>
+        <translation>Επεξεργαστείτε το προεπιλεγμένο μοντέλο στο YAML.</translation>
     </message>
 </context>
 <context>
@@ -14233,6 +14341,21 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>来源会话已断开</source>
         <translation>Η αρχική συνεδρία αποσυνδέθηκε</translation>
+    </message>
+</context>
+<context>
+    <name>DshConfig</name>
+    <message>
+        <source>补丁必须是 YAML 对象列表。</source>
+        <translation>Η ενημέρωση πρέπει να είναι λίστα αντικειμένων YAML.</translation>
+    </message>
+    <message>
+        <source>YAML 格式错误：%1</source>
+        <translation>Σφάλμα στη μορφή YAML: %1</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Το αρχείο τροποποιήθηκε εξωτερικά. Φορτώστε το ξανά.</translation>
     </message>
 </context>
 </TS>

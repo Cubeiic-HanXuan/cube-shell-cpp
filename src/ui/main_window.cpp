@@ -89,6 +89,7 @@
 #include "kube/KubeManager.h"
 #include "nginx/NginxManager.h"
 #include "dsh/DshPanel.h"
+#include "codex/CodexPanel.h"
 #endif
 #include "hermes/HermesPanel.h"
 #include "ssh/CommandExecutor.h"
@@ -1516,6 +1517,8 @@ void MainWindow::setupMenus()
     toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::Hermes), QStringLiteral("Hermes Agent"), this, &MainWindow::showHermesPanel);
     toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::ClaudeCode), QStringLiteral("Claude Code"), this, &MainWindow::showClaudeCodePanel);
 #ifdef CUBESHELL_WITH_LOCALPROC
+    toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::OpenAI), QStringLiteral("Codex"),
+                         this, &MainWindow::showCodexPanel);
     // DeepSeek Harness 需本机 exec + Node.js，鸿蒙摘除。
     toolsMenu->addAction(uiicon::brandIcon(uiicon::Brand::DeepSeek), QStringLiteral("DeepSeek Harness"), this, &MainWindow::showDshPanel);
 #endif
@@ -1697,6 +1700,7 @@ void MainWindow::setupToolbar()
     addTool(uiicon::brandIcon(uiicon::Brand::ClaudeCode), "Claude Code",
             "Claude Code", &MainWindow::showClaudeCodePanel);
 #ifdef CUBESHELL_WITH_LOCALPROC
+    addTool(uiicon::brandIcon(uiicon::Brand::OpenAI), "Codex", "Codex", &MainWindow::showCodexPanel);
     addTool(uiicon::brandIcon(uiicon::Brand::DeepSeek), "DeepSeek Harness",
             "DeepSeek Harness", &MainWindow::showDshPanel);
 #endif
@@ -2233,6 +2237,42 @@ void MainWindow::showClaudeCodePanel()
 }
 
 #ifdef CUBESHELL_WITH_LOCALPROC
+void MainWindow::showCodexPanel()
+{
+    // 终端和管理页都允许改名，按类型查找，避免命中同名的普通终端。
+    for (auto *tabs : allPanes()) {
+        for (int i = 0; i < tabs->count(); ++i) {
+            if (qobject_cast<CodexPanel *>(tabs->widget(i))) {
+                tabs->setCurrentIndex(i);
+                return;
+            }
+        }
+    }
+    auto *panel = new CodexPanel(this);
+    connect(panel, &CodexPanel::openTerminalRequested, this, [this](const CodexLaunch &launch) {
+#ifdef CUBESHELL_WITH_LOCALPTY
+        if (launch.program.isEmpty()) {
+            // 未安装时只有固定的 npm 安装命令需要通过默认 shell 定位 npm。
+            openLocalTerminalAtPath(launch.directory, launch.displayCommand);
+            return;
+        }
+        auto *term = openLocalProgram(launch.directory, launch.program, launch.arguments, launch.environment);
+        if (!term) return;
+        if (auto *pane = paneOf(term))
+            renameTab(pane, pane->indexOf(term), launch.displayCommand.section(' ', 0, 1));
+#else
+        QMessageBox box(QMessageBox::Information, QStringLiteral("Codex"),
+                        tr("当前构建不支持本地终端，请复制恢复命令到外部终端执行。"), QMessageBox::Ok, this);
+        box.setTextFormat(Qt::PlainText);
+        box.setInformativeText(launch.directory + "\n" + launch.displayCommand);
+        box.setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+        box.exec();
+#endif
+    });
+    auto *pane = targetPane();
+    pane->setCurrentIndex(pane->addTab(panel, uiicon::brandIcon(uiicon::Brand::OpenAI), QStringLiteral("Codex")));
+}
+
 // 在标签页中打开 DeepSeek Harness 管理面板。
 // 与 showHermesPanel 同款的去重逻辑；面板自包含（持有 DshManager），
 // 仅管理本机 dsh web 进程，不接远程 executor（本期只做本机）。
@@ -3105,6 +3145,8 @@ bool MainWindow::confirmDiscardSessions(const QList<QPointer<QWidget>> &pages, b
     for (const auto &page : pages) {
         auto *dsh = qobject_cast<cubeshell::DshPanel *>(page.data());
         if (dsh && !dsh->confirmClose()) return false;
+        auto *codex = qobject_cast<CodexPanel *>(page.data());
+        if (codex && !codex->confirmClose()) return false;
     }
 #endif
     QStringList liveNames;
@@ -4222,10 +4264,26 @@ void MainWindow::openLocalTerminalAtPath(const QString &path, const QString &com
 // 鸿蒙：无本地 shell，本函数整体不编译（所有调用方均已按 LOCALPTY 摘除）。
 QTermWidget *MainWindow::openLocalTerminalAt(const QString &startDir)
 {
+    return openLocalProgram(startDir, {}, {}, {});
+}
+
+QTermWidget *MainWindow::openLocalProgram(const QString &startDir, const QString &program,
+                                          const QStringList &arguments, const QStringList &environment)
+{
     const bool hasDir = !startDir.isEmpty() && QFileInfo(startDir).isDir();
+    if (!program.isEmpty() && !hasDir) {
+        setStatus({QT_TR_NOOP("目录不存在：%1"), startDir});
+        return nullptr;
+    }
     auto *term = new QTermWidget(0, this);
-    if (hasDir)
+    if (!program.isEmpty()) {
+        term->session()->setProcessCommand(program, arguments, startDir);
+        term->setEnvironment(environment);
+        // 保留 doctor、登录、更新等短命令的结果，便于用户核对输出。
+        term->setAutoClose(false);
+    } else if (hasDir) {
         term->setWorkingDirectory(startDir);
+    }
     QFont font(GlobalState::instance().fontFamily(), GlobalState::instance().fontSize());
     if (font.family().isEmpty())
         font = QFontDatabase::systemFont(QFontDatabase::FixedFont);

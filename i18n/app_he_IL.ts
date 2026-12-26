@@ -11852,6 +11852,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>ישיבה מלאה בהקשר של רקע ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>הקריאה נכשלה</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12147,6 +12151,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>לא נרשם התוצאה של שיחה זו.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>נקטע</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>הושלם</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>נדחה</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>בביצוע</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>קוד יציאה %1</translation>
     </message>
 </context>
 <context>
@@ -14400,6 +14424,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>הקובץ שונה בתוכנה אחרת. יש לטעון אותו מחדש.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>טעינה נכשלה</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>הצלת נכשל</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>הקובץ שונה בתוכנה אחרת. יש לטעון אותו מחדש.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>הפעולה נכשלה</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>פקודת ההוצאה לפועל מתבצעת</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 לא הצליח להתחיל (לא מצא או לא מצא אישור)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>התגובה גדולה מדי</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>נקטע</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>שם</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>חיפוש לפי שם, תיעוד או תיאור</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>רענן</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>הוסף</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>מחק</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>סוג</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>מסגרת :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>מצב</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>מאפשרת</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>נכים</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>תיעוד הפרויקט אינו קיים</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>טעינה נכשלה</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>טעינת חלק מהמיומנויות נכשלה</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>חוסר יכולת</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>מאפשר</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>משתמשים גלובליים</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>אין שרתי MCP בטווח זה. לחץ על "הוסף" כדי ליצור.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 מיומנויות מחוברות</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>טעינה...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>הצלת נכשל</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>פרמטרים כניסה · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>אשר מחיקה</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>אישור למחוק MCP שרת " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>הצגת מיומנויות ייעודיות ל-Codex בלבד</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>מצב</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>ישיבות</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>הגדרות</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>מחדש את מצב</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>מצב האותיות</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Installer דרכים</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>מנהל עבודה</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>בחר תיקיה פרויקט</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>אישור ביצוע</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>הפעלה חדשה</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>העדכון עלול להפסיק משימות פעילות. להמשיך?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>להתנתק?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>יש לרענן את המצב לאחר סיום הפעולה במסוף.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>לזהות...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>לא מותקן</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>גרסה לא ידועה (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>לא נרשם</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>נרשם ב</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>תיעוד הפרויקט אינו קיים</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>אין צורך באימות מול OpenAI</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>חיפוש בהפעלות שנטענו</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>בארכיון</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>רענן</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>תחזוקה בטרמינל</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>עותק ישיבה ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>טעינת עוד</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>כותרת</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>מנהל עבודה</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>שינויים אחרונים</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>פגישה ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>טעינה...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>אין פגישות מתאימות.התאמת קריטריונים של חיפוש.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 ישיבות</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>הוצאה מהארכיון</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>העברה לארכיון</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>להעביר לארכיון את ההפעלה הזו ואת הפעלות המשנה שלה?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>הצגת פרטים</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>מכונית</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>מודל ברירת המחדל</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>כוח ההשפעה :</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>מצב ההרשאה :</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>חיפוש באינטרנט</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>מצב אוטומטי מסיר את הגדרת המשתמש ומשתמש בברירת המחדל של Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Reload</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>שמירה</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>שינויים לא נשמרים קיימים.העלאתם תסיר אותם.המשך?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>שינויים חסרי תקדים</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>לבטל שינויים שלא נשמרו?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>טעינה...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>נשמר, אך הגדרה בעדיפות גבוהה יותר גוברת.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>הגדרות חסכוניות</translation>
     </message>
 </context>
 </TS>

@@ -3,6 +3,7 @@
 #include "dsh/DshManager.h"
 
 #include "util/FileUtil.h"
+#include "util/LocalCli.h"
 
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -520,89 +521,9 @@ bool DshManager::newerVersion(const QString &candidate, const QString &installed
 // 环境检测
 // ---------------------------------------------------------------------------
 
-// 登录 shell 的完整 PATH（GUI 启动 PATH 不含 nvm/fnm 时的兜底）。
-// 与 ClaudeCodeBackend::loginShellPath 同源。
-// 只探一次并缓存（实测 ~0.9s，zsh 要加载 nvm 等初始化脚本，是环境检测里最贵的
-// 一步）。用 C++11 的 "magic static" 而不是 probed+cached 两个静态量：本函数
-// 现在会被工作线程（detectEnvironmentAsync）和 UI 线程（start/恢复会话等）同时
-// 调到，函数局部静态的初始化才有线程安全保证——并发到达的调用会阻塞到初始化
-// 完成，不会各探一次或读到半初始化的值。
-QString DshManager::loginShellPath()
-{
-    static const QString cached = []() -> QString {
-#ifndef Q_OS_WIN
-        const QString shell = qEnvironmentVariable("SHELL", QStringLiteral("/bin/bash"));
-        QProcess proc;
-        proc.start(shell, {QStringLiteral("-ilc"), QStringLiteral("printf %s \"$PATH\"")});
-        if (proc.waitForFinished(5000))
-            return QString::fromUtf8(proc.readAllStandardOutput()).trimmed();
-        proc.kill();
-        proc.waitForFinished(1000);
-#endif
-        return QString();
-    }();
-    return cached;
-}
-
-// 依次查 进程 PATH -> 登录 shell PATH -> 常见版本管理器目录（nvm/fnm/n 取最新）。
 QString DshManager::findNodeTool(const QString &name)
 {
-#ifdef Q_OS_WIN
-    const QString exe = name + QStringLiteral(".exe");
-    const QString cmd = name + QStringLiteral(".cmd"); // npm/npx 在 Windows 是 .cmd
-#else
-    const QString exe = name;
-#endif
-
-    // 1. 当前进程 PATH
-    QString found = QStandardPaths::findExecutable(exe);
-#ifdef Q_OS_WIN
-    if (found.isEmpty())
-        found = QStandardPaths::findExecutable(cmd);
-#endif
-    if (!found.isEmpty())
-        return found;
-
-    // 2. 登录 shell PATH
-    const QString loginPath = loginShellPath();
-    if (!loginPath.isEmpty()) {
-        const QStringList dirs =
-            loginPath.split(QDir::listSeparator(), Qt::SkipEmptyParts);
-        found = QStandardPaths::findExecutable(exe, dirs);
-#ifdef Q_OS_WIN
-        if (found.isEmpty())
-            found = QStandardPaths::findExecutable(cmd, dirs);
-#endif
-        if (!found.isEmpty())
-            return found;
-    }
-
-    // 3. 常见安装目录 + 版本管理器路径（逆序取最新版本）
-    const QString home = QDir::homePath();
-    QStringList candidates = {
-        QStringLiteral("/usr/local/bin/") + exe,
-        QStringLiteral("/opt/homebrew/bin/") + exe,
-        QStringLiteral("/usr/bin/") + exe,
-        home + QStringLiteral("/.volta/bin/") + exe,
-    };
-    const QList<QPair<QString, QString>> globRoots = {
-        {home + QStringLiteral("/.nvm/versions/node"), QStringLiteral("/bin/") + exe},
-        {home + QStringLiteral("/.fnm/node-versions"), QStringLiteral("/installation/bin/") + exe},
-        {QStringLiteral("/usr/local/n/versions/node"), QStringLiteral("/bin/") + exe},
-    };
-    for (const auto &root : globRoots) {
-        QDir dir(root.first);
-        const QStringList versions = dir.entryList(
-            QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed);
-        for (const QString &v : versions)
-            candidates.append(root.first + QLatin1Char('/') + v + root.second);
-    }
-    for (const QString &path : candidates) {
-        const QFileInfo fi(path);
-        if (fi.isFile() && fi.isExecutable())
-            return QDir::cleanPath(path);
-    }
-    return QString();
+    return localcli::findNodeTool(name);
 }
 
 // 从一段文本中提取首个 semver（容忍前导 v、预发布/构建元数据）。
@@ -700,45 +621,11 @@ bool DshManager::openWeb() const
     return m_status == Status::Running && !m_entryUrl.isEmpty() && QDesktopServices::openUrl(m_entryUrl);
 }
 
-// 构造子进程环境：不覆盖 DSH_HOME —— 让面板托管的 web 进程与终端里的
-// dsh CLI 共用用户默认的 ~/.dsh（同一份 profile/会话/插件，才是“管理你的 dsh”）。
-// 仅把工具所在 bin 目录前置到 PATH（npx 靠 shebang 找 node）。
 QProcessEnvironment DshManager::childEnvironment(const QString &toolPath)
 {
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    // Resolve relative overrides before switching the child to the project directory.
+    auto env = localcli::childEnvironment(toolPath);
+    // 切换到项目目录前先解析相对路径，确保面板和 CLI 使用同一份配置。
     if (env.contains("DSH_HOME")) env.insert("DSH_HOME", dshHome());
-    const QString pathKey =
-#ifdef Q_OS_WIN
-        QStringLiteral("Path"); // Windows 环境变量名大小写不敏感，但约定为 Path
-#else
-        QStringLiteral("PATH");
-#endif
-
-    // 子进程 PATH = 工具自身 bin 目录 + 本进程 PATH + 登录 shell PATH（去重保序）。
-    //
-    // 只前置 node 的 bin 目录是不够的：dsh 会再去 PATH 上找**别的**工具，最典型
-    // 的是 pnpm——`dsh plugin add/remove` 只是把活转发给 profile 目录里的 pnpm，
-    // 找不到就 code=127 退出（"pnpm not found on PATH"）。而 node 与 pnpm 常常
-    // 装在不同地方（实测本机 node 在 ~/.nvm/versions/node/*/bin，pnpm 在
-    // Homebrew 的 /opt/homebrew/bin），macOS GUI 应用的进程 PATH 又是最小集、
-    // 两者都不含，于是只补 node 目录就会漏掉 pnpm。
-    // 登录 shell PATH 是用户终端里真实可用的那份，并进来才能覆盖这类工具。
-    // loginShellPath() 有缓存，且面板构造时的异步环境检测已在工作线程里预热过。
-    QStringList dirs;
-    const auto appendDirs = [&dirs](const QString &pathList) {
-        const QStringList parts =
-            pathList.split(QDir::listSeparator(), Qt::SkipEmptyParts);
-        for (const QString &d : parts) {
-            if (!dirs.contains(d))
-                dirs.append(d);
-        }
-    };
-    if (!toolPath.isEmpty())
-        appendDirs(QFileInfo(toolPath).absolutePath());
-    appendDirs(env.value(pathKey));
-    appendDirs(loginShellPath());
-    env.insert(pathKey, dirs.join(QDir::listSeparator()));
     return env;
 }
 

@@ -11849,6 +11849,10 @@ Chương ID: %4</translation>
         <source>正在后台导出完整会话…</source>
         <translation>Xuất khẩu toàn bộ phiên trong nền ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Không thể đọc</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12144,6 +12148,26 @@ Tổng hợp từ khởi đầu và kết thúc sổ ghi chép, chi tiết có s
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>Log không ghi lại kết quả của cuộc gọi này.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Bị gián đoạn</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Đã hoàn tất</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Đã từ chối</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Đang thực hiện</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Mã thoát %1</translation>
     </message>
 </context>
 <context>
@@ -14397,6 +14421,353 @@ Nhấp để sửa đường dẫn (Ctrl+L)</translation>
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Tệp đã bị thay đổi từ bên ngoài. Hãy tải lại tệp.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>tải thất bại</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>cứu thất bại</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Tệp đã bị thay đổi từ bên ngoài. Hãy tải lại tệp.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Thao tác thất bại</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Tỷ lệ hành trình đã tạm dừng</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 không bắt đầu (không được thực hiện hoặc không có giấy phép)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Phản hồi quá lớn</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Bị gián đoạn</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Tên</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Tìm kiếm theo tên, thư mục hoặc mô tả</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Làm mới</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>Add thêm</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Loại</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Khối lượng :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>trạng thái</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>Khả năng</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>khuyết tật</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Project Directory không tồn tại</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>tải thất bại</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Không tải được một số kỹ năng</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Khả năng</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Khả năng</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Người dùng toàn cầu</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Chưa có MCP Server trong phạm vi này. Nhấn "Thêm" để tạo mới.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 Kỹ năng tải</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>tải...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>cứu thất bại</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Mã thông số nhập khẩu · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Xác nhận xóa</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Kiểm tra xóa MCP Server " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Chỉ hiện kỹ năng riêng của Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>trạng thái</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>Các buổi</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Cài đặt</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Tải về Status</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>trạng thái xác thực</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Cài đặt Path</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Directory hoạt động</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Chọn Project folder</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>xác nhận thực thi</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Phiên mới</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Bản cập nhật có thể làm gián đoạn tác vụ đang chạy. Tiếp tục?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Đăng xuất?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Làm mới trạng thái sau khi hoàn tất thao tác trong cửa sổ dòng lệnh.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>phát hiện...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Không cài đặt</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Bản gốc (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Không đăng nhập vào</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Đăng nhập vào</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Project Directory không tồn tại</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Không cần xác thực OpenAI</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Tìm trong các phiên đã tải</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Đã lưu trữ</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Làm mới</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Khôi phục tại Terminal</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Bản sao phiên ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Tải thêm</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Tiêu đề</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Directory hoạt động</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Thêm sửa đổi</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Chương ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>tải...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Không phù hợp với các phiên. điều chỉnh các tiêu chí tìm kiếm.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 phiên</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Bỏ lưu trữ</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Lưu trữ</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Lưu trữ phiên này và các phiên con?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Xem chi tiết</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>xe</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Mô hình mặc định</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Sức mạnh của Inference:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Thời gian cho phép:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Tìm kiếm trên web</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Chế độ tự động xóa thiết lập của người dùng và dùng giá trị mặc định của Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>tải lại</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Những thay đổi không được lưu trữ tồn tại.Reloading sẽ loại bỏ chúng.Continue?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Những thay đổi không được</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Bỏ các thay đổi chưa lưu?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>tải...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Đã lưu nhưng thiết lập có mức ưu tiên cao hơn được áp dụng.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Cài đặt Saved</translation>
     </message>
 </context>
 </TS>

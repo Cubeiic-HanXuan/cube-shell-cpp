@@ -10,8 +10,10 @@
 #include <QClipboard>
 #include <QDateTime>
 #include <QFontDatabase>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QIconEngine>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QPainter>
@@ -144,8 +146,8 @@ SessionRowWidget::SessionRowWidget(const sessionui::Row &row, const ClaudeSessio
         avatar->setPixmap(icon(Glyph::Cube, colors.accent).pixmap(30, 30));
         avatar->setFixedSize(36, 36);
         header->addWidget(avatar); header->addSpacing(10);
-        header->addWidget(label(QStringLiteral("Claude Code"), colors, this, false, true));
-        header->addWidget(label(timeLabel(entry.timestampMs, true), colors, this, true));
+        header->addWidget(label(data->assistantName(), colors, this, false, true));
+        header->addWidget(label(timeLabel(entry.timestampMs ? entry.timestampMs : turn.startedAtMs, true), colors, this, true));
         header->addStretch();
         m_layout->addLayout(header);
     } else if (row.kind == Row::ProcessHeading) {
@@ -209,7 +211,10 @@ void SessionRowWidget::buildMessage(const ClaudeSessionEntry &entry, bool user)
         column->setMaximumWidth(720);
         auto *columnLayout = new QVBoxLayout(column); columnLayout->setContentsMargins(0, 0, 0, 0); columnLayout->setSpacing(8);
         auto *header = new QHBoxLayout; header->addStretch();
-        header->addWidget(label(tr("你  ·  %1").arg(timeLabel(entry.timestampMs, true)), m_colors, column, true));
+        const auto time = timeLabel(entry.timestampMs, true);
+        const auto userLabel = !time.isEmpty() ? tr("你  ·  %1").arg(time)
+                                               : QCoreApplication::translate("ClaudeSessionData", "你");
+        header->addWidget(label(userLabel, m_colors, column, true));
         auto *copy = iconButton(Glyph::Copy, tr("复制提问"), m_colors, column);
         connect(copy, &QToolButton::clicked, this, [this, text = entry.text] { QApplication::clipboard()->setText(text); emit copied(); });
         header->addWidget(copy); columnLayout->addLayout(header);
@@ -318,17 +323,18 @@ void SessionRowWidget::buildStep(const ClaudeSessionEntry &entry)
     // expandedEntries 是默认状态的例外集，不能直接用 contains 判断是否展开。
     const bool expanded = m_state.expandAll != m_state.expandedEntries.contains(m_row.entry);
     if (entry.kind == ClaudeSessionEntry::Assistant || entry.kind == ClaudeSessionEntry::Attachment) {
+        buildMessage(entry, false);
         m_layout->setContentsMargins(65, 9, 4, 10);
-        addMarkdown(m_layout, entry.text.left(m_state.fullMessages.contains(m_row.entry) ? entry.text.size() : 6000), m_row.entry);
         return;
     }
     auto *bar = new QHBoxLayout;
     const bool tool = entry.kind == ClaudeSessionEntry::Tool;
     const QString title = tool ? entry.shortToolName() : entry.kind == ClaudeSessionEntry::Thinking ? tr("思考摘要") : tr("系统事件");
-    auto *toggle = textButton(title, m_colors, this);
+    auto *toggle = textButton(fontMetrics().elidedText(title, Qt::ElideMiddle, 220), m_colors, this);
     toggle->setObjectName(QStringLiteral("sessionStepToggle_%1").arg(m_row.entry));
     toggle->setCheckable(true); toggle->setChecked(expanded);
-    toggle->setToolTip(expanded ? tr("收起步骤") : tr("展开步骤"));
+    toggle->setToolTip(toggle->text() == title ? (expanded ? tr("收起步骤") : tr("展开步骤"))
+                                              : Qt::convertFromPlainText(title));
     auto font = toggle->font(); font.setBold(tool); toggle->setFont(font);
     toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     toggle->setIcon(icon(expanded ? Glyph::Chevron : Glyph::Next, m_colors.muted));
@@ -345,10 +351,17 @@ void SessionRowWidget::buildStep(const ClaudeSessionEntry &entry)
     if (tool) {
         QString status = entry.failed ? tr("失败") : !entry.hasResult ? tr("未记录结果")
             : tr("%1 行").arg(entry.result.isEmpty() ? 0 : entry.result.count(QLatin1Char('\n')) + 1);
+        if (entry.toolStatus == "declined") status = tr("已拒绝");
+        else if (entry.toolStatus == "interrupted") status = tr("已中断");
+        else if (entry.exitCode) status = tr("退出码 %1").arg(*entry.exitCode);
+        else if (entry.toolStatus == "inProgress" && !entry.hasResult) status = tr("进行中");
+        else if (entry.hasResult && !entry.failed && entry.result.isEmpty()) status = tr("已完成");
         auto *badge = label(status, m_colors, this, !entry.failed);
         if (entry.failed) badge->setStyleSheet(QStringLiteral("color:%1; background:transparent;").arg(css(m_colors.error)));
         bar->addWidget(badge);
-        if (entry.resultTimestampMs >= entry.timestampMs && entry.timestampMs > 0) {
+        if (entry.durationMs >= 0) {
+            bar->addWidget(label(durationLabel(entry.durationMs), m_colors, this, true));
+        } else if (entry.resultTimestampMs >= entry.timestampMs && entry.timestampMs > 0) {
             auto *duration = label(durationLabel(entry.resultTimestampMs - entry.timestampMs), m_colors, this, true);
             duration->setToolTip(tr("工具调用与结果的日志时间间隔")); bar->addWidget(duration);
         }
@@ -356,7 +369,20 @@ void SessionRowWidget::buildStep(const ClaudeSessionEntry &entry)
     m_layout->addLayout(bar);
     if (!expanded) return;
     if (!tool) { addMarkdown(m_layout, entry.text, m_row.entry); return; }
-    if (entry.isChange()) {
+    if (entry.toolKind == ClaudeSessionEntry::Command) {
+        addCode(m_layout, entry.input["cwd"].toString(), entry.input["command"].toString(),
+                QStringLiteral("shell"), QStringLiteral("%1:command").arg(m_row.entry));
+    } else if (entry.toolKind == ClaudeSessionEntry::Patch) {
+        int index = 0;
+        for (const auto &value : entry.input["changes"].toArray()) {
+            const auto change = value.toObject();
+            const auto kind = change["kind"].toObject();
+            auto heading = kind["type"].toString() + " · " + change["path"].toString();
+            if (kind["move_path"].isString()) heading += " → " + kind["move_path"].toString();
+            addCode(m_layout, heading, change["diff"].toString(), QStringLiteral("diff"),
+                    QStringLiteral("%1:diff:%2").arg(m_row.entry).arg(index++));
+        }
+    } else if (entry.isChange()) {
         if (entry.input.contains(QStringLiteral("old_string"))) {
             addCode(m_layout, tr("修改前 · %1").arg(entry.filePath()), entry.input.value(QStringLiteral("old_string")).toString(), {}, QStringLiteral("%1:before").arg(m_row.entry));
             addCode(m_layout, tr("修改后 · %1").arg(entry.filePath()), entry.input.value(QStringLiteral("new_string")).toString(), {}, QStringLiteral("%1:after").arg(m_row.entry));
@@ -379,9 +405,9 @@ void SessionRowWidget::buildStep(const ClaudeSessionEntry &entry)
         auto *note = label(tr("主会话中的子代理调用记录，不包含独立子代理日志。"), m_colors, this, true);
         note->setWordWrap(true); m_layout->addWidget(note);
     }
-    if (entry.hasResult)
+    if (!entry.result.isEmpty())
         addCode(m_layout, entry.failed ? tr("工具返回 · 失败") : tr("工具返回"), entry.result, {}, QStringLiteral("%1:output").arg(m_row.entry));
-    else m_layout->addWidget(label(tr("日志尚未记录此调用的结果。"), m_colors, this, true));
+    if (!entry.hasResult) m_layout->addWidget(label(tr("日志尚未记录此调用的结果。"), m_colors, this, true));
 }
 // 将各子控件的匹配位置映射回行坐标，供时间线滚动定位；富文本高亮数量设上限避免卡顿。
 QRect SessionRowWidget::highlight(const QString &query)
@@ -408,6 +434,68 @@ QRect SessionRowWidget::highlight(const QString &query)
         if (editor->find(query)) remember(editor->viewport(), editor->cursorRect());
     }
     return match;
+}
+
+int SessionListDelegate::rowHeight(const QFont &font)
+{
+    auto titleFont = font;
+    titleFont.setWeight(QFont::DemiBold);
+    auto bodyFont = font;
+    bodyFont.setBold(false);
+    // 7 px top/bottom padding plus a 3 px gap between the two text lines.
+    return qMax(52, QFontMetrics(titleFont).lineSpacing() + QFontMetrics(bodyFont).lineSpacing() + 17);
+}
+
+QSize SessionListDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
+{
+    const int width = index.column() == 0 ? 200 : option.fontMetrics.horizontalAdvance(index.data().toString()) + 32;
+    return {width, rowHeight(option.font)};
+}
+void SessionListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
+{
+    using namespace sessionui;
+    QStyleOptionViewItem opt(option);
+    initStyleOption(&opt, index);
+    const auto c = colors(QApplication::palette());
+    const bool group = !index.siblingAtColumn(0).data(Qt::UserRole).isValid();
+    const bool selected = opt.state & QStyle::State_Selected;
+    const bool hovered = opt.state & QStyle::State_MouseOver;
+    painter->save();
+    painter->setClipRect(opt.rect);
+    painter->fillRect(opt.rect, selected ? c.accentSoft : hovered ? c.raised : group ? c.surface : c.canvas);
+    QColor divider = c.border; divider.setAlpha(100);
+    painter->setPen(divider);
+    painter->drawLine(opt.rect.bottomLeft(), opt.rect.bottomRight());
+    if (selected && index.column() == 0)
+        painter->fillRect(QRect(opt.rect.left(), opt.rect.top() + 9, 3, opt.rect.height() - 18), c.accent);
+    if (opt.state & QStyle::State_HasFocus) {
+        painter->setPen(QPen(c.accent, 1, Qt::DotLine));
+        painter->drawRect(opt.rect.adjusted(2, 2, -3, -3));
+    }
+    QRect rect = opt.rect.adjusted(14, 7, -16, -7);
+    auto titleFont = opt.font; titleFont.setWeight(QFont::DemiBold);
+    auto bodyFont = opt.font; bodyFont.setBold(false);
+    painter->save();
+    painter->setClipRect(rect);
+    if (index.column() == 0) {
+        if (group) {
+            icon(Glyph::Folder, c.muted).paint(painter, QRect(rect.left(), rect.top() + 1, 17, 17));
+            rect.adjust(26, 0, 0, 0);
+        }
+        const int line = QFontMetrics(titleFont).lineSpacing();
+        painter->setFont(titleFont); painter->setPen(c.text);
+        painter->drawText(QRect(rect.left(), rect.top(), rect.width(), line), Qt::AlignVCenter,
+                          QFontMetrics(titleFont).elidedText(index.data().toString(), Qt::ElideRight, rect.width()));
+        painter->setFont(bodyFont); painter->setPen(c.muted);
+        painter->drawText(QRect(rect.left(), rect.top() + line + 3, rect.width(), QFontMetrics(bodyFont).lineSpacing()), Qt::AlignVCenter,
+                          QFontMetrics(bodyFont).elidedText(index.data(DetailRole).toString(), group ? Qt::ElideMiddle : Qt::ElideRight, rect.width()));
+    } else {
+        painter->setFont(bodyFont); painter->setPen(c.muted);
+        painter->drawText(rect, Qt::AlignRight | Qt::AlignVCenter,
+                          QFontMetrics(bodyFont).elidedText(index.data().toString(), opt.textElideMode, rect.width()));
+    }
+    painter->restore();
+    painter->restore();
 }
 
 QSize SessionDirectoryDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &) const

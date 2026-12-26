@@ -86,6 +86,16 @@ private:
     QVBoxLayout *m_layout = nullptr;
 };
 
+// 列表首列为标题和摘要；Qt::UserRole 保存会话身份，未设置时绘制为分组标题。
+class SessionListDelegate : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    static constexpr int DetailRole = Qt::UserRole + 2;
+    static int rowHeight(const QFont &font);
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+};
+
 // 对话目录使用委托自绘卡片，不为每个历史轮次创建一组子控件。
 class SessionDirectoryDelegate : public QStyledItemDelegate {
 public:

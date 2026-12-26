@@ -275,7 +275,11 @@ void Gutter::paintEvent(QPaintEvent *) { QPainter painter(this); m_editor->paint
 }
 namespace sessionui {
 ElidedLabel::ElidedLabel(const QString &text, QWidget *parent) : QLabel(text, parent)
-{ setTextFormat(Qt::PlainText); setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); setToolTip(text.left(2000)); }
+{
+    setTextFormat(Qt::PlainText);
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    setToolTip(Qt::convertFromPlainText(text.left(2000)));
+}
 void ElidedLabel::paintEvent(QPaintEvent *)
 {
     QPainter p(this); p.setFont(font()); p.setPen(palette().color(QPalette::WindowText));

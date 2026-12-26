@@ -6,6 +6,7 @@
 // 连续读取、搜索后续页与跳转末尾共用分页入口，切换会话后丢弃旧请求的结果。
 
 #include <QWidget>
+#include <functional>
 #include "claude_code/ClaudeSessionStore.h"
 
 class QAction;
@@ -25,9 +26,12 @@ class SessionTimelineView;
 class SessionDetailPanel : public QWidget {
     Q_OBJECT
 public:
+    // 无文件后端时，由调用方提供值捕获的只读分页函数。不要在函数中访问界面对象。
+    using HistoryReader = std::function<SessionHistoryPage(const QString &, const ClaudeSessionSnapshot &)>;
+    explicit SessionDetailPanel(QWidget *parent);
     explicit SessionDetailPanel(ClaudeCodeBackend *backend, QWidget *parent = nullptr);
     // 清空旧会话并读取首批内容；后续由滚动、搜索或「读取全部」继续分页。
-    void openSession(const ClaudeSessionInfo &session);
+    void openSession(const ClaudeSessionInfo &session, HistoryReader reader = {}, bool resumable = true);
     // 清空快照并递增请求编号，使已排队的读取 / 导出回调失效。
     void reset();
     void setNavigationEnabled(bool previous, bool next);
@@ -54,6 +58,7 @@ private:
     // 接收当前请求的快照，再按首屏补齐 / 连续读取状态决定是否继续。
     void onPage(quint64 source, quint64 request, const ClaudeSessionPage &page,
                 const ClaudeSessionSnapshot &snapshot);
+    void applyPage(quint64 request, const ClaudeSessionSnapshot &snapshot, bool complete, const QString &error);
     void updateMetadata();
     void updateDirectory();
     void setFilter(int filter);
@@ -64,6 +69,10 @@ private:
     void readAllOrPause();
 
     ClaudeCodeBackend *m_backend;
+    HistoryReader m_reader;
+    QString m_cursor;
+    QSet<QString> m_seenCursors;
+    bool m_resumable = false;
     ClaudeSessionInfo m_session;
     ClaudeSessionSnapshot m_data = std::make_shared<ClaudeSessionData>();
     quint64 m_source = 0;        // 数据源身份，本地 / 不同 SSH 连接间切换时变化

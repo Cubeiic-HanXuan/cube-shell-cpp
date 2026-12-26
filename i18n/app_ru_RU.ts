@@ -11783,6 +11783,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>Экспортировать полную сессию в фоне...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Ошибка чтения</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12078,6 +12082,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>В журнале не было зафиксировано результата этого звонка.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Прервано</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Завершено</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Отклонено</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Выполняется</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Код выхода %1</translation>
     </message>
 </context>
 <context>
@@ -14331,6 +14355,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Файл изменён другой программой. Загрузите его заново.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Загрузка провалилась</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Спасти неудачно</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Файл изменён другой программой. Загрузите его заново.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Операция не удалась</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Командовые действия отложены</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 не начался (исполняется не найдено или нет разрешения)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Слишком большой ответ</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Прервано</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Поиск по имени, директории или описанию</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Объем :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>Уместно</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>инвалиды</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Каталог проекта не существует</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Загрузка провалилась</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Не удалось загрузить некоторые навыки</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Неспособность</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Умение</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Пользователь Глобальный</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>В этой области нет серверов MCP. Нажмите «Добавить».</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 Загруженные навыки</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Спасти неудачно</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Входные параметры · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Подтвердить удаление</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Удаление MCP сервера «%1»?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Только навыки Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>сеансы</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Ожидает статус</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>Статус аутентификации</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Инсталляция Пут</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Рабочая директория</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Выберите проектную папку</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>подтверждает исполнение</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Новый сеанс</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Обновление может прервать текущие задачи. Продолжить?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Выйти из учётной записи?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Завершив операцию в терминале, обновите статус.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Открытие...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Не установлены</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Неизвестная версия (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Не зарегистрировано в</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Зарегистрирован в</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Каталог проекта не существует</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Авторизация в OpenAI не требуется</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Поиск по загруженным сеансам</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>В архиве</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Реставрация в терминале</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Копирование сессии ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Загрузить ещё</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Рабочая директория</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Последний изменённый</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Сеанс ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Нет соответствующих сессий. корректировать критерии поиска.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 сеансов</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Из архива</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>В архив</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Переместить этот сеанс и его дочерние сеансы в архив?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Подробнее</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>Автомобили</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Модель по умолчанию</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Сила инферэнции:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Модуль разрешения:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Поиск в интернете</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Автоматический режим удаляет настройку пользователя и применяет значение Codex по умолчанию.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>загрузить</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Несчитаны изменения существуют. перегрузка их отменит. продолжить?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Неожиданные изменения</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Отменить несохранённые изменения?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Загрузка...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Сохранено, но действует настройка с более высоким приоритетом.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Настройки спасены</translation>
     </message>
 </context>
 </TS>

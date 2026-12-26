@@ -229,8 +229,6 @@ private:
     // 并入登录 shell PATH 是必需的：dsh 还要在 PATH 上找 pnpm（plugin 子命令转发
     // 给它），而 pnpm 常与 node 不在同一目录。不覆盖 DSH_HOME，沿用默认 ~/.dsh。
     static QProcessEnvironment childEnvironment(const QString &toolPath);
-    // 登录 shell 的完整 PATH（GUI 启动 PATH 不完整时兜底）。
-    static QString loginShellPath();
     // installGlobal/updateGlobal 共用的 npm 子进程启动（占用 m_installer）。
     void runNpmGlobal(const QStringList &args, const QString &startMsg,
                       const QString &okMsg);

@@ -7,6 +7,7 @@
 #include <QLayout>
 #include <QEvent>
 #include <QApplication>
+#include <QJsonArray>
 #include <QPainter>
 #include <QResizeEvent>
 #include <QScrollBar>
@@ -326,8 +327,12 @@ void SessionTimelineView::scrollToEntry(int entry, const QString &query)
         m_state.highlightedEntry = entry; m_state.query = query;
         m_state.fullMessages.insert(entry); m_state.rawMessages.insert(entry); m_state.parameters.insert(entry);
         if (m_state.expandAll) m_state.expandedEntries.remove(entry); else m_state.expandedEntries.insert(entry);
-        for (const auto &suffix : {"input", "output", "before", "after", "content"})
+        for (const auto &suffix : {"input", "output", "before", "after", "content", "command"})
             m_state.expandedCode.insert(QStringLiteral("%1:%2").arg(entry).arg(QLatin1String(suffix)));
+        const auto changes = m_data->entries()[entry].input["changes"].toArray();
+        for (int i = 0; i < changes.size(); ++i)
+            if (changes[i].toObject()["diff"].toString().contains(query, Qt::CaseInsensitive))
+                m_state.expandedCode.insert(QStringLiteral("%1:diff:%2").arg(entry).arg(i));
         int blockIndex = 0;
         for (const auto &block : MarkdownRenderer::splitBlocks(m_data->entries()[entry].text)) {
             if (block.trimmed().startsWith(QLatin1String("```")) && block.contains(query, Qt::CaseInsensitive))

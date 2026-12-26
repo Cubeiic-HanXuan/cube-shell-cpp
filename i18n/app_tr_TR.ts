@@ -11849,6 +11849,10 @@ Toplantı ID : %4</translation>
         <source>正在后台导出完整会话…</source>
         <translation>Toprakta tam bir oturum çıkartmak...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Okuma başarısız</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12144,6 +12148,26 @@ Başlangıç ve son günlüğün özetleri, detaylar tam kayıtta mevcuttur.</tr
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>Bu arama sonuçlarını kaydetmiyor.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Kesintiye uğradı</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Tamamlandı</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Reddedildi</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Devam ediyor</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Çıkış kodu %1</translation>
     </message>
 </context>
 <context>
@@ -14397,6 +14421,353 @@ Yolu düzenlemek için tıklayın (Ctrl+L)</translation>
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Dosya başka bir uygulamada değiştirildi. Yeniden yükleyin.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>yükleme başarısız oldu</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>kurtarma başarısız</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Dosya başka bir uygulamada değiştirildi. Yeniden yükleyin.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>İşlem Başarısız</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Emniyet görev süresi açıldı</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 başlatılamamıştır (yapılabilir bulunmamıştır veya izin bulunmamıştır)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Yanıt çok büyük</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Kesintiye uğradı</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Adı :</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Adı, dizin veya açıklama göre arama</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Yenile</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>ekleme</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Tipi</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Çerçeve :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>statüs</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>izin veriyor</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>Engelli</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Proje dizinleri yok</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>yükleme başarısız oldu</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Bazı beceriler yüklenemedi</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Engelli</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Yetenek</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Global Kullanıcı</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Bu kapsamda MCP Sunucusu yok. Oluşturmak için "Ekle"ye tıklayın.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 Yetenekler Yüklendi</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Yükleme...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>kurtarma başarısız</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>İndirim Parametreleri · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Silmeyi Onayla</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>MCP Sunucu " %1 "'yi Kaldırır mı?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Yalnızca Codex becerilerini göster</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>statüs</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>oturumları</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Temizleme durumu</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>Doğrulama Durumu</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Yürüyüş Yolu</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Çalışma Direktifi</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Proje Dosyası Seçin</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>Uygulamayı doğrulayın</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Yeni oturum</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Güncelleme çalışan görevleri kesintiye uğratabilir. Devam edilsin mi?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Oturum kapatılsın mı?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Terminaldeki işlem bittikten sonra durumu yenileyin.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Keşfetmek...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Yükleme yok</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Bilinmeyen versiyonu (Unknown version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Giriş Yapılmıyor</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Giriş içinde</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Proje dizinleri yok</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>OpenAI kimlik doğrulaması gerekmiyor</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Yüklenen oturumlarda ara</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Arşivlenenler</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Yenile</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Terminal'de kurtarma</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Toplantı Sesi ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Daha fazla yükle</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Başlık</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Çalışma Direktifi</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Son değişiklik</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Toplantı ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Yükleme...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Arama kriterlerini ayarlayın. arama kriterlerini değiştirin.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 Yorumlar</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Arşivden çıkar</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Arşivle</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Bu oturum ve alt oturumları arşivlensin mi?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Ayrıntıları göster</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>araba</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Varsayılan model</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>İfade Gücü :</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>izin modu :</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Web araması</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Otomatik seçeneği kullanıcı ayarını kaldırır ve Codex varsayılanını kullanır.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Yükleme</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Değişenler var. yeniden yükleme bunları ortadan kaldırır. devamı?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Kayıp Değişiklikler</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Kaydedilmemiş değişiklikler atılsın mı?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Yükleme...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Kaydedildi ancak daha yüksek öncelikli bir ayar geçerli.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>ayarları kurtarıldı</translation>
     </message>
 </context>
 </TS>

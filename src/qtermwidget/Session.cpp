@@ -284,7 +284,17 @@ void Session::setArguments(const QStringList &arguments)
 // 对应C++: void Session::setProgram(const QString &)
 void Session::setProgram(const QString &program)
 {
+    _explicitCommand = false;
     _program = ShellCommand::expand(program);
+}
+
+void Session::setProcessCommand(const QString &program, const QStringList &arguments,
+                                const QString &directory)
+{
+    _explicitCommand = true;
+    _program = program;
+    _arguments = arguments;
+    _initialWorkingDir = directory;
 }
 
 // 对应C++: QString Session::initialWorkingDirectory()
@@ -617,7 +627,8 @@ void Session::run()
     // 对于非绝对路径(如ssh),直接使用,让系统在PATH中查找。
     // Windows 无 /bin/sh 之类的回退目标,qtermwidget.cpp 已选好可用的 shell,
     // 这里必须原样透传给 ConPtyProcess,否则会退化成不存在的 Unix 路径。
-    if (exec.startsWith(QLatin1Char('/')) || exec.isEmpty()) {
+    // 显式运行的程序可能在探测后被移除。此时应报告失败，不能把它的参数交给 shell。
+    if (!_explicitCommand && (exec.startsWith(QLatin1Char('/')) || exec.isEmpty())) {
         const QString defaultShell = QStringLiteral("/bin/sh");
 
         if (exec.isEmpty() || (exec.startsWith(QLatin1Char('/')) && !QFileInfo::exists(exec)))

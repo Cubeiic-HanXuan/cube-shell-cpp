@@ -166,6 +166,15 @@ if(CUBESHELL_WITH_LOCALPROC)
         # --- nginx (nginx CLI 驱动部分；纯解析层 NginxConfigParser 在无条件段) ---
         nginx/NginxManager.cpp      # 对应 docs/Nginx可视化管理实现方案.md §4
 
+        # --- 本机 CLI 探测与 Codex 管理 ---
+        util/LocalCli.cpp
+        codex/CodexClient.cpp          # CLI 探测、stdio 请求和版本化配置写入
+        codex/CodexPanel.cpp           # 状态及终端入口
+        codex/CodexSessionPanel.cpp    # 会话列表、详情导航、恢复、归档
+        codex/CodexSessionHistory.cpp  # 分页读取轮次，转换为只读时间线快照
+        codex/CodexSettingsPanel.cpp   # 用户层配置
+        codex/CodexExtensionsPanel.cpp # MCP 与 Skills 列表
+
         # --- DeepSeek Harness（dsh web 本机进程管理；Python 版无对应实现） ---
         dsh/DshManager.cpp          # 托管 dsh web、插件和会话
         dsh/DshConfig.cpp           # Profile / Home 的 cordis.patch.yml

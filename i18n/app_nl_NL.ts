@@ -11852,6 +11852,10 @@ Sessie ID : %4</translation>
         <source>正在后台导出完整会话…</source>
         <translation>Het uitvoeren van volledige sessie in de achtergrond ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Lezen mislukt</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12147,6 +12151,26 @@ Samenvatting van het begin en het einde van de log, details beschikbaar in volle
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>De log heeft het resultaat van deze oproep niet opgenomen.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Onderbroken</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Voltooid</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Geweigerd</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Bezig</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Afsluitcode %1</translation>
     </message>
 </context>
 <context>
@@ -14400,6 +14424,353 @@ Klik om het pad te bewerken (Ctrl+L)</translation>
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Het bestand is extern gewijzigd. Laad het opnieuw.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Loading mislukt</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>redding mislukt</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Het bestand is extern gewijzigd. Laad het opnieuw.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Bewerking Mislukt</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Commandontwikkeling uitgesteld</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 niet gestart (uitvoerbaar niet gevonden of geen toestemming)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Antwoord te groot</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Onderbroken</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Naam</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Zoek naar naam, directory of beschrijving</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>toevoegen</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Verwijderen</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Het bereik:</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>toegestaan</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>Behinderde</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Project directory bestaat niet</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Loading mislukt</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Sommige vaardigheden konden niet worden geladen</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>onmogelijk</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>mogelijk</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Gebruiker wereldwijd</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Geen MCP-servers in dit bereik. Klik op 'Toevoegen'.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 vaardigheden opgeladen</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Loading...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>redding mislukt</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Invoerparameters · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Verwijdering Bevestigen</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>MCP-server ‘%1’ verwijderen?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Alleen Codex-specifieke vaardigheden tonen</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>Sessie</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Instellingen</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Verfrissende status</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>Authentificatie status</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Installeer de route</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>werkdirectie</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Selecteer Project map</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>bevestigen uitvoering</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Nieuwe sessie</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Bijwerken kan lopende taken onderbreken. Doorgaan?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Afmelden?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Vernieuw de status nadat de bewerking in de terminal is voltooid.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Detecteren...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Niet geïnstalleerd</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Onbekende versie (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Niet inloggen</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>geregistreerd in</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Project directory bestaat niet</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Geen OpenAI-authenticatie vereist</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Geladen sessies doorzoeken</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Gearchiveerd</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Herstel in terminal</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Kopieer sessie ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Meer laden</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>werkdirectie</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Laatste gewijzigd</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Sessie ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Loading...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Geen matching sessies. aanpassen van zoekcriteria.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 vergadering</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Uit archief halen</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Archiveren</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Deze sessie en de onderliggende sessies archiveren?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Details bekijken</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>Auto’s</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Standaardmodel</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Inferentie kracht:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>De toestemming modus:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Zoeken op internet</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Automatisch verwijdert de gebruikersinstelling en gebruikt de standaardwaarde van Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Reload</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Opslaan</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Onbeheerde veranderingen bestaan.Reloading zal ze ontkennen.Volgens?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Onbeheerde veranderingen</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Niet-opgeslagen wijzigingen negeren?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Loading...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Opgeslagen, maar een instelling met hogere prioriteit heeft voorrang.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Instellingen gered</translation>
     </message>
 </context>
 </TS>

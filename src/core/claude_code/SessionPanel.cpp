@@ -23,19 +23,16 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
-#include <QPainter>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QStackedWidget>
-#include <QStyledItemDelegate>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 namespace cubeshell {
 namespace {
-constexpr int detailRole = Qt::UserRole + 2;
 constexpr int groupRole = Qt::UserRole + 1;
 class GroupingCombo : public QComboBox {
 public:
@@ -76,58 +73,6 @@ protected:
     }
 private:
     bool m_pending = false;
-};
-// 项目标题 / 路径与会话标题 / 摘要均使用双行布局，紧凑行高仍预留两行字体的完整高度。
-class SessionRowDelegate : public QStyledItemDelegate {
-public:
-    using QStyledItemDelegate::QStyledItemDelegate;
-    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &) const override
-    {
-        return {200, qMax(52, option.fontMetrics.lineSpacing() * 2 + 18)};
-    }
-    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
-    {
-        using namespace sessionui;
-        QStyleOptionViewItem opt(option);
-        initStyleOption(&opt, index);
-        const auto c = colors(QApplication::palette());
-        const bool group = !index.siblingAtColumn(0).data(Qt::UserRole).isValid();
-        const bool selected = opt.state & QStyle::State_Selected;
-        const bool hovered = opt.state & QStyle::State_MouseOver;
-        painter->save();
-        painter->setClipRect(opt.rect);
-        painter->fillRect(opt.rect, selected ? c.accentSoft : hovered ? c.raised : group ? c.surface : c.canvas);
-        QColor divider = c.border; divider.setAlpha(100);
-        painter->setPen(divider);
-        painter->drawLine(opt.rect.bottomLeft(), opt.rect.bottomRight());
-        if (selected && index.column() == 0)
-            painter->fillRect(QRect(opt.rect.left(), opt.rect.top() + 9, 3, opt.rect.height() - 18), c.accent);
-        if (opt.state & QStyle::State_HasFocus) {
-            painter->setPen(QPen(c.accent, 1, Qt::DotLine));
-            painter->drawRect(opt.rect.adjusted(2, 2, -3, -3));
-        }
-        QRect rect = opt.rect.adjusted(14, 7, -16, -7);
-        auto titleFont = opt.font; titleFont.setWeight(QFont::DemiBold);
-        auto bodyFont = opt.font; bodyFont.setBold(false);
-        if (index.column() == 0) {
-            if (group) {
-                icon(Glyph::Folder, c.muted).paint(painter, QRect(rect.left(), rect.top() + 1, 17, 17));
-                rect.adjust(26, 0, 0, 0);
-            }
-            const int line = QFontMetrics(titleFont).lineSpacing();
-            painter->setFont(titleFont); painter->setPen(c.text);
-            painter->drawText(QRect(rect.left(), rect.top(), rect.width(), line), Qt::AlignVCenter,
-                              QFontMetrics(titleFont).elidedText(index.data().toString(), Qt::ElideRight, rect.width()));
-            painter->setFont(bodyFont); painter->setPen(c.muted);
-            painter->drawText(QRect(rect.left(), rect.top() + line + 3, rect.width(), QFontMetrics(bodyFont).lineSpacing()), Qt::AlignVCenter,
-                              QFontMetrics(bodyFont).elidedText(index.data(detailRole).toString(), group ? Qt::ElideMiddle : Qt::ElideRight, rect.width()));
-        } else {
-            painter->setFont(bodyFont); painter->setPen(c.muted);
-            painter->drawText(rect, Qt::AlignRight | Qt::AlignVCenter,
-                              QFontMetrics(bodyFont).elidedText(index.data().toString(), Qt::ElideRight, rect.width()));
-        }
-        painter->restore();
-    }
 };
 QString absoluteTime(qint64 ts)
 {
@@ -235,7 +180,7 @@ void SessionPanel::buildUi()
     m_tree->setRootIsDecorated(true);
     m_tree->setSelectionMode(QAbstractItemView::SingleSelection);
     m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_tree->setItemDelegate(new SessionRowDelegate(m_tree));
+    m_tree->setItemDelegate(new SessionListDelegate(m_tree));
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tree, &QTreeWidget::customContextMenuRequested, this, &SessionPanel::showContextMenu);
     connect(m_tree, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem *item, int) { openItem(item); });
@@ -442,7 +387,7 @@ void SessionPanel::renderTree()
             parent = new QTreeWidgetItem(m_tree);
             parent->setData(0, groupRole, group);
             parent->setText(0, groupTitle);
-            parent->setData(0, detailRole, m_grouping->currentIndex() == 0 ? s.cwd : tr("按最近活跃时间排序"));
+            parent->setData(0, SessionListDelegate::DetailRole, m_grouping->currentIndex() == 0 ? s.cwd : tr("按最近活跃时间排序"));
             parent->setToolTip(0, m_grouping->currentIndex() == 0 ? s.cwd : groupTitle);
             // 仅首次出现的项目默认收起；已操作过的分组沿用用户选择，时间分组仍默认展开。
             parent->setExpanded(m_expandedGroups.value(group, m_grouping->currentIndex() != 0));
@@ -451,7 +396,7 @@ void SessionPanel::renderTree()
         auto *item = new QTreeWidgetItem(parent);
         item->setText(0, s.name.isEmpty() ? tr("无标题会话") : s.name);
         item->setText(1, ClaudeSessionData::relativeTime(s.updatedAtMs));
-        item->setData(0, detailRole, s.lastMessage.isEmpty() ? s.cwd : sessionui::messagePreview(s.lastMessage));
+        item->setData(0, SessionListDelegate::DetailRole, s.lastMessage.isEmpty() ? s.cwd : sessionui::messagePreview(s.lastMessage));
         item->setData(0, Qt::UserRole, index);
         item->setData(0, Qt::UserRole + 3, s.relativePath);
         item->setToolTip(0, tr("%1\n%2\nID：%3\n创建：%4\n最近活跃：%5%6")

@@ -11849,6 +11849,10 @@ Sesi ID : %4</translation>
         <source>正在后台导出完整会话…</source>
         <translation>Mengeksport sesi penuh dalam latar belakang ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Gagal membaca</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12144,6 +12148,26 @@ Ringkasan daripada log permulaan dan akhir, butiran boleh didapati dalam rekod p
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>Log tidak mencatat hasil panggilan ini.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Terganggu</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Ditolak</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Sedang berjalan</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Kod keluar %1</translation>
     </message>
 </context>
 <context>
@@ -14397,6 +14421,353 @@ Klik untuk mengedit laluan (Ctrl+L)</translation>
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Fail diubah oleh aplikasi lain. Muat semula fail.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Penghantaran gagal</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Penyelamat gagal</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Fail diubah oleh aplikasi lain. Muat semula fail.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Operasi Gagal</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Perintah Eksekusi Tarikh Tamat</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 gagal memulakan (tidak boleh dijalankan atau tiada kebenaran)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Respons terlalu besar</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Terganggu</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Nama</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Mencari mengikut nama, direktori, atau penerangan</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Muat Semula</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>menambah</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Padam</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Jenis</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Lapisan :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>dibenarkan</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>Disabiliti</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Direktorat Projek Tidak Ada</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Penghantaran gagal</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Sesetengah kemahiran gagal dimuatkan</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Disabiliti</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Membolehkan</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Pengguna Global</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Tiada MCP Server dalam skop ini. Klik "Tambah" untuk cipta.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 Kemahiran yang diisi</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Pengangkutan...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Penyelamat gagal</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>parameter input · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Sahkan Pemadaman</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Mengesahkan Penghapusan MCP Server " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Tunjukkan kemahiran khusus Codex sahaja</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>Sesi yang</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Tetapan</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Status pembaharuan</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>Status pengesahan</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Pemasangan Jalan</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>direktori kerja</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Pilih folder projek</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>Mengesahkan pelaksanaan</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Sesi baharu</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Kemas kini mungkin mengganggu tugas yang sedang berjalan. Teruskan?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Log keluar?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Muat semula status selepas menyelesaikan operasi dalam terminal.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Pengesanan ...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Tidak dipasang</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Pengenalan kepada versi yang tidak diketahui (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Tidak terdaftar dalam</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Diterbitkan dalam</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Direktorat Projek Tidak Ada</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Pengesahan OpenAI tidak diperlukan</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Cari sesi yang dimuatkan</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Diarkibkan</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Muat Semula</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Kembali ke Terminal</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Perbincangan:Keputusan ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Muatkan lagi</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Tajuk</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>direktori kerja</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Terakhir diubah</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Perbincangan ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Pengangkutan...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Tiada sesi yang sepadan. menyesuaikan kriteria carian.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 Perbincangan</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Keluarkan daripada arkib</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Arkibkan</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Arkibkan sesi ini dan sesi anaknya?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Lihat butiran</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>Kereta</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Model lalai</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Kekuatan Inference :</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Mod Permohonan :</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Carian web</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Automatik mengalih keluar tetapan pengguna dan menggunakan nilai lalai Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Reload</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Simpan</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Perubahan yang tidak disimpan wujud.Reloading akan menyimpannya.Lanjutkan?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Perubahan yang tidak diselesaikan</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Buang perubahan yang belum disimpan?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Pengangkutan...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Disimpan, tetapi tetapan dengan keutamaan lebih tinggi digunakan.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Pengaturan disimpan</translation>
     </message>
 </context>
 </TS>

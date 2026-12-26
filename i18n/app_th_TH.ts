@@ -11849,6 +11849,10 @@ on-failure: เริ่มต้นใหม่เมื่อล้มเห�
         <source>正在后台导出完整会话…</source>
         <translation>การส่งออกเซสชั่นเต็มรูปแบบในพื้นหลัง ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>อ่านไม่สำเร็จ</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12144,6 +12148,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>บันทึกไม่ได้บันทึกผลของการโทรนี้</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>ถูกขัดจังหวะ</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>เสร็จสิ้น</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>ถูกปฏิเสธ</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>กำลังดำเนินการ</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>รหัสออก %1</translation>
     </message>
 </context>
 <context>
@@ -14397,6 +14421,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>ไฟล์ถูกแก้ไขจากภายนอก โปรดโหลดใหม่</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>การโหลดล้มเหลว</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>การบันทึกความล้มเหลว</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>ไฟล์ถูกแก้ไขจากภายนอก โปรดโหลดใหม่</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>การดำเนินการล้มเหลว</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>การดําเนินการตามคําสั่ง</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 ไม่สามารถเริ่มต้นได้ (การดําเนินการไม่ได้พบหรือไม่มีอนุญาต)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>การตอบกลับมีขนาดใหญ่เกินไป</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>ถูกขัดจังหวะ</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>ชื่อ</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>ค้นหาตามชื่อไดเรกทอรีหรือรายละเอียด</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>รีเฟรช</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>เพิ่ม</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>ลบ</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>ประเภท</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>หมายเลข:</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>สถานะ</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>อนุญาต</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>ความผิดปกติ</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>แผนภาพโครงการไม่มี</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>การโหลดล้มเหลว</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>โหลดบางทักษะไม่สำเร็จ</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>ความไม่สามารถ</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>สามารถ</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>ผู้ใช้ทั่วโลก</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>ยังไม่มี MCP Server ในขอบเขตนี้ คลิก "เพิ่ม" เพื่อสร้างใหม่</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 ความสามารถโหลด</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>การโหลด...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>การบันทึกความล้มเหลว</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>พารามิเตอร์การเข้า · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>ยืนยันการลบ</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>ตรวจสอบการลบ MCP Server " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>แสดงเฉพาะทักษะของ Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>สถานะ</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>การประชุม</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>การตั้งค่า</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>สภาพใหม่</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>สถานะการรับรอง</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>ติดตั้งเส้นทาง</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>หลักสูตรการทํางาน</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>เลือกแผนที่โครงการ</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>ตรวจสอบการดําเนินการ</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>เซสชันใหม่</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>การอัปเดตอาจขัดจังหวะงานที่กำลังทำอยู่ ดำเนินการต่อหรือไม่</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>ออกจากระบบหรือไม่</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>รีเฟรชสถานะหลังดำเนินการในเทอร์มินัลเสร็จแล้ว</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>การตรวจจับ...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>ไม่ติดตั้ง</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>ติดตั้ง (เวอร์ชันที่ไม่รู้จัก)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>ไม่เข้าสู่ระบบ</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>เข้าสู่ระบบ</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>แผนภาพโครงการไม่มี</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>ไม่ต้องยืนยันตัวตนกับ OpenAI</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>ค้นหาเซสชันที่โหลดแล้ว</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>เก็บถาวรแล้ว</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>รีเฟรช</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>การกู้คืนใน Terminal</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>การคัดลอกเซสชั่น ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>โหลดเพิ่มเติม</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>ชื่อ</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>หลักสูตรการทํางาน</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>ใหม่ล่าสุด</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>การประชุม ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>การโหลด...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>ไม่มีเซสชันการเข้ากันได้ การปรับตัว κριτήριαการค้นหา</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 การประชุม</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>นำออกจากที่เก็บถาวร</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>เก็บถาวร</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>เก็บเซสชันนี้และเซสชันย่อยถาวรหรือไม่</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>ดูรายละเอียด</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>รถยนต์</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>โมเดลเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>ความแข็งแรงของความต้านทาน:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>โหมดอนุญาต:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>ค้นหาเว็บ</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>โหมดอัตโนมัติจะลบการตั้งค่าของผู้ใช้และใช้ค่าเริ่มต้นของ Codex</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>การโหลด</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>บันทึก</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>มีการเปลี่ยนแปลงที่ไม่ได้บันทึก การดาวน์โหลดจะถูกลบพวกเขา. ต่อไป?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>การเปลี่ยนแปลงที่ไม่มี</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>ทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>การโหลด...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>บันทึกแล้ว แต่การตั้งค่าที่มีลำดับความสำคัญสูงกว่าจะมีผลแทน</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>การตั้งค่าบันทึก</translation>
     </message>
 </context>
 </TS>

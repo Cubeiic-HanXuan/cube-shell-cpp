@@ -11777,6 +11777,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>배경에 완전한 세션을 수출 ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>읽기 실패</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12072,6 +12076,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>로그는 이 전화의 결과를 기록하지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>중단됨</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>완료됨</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>거부됨</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>진행 중</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>종료 코드 %1</translation>
     </message>
 </context>
 <context>
@@ -14325,6 +14349,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>다른 프로그램에서 파일을 변경했습니다. 다시 불러오세요.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>충전 실패</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>실패한 구원</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>다른 프로그램에서 파일을 변경했습니다. 다시 불러오세요.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>작업 실패</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>명령 실행이 정기화되었습니다</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 실패 시작 (실행 가능한 발견되지 않거나 허가 없음)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>응답이 너무 큽니다</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>중단됨</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>이름, 디렉토리 또는 설명에 따라 검색</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>추가하기</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>유형</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>범위 :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>상태</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>가능성</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>장애인</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>프로젝트 디렉터리가 존재하지 않습니다</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>충전 실패</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>일부 스킬을 불러오지 못했습니다</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>불가능한</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>가능성</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>글로벌 사용자</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>현재 범위에 MCP Server가 없습니다. "추가"를 눌러 새로 만드세요.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 능력 충전</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>충전...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>실패한 구원</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>입력 매개 변수 · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>삭제 확인</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>확인 삭제 MCP 서버 " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Codex 전용 스킬만 표시</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>상태</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>세션</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>상태를 새롭게</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>정체성 상태</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>설치 경로</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>작업 디렉토리</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>프로젝트 폴더 선택</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>실행 확인</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>새 세션</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>업데이트하면 실행 중인 작업이 중단될 수 있습니다. 계속할까요?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>로그아웃할까요?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>터미널에서 작업을 마친 후 상태를 새로 고치세요.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>탐지...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>설치되지 않음</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>설치된 버전 (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>로그인하지 않음</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>로그인</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>프로젝트 디렉터리가 존재하지 않습니다</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>OpenAI 인증 불필요</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>불러온 세션 검색</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>보관됨</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>터미널에서 복원</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>녹음기 ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>더 불러오기</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>제목</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>작업 디렉토리</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>마지막 수정</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>회의 ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>충전...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>검색 기준을 조정하지 않음 검색 기준을 수정하지 않음</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 회의</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>보관 해제</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>보관</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>이 세션과 하위 세션을 보관할까요?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>세부 정보 보기</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>자동차</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>기본 모델</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>강도에 대한 강도 :</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>허가 모드 :</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>웹 검색</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>자동을 선택하면 사용자 설정을 삭제하고 Codex 기본값을 사용합니다.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>리로드</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>변화를 잃어버리지 않는다.Reloading은 그들을 삭제할 것입니다.</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>잃어버린 변화</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>저장하지 않은 변경 내용을 버릴까요?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>충전...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>저장했지만 우선순위가 높은 설정이 적용됩니다.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>설정이 저장</translation>
     </message>
 </context>
 </TS>

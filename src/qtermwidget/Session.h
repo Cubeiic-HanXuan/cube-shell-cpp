@@ -110,6 +110,8 @@ public:
     void setArguments(const QStringList &arguments);
     // 对应C++: void setProgram(const QString &)
     void setProgram(const QString &program);
+    // 直接运行已解析的本机程序。文件名和参数均为字面值，不能再次展开环境变量。
+    void setProcessCommand(const QString &program, const QStringList &arguments, const QString &directory);
 
     // 对应C++: QString initialWorkingDirectory()
     QString initialWorkingDirectory() const;
@@ -315,6 +317,7 @@ private:
     bool _fullScripting = false;
 
     // 对应C++: QString _program / QStringList _arguments / _environment / _initialWorkingDir
+    bool _explicitCommand = false;
     QString _program;
     QStringList _arguments;
     QStringList _environment; // 修正: 是字符串列表,不是字典

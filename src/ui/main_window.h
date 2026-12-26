@@ -142,6 +142,9 @@ private:
     // 返回新建的终端（openClaudeTerminal 需要向其发送命令）。
     // 对应Python: cube-shell.py::open_local_terminal_in_selected_folder
     QTermWidget *openLocalTerminalAt(const QString &dir);
+    // 复用本机终端的主题、标签和文件树。program 为空时启动默认 shell。
+    QTermWidget *openLocalProgram(const QString &dir, const QString &program,
+                                  const QStringList &arguments, const QStringList &environment);
     // 在 path 目录新开本机终端，command 非空时在 shell 就绪后自动执行。
     // cubeshell://open-local 的落地点（Finder 快速操作 / Windows 右键菜单）。
     // 对应Python: cube-shell.py::open_local_terminal_at_path
@@ -305,6 +308,7 @@ private:
 #ifdef CUBESHELL_WITH_LOCALPROC
     // DeepSeek Harness 管理面板（本机 dsh web 进程；需 exec + Node.js，鸿蒙摘除）。
     void showDshPanel();
+    void showCodexPanel();
 #endif
 #ifdef CUBESHELL_WITH_LOCALPTY
     // 在新本机终端中执行 claude 命令（Claude Code 面板的 openTerminalRequested）。

@@ -19,6 +19,7 @@
 #include <QEvent>
 #include <QFileDialog>
 #include <QFrame>
+#include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -36,6 +37,7 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QtConcurrentRun>
 
 namespace cubeshell {
 using namespace sessionui;
@@ -57,10 +59,16 @@ QString dateTime(qint64 ms)
     return ms > 0 ? QDateTime::fromMSecsSinceEpoch(ms).toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")) : QCoreApplication::translate("SessionDetailPanel", "未知");
 }
 }
+SessionDetailPanel::SessionDetailPanel(QWidget *parent) : SessionDetailPanel(nullptr, parent) {}
+
 SessionDetailPanel::SessionDetailPanel(ClaudeCodeBackend *backend, QWidget *parent)
     : QWidget(parent), m_backend(backend)
 {
     buildUi();
+    if (!backend) {
+        m_exportAction->setVisible(false);
+        return;
+    }
     connect(backend, &ClaudeCodeBackend::sessionPageReady, this, &SessionDetailPanel::onPage, Qt::QueuedConnection);
     connect(backend, &ClaudeCodeBackend::sessionSourceChanged, this, &SessionDetailPanel::reset);
     connect(backend, &ClaudeCodeBackend::sessionExported, this,
@@ -79,35 +87,48 @@ void SessionDetailPanel::buildUi()
     m_header = new QFrame(this); m_header->setObjectName(QStringLiteral("sessionHeader"));
     auto *headerLayout = new QVBoxLayout(m_header); headerLayout->setContentsMargins(12, 10, 12, 12); headerLayout->setSpacing(10);
     auto *top = new QHBoxLayout; top->setSpacing(8);
-    auto *back = iconButton(Glyph::Back, tr("返回会话列表（Esc）"), c, m_header);
+    const auto headerButton = [&c](Glyph glyph, auto title, QWidget *parent) {
+        auto *button = iconButton(glyph, title(), c, parent);
+        i18n::bind(button, [button, title] {
+            button->setToolTip(title());
+            button->setAccessibleName(title());
+        });
+        return button;
+    };
+    auto *back = headerButton(Glyph::Back, [] { return tr("返回会话列表（Esc）"); }, m_header);
     back->setObjectName(QStringLiteral("sessionBack"));
     connect(back, &QToolButton::clicked, this, &SessionDetailPanel::backRequested); top->addWidget(back);
     auto *mark = new QLabel(m_header); mark->setObjectName(QStringLiteral("sessionMark"));
     mark->setPixmap(icon(Glyph::Cube, c.accent).pixmap(24, 24)); mark->setFixedSize(28, 28); top->addWidget(mark);
     m_title = new HeaderLabel(m_header); m_title->setObjectName(QStringLiteral("sessionTitle"));
     auto bold = m_title->font(); bold.setBold(true); m_title->setFont(bold); top->addWidget(m_title, 1);
-    m_previous = iconButton(Glyph::Previous, tr("上一会话"), c, m_header);
-    m_next = iconButton(Glyph::Next, tr("下一会话"), c, m_header);
+    m_previous = headerButton(Glyph::Previous, [] { return tr("上一会话"); }, m_header);
+    m_next = headerButton(Glyph::Next, [] { return tr("下一会话"); }, m_header);
     top->addWidget(m_previous); top->addWidget(m_next); top->addSpacing(6);
     connect(m_previous, &QToolButton::clicked, this, [this] { emit navigateRequested(-1); });
     connect(m_next, &QToolButton::clicked, this, [this] { emit navigateRequested(1); });
     m_resume = i18n::text(new QPushButton(m_header), [] { return tr("恢复会话"); }); m_resume->setObjectName(QStringLiteral("sessionResume"));
     m_resume->setMinimumHeight(36); // 图标颜色随主题，在 applyTheme 里设置
     i18n::bind(m_resume, [this] {
-        m_resume->setToolTip(tr("在所属本地 / SSH 终端中恢复会话"));
+        m_resume->setToolTip(m_backend ? tr("在所属本地 / SSH 终端中恢复会话") : tr("恢复会话"));
     });
     m_resume->setCursor(Qt::PointingHandCursor);
     connect(m_resume, &QPushButton::clicked, this, [this] { emit resumeRequested(m_session); }); top->addWidget(m_resume);
-    auto *more = iconButton(Glyph::More, tr("更多操作"), c, m_header);
+    auto *more = headerButton(Glyph::More, [] { return tr("更多操作"); }, m_header);
     auto *menu = new QMenu(more);
-    menu->addAction(tr("刷新会话"), this, &SessionDetailPanel::refreshRequested);
-    m_exportAction = menu->addAction(tr("导出完整会话…"), this, &SessionDetailPanel::exportFile);
-    menu->addAction(tr("复制会话 ID"), this, [this] { QApplication::clipboard()->setText(m_session.sessionId); m_status->setText(tr("已复制会话 ID")); });
+    const auto addAction = [menu, this](auto title, auto callback) {
+        auto *action = menu->addAction(title(), this, callback);
+        i18n::bind(menu, [action, title] { action->setText(title()); });
+        return action;
+    };
+    addAction([] { return tr("刷新会话"); }, &SessionDetailPanel::refreshRequested);
+    m_exportAction = addAction([] { return tr("导出完整会话…"); }, &SessionDetailPanel::exportFile);
+    addAction([] { return tr("复制会话 ID"); }, [this] { QApplication::clipboard()->setText(m_session.sessionId); m_status->setText(tr("已复制会话 ID")); });
     menu->addSeparator();
-    menu->addAction(tr("展开所有工具步骤"), this, [this] { m_timeline->setStepsExpanded(true); });
-    menu->addAction(tr("收起所有工具步骤"), this, [this] { m_timeline->setStepsExpanded(false); });
-    menu->addAction(tr("折叠所有执行过程"), this, [this] { m_timeline->setProcessesCollapsed(true); });
-    menu->addAction(tr("展开所有执行过程"), this, [this] { m_timeline->setProcessesCollapsed(false); });
+    addAction([] { return tr("展开所有工具步骤"); }, [this] { m_timeline->setStepsExpanded(true); });
+    addAction([] { return tr("收起所有工具步骤"); }, [this] { m_timeline->setStepsExpanded(false); });
+    addAction([] { return tr("折叠所有执行过程"); }, [this] { m_timeline->setProcessesCollapsed(true); });
+    addAction([] { return tr("展开所有执行过程"); }, [this] { m_timeline->setProcessesCollapsed(false); });
     more->setMenu(menu); more->setPopupMode(QToolButton::InstantPopup); top->addWidget(more);
     headerLayout->addLayout(top);
 
@@ -118,33 +139,38 @@ void SessionDetailPanel::buildUi()
     auto *folder = new QLabel(projectChip); folder->setObjectName(QStringLiteral("sessionProjectIcon"));
     folder->setPixmap(icon(Glyph::Folder, c.muted).pixmap(16, 16)); pathLayout->addWidget(folder);
     m_project = new HeaderLabel(projectChip); pathLayout->addWidget(m_project, 1);
-    auto *copyPath = iconButton(Glyph::Copy, tr("复制项目路径"), c, projectChip);
+    auto *copyPath = headerButton(Glyph::Copy, [] { return tr("复制项目路径"); }, projectChip);
     copyPath->setFixedSize(26, 28);
     connect(copyPath, &QToolButton::clicked, this, [this] { QApplication::clipboard()->setText(m_session.cwd); m_status->setText(tr("已复制项目路径")); });
     pathLayout->addWidget(copyPath); info->addWidget(projectChip, 2);
     m_metadata = new HeaderLabel(m_header); m_metadata->setObjectName(QStringLiteral("sessionMetadata")); info->addWidget(m_metadata, 3);
     m_failures = new QToolButton(m_header); m_failures->setObjectName(QStringLiteral("sessionFailures"));
-    m_failures->setCheckable(true); m_failures->setToolTip(tr("仅查看失败的工具步骤")); m_failures->hide();
+    m_failures->setCheckable(true); m_failures->hide();
+    i18n::bind(m_failures, [this] { m_failures->setToolTip(tr("仅查看失败的工具步骤")); });
     connect(m_failures, &QToolButton::clicked, this, [this](bool checked) { setFilter(checked ? SessionTimelineView::Failures : SessionTimelineView::All); });
     info->addWidget(m_failures);
     auto *segments = new QFrame(m_header); segments->setObjectName(QStringLiteral("sessionSegments"));
     auto *segmentLayout = new QHBoxLayout(segments); segmentLayout->setContentsMargins(3, 3, 3, 3); segmentLayout->setSpacing(2);
     m_filterGroup = new QButtonGroup(this); m_filterGroup->setObjectName(QStringLiteral("sessionDetailFilter"));
-    const QStringList filters{tr("全部"), tr("对话"), tr("改动")};
-    for (int i = 0; i < filters.size(); ++i) {
+    for (int i = SessionTimelineView::All; i <= SessionTimelineView::Changes; ++i) {
         auto *button = new QToolButton(segments); button->setObjectName(QStringLiteral("sessionFilter_%1").arg(i));
-        button->setProperty("sessionSegment", true); button->setText(filters[i]); button->setCheckable(true);
+        button->setProperty("sessionSegment", true); button->setCheckable(true);
         button->setCursor(Qt::PointingHandCursor); button->setMinimumSize(46, 27);
         m_filterGroup->addButton(button, i); segmentLayout->addWidget(button);
         if (!i) button->setChecked(true);
     }
+    i18n::bind(segments, [this] {
+        m_filterGroup->button(SessionTimelineView::All)->setText(tr("全部"));
+        m_filterGroup->button(SessionTimelineView::Conversation)->setText(tr("对话"));
+        m_filterGroup->button(SessionTimelineView::Changes)->setText(tr("改动"));
+    });
     connect(m_filterGroup, &QButtonGroup::idClicked, this, &SessionDetailPanel::setFilter);
     info->addWidget(segments);
-    m_directoryToggle = iconButton(Glyph::Sidebar, tr("显示 / 隐藏对话目录"), c, m_header);
+    m_directoryToggle = headerButton(Glyph::Sidebar, [] { return tr("显示 / 隐藏对话目录"); }, m_header);
     m_directoryToggle->setObjectName(QStringLiteral("sessionDirectoryToggle"));
     m_directoryToggle->setCheckable(true); m_directoryToggle->setChecked(true);
     info->addWidget(m_directoryToggle);
-    auto *searchToggle = iconButton(Glyph::Search, tr("搜索会话（%1）").arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)), c, m_header);
+    auto *searchToggle = headerButton(Glyph::Search, [] { return tr("搜索会话（%1）").arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)); }, m_header);
     connect(searchToggle, &QToolButton::clicked, this, &SessionDetailPanel::focusSearch); info->addWidget(searchToggle);
     headerLayout->addLayout(info);
 
@@ -155,9 +181,9 @@ void SessionDetailPanel::buildUi()
         m_search->setPlaceholderText(tr("搜索消息、命令、参数与输出…"));
     }); m_search->setClearButtonEnabled(true); searchLayout->addWidget(m_search, 1);
     m_matchLabel = new QLabel(m_searchBar); searchLayout->addWidget(m_matchLabel);
-    auto *prevMatch = iconButton(Glyph::Previous, tr("上个匹配（Shift+Enter）"), c, m_searchBar);
-    auto *nextMatch = iconButton(Glyph::Next, tr("下个匹配（Enter）"), c, m_searchBar);
-    auto *closeSearch = iconButton(Glyph::Close, tr("关闭搜索"), c, m_searchBar);
+    auto *prevMatch = headerButton(Glyph::Previous, [] { return tr("上个匹配（Shift+Enter）"); }, m_searchBar);
+    auto *nextMatch = headerButton(Glyph::Next, [] { return tr("下个匹配（Enter）"); }, m_searchBar);
+    auto *closeSearch = headerButton(Glyph::Close, [] { return tr("关闭搜索"); }, m_searchBar);
     searchLayout->addWidget(prevMatch); searchLayout->addWidget(nextMatch); searchLayout->addWidget(closeSearch);
     connect(prevMatch, &QToolButton::clicked, this, [this] { findText(true); });
     connect(nextMatch, &QToolButton::clicked, this, [this] { findText(false); });
@@ -279,6 +305,13 @@ void SessionDetailPanel::changeEvent(QEvent *event)
 {
     // 调色板 / 样式切换可能连续触发多次事件，合并到下一轮事件循环，避免重入刷新。
     QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange && m_status && !m_session.sessionId.isEmpty()) {
+        m_rebuildingView = true;
+        m_timeline->setSnapshot(m_data, m_eof);
+        updateDirectory();
+        m_rebuildingView = false;
+        updateMetadata();
+    }
     if (m_status && !m_themePending && (event->type() == QEvent::ApplicationPaletteChange || event->type() == QEvent::PaletteChange
         || event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange)) {
         m_themePending = true;
@@ -299,19 +332,24 @@ void SessionDetailPanel::applyResponsiveLayout()
 }
 void SessionDetailPanel::reset()
 {
-    ++m_request; ++m_exportRequest; m_source = m_backend->sessionSource();
+    ++m_request; ++m_exportRequest; m_source = m_backend ? m_backend->sessionSource() : 0;
+    m_reader = {}; m_cursor.clear(); m_seenCursors.clear(); m_resumable = false;
     m_session = {}; m_data = std::make_shared<ClaudeSessionData>(); m_offset = 0;
     m_pending = m_eof = m_loadAll = m_autoFill = m_jumpToEnd = m_searchAfterLoad = false;
     m_loadError.clear(); m_searchIndex = -1;
     m_timeline->clear(); m_directory->clear(); m_directoryCount->setText(QStringLiteral("0"));
     m_title->clear(); m_metadata->clear(); m_project->clear(); m_status->clear(); m_matchLabel->clear();
+    m_title->setToolTip({}); m_metadata->setToolTip({}); m_project->setToolTip({});
+    m_search->clear(); m_searchBar->hide();
     m_exportAction->setEnabled(true); m_resume->setEnabled(false); m_failures->hide();
 }
-void SessionDetailPanel::openSession(const ClaudeSessionInfo &session)
+void SessionDetailPanel::openSession(const ClaudeSessionInfo &session, HistoryReader reader, bool resumable)
 {
     reset(); m_session = session; m_autoFill = true;
-    m_title->setText(session.name); m_title->setToolTip(session.name);
-    m_search->clear(); m_searchBar->hide(); setFilter(SessionTimelineView::All);
+    m_reader = std::move(reader); m_resumable = resumable;
+    m_title->setText(session.name); m_title->setToolTip(Qt::convertFromPlainText(session.name));
+    setFilter(SessionTimelineView::All);
+    m_timeline->setSnapshot(m_data, false);
     updateMetadata(); applyResponsiveLayout(); loadMore();
 }
 void SessionDetailPanel::setNavigationEnabled(bool previous, bool next)
@@ -321,23 +359,49 @@ void SessionDetailPanel::setNavigationEnabled(bool previous, bool next)
 void SessionDetailPanel::focusSearch() { m_searchBar->show(); m_search->setFocus(); m_search->selectAll(); }
 void SessionDetailPanel::loadMore()
 {
-    if (m_pending || m_eof || m_session.relativePath.isEmpty()) return;
+    if (m_pending || m_eof || (!m_reader && (!m_backend || m_session.relativePath.isEmpty()))) return;
     m_pending = true; m_loadError.clear(); updateMetadata();
-    m_backend->readSessionPage(m_session, m_offset, ++m_request, m_data);
+    const auto request = ++m_request;
+    if (!m_reader) {
+        m_backend->readSessionPage(m_session, m_offset, request, m_data);
+        return;
+    }
+    auto *watcher = new QFutureWatcher<SessionHistoryPage>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, request, watcher] {
+        watcher->deleteLater();
+        if (request != m_request) return;
+        auto page = watcher->result();
+        if (page.error.isEmpty() && (!page.snapshot || m_seenCursors.contains(page.nextCursor)))
+            page.error = tr("读取失败");
+        if (page.error.isEmpty()) {
+            m_cursor = page.nextCursor;
+            if (!m_cursor.isEmpty()) m_seenCursors.insert(m_cursor);
+        }
+        applyPage(request, page.snapshot, m_cursor.isEmpty(), page.error);
+    });
+    watcher->setFuture(QtConcurrent::run(m_reader, m_cursor, m_data));
 }
 void SessionDetailPanel::onPage(quint64 source, quint64 request, const ClaudeSessionPage &page,
                                 const ClaudeSessionSnapshot &snapshot)
 {
     // 先校验身份再修改 pending / offset，旧请求即使失败也不能干扰当前会话。
     if (source != m_source || request != m_request) return;
+    if (page.error.isEmpty()) m_offset = page.nextOffset;
+    applyPage(request, snapshot, page.endOfFile, page.error);
+}
+void SessionDetailPanel::applyPage(quint64 request, const ClaudeSessionSnapshot &snapshot,
+                                   bool complete, const QString &error)
+{
     m_pending = false;
-    if (!page.error.isEmpty()) {
-        m_loadAll = m_autoFill = false; m_loadError = page.error; updateMetadata(); return;
+    if (!error.isEmpty()) {
+        m_loadAll = m_autoFill = false; m_loadError = error;
+        if (m_data->entries().isEmpty()) m_timeline->clear();
+        updateMetadata(); return;
     }
-    m_data = snapshot; m_offset = page.nextOffset; m_eof = page.endOfFile;
+    m_data = snapshot; m_eof = complete;
     if (!m_data->summary().cwd.isEmpty()) m_session.cwd = m_data->summary().cwd;
     if (!m_data->summary().name.isEmpty()) m_session.name = m_data->summary().name;
-    m_title->setText(m_session.name); m_title->setToolTip(m_session.name);
+    m_title->setText(m_session.name); m_title->setToolTip(Qt::convertFromPlainText(m_session.name));
     m_rebuildingView = true;
     m_timeline->setSnapshot(m_data, m_eof);
     updateDirectory(); m_rebuildingView = false;
@@ -345,10 +409,11 @@ void SessionDetailPanel::onPage(quint64 source, quint64 request, const ClaudeSes
         m_loadAll = m_autoFill = false;
         if (m_jumpToEnd) { m_jumpToEnd = false; m_timeline->scrollToLatest(); }
         if (m_searchAfterLoad) { m_searchAfterLoad = false; findText(m_searchBackwards); }
-    } else if (m_loadAll || (m_autoFill && m_data->entries().size() < 80)) {
+    } else if (m_loadAll || (m_autoFill && (m_reader ? m_timeline->verticalScrollBar()->maximum() < 220
+                                                      : m_data->entries().size() < 80))) {
         // 续读留出事件循环间隙，避免连续大页阻塞交互；回调执行前再次检查会话身份和暂停态。
-        QTimer::singleShot(15, this, [this, source, request] {
-            if (m_source == source && m_request == request && (m_loadAll || m_autoFill)) loadMore();
+        QTimer::singleShot(15, this, [this, request] {
+            if (m_request == request && (m_loadAll || m_autoFill)) loadMore();
         });
     } else m_autoFill = false;
     updateMetadata();
@@ -357,23 +422,24 @@ void SessionDetailPanel::updateMetadata()
 {
     if (!m_status) return;
     m_project->setText(m_session.cwd.isEmpty() ? tr("项目目录未知") : m_session.cwd);
-    m_project->setToolTip(m_session.cwd);
+    m_project->setToolTip(Qt::convertFromPlainText(m_session.cwd));
     const auto models = m_data->models().join(QStringLiteral(" / "));
     QString metadata = tr("%1 次提问  ·  %2 次工具调用").arg(m_data->turns().size()).arg(m_data->toolCount());
     if (width() >= 1150 && !models.isEmpty()) metadata += QStringLiteral("  ·  ") + models;
     if (!m_eof) metadata += tr("  ·  已加载部分");
     m_metadata->setText(metadata);
-    m_metadata->setToolTip(tr("创建：%1\n最近活跃：%2\n模型：%3\n会话 ID：%4")
+    m_metadata->setToolTip(Qt::convertFromPlainText(tr("创建：%1\n最近活跃：%2\n模型：%3\n会话 ID：%4")
         .arg(dateTime(m_data->summary().startedAtMs ? m_data->summary().startedAtMs : m_session.startedAtMs),
-             dateTime(m_session.updatedAtMs), models, m_session.sessionId));
+             dateTime(m_session.updatedAtMs), models, m_session.sessionId)));
     m_failures->setVisible(m_data->failureCount() > 0);
     m_failures->setText(tr("%1 失败").arg(m_data->failureCount()));
-    m_resume->setEnabled(!ClaudeSessionData::resumeCommand(m_session).isEmpty());
+    m_resume->setEnabled(m_resumable && (m_reader ? !m_session.cwd.isEmpty()
+                                                : !ClaudeSessionData::resumeCommand(m_session).isEmpty()));
     m_loadMore->setVisible(!m_eof); m_loadMore->setEnabled(!m_pending);
     m_readAll->setVisible(!m_eof); m_readAll->setText(m_loadAll ? tr("暂停读取") : tr("读取全部"));
-    QString status = m_eof ? tr("历史已完整读取  ·  %1 轮对话").arg(m_data->turns().size())
-        : tr("%1  %2 / %3 KiB").arg(m_pending ? tr("读取中…") : tr("按需加载"))
-            .arg(m_offset / 1024).arg(m_session.fileSize / 1024);
+    QString status = m_pending ? tr("读取中…") : tr("按需加载");
+    if (m_eof) status = tr("历史已完整读取  ·  %1 轮对话").arg(m_data->turns().size());
+    else if (!m_reader) status = tr("%1  %2 / %3 KiB").arg(status).arg(m_offset / 1024).arg(m_session.fileSize / 1024);
     if (m_data->malformedLines() || (m_eof && m_data->hasIncompleteLine()))
         status += tr("  ·  %1 条损坏/超长记录，%2 条不完整末行，可导出原始日志")
             .arg(m_data->malformedLines()).arg(m_data->hasIncompleteLine() ? 1 : 0);
@@ -395,7 +461,7 @@ void SessionDetailPanel::updateDirectory()
         if (turn.failures) stats += tr("  ·  %1 次失败").arg(turn.failures);
         item->setData(StatsRole, stats); item->setData(FailureRole, turn.failures);
         item->setData(ReplyRole, turn.replyPreview.isEmpty() ? tr("未记录最终回复") : messagePreview(turn.replyPreview));
-        item->setData(HasReplyRole, turn.firstReply >= 0); item->setToolTip(turn.question.left(2000));
+        item->setData(HasReplyRole, turn.firstReply >= 0); item->setToolTip(Qt::convertFromPlainText(turn.question.left(2000)));
         if (i == m_timeline->currentTurn()) m_directory->setCurrentItem(item);
         ++row;
     }
@@ -439,6 +505,7 @@ void SessionDetailPanel::readAllOrPause()
 }
 void SessionDetailPanel::exportFile()
 {
+    if (!m_backend) return;
     QString selected = tr("Markdown 文档 (*.md)");
     const auto path = QFileDialog::getSaveFileName(this, tr("导出完整会话（当前文件快照）"),
         m_session.sessionId + QStringLiteral(".md"), selected + QStringLiteral(";;") + tr("原始 JSONL (*.jsonl)"), &selected);

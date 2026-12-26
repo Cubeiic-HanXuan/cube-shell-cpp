@@ -11852,6 +11852,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>पूरे सत्र में पृष्ठभूमि में निर्यात ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>पढ़ने में विफल</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12147,6 +12151,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>लॉग ने इस कॉल के परिणाम को रिकॉर्ड नहीं किया है।</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>बाधित</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>पूर्ण</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>अस्वीकृत</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>जारी है</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>निकास कोड %1</translation>
     </message>
 </context>
 <context>
@@ -14400,6 +14424,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>फ़ाइल को किसी अन्य ऐप में बदला गया है। इसे फिर से लोड करें।</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>लोड असफल</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>असफल बचाव</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>फ़ाइल को किसी अन्य ऐप में बदला गया है। इसे फिर से लोड करें।</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>ऑपरेशन विफल</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>कमांड निष्पादन का समय निर्धारित</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 प्रारंभ करने में विफल रहा (प्रदर्शन नहीं पाया या अनुमति नहीं मिली)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>प्रतिक्रिया बहुत बड़ी है</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>बाधित</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>नाम</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>नाम, निर्देशिका या विवरण के अनुसार खोज</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>रिफ्रेश करें</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>जोड़ें</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>हटाएं</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>प्रकार</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>स्कोप :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>स्थिति</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>सक्षम</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>विकलांग</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>प्रोजेक्ट निर्देशिका मौजूद नहीं है</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>लोड असफल</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>कुछ कौशल लोड नहीं हो सके</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>अक्षम</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>सक्षम</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>वैश्विक उपयोगकर्ता</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>इस दायरे में कोई MCP Server नहीं है। नया बनाने के लिए "जोड़ें" पर क्लिक करें।</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 कौशल लोड</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>लोड...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>असफल बचाव</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>आउटपुट पैरामीटर · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>हटाने की पुष्टि करें</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>MCP सर्वर " %1 " को हटाने की पुष्टि करें?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>केवल Codex के कौशल दिखाएँ</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>स्थिति</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>सत्र</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>सेटिंग्स</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>ताजा स्थिति</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>सत्यापन की स्थिति</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>स्थापित मार्ग</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>कार्य निर्देशिका</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>परियोजना फ़ोल्डर का चयन करें</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>निष्पादन की पुष्टि</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>नया सत्र</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>अपडेट से चल रहे काम रुक सकते हैं। जारी रखें?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>साइन आउट करें?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>टर्मिनल में काम पूरा करने के बाद स्थिति रीफ़्रेश करें।</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>पता लगाने...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>स्थापित नहीं</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>अज्ञात संस्करण (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>नहीं लॉग इन</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>लॉग इन</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>प्रोजेक्ट निर्देशिका मौजूद नहीं है</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>OpenAI प्रमाणीकरण की ज़रूरत नहीं है</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>लोड किए गए सत्र खोजें</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>संग्रहीत</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>रिफ्रेश करें</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>टर्मिनल में पुनर्स्थापना</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>सत्र की प्रतिलिपि ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>और लोड करें</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>शीर्षक</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>कार्य निर्देशिका</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>अंतिम संशोधित</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>पदों की संख्या ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>लोड...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>कोई अनुकूलन नहीं है. खोज मानदंडों को समायोजित करें.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 सत्र</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>संग्रह से निकालें</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>संग्रह में रखें</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>इस सत्र और इसके उप-सत्रों को संग्रह में रखें?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>विवरण देखें</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>गाड़ी</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>डिफ़ॉल्ट मॉडल</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>इंजेक्शन की ताकत:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>अनुमति के तरीके:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>वेब खोज</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>स्वचालित मोड उपयोगकर्ता सेटिंग हटाकर Codex का डिफ़ॉल्ट मान लागू करता है।</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>रिहाई</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>सहेजें</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>अप्रत्याशित परिवर्तन मौजूद हैं. पुनरारंभ उन्हें खारिज करेगा. आगे?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>असफल बदलाव</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>बिना सहेजे बदलाव छोड़ें?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>लोड...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>सहेज लिया गया है, लेकिन अधिक प्राथमिकता वाली सेटिंग लागू है।</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>सेटअप बचाए गए</translation>
     </message>
 </context>
 </TS>

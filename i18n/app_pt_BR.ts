@@ -11852,6 +11852,10 @@ Sessão ID : %4</translation>
         <source>正在后台导出完整会话…</source>
         <translation>Exportação de sessão completa em fundo...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Falha na leitura</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12147,6 +12151,26 @@ Resumo do início e fim do log, detalhes disponíveis em registro completo.</tra
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>O log não registou o resultado desta chamada.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Interrompido</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Concluído</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Recusado</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Em andamento</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Código de saída %1</translation>
     </message>
 </context>
 <context>
@@ -14400,6 +14424,353 @@ Clique para editar o caminho (Ctrl+L)</translation>
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>O arquivo foi alterado externamente. Recarregue-o.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Carga falhou</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Salvação fracassada</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>O arquivo foi alterado externamente. Recarregue-o.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Operação Falhou</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Execução do comando terminada</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 não foi iniciado (executável não encontrado ou não há permissão)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Resposta muito grande</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Interrompido</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Pesquisa por nome, diretório ou descrição</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>Adicionar</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Áreas de alcance:</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Estatuto</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>Atividade</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>Disabilidades</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Diretório do projeto não existe</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Carga falhou</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Não foi possível carregar algumas habilidades</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Desacreditável</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Possibilitar</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Usuário Global</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Nenhum servidor MCP neste escopo. Clique em "Adicionar".</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 habilidades carregadas</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Carregando...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Salvação fracassada</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Parâmetros de entrada · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Confirmar Exclusão</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Excluir o servidor MCP “%1”?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Mostrar apenas habilidades do Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Estatuto</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>Sessões</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Configurações</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Revisão do status</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>Estatuto de autenticação</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Instalação de caminho</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Diretório de Trabalho</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Selecione o Projeto Folha</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>Confirmando a execução</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Nova sessão</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>A atualização pode interromper tarefas em execução. Continuar?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Sair da conta?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Atualize o status após concluir a operação no terminal.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Detetando...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Não instalado</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Instalado (versão desconhecida)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Não logado em</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Inscreva-se em</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Diretório do projeto não existe</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Autenticação da OpenAI não necessária</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Pesquisar nas sessões carregadas</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Arquivadas</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Restauração no Terminal</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Sessão ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Carregar mais</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Diretório de Trabalho</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Última Modificação</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Sessão ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Carregando...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Não há sessões de correspondência. ajuste os critérios de pesquisa.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 Sessões</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Desarquivar</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Arquivar</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Arquivar esta sessão e suas subsessões?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Ver detalhes</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>carro</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Modelo padrão</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Força de Inferência:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Modo de permissão:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Pesquisa na web</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Automático remove a configuração do usuário e usa o padrão do Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Reload</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>As mudanças não foram feitas.Reloading irá descartá-las.Continua?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Mudanças inesgotadas</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Descartar alterações não salvas?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Carregando...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Salvo, mas uma configuração de maior prioridade prevalece.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Atualizações salvas</translation>
     </message>
 </context>
 </TS>

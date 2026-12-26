@@ -14,6 +14,7 @@
 #include <QSet>
 #include <QStringList>
 #include <memory>
+#include <optional>
 
 namespace cubeshell {
 
@@ -36,6 +37,7 @@ struct ClaudeSessionInfo {
 // 一个可展示条目；工具调用和结果归并到同一条目，不把 tool_result 当成用户提问。
 struct ClaudeSessionEntry {
     enum Kind { User, Assistant, Tool, Thinking, System, Attachment };
+    enum ToolKind { ByName, Command, Patch, Other };
     Kind kind = System;
     QString text;
     QString toolId;
@@ -47,6 +49,11 @@ struct ClaudeSessionEntry {
     qint64 timestampMs = 0;
     qint64 resultTimestampMs = 0; // 与调用时间之差仅为日志记录间隔
     int turn = -1; // -1 表示第一条用户提问之前的记录
+    bool progress = false; // 明确标为中途说明的助手消息不能充当最终回复
+    ToolKind toolKind = ByName; // 结构化记录按类型判断，避免同名 MCP 工具被当成文件修改
+    QString toolStatus; // 可选的原始状态，区别于返回文本
+    qint64 durationMs = -1;
+    std::optional<int> exitCode;
 
     QString shortToolName() const;
     QString filePath() const;
@@ -76,6 +83,11 @@ struct ClaudeSessionTurn {
 // 增量 JSONL 解析器，保留可展示内容，不展开图片字节或加密思考数据。
 class ClaudeSessionData {
 public:
+    ClaudeSessionData() = default;
+    // 结构化历史共用时间线数据模型，无需先合成 Claude JSONL 或伪造工具结果。
+    ClaudeSessionData(const ClaudeSessionInfo &session, const QString &assistant, const QString &model);
+    void appendTurn(const QString &id, QList<ClaudeSessionEntry> entries);
+    const QString &assistantName() const { return m_assistant; }
     // 追加原始字节；到达快照末尾时尝试解析无换行的完整末行，半行仍保留待续。
     void append(const QByteArray &bytes, bool endOfFile = false);
     // 接收一条已解码记录；首尾采样之间不连续时用此入口，避免拼接无关半行。
@@ -115,6 +127,8 @@ private:
     QHash<QString, QJsonObject> m_pendingResults; // 先于调用出现的结果，待调用到达后关联
     QList<ClaudeSessionEntry> m_entries;
     QList<int> m_turns; // 用户提问在 m_entries 中的起始索引
+    QList<int> m_otherStarts; // 没有提问的独立轮次，避免把历史并入上一轮
+    QString m_assistant = QStringLiteral("Claude Code");
     ClaudeSessionInfo m_summary;
     QStringList m_models;
     int m_titlePriority = 0; // 首条提问 < summary < ai-title < custom-title
@@ -125,6 +139,13 @@ private:
 
 // 界面只读已发布快照；后台必须复制解析器再追加，不能通过别名修改已发布实例。
 using ClaudeSessionSnapshot = std::shared_ptr<const ClaudeSessionData>;
+
+// 以游标分页的结构化会话。空游标表示最后一页，错误时保留原快照和游标。
+struct SessionHistoryPage {
+    ClaudeSessionSnapshot snapshot;
+    QString nextCursor;
+    QString error;
+};
 
 } // namespace cubeshell
 Q_DECLARE_METATYPE(cubeshell::ClaudeSessionSnapshot)

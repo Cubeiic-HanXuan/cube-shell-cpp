@@ -11808,6 +11808,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>Εξαγωγή πλήρους συνεδρίασης στο υπόβαθρο ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Αποτυχία ανάγνωσης</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12103,6 +12107,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>Το λογότυπο δεν έχει καταγράψει το αποτέλεσμα αυτής της κλήσης.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Διακόπηκε</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Ολοκληρώθηκε</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Απορρίφθηκε</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Σε εξέλιξη</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Κωδικός εξόδου %1</translation>
     </message>
 </context>
 <context>
@@ -14356,6 +14380,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Το αρχείο τροποποιήθηκε εξωτερικά. Φορτώστε το ξανά.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Η φόρτιση αποτύχει</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Σωτήστε αποτυχημένο</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Το αρχείο τροποποιήθηκε εξωτερικά. Φορτώστε το ξανά.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Operation Failed</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Η εκτέλεση της εντολής ξεκινάει</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 αποτυγχάνει να ξεκινήσει (εκτελεστική δεν βρέθηκε ή δεν έχει άδεια)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Πολύ μεγάλη απόκριση</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Διακόπηκε</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Όνομα</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Αναζήτηση με όνομα, διευθύνσεις ή περιγραφή</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>Προσθέστε</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Τύπος</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Το πεδίο:</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Καθεστώς</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>Ενεργοποιήστε</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>Αναπηρία</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Το πρόγραμμα δεν υπάρχει</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Η φόρτιση αποτύχει</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση ορισμένων δεξιοτήτων</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Απαγορεύεται</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>Επιτρέπει</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Παγκόσμιος χρήστης</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>Δεν υπάρχουν διακομιστές MCP σε αυτό το εύρος. Κάντε κλικ στο «Προσθήκη».</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 ικανότητες φορτωμένες</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Κατεβάστε...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Σωτήστε αποτυχημένο</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Εισαγωγικές παραμέτρους · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Confirm Delete</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Διαγράψτε το MCP Server " %1 ";</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Μόνο δεξιότητες του Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Καθεστώς</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>ΣΥΝΕΔΡΕΣ</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Αναζωογονεί την κατάσταση</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>ΑΥΤΟΤΗΤΑ ΑΥΤΟΤΟΤΗΤΑ</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Εγκατάσταση δρόμου</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Εργασιακή Διεύθυνση</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Επιλέξτε το φάκελο έργου</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>Επιβεβαιώστε την εκτέλεση</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Νέα συνεδρία</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Η ενημέρωση μπορεί να διακόψει εργασίες σε εξέλιξη. Συνέχεια;</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Αποσύνδεση;</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Ανανεώστε την κατάσταση αφού ολοκληρωθεί η ενέργεια στο τερματικό.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Ανακάλυψη...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Δεν εγκαταστάθηκε</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Ενεργοποίηση (Αγνωσμένη έκδοση)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Δεν εγγραφείτε σε</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Εισάγετε στο</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Το πρόγραμμα δεν υπάρχει</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Δεν απαιτείται σύνδεση στο OpenAI</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Αναζήτηση στις φορτωμένες συνεδρίες</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>Αρχειοθετημένες</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Επαναφορά στο Τερματικό</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Ετικέτες Ετικέτα ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Φόρτωση περισσότερων</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Τίτλος</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Εργασιακή Διεύθυνση</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Τελευταία τροποποίηση</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Εισαγωγή ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Κατεβάστε...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Δεν υπάρχουν ραντεβού. προσαρμόστε τα κριτήρια αναζήτησης.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 Συνεδριάσεις</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>Αναίρεση αρχειοθέτησης</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>Αρχειοθέτηση</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Αρχειοθέτηση αυτής της συνεδρίας και των θυγατρικών της;</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Προβολή λεπτομερειών</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>Αυτοκίνητο</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Προεπιλεγμένο μοντέλο</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Δύναμη της προσβολής:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Τρόπος άδειας:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Αναζήτηση στον ιστό</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Η αυτόματη επιλογή αφαιρεί τη ρύθμιση χρήστη και εφαρμόζει την προεπιλογή του Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>ΡΕΦΑΛΙΣΜΟΣ</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Αποθήκευση</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Υπάρχουν αλλαγές που δεν έχουν αποθηκευτεί.Η αναβάθμιση θα τις απορρίψει.Περισσότερα</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Ανεπαρκείς αλλαγές</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Απόρριψη μη αποθηκευμένων αλλαγών;</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Κατεβάστε...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Αποθηκεύτηκε, αλλά υπερισχύει ρύθμιση υψηλότερης προτεραιότητας.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Συσκευασμένες ρυθμίσεις</translation>
     </message>
 </context>
 </TS>

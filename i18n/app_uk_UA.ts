@@ -11855,6 +11855,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>Повний обсяг експорту на фоні ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>Помилка читання</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12150,6 +12154,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>У записі не зафіксовано результати цього дзвінка.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Перервано</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>Завершено</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>Відхилено</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>Виконується</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>Код виходу %1</translation>
     </message>
 </context>
 <context>
@@ -14403,6 +14427,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>Файл змінено іншою програмою. Завантажте його знову.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>Завантаження провалилося</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Зберегти невдалих</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Файл змінено іншою програмою. Завантажте його знову.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>Операція не вдалася</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>Командний термін виконання</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 не вдалося запустити (виконання не знайдено або не дозволено)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>Завелика відповідь</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>Перервано</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>Ім'я</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>Пошук за назвою, каталогом або описом</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>Додати</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>Обсяг :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>дозволено</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>інвалідність</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Проектний каталог не існує</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>Завантаження провалилося</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>Не вдалося завантажити деякі навички</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>Недостатньо</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>дозволяється</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>Глобальний користувач</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>У цій області немає серверів MCP. Натисніть «Додати».</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 Здатності завантажені</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>Зберегти невдалих</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>Вхідні параметри · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>Підтвердити видалення</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>Повернути видалити MCP сервер " %1 "?</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>Лише навички Codex</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>Статус</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>Сеанси</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>Налаштування</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>Оновлення статусу</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>статус аутентифікації</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>Інсталяція шляху</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Робочий каталог</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>Вибір проектної папки</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>Підтверджує виконання</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>Новий сеанс</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>Оновлення може перервати поточні завдання. Продовжити?</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>Вийти з облікового запису?</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>Завершивши операцію в терміналі, оновіть стан.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>Виявлення...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>Не встановлено</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>Інсталяція (невідома версія)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>Не зареєстровано в</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>Зареєстровано в</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>Проектний каталог не існує</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>Автентифікація OpenAI не потрібна</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>Пошук серед завантажених сеансів</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>В архіві</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>Відновлення в терміналі</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>Копія сесії ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>Завантажити ще</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>Заголовок</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>Робочий каталог</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>Останнє модифіковано</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>Засідання ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>Не відповідає відповідним сеансам.Налаштувати пошукові критерії.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 засідань</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>З архіву</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>В архів</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>Архівувати цей сеанс і його дочірні сеанси?</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>Переглянути деталі</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>Автомобіль</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>Типова модель</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>Потужність інфесії:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>Модуль дозволу:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>Пошук в інтернеті</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>Автоматичний режим видаляє налаштування користувача та застосовує типове значення Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>Завантажити</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Зберегти</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Зміни, які не відбуваються. перезавантаження їх відкине.</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>Недостатні зміни</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>Відхилити незбережені зміни?</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>Збережено, але діє налаштування з вищим пріоритетом.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>Налаштування збережено</translation>
     </message>
 </context>
 </TS>

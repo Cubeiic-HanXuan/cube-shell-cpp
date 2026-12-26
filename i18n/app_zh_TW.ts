@@ -11777,6 +11777,10 @@ unless-stopped: 除非手動停止，否則總是重啓</translation>
         <source>正在后台导出完整会话…</source>
         <translation>正在後台導出完整會話…</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>讀取失敗</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12072,6 +12076,26 @@ ID：%3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>日誌尚未記錄此調用的結果。</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>已中斷</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>已完成</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>已拒絕</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>進行中</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>結束代碼 %1</translation>
     </message>
 </context>
 <context>
@@ -14325,6 +14349,353 @@ disable-model-invocation: true 僅禁止自動調用，並不等於完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>檔案已由其他程式修改，請重新載入。</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>加載失敗</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>保存失敗</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>檔案已由其他程式修改，請重新載入。</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>操作失敗</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>命令執行超時</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 啓動失敗（可執行文件不存在或無權限）</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>回應過大</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>已中斷</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>名稱</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>搜索名稱、目錄或描述</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>重新整理</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>添加</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>刪除</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>類型</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>作用域：</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>狀態</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>已啓用</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>已禁用</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>項目目錄不存在</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>加載失敗</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>部分技能載入失敗</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>停用</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>啓用</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>用戶全局</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>目前作用域暫無 MCP Server，點擊「新增」建立</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>已加載 %1 個技能</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>正在加載…</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>保存失敗</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>輸入參數 · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>確認刪除</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>確定要刪除 MCP Server "%1" 嗎？</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>僅顯示 Codex 專屬技能</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>狀態</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>會話</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>刷新狀態</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>認證狀態</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>安裝路徑</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>工作目錄</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>選擇項目文件夾</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>確認執行</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>新增工作階段</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>更新可能中斷執行中的工作。繼續嗎？</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>登出？</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>在終端機完成操作後，請重新整理狀態。</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>檢測中…</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>未安裝</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>已安裝（版本未知）</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>未登錄</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>已登錄</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>項目目錄不存在</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>無需 OpenAI 驗證</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>搜尋已載入的工作階段</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>已封存</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>重新整理</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>在終端恢復</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>複製會話 ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>載入更多</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>標題</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>工作目錄</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>最後修改</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>會話 ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>正在加載…</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>沒有匹配的會話，請調整搜索條件。</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 個會話</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>取消封存</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>封存</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>封存此工作階段及其子工作階段？</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>檢視詳細資料</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>預設模型</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>推理強度:</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>權限模式:</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>網路搜尋</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>自動會移除使用者層級的設定，沿用 Codex 預設值。</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>重新載入</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>當前有未保存的修改，重新載入會丟棄它們。繼續?</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>未保存的修改</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>捨棄未儲存的變更？</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>正在加載…</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>已儲存，但被較高優先順序的設定覆寫。</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>設置已保存</translation>
     </message>
 </context>
 </TS>

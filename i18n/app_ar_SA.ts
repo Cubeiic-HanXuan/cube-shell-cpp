@@ -11864,6 +11864,10 @@ unless-stopped: 除非手动停止，否则总是重启</source>
         <source>正在后台导出完整会话…</source>
         <translation>استيراد الجلسة الكاملة في الخلفية ...</translation>
     </message>
+    <message>
+        <source>读取失败</source>
+        <translation>فشلت القراءة</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::SessionPanel</name>
@@ -12159,6 +12163,26 @@ ID: %3
     <message>
         <source>日志尚未记录此调用的结果。</source>
         <translation>لم يذكر السجل نتيجة هذا المكالمة.</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>تمت المقاطعة</translation>
+    </message>
+    <message>
+        <source>已完成</source>
+        <translation>مكتمل</translation>
+    </message>
+    <message>
+        <source>已拒绝</source>
+        <translation>مرفوض</translation>
+    </message>
+    <message>
+        <source>进行中</source>
+        <translation>قيد التنفيذ</translation>
+    </message>
+    <message>
+        <source>退出码 %1</source>
+        <translation>رمز الخروج %1</translation>
     </message>
 </context>
 <context>
@@ -14412,6 +14436,353 @@ disable-model-invocation: true 仅禁止自动调用，并不等于完全停用�
     <message>
         <source>文件已被外部修改，请重新载入。</source>
         <translation>تم تعديل الملف خارجيًا. أعد تحميله.</translation>
+    </message>
+</context>
+<context>
+    <name>CodexClient</name>
+    <message>
+        <source>加载失败</source>
+        <translation>تحميل فشل</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>إنقاذ الفشل</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>تم تعديل الملف خارجيًا. أعد تحميله.</translation>
+    </message>
+    <message>
+        <source>操作失败</source>
+        <translation>فشلت العملية</translation>
+    </message>
+    <message>
+        <source>命令执行超时</source>
+        <translation>أداء الأوامر متوقعة</translation>
+    </message>
+    <message>
+        <source>%1 启动失败（可执行文件不存在或无权限）</source>
+        <translation>%1 فشلت في البدء (غير قابلة للتنفيذ أو لم يتم العثور عليها)</translation>
+    </message>
+    <message>
+        <source>响应过大</source>
+        <translation>الاستجابة كبيرة جدًا</translation>
+    </message>
+    <message>
+        <source>已中断</source>
+        <translation>تمت المقاطعة</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexExtensionsPanel</name>
+    <message>
+        <source>名称</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>搜索名称、目录或描述</source>
+        <translation>البحث حسب الاسم أو الدليل أو الوصف</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>添加</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>类型</source>
+        <translation>النوع</translation>
+    </message>
+    <message>
+        <source>作用域：</source>
+        <translation>نطاق :</translation>
+    </message>
+    <message>
+        <source>状态</source>
+        <translation>الوضع</translation>
+    </message>
+    <message>
+        <source>已启用</source>
+        <translation>تمكين</translation>
+    </message>
+    <message>
+        <source>已禁用</source>
+        <translation>الإعاقة</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>لا يوجد دليل مشروع</translation>
+    </message>
+    <message>
+        <source>加载失败</source>
+        <translation>تحميل فشل</translation>
+    </message>
+    <message>
+        <source>部分技能加载失败</source>
+        <translation>تعذر تحميل بعض المهارات</translation>
+    </message>
+    <message>
+        <source>停用</source>
+        <translation>عدم القدرة</translation>
+    </message>
+    <message>
+        <source>启用</source>
+        <translation>تمكين</translation>
+    </message>
+    <message>
+        <source>用户全局</source>
+        <translation>المستخدم العالمي</translation>
+    </message>
+    <message>
+        <source>当前作用域暂无 MCP Server，点击「添加」新建</source>
+        <translation>لا توجد خوادم MCP في هذا النطاق. انقر على «إضافة» للإنشاء.</translation>
+    </message>
+    <message>
+        <source>已加载 %1 个技能</source>
+        <translation>%1 مهارات تحميل</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>تحميل...</translation>
+    </message>
+    <message>
+        <source>保存失败</source>
+        <translation>إنقاذ الفشل</translation>
+    </message>
+    <message>
+        <source>输入参数 · JSON</source>
+        <translation>معلمات الإدخال · JSON</translation>
+    </message>
+    <message>
+        <source>确认删除</source>
+        <translation>تأكيد الحذف</translation>
+    </message>
+    <message>
+        <source>确定要删除 MCP Server "%1" 吗？</source>
+        <translation>تأكيد حذف MCP الخادم " %1 "؟</translation>
+    </message>
+    <message>
+        <source>仅显示 Codex 专属技能</source>
+        <translation>إظهار مهارات Codex الخاصة فقط</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexPanel</name>
+    <message>
+        <source>状态</source>
+        <translation>الوضع</translation>
+    </message>
+    <message>
+        <source>会话</source>
+        <translation>جلسات</translation>
+    </message>
+    <message>
+        <source>设置</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>刷新状态</source>
+        <translation>تحديث الوضع</translation>
+    </message>
+    <message>
+        <source>认证状态</source>
+        <translation>حالة التحقق</translation>
+    </message>
+    <message>
+        <source>安装路径</source>
+        <translation>تثبيت الطريق</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>دليل العمل</translation>
+    </message>
+    <message>
+        <source>选择项目文件夹</source>
+        <translation>اختيار مجلد المشروع</translation>
+    </message>
+    <message>
+        <source>确认执行</source>
+        <translation>تأكيد التنفيذ</translation>
+    </message>
+    <message>
+        <source>新建会话</source>
+        <translation>جلسة جديدة</translation>
+    </message>
+    <message>
+        <source>更新可能中断正在运行的任务。继续？</source>
+        <translation>قد يؤدي التحديث إلى مقاطعة المهام الجارية. هل تريد المتابعة؟</translation>
+    </message>
+    <message>
+        <source>退出登录？</source>
+        <translation>هل تريد تسجيل الخروج؟</translation>
+    </message>
+    <message>
+        <source>在终端完成操作后，请刷新状态。</source>
+        <translation>حدّث الحالة بعد إتمام العملية في الطرفية.</translation>
+    </message>
+    <message>
+        <source>检测中…</source>
+        <translation>اكتشاف...</translation>
+    </message>
+    <message>
+        <source>未安装</source>
+        <translation>لا تثبيت</translation>
+    </message>
+    <message>
+        <source>已安装（版本未知）</source>
+        <translation>نسخة غير معروفة (Unknown Version)</translation>
+    </message>
+    <message>
+        <source>未登录</source>
+        <translation>لا تسجل في</translation>
+    </message>
+    <message>
+        <source>已登录</source>
+        <translation>تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>项目目录不存在</source>
+        <translation>لا يوجد دليل مشروع</translation>
+    </message>
+    <message>
+        <source>无需 OpenAI 认证</source>
+        <translation>لا يلزم تسجيل الدخول إلى OpenAI</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSessionPanel</name>
+    <message>
+        <source>搜索已加载的会话</source>
+        <translation>البحث في الجلسات المحمّلة</translation>
+    </message>
+    <message>
+        <source>已归档</source>
+        <translation>المؤرشفة</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>在终端恢复</source>
+        <translation>إعادة التدوير في المحطة</translation>
+    </message>
+    <message>
+        <source>复制会话 ID</source>
+        <translation>نسخة من الجلسة ID</translation>
+    </message>
+    <message>
+        <source>加载更多</source>
+        <translation>تحميل المزيد</translation>
+    </message>
+    <message>
+        <source>标题</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>工作目录</source>
+        <translation>دليل العمل</translation>
+    </message>
+    <message>
+        <source>最后修改</source>
+        <translation>آخر تعديل</translation>
+    </message>
+    <message>
+        <source>会话 ID</source>
+        <translation>الجلسة ID</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>تحميل...</translation>
+    </message>
+    <message>
+        <source>没有匹配的会话，请调整搜索条件。</source>
+        <translation>لا تتوافق الجلسات.تحويل معايير البحث.</translation>
+    </message>
+    <message>
+        <source>%1 个会话</source>
+        <translation>%1 جلسة</translation>
+    </message>
+    <message>
+        <source>取消归档</source>
+        <translation>إلغاء الأرشفة</translation>
+    </message>
+    <message>
+        <source>归档</source>
+        <translation>أرشفة</translation>
+    </message>
+    <message>
+        <source>归档此会话及其子会话？</source>
+        <translation>هل تريد أرشفة هذه الجلسة وجلساتها الفرعية؟</translation>
+    </message>
+    <message>
+        <source>查看详情</source>
+        <translation>عرض التفاصيل</translation>
+    </message>
+</context>
+<context>
+    <name>cubeshell::CodexSettingsPanel</name>
+    <message>
+        <source>自动</source>
+        <translation>السيارة</translation>
+    </message>
+    <message>
+        <source>默认模型</source>
+        <translation>النموذج الافتراضي</translation>
+    </message>
+    <message>
+        <source>推理强度:</source>
+        <translation>قوة الإدمان :</translation>
+    </message>
+    <message>
+        <source>权限模式:</source>
+        <translation>طريقة السماح :</translation>
+    </message>
+    <message>
+        <source>网络搜索</source>
+        <translation>البحث في الويب</translation>
+    </message>
+    <message>
+        <source>自动表示移除用户层设置，沿用 Codex 默认值。</source>
+        <translation>يزيل الوضع التلقائي إعداد المستخدم ويستخدم القيمة الافتراضية في Codex.</translation>
+    </message>
+    <message>
+        <source>重新载入</source>
+        <translation>تحميل</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>حفظ</translation>
+    </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>هناك تغييرات غير محذوفة.سيتم إعادة تحميلها.مواصلة؟</translation>
+    </message>
+    <message>
+        <source>未保存的修改</source>
+        <translation>التغييرات المفقودة</translation>
+    </message>
+    <message>
+        <source>放弃未保存的修改？</source>
+        <translation>هل تريد تجاهل التغييرات غير المحفوظة؟</translation>
+    </message>
+    <message>
+        <source>正在加载…</source>
+        <translation>تحميل...</translation>
+    </message>
+    <message>
+        <source>已保存，但被更高优先级的配置覆盖。</source>
+        <translation>تم الحفظ، لكن يسري إعداد ذو أولوية أعلى.</translation>
+    </message>
+    <message>
+        <source>设置已保存</source>
+        <translation>الإعدادات المحفوظة</translation>
     </message>
 </context>
 </TS>

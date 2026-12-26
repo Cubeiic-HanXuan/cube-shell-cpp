@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QUuid>
+#include <algorithm>
 
 namespace cubeshell {
 namespace {
@@ -27,6 +28,7 @@ QString jsonText(const QJsonObject &object)
 
 QString ClaudeSessionEntry::shortToolName() const
 {
+    if (toolKind != ByName) return toolName;
     return toolName.section(QLatin1Char('.'), -1);
 }
 QString ClaudeSessionEntry::filePath() const
@@ -37,6 +39,7 @@ QString ClaudeSessionEntry::filePath() const
 }
 bool ClaudeSessionEntry::isChange() const
 {
+    if (toolKind != ByName) return kind == Tool && toolKind == Patch;
     const auto name = shortToolName();
     return kind == Tool && (name == QLatin1String("Edit") || name == QLatin1String("Write")
         || name == QLatin1String("NotebookEdit") || name == QLatin1String("MultiEdit"));
@@ -140,8 +143,28 @@ void ClaudeSessionData::setTitle(const QString &title, int priority)
     }
 }
 
+ClaudeSessionData::ClaudeSessionData(const ClaudeSessionInfo &session, const QString &assistant,
+                                     const QString &model)
+    : m_assistant(assistant), m_summary(session)
+{
+    if (!model.isEmpty()) m_models.append(model);
+    if (!session.name.isEmpty()) m_titlePriority = 3;
+}
+
+void ClaudeSessionData::appendTurn(const QString &id, QList<ClaudeSessionEntry> entries)
+{
+    if (entries.isEmpty() || (!id.isEmpty() && m_seen.contains(id))) return;
+    if (!id.isEmpty()) m_seen.insert(id);
+    if (entries.first().kind != ClaudeSessionEntry::User) m_otherStarts.append(m_entries.size());
+    for (auto &entry : entries) addEntry(std::move(entry));
+}
+
 void ClaudeSessionData::addEntry(ClaudeSessionEntry entry)
 {
+    if (entry.kind == ClaudeSessionEntry::Tool) {
+        ++m_toolCount;
+        if (entry.failed) ++m_failureCount;
+    }
     entry.turn = m_turns.size() - 1;
     if (entry.kind == ClaudeSessionEntry::User) {
         entry.turn = m_turns.size();
@@ -285,11 +308,8 @@ void ClaudeSessionData::accept(const QJsonObject &record)
                 e.resultTimestampMs = static_cast<qint64>(result.value(QStringLiteral("_resultTimestamp")).toDouble());
                 e.failed = result.value(QStringLiteral("is_error")).toBool();
                 e.result = contentText(result.value(QStringLiteral("content")));
-                if (e.failed)
-                    ++m_failureCount;
             }
             m_tools.insert(e.toolId, m_entries.size());
-            ++m_toolCount;
         } else if (blockType == QLatin1String("thinking") || blockType == QLatin1String("redacted_thinking")) {
             e.kind = ClaudeSessionEntry::Thinking;
             e.text = blockType == QLatin1String("thinking")
@@ -314,6 +334,10 @@ QList<ClaudeSessionTurn> ClaudeSessionData::presentationTurns() const
     if (m_entries.isEmpty())
         return result;
     QList<int> starts = m_turns;
+    if (!m_otherStarts.isEmpty()) {
+        starts.append(m_otherStarts);
+        std::sort(starts.begin(), starts.end());
+    }
     if (starts.isEmpty() || starts.first() != 0)
         starts.prepend(0);
     for (int n = 0; n < starts.size(); ++n) {
@@ -338,18 +362,26 @@ QList<ClaudeSessionTurn> ClaudeSessionData::presentationTurns() const
                 continue;
             lastTool = i;
             ++turn.tools;
-            if (entry.shortToolName() == QLatin1String("Bash"))
+            if (entry.toolKind == ClaudeSessionEntry::Command ||
+                (entry.toolKind == ClaudeSessionEntry::ByName && entry.shortToolName() == QLatin1String("Bash")))
                 ++turn.commands;
             if (entry.failed)
                 ++turn.failures;
             if (!entry.hasResult)
                 ++turn.pendingTools;
-            if (entry.isChange() && entry.hasResult && !entry.failed && !entry.filePath().isEmpty())
-                changed.insert(entry.filePath());
+            if (entry.isChange() && entry.hasResult && !entry.failed) {
+                if (entry.toolKind == ClaudeSessionEntry::Patch) {
+                    for (const auto &value : entry.input["changes"].toArray()) {
+                        const auto path = value.toObject()["path"].toString();
+                        if (!path.isEmpty()) changed.insert(path);
+                    }
+                } else if (!entry.filePath().isEmpty()) changed.insert(entry.filePath());
+            }
         }
         turn.changedFiles = changed.size();
         for (int i = qMax(turn.firstEntry, lastTool + 1); i < turn.endEntry; ++i) {
-            if (m_entries[i].kind == ClaudeSessionEntry::Assistant && !m_entries[i].text.trimmed().isEmpty()) {
+            if (m_entries[i].kind == ClaudeSessionEntry::Assistant && !m_entries[i].progress
+                && !m_entries[i].text.trimmed().isEmpty()) {
                 if (turn.firstReply < 0)
                     turn.firstReply = i;
                 turn.replyPreview = cleanPreview(m_entries[i].text).left(300);
@@ -440,7 +472,7 @@ QString ClaudeSessionData::toMarkdown() const
         .arg(m_summary.name, m_summary.cwd, m_summary.sessionId);
     for (const auto &e : m_entries) {
         const QString role = e.kind == ClaudeSessionEntry::User ? QCoreApplication::translate("ClaudeSessionData", "你")
-            : e.kind == ClaudeSessionEntry::Assistant ? QStringLiteral("Claude Code")
+            : e.kind == ClaudeSessionEntry::Assistant ? m_assistant
             : e.kind == ClaudeSessionEntry::Tool ? e.toolName
             : e.kind == ClaudeSessionEntry::Thinking ? QCoreApplication::translate("ClaudeSessionData", "思考摘要") : QCoreApplication::translate("ClaudeSessionData", "系统 / 附件");
         out += QStringLiteral("## %1 · %2\n\n").arg(role,

@@ -671,6 +671,14 @@ add_test(NAME f2_agent_panels_test COMMAND f2_agent_panels_test)
 set_tests_properties(f2_agent_panels_test PROPERTIES TIMEOUT 30)
 
 if(CUBESHELL_WITH_LOCALPROC)
+    qt_add_executable(hermes_management_test hermes_management_test.cpp
+        ${CMAKE_SOURCE_DIR}/resources/translations/app/app_translations.qrc
+        ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc
+        ${CMAKE_SOURCE_DIR}/resources/icons/icons.qrc)
+    target_link_libraries(hermes_management_test PRIVATE cube_ui Qt6::Widgets)
+    add_test(NAME hermes_management_test COMMAND hermes_management_test)
+    set_tests_properties(hermes_management_test PROPERTIES TIMEOUT 45)
+
     # Codex 使用测试进程模拟 stdio 服务，隔离真实账号、项目与会话。
     qt_add_executable(codex_management_test codex_management_test.cpp
         ${CMAKE_SOURCE_DIR}/resources/qdarktheme/qdarktheme.qrc

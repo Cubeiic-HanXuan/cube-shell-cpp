@@ -7139,6 +7139,10 @@ Interface temática: %4 · Predefinição padrão: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Falha ao executar o comando (código de saída %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Mais ações</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7366,6 +7370,14 @@ Interface temática: %4 · Predefinição padrão: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Linha %1: O cólon perdido após a chave</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>As mudanças não foram feitas.Reloading irá descartá-las.Continua?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>O ficheiro foi alterado externamente. Volte a carregá-lo.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7380,6 +7392,10 @@ Interface temática: %4 · Predefinição padrão: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Remover habilidade: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>O gateway não atingiu o estado esperado. Consulte os registos.</translation>
     </message>
 </context>
 <context>
@@ -7548,6 +7564,10 @@ Interface temática: %4 · Predefinição padrão: %5</translation>
         <source>系统</source>
         <translation>Sistema</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Sem sessões</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7662,6 +7682,46 @@ Interface temática: %4 · Predefinição padrão: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Limpar registo</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Diariamente</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Seg–sex</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>A cada hora</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Às segundas</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Dia 1 de cada mês</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Entra em vigor após reiniciar o gateway</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Todos os perfis</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Mudanças não guardadas detectadas. você está certo de que você quer fechar?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Sem tarefas</translation>
     </message>
 </context>
 <context>
@@ -10633,6 +10693,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Sucesso</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Mudanças não guardadas detectadas. você está certo de que você quer fechar?</translation>
     </message>
 </context>
 <context>

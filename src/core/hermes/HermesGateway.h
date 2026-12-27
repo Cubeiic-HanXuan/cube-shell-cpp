@@ -41,6 +41,7 @@ struct GatewayPlatformConfig {
     QString id;
     QMap<QString, QString> values; // field -> value
     bool connected = false;        // gateway_state.json platforms.<id>.state
+    bool enabled = false;          // config.yaml and live connection are independent
 };
 
 // 对应Python: skills_widget 的 skill dict
@@ -78,6 +79,7 @@ public:
     void stopGateway();
     // 对应Python: GatewayWorker._do_test
     void testPlatform(const QString &platformId);
+    void setPlatformEnabled(const QString &platformId, bool enabled);
     // 对应Python: GatewayWorker._do_save_config(.env 保留注释/取消注释)
     void savePlatformConfig(const QString &platformId,
                             const QMap<QString, QString> &fields);
@@ -104,13 +106,17 @@ signals:
     // Emitted from worker threads — connect with Qt::QueuedConnection.
     void configLoaded(const QList<cubeshell::GatewayPlatformConfig> &configs);
     void statusChecked(bool isRunning);
+    void statusUnavailable(const QString &message);
+    void platformToggleFinished(const QString &platformId, bool enabled, bool success);
+    void platformSaveFinished(const QString &platformId, bool success);
     void skillsLoaded(const QList<cubeshell::HermesSkillInfo> &skills);
     void commandDone(const QString &description, const QString &output, bool skillOperation = false);
     void errorOccurred(const QString &message, bool skillOperation = false);
 
 private:
     void schedule(std::function<void()> job);
-    bool detectRunning();           // 对应Python: _detect_running
+    void changeGatewayState(bool start);
+    bool detectRunning(QString *error);
     QString activeProfileGateway(); // 对应Python: _active_profile_gateway
     void findSkillsRecursive(const QString &baseDir, const QString &currentDir,
                              QList<HermesSkillInfo> &skills, int maxDepth,

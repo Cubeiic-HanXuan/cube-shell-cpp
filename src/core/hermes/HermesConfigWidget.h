@@ -51,6 +51,8 @@ public:
 
     // Tab 被选中时调用，触发数据加载 对应Python: refresh
     void refresh();
+    bool hasDraft() const;
+    void resetScope();
 
     // --- pure helpers (unit-testable) ---
 
@@ -71,6 +73,9 @@ public:
     // YAML 保存前的基础语法校验（引号配对、键后冒号——启发式而非完整解析）。
     // 对应Python: yaml.safe_load 校验的轻量替代
     static bool validateYamlBasic(const QString &content, QString *error);
+
+signals:
+    void saved(const QString &message);
 
 private slots:
     void onAddEnvKey();      // 对应Python: _on_add_env_key
@@ -103,11 +108,12 @@ private:
                        bool editable);
     void addCheckField(QFormLayout *form, const QString &keyPath,
                        const QString &label);
-    static void normalizeLabelWidths(const QList<QFormLayout *> &forms);
 
     void loadConfig();
     void onConfigLoaded(const QString &rawConfig, const QString &rawEnv);
-    void populateForm();
+    void populateForm(const QStringList &skip = {});
+    void saveRawFile(bool yaml);
+    bool confirmReload();
     void populateEnvTable();
     void editEnvKey(const QString &key);
 
@@ -137,6 +143,7 @@ private:
     bool m_checking = false;
 
     QTabWidget *m_tabs = nullptr;
+    QLineEdit *m_filter = nullptr;
     QTableWidget *m_providerTable = nullptr;
     QPushButton *m_checkBtn = nullptr;
     QPushButton *m_refreshBtn = nullptr;

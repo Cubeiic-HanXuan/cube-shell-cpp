@@ -3,6 +3,7 @@
 
 #include "widgets/LiveUiText.h"
 #include "hermes/HermesMemoryWidget.h"
+#include "hermes/HermesAgentWidget.h"
 
 #include "util/DesignTokens.h"
 
@@ -18,7 +19,9 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSplitter>
+#include <QResizeEvent>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTableWidgetItem>
@@ -30,7 +33,22 @@
 namespace cubeshell {
 
 namespace {
+QString sqlText(QString text)
+{
+    return text.replace("'", "''");
+}
+
 const char *kMemoryFiles[] = {"MEMORY.md", "USER.md", "SOUL.md"};
+
+QString memoryPath(HermesBackend *backend, const QString &filename)
+{
+    const QString home = backend->profileHome();
+    const QString legacy = home + '/' + filename;
+    if (filename == "SOUL.md")
+        return legacy;
+    const QString current = home + "/memories/" + filename;
+    return !backend->fileExists(current) && backend->fileExists(legacy) ? legacy : current;
+}
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -74,6 +92,8 @@ void HermesMemoryWidget::buildUi()
                                theme::spacing::md, theme::spacing::md);
 
     auto *splitter = new QSplitter(Qt::Horizontal, this);
+    m_splitter = splitter;
+    splitter->setChildrenCollapsible(false);
     layout->addWidget(splitter);
 
     // ═══ 左侧面板:搜索栏 + 会话列表 + 操作按钮 ═══
@@ -84,6 +104,8 @@ void HermesMemoryWidget::buildUi()
 
     auto *searchLayout = new QHBoxLayout;
     m_searchInput = new QLineEdit(leftPanel);
+    m_searchInput->setObjectName("hermesMemorySearch");
+    m_searchInput->setClearButtonEnabled(true);
     i18n::bind(m_searchInput, [this] {
         m_searchInput->setPlaceholderText(tr("搜索对话内容..."));
     });
@@ -117,6 +139,9 @@ void HermesMemoryWidget::buildUi()
     });
     m_sessionTable->horizontalHeader()->setSectionResizeMode(
         1, QHeaderView::Stretch);
+    m_sessionTable->horizontalHeader()->setMinimumSectionSize(100);
+    m_sessionTable->setColumnWidth(2, 145);
+    m_sessionTable->setShowGrid(false);
     m_sessionTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_sessionTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_sessionTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -134,17 +159,19 @@ void HermesMemoryWidget::buildUi()
             this, &HermesMemoryWidget::onRefreshClicked);
     btnLayout->addWidget(refreshBtn);
 
-    auto *exportBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("导出"); });
+    auto *exportBtn = m_export = i18n::text(new QPushButton(leftPanel), [] { return tr("导出"); });
     connect(exportBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onExportClicked);
     btnLayout->addWidget(exportBtn);
 
-    auto *deleteBtn = i18n::text(new QPushButton(leftPanel), [] { return tr("删除"); });
+    auto *deleteBtn = m_delete = i18n::text(new QPushButton(leftPanel), [] { return tr("删除"); });
     theme::setVariant(deleteBtn, theme::Variant::Danger);
     connect(deleteBtn, &QPushButton::clicked,
             this, &HermesMemoryWidget::onDeleteClicked);
     btnLayout->addWidget(deleteBtn);
 
+    m_delete->setEnabled(false);
+    m_export->setEnabled(false);
     btnLayout->addStretch();
     leftLayout->addLayout(btnLayout);
 
@@ -186,6 +213,11 @@ void HermesMemoryWidget::buildUi()
         saveLayout->addWidget(saveBtn);
         editorLayout->addLayout(saveLayout);
 
+        auto *shortcut = new QShortcut(QKeySequence::Save, editorWidget);
+        shortcut->setContext(Qt::WidgetWithChildrenShortcut);
+        connect(shortcut, &QShortcut::activated, saveBtn, &QPushButton::click);
+        connect(editor->document(), &QTextDocument::modificationChanged, saveBtn, &QPushButton::setEnabled);
+        saveBtn->setEnabled(false);
         m_memoryEditors.insert(filename, editor);
         m_rightTab->addTab(editorWidget, filename);
     }
@@ -193,10 +225,40 @@ void HermesMemoryWidget::buildUi()
     splitter->addWidget(m_rightTab);
 
     // 左 40% / 右 60%
-    splitter->setStretchFactor(0, 4);
-    splitter->setStretchFactor(1, 6);
+    splitter->setSizes({370, 470});
 
     theme::onThemeChanged(this, [this]() { rerenderDetail(); });
+}
+
+void HermesMemoryWidget::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    const auto orientation = width() < 715 ? Qt::Vertical : Qt::Horizontal;
+    if (m_splitter->orientation() != orientation) {
+        m_splitter->setOrientation(orientation);
+        m_splitter->setSizes(orientation == Qt::Vertical ? QList<int>{190, 270} : QList<int>{370, 470});
+    }
+}
+
+bool HermesMemoryWidget::hasDraft() const
+{
+    for (auto *editor : m_memoryEditors)
+        if (editor->document()->isModified())
+            return true;
+    return false;
+}
+
+void HermesMemoryWidget::resetScope()
+{
+    ++m_detailRequest;
+    m_sessionTable->setRowCount(0);
+    m_searchInput->clear();
+    m_detailKind = DetailKind::None;
+    m_detailBrowser->clear();
+    m_cachedMessages.clear();
+    for (auto *editor : m_memoryEditors)
+        editor->setPlainText({});
+    m_rightTab->setCurrentIndex(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -209,7 +271,7 @@ void HermesMemoryWidget::schedule(std::function<void()> job)
         if (m_futures.at(i).isFinished())
             m_futures.removeAt(i);
     }
-    m_futures.append(QtConcurrent::run(std::move(job)));
+    m_futures.append(m_backend->run(std::move(job)));
 }
 
 void HermesMemoryWidget::postError(const QString &message)
@@ -226,9 +288,9 @@ void HermesMemoryWidget::loadSessions()
     HermesBackend *backend = m_backend;
     schedule([this, backend]() {
         const QString dbPath =
-            backend->hermesHome() + QStringLiteral("/state.db");
+            backend->profileHome() + QStringLiteral("/state.db");
         if (!backend->fileExists(dbPath)) {
-            postError(tr("数据库未找到: state.db 不存在"));
+            QMetaObject::invokeMethod(this, [this] { onSessionsLoaded({}); }, Qt::QueuedConnection);
             return;
         }
         const QString sql = QStringLiteral(
@@ -255,11 +317,10 @@ void HermesMemoryWidget::loadMemoryFiles()
         return;
     HermesBackend *backend = m_backend;
     schedule([this, backend]() {
-        const QString home = backend->hermesHome();
         QHash<QString, QString> files;
         for (const char *name : kMemoryFiles) {
             const QString filename = QString::fromLatin1(name);
-            const QString path = home + QLatin1Char('/') + filename;
+            const QString path = memoryPath(backend, filename);
             files.insert(filename, backend->fileExists(path)
                                        ? backend->readFile(path)
                                        : QString());
@@ -276,20 +337,21 @@ void HermesMemoryWidget::showSessionDetail(const QString &sessionId)
     if (!m_backend || sessionId.isEmpty())
         return;
     HermesBackend *backend = m_backend;
-    schedule([this, backend, sessionId]() {
+    const int request = ++m_detailRequest;
+    schedule([this, request, backend, sessionId]() {
         const QString dbPath =
-            backend->hermesHome() + QStringLiteral("/state.db");
+            backend->profileHome() + QStringLiteral("/state.db");
         if (!backend->fileExists(dbPath)) {
             postError(tr("数据库未找到: state.db 不存在"));
             return;
         }
         const QString sql = QStringLiteral(
             "SELECT timestamp as created_at, role, content FROM messages "
-            "WHERE session_id = '%1' ORDER BY timestamp ASC").arg(sessionId);
+            "WHERE session_id = '%1' ORDER BY timestamp ASC").arg(sqlText(sessionId));
         const QList<HermesBackend::SqliteRow> rows =
             backend->readSqlite(dbPath, sql);
         QMetaObject::invokeMethod(
-            this, [this, rows]() { onMessagesLoaded(rows); },
+            this, [this, request, rows]() { if (m_detailRequest == request) onMessagesLoaded(rows); },
             Qt::QueuedConnection);
     });
 }
@@ -300,9 +362,10 @@ void HermesMemoryWidget::searchMessages(const QString &query, const QString &sco
     if (!m_backend || query.isEmpty())
         return;
     HermesBackend *backend = m_backend;
-    schedule([this, backend, query, scope, sessionId]() {
+    const int request = ++m_detailRequest;
+    schedule([this, request, backend, query, scope, sessionId]() {
         const QString dbPath =
-            backend->hermesHome() + QStringLiteral("/state.db");
+            backend->profileHome() + QStringLiteral("/state.db");
         if (!backend->fileExists(dbPath)) {
             postError(tr("数据库未找到: state.db 不存在"));
             return;
@@ -352,7 +415,7 @@ void HermesMemoryWidget::searchMessages(const QString &query, const QString &sco
             }
         }
         QMetaObject::invokeMethod(
-            this, [this, rows]() { onSearchResults(rows); },
+            this, [this, request, rows]() { if (m_detailRequest == request) onSearchResults(rows); },
             Qt::QueuedConnection);
     });
 }
@@ -364,16 +427,16 @@ void HermesMemoryWidget::exportSession(const QString &sessionId)
         return;
     HermesBackend *backend = m_backend;
     schedule([this, backend, sessionId]() {
-        const QString home = backend->hermesHome();
+        const QString home = backend->profileHome();
         const QString dbPath = home + QStringLiteral("/state.db");
 
         const QList<HermesBackend::SqliteRow> sessionInfo = backend->readSqlite(
             dbPath, QStringLiteral("SELECT * FROM sessions WHERE id = '%1'")
-                        .arg(sessionId));
+                        .arg(sqlText(sessionId)));
         const QList<HermesBackend::SqliteRow> messages = backend->readSqlite(
             dbPath, QStringLiteral(
                 "SELECT timestamp as created_at, role, content FROM messages "
-                "WHERE session_id = '%1' ORDER BY timestamp ASC").arg(sessionId));
+                "WHERE session_id = '%1' ORDER BY timestamp ASC").arg(sqlText(sessionId)));
 
         QJsonObject sessionObj;
         if (!sessionInfo.isEmpty()) {
@@ -425,18 +488,14 @@ void HermesMemoryWidget::deleteSession(const QString &sessionId)
     HermesBackend *backend = m_backend;
     schedule([this, backend, sessionId]() {
         const QString dbPath =
-            backend->hermesHome() + QStringLiteral("/state.db");
+            backend->profileHome() + QStringLiteral("/state.db");
         if (!backend->fileExists(dbPath)) {
             postError(tr("数据库未找到: state.db 不存在"));
             return;
         }
-        backend->readSqlite(dbPath,
-                            QStringLiteral(
-                                "DELETE FROM messages WHERE session_id = '%1'")
-                                .arg(sessionId));
-        backend->readSqlite(dbPath,
-                            QStringLiteral("DELETE FROM sessions WHERE id = '%1'")
-                                .arg(sessionId));
+        backend->readSqlite(dbPath, QStringLiteral(
+            "BEGIN; DELETE FROM messages WHERE session_id = '%1'; "
+            "DELETE FROM sessions WHERE id = '%1'; COMMIT;").arg(sqlText(sessionId)));
         QMetaObject::invokeMethod(this, [this]() { loadSessions(); },
                                   Qt::QueuedConnection);
     });
@@ -450,10 +509,12 @@ void HermesMemoryWidget::saveMemoryFile(const QString &filename,
         return;
     HermesBackend *backend = m_backend;
     schedule([this, backend, filename, content]() {
-        const QString path =
-            backend->hermesHome() + QLatin1Char('/') + filename;
+        const QString path = memoryPath(backend, filename);
         const bool ok = backend->writeFile(path, content);
-        QMetaObject::invokeMethod(this, [this, ok, filename]() {
+        QMetaObject::invokeMethod(this, [this, ok, filename, content]() {
+            auto *editor = m_memoryEditors.value(filename);
+            if (ok && editor && content == editor->toPlainText())
+                editor->document()->setModified(false);
             if (ok)
                 QMessageBox::information(this, tr("保存成功"),
                                          tr("%1 已保存").arg(filename));
@@ -472,9 +533,14 @@ void HermesMemoryWidget::saveMemoryFile(const QString &filename,
 void HermesMemoryWidget::onSessionsLoaded(
     const QList<HermesBackend::SqliteRow> &sessions)
 {
+    const auto selected = selectedSessionId();
+    m_detailBrowser->setPlaceholderText(sessions.isEmpty() ? tr("暂无会话") : tr("选择左侧会话查看详情..."));
     m_sessionTable->setRowCount(0);
+    int previousRow = -1;
     for (const HermesBackend::SqliteRow &row : sessions) {
         const int idx = m_sessionTable->rowCount();
+        if (selected == row.columns.value("id"))
+            previousRow = idx;
         m_sessionTable->insertRow(idx);
         m_sessionTable->setItem(idx, 0, new QTableWidgetItem(
             row.columns.value(QStringLiteral("id"))));
@@ -489,6 +555,19 @@ void HermesMemoryWidget::onSessionsLoaded(
         m_sessionTable->setItem(idx, 5, new QTableWidgetItem(
             row.columns.value(QStringLiteral("token_count"),
                               QStringLiteral("0"))));
+        for (int col = 1; col < m_sessionTable->columnCount(); ++col)
+            m_sessionTable->item(idx, col)->setToolTip(m_sessionTable->item(idx, col)->text());
+    }
+    if (previousRow >= 0) {
+        const QSignalBlocker block(m_sessionTable);
+        m_sessionTable->selectRow(previousRow);
+        m_delete->setEnabled(true);
+        m_export->setEnabled(true);
+    } else if (!selected.isEmpty()) {
+        ++m_detailRequest;
+        m_detailKind = DetailKind::None;
+        m_cachedMessages.clear();
+        m_detailBrowser->clear();
     }
 }
 
@@ -499,7 +578,6 @@ void HermesMemoryWidget::onMessagesLoaded(
     m_cachedMessages = messages;
     m_detailKind = messages.isEmpty() ? DetailKind::EmptySession : DetailKind::Messages;
     rerenderDetail();
-    m_rightTab->setCurrentIndex(0);
 }
 
 void HermesMemoryWidget::onSearchResults(
@@ -508,14 +586,13 @@ void HermesMemoryWidget::onSearchResults(
     m_cachedMessages = messages;
     m_detailKind = DetailKind::SearchResults;
     rerenderDetail();
-    m_rightTab->setCurrentIndex(0);
 }
 
 void HermesMemoryWidget::onFilesLoaded(const QHash<QString, QString> &files)
 {
     for (auto it = files.constBegin(); it != files.constEnd(); ++it) {
         QPlainTextEdit *editor = m_memoryEditors.value(it.key());
-        if (editor)
+        if (editor && !editor->document()->isModified())
             editor->setPlainText(it.value());
     }
 }
@@ -526,7 +603,6 @@ void HermesMemoryWidget::onError(const QString &message)
     m_cachedError = message;
     m_detailKind = DetailKind::Error;
     rerenderDetail();
-    m_rightTab->setCurrentIndex(0);
 }
 
 void HermesMemoryWidget::rerenderDetail()
@@ -633,8 +709,14 @@ QString HermesMemoryWidget::selectedSessionId() const
 void HermesMemoryWidget::onSessionSelected()
 {
     const QString sessionId = selectedSessionId();
-    if (!sessionId.isEmpty())
+    m_delete->setEnabled(!sessionId.isEmpty());
+    m_export->setEnabled(!sessionId.isEmpty());
+    if (!sessionId.isEmpty()) {
+        m_rightTab->setCurrentIndex(0);
+        m_detailKind = DetailKind::None;
+        m_detailBrowser->setPlainText(HermesAgentWidget::tr("加载中..."));
         showSessionDetail(sessionId);
+    }
 }
 
 // 对应Python: MemoryWidget._on_search_clicked
@@ -643,6 +725,7 @@ void HermesMemoryWidget::onSearchClicked()
     const QString query = m_searchInput->text().trimmed();
     if (!query.isEmpty()) {
         const QString scope = m_searchScopeCombo->currentData().toString();
+        m_rightTab->setCurrentIndex(0);
         searchMessages(query, scope, selectedSessionId());
     }
 }

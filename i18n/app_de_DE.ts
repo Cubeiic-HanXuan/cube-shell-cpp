@@ -7067,6 +7067,10 @@ Interface-Thema: %4 · Vorinstellung: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Befehl fehlgeschlagen (Exit-Code %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Mehr Aktionen</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7294,6 +7298,14 @@ Interface-Thema: %4 · Vorinstellung: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Linie %1: Vermisst Kolon nach dem Schlüssel</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Unschützte Veränderungen existieren.Reloading wird sie abgeben.Fortsetzung?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Die Datei wurde extern geändert. Laden Sie sie neu.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7308,6 +7320,10 @@ Interface-Thema: %4 · Vorinstellung: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Entfernen Fähigkeiten: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>Der erwartete Gateway-Status wurde nicht erreicht. Prüfen Sie die Protokolle.</translation>
     </message>
 </context>
 <context>
@@ -7476,6 +7492,10 @@ Interface-Thema: %4 · Vorinstellung: %5</translation>
         <source>系统</source>
         <translation>System</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Keine Sitzungen</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7590,6 +7610,46 @@ Interface-Thema: %4 · Vorinstellung: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Protokoll leeren</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Täglich</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Mo–Fr</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Stündlich</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Montags</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Jeden Monat am 1.</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Wirksam nach Neustart des Gateways</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Alle Profile</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Unschützte Veränderungen entdeckt. Sie sind sicher, dass Sie schließen wollen?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Keine Aufgaben</translation>
     </message>
 </context>
 <context>
@@ -10561,6 +10621,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Erfolg</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Unschützte Veränderungen entdeckt. Sie sind sicher, dass Sie schließen wollen?</translation>
     </message>
 </context>
 <context>

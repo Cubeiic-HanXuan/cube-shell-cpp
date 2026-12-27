@@ -5,7 +5,11 @@
 #include "hermes/HermesConfigWidget.h"
 
 #include "hermes/HermesBackend.h"
+#include "hermes/HermesAgentWidget.h"
 #include "hermes/HermesHighlighters.h"
+#include "util/DesignTokens.h"
+#include "util/UiIcons.h"
+#include "widgets/FlowLayout.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -27,6 +31,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QScrollArea>
+#include <QShortcut>
 #include <QSizePolicy>
 #include <QSpinBox>
 #include <QTabWidget>
@@ -92,7 +97,7 @@ void HermesConfigWidget::schedule(std::function<void()> job)
         if (m_futures.at(i).isFinished())
             m_futures.removeAt(i);
     }
-    m_futures.append(QtConcurrent::run(std::move(job)));
+    m_futures.append(m_backend->run(std::move(job)));
 }
 
 // ---------------------------------------------------------------------------
@@ -110,6 +115,17 @@ void HermesConfigWidget::buildUi()
     i18n::addTab(m_tabs, buildFormTab(), [] { return tr("常用设置"); });
     i18n::addTab(m_tabs, buildRawTab(), [] { return tr("原始配置"); });
     layout->addWidget(m_tabs);
+    onConfigLoaded({}, {});
+    auto *save = new QShortcut(QKeySequence::Save, this);
+    save->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(save, &QShortcut::activated, this, [this] {
+        if (!m_tabs->currentIndex())
+            onSaveForm();
+        else if (m_rawEnvEdit->hasFocus())
+            onSaveRawEnv();
+        else if (m_rawConfigEdit->hasFocus())
+            onSaveRawYaml();
+    });
 }
 
 // 对应Python: _build_form_tab
@@ -167,24 +183,29 @@ QWidget *HermesConfigWidget::buildFormTab()
                  tr("超时(秒):"), 0, 36000);
     addLineField(termForm, QStringLiteral("terminal.cwd"), tr("工作目录:"));
 
-    // 统一三个表单的标签列宽度 → 所有输入框/下拉框宽度一致
-    normalizeLabelWidths({modelForm, agentForm, termForm});
-
-    // Agent 跨两行：高度自动等于左列(模型+Terminal)之和，底边对齐
-    auto *grid = new QGridLayout();
-    grid->setSpacing(12);
-    grid->addWidget(modelGroup, 0, 0);
-    grid->addWidget(termGroup, 1, 0);
-    grid->addWidget(agentGroup, 0, 1, 2, 1);
-    grid->setColumnStretch(0, 1);
-    grid->setColumnStretch(1, 1);
-    grid->setRowStretch(1, 1);
-    v->addLayout(grid);
+    for (auto *form : {modelForm, agentForm, termForm})
+        form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    auto *groups = new FlowLayout(nullptr, theme::spacing::md, 300, 720);
+    auto *first = new QWidget(container);
+    auto *column = new QVBoxLayout(first);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(theme::spacing::md);
+    column->addWidget(modelGroup);
+    column->addWidget(termGroup);
+    groups->addWidget(first);
+    groups->addWidget(agentGroup);
+    v->addLayout(groups);
 
     // --- API Keys (.env) ---
     auto *keyGroup = new QGroupBox(container);
     i18n::bind(keyGroup, [keyGroup] { keyGroup->setTitle(tr("API Keys (.env)")); });
     auto *keyLayout = new QVBoxLayout(keyGroup);
+    m_filter = new QLineEdit(keyGroup);
+    m_filter->setObjectName("hermesEnvFilter");
+    m_filter->setClearButtonEnabled(true);
+    m_filter->addAction(uiicon::icon(uiicon::Icon::Search), QLineEdit::LeadingPosition);
+    i18n::bind(m_filter, [this] { m_filter->setPlaceholderText(tr("环境变量")); });
+    connect(m_filter, &QLineEdit::textChanged, this, &HermesConfigWidget::populateEnvTable);
     m_providerTable = new QTableWidget(keyGroup);
     m_providerTable->setColumnCount(3);
     m_providerTable->setMinimumHeight(180);
@@ -200,36 +221,46 @@ QWidget *HermesConfigWidget::buildFormTab()
     m_providerTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_providerTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_providerTable->verticalHeader()->setVisible(false);
-    keyLayout->addWidget(m_providerTable);
+
     auto *addKeyBtn = i18n::text(new QPushButton(keyGroup), [] { return tr("新增环境变量"); });
     connect(addKeyBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onAddEnvKey);
     auto *keyRow = new QHBoxLayout();
-    keyRow->addStretch();
+    keyRow->addWidget(m_filter, 1);
     keyRow->addWidget(addKeyBtn);
     keyLayout->addLayout(keyRow);
+    keyLayout->addWidget(m_providerTable);
     // API Keys 占据剩余纵向空间（stretch=1）
     v->addWidget(keyGroup, 1);
 
     // --- 底部操作按钮 ---
-    auto *btnRow = new QHBoxLayout();
+    // Keep save/check controls visible while the user scrolls the form.
+    auto *page = new QWidget;
+    auto *outer = new QVBoxLayout(page);
+    outer->setContentsMargins(4, 4, 4, 4);
+    outer->addWidget(scroll, 1);
+    auto *btnRow = new FlowLayout(nullptr);
     m_checkBtn = i18n::text(new QPushButton(container), [] { return tr("配置检查"); });
     connect(m_checkBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onCheck);
     btnRow->addWidget(m_checkBtn);
-    btnRow->addStretch();
+
     m_refreshBtn = i18n::text(new QPushButton(container), [] { return tr("刷新配置"); });
     connect(m_refreshBtn, &QPushButton::clicked,
-            this, [this]() { loadConfig(); });
+            this, [this] {
+                if (!hasDraft() || confirmReload())
+                    loadConfig();
+            });
     btnRow->addWidget(m_refreshBtn);
     m_saveBtn = i18n::text(new QPushButton(container), [] { return tr("保存配置"); });
     connect(m_saveBtn, &QPushButton::clicked,
             this, &HermesConfigWidget::onSaveForm);
     btnRow->addWidget(m_saveBtn);
-    v->addLayout(btnRow);
+    theme::setVariant(m_saveBtn, theme::Variant::Primary);
+    outer->addLayout(btnRow);
 
     scroll->setWidget(container);
-    return scroll;
+    return page;
 }
 
 // 对应Python: _build_raw_tab
@@ -245,6 +276,7 @@ QWidget *HermesConfigWidget::buildRawTab()
     // config.yaml
     v->addWidget(new QLabel(QStringLiteral("config.yaml"), w));
     m_rawConfigEdit = new QPlainTextEdit(w);
+    m_rawConfigEdit->setObjectName("hermesYaml");
     i18n::bind(m_rawConfigEdit, [this] {
         m_rawConfigEdit->setPlaceholderText(tr("config.yaml 内容..."));
     });
@@ -266,6 +298,7 @@ QWidget *HermesConfigWidget::buildRawTab()
     // .env
     v->addWidget(new QLabel(QStringLiteral(".env"), w));
     m_rawEnvEdit = new QPlainTextEdit(w);
+    m_rawEnvEdit->setObjectName("hermesEnv");
     i18n::bind(m_rawEnvEdit, [this] {
         m_rawEnvEdit->setPlaceholderText(tr(".env 内容..."));
     });
@@ -291,6 +324,7 @@ void HermesConfigWidget::addLineField(QFormLayout *form,
                                       const QString &label)
 {
     auto *w = new QLineEdit(this);
+    w->setObjectName(keyPath);
     w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     form->addRow(label, w);
     FormField field;
@@ -349,27 +383,6 @@ void HermesConfigWidget::addCheckField(QFormLayout *form,
     m_fields.append(field);
 }
 
-// 对应Python: _normalize_label_widths
-void HermesConfigWidget::normalizeLabelWidths(
-    const QList<QFormLayout *> &forms)
-{
-    QList<QWidget *> labels;
-    for (QFormLayout *form : forms) {
-        for (int r = 0; r < form->rowCount(); ++r) {
-            QLayoutItem *item = form->itemAt(r, QFormLayout::LabelRole);
-            if (item && item->widget())
-                labels.append(item->widget());
-        }
-    }
-    if (labels.isEmpty())
-        return;
-    int maxWidth = 0;
-    for (QWidget *label : labels)
-        maxWidth = qMax(maxWidth, label->sizeHint().width());
-    for (QWidget *label : labels)
-        label->setMinimumWidth(maxWidth);
-}
-
 // ---------------------------------------------------------------------------
 // public API
 // ---------------------------------------------------------------------------
@@ -379,9 +392,30 @@ void HermesConfigWidget::setBackend(HermesBackend *backend)
     m_backend = backend;
 }
 
+bool HermesConfigWidget::hasDraft() const
+{
+    return m_rawConfigEdit->document()->isModified() || m_rawEnvEdit->document()->isModified()
+        || !collectScalarChanges().isEmpty() || !collectEnvChanges().isEmpty();
+}
+
+bool HermesConfigWidget::confirmReload()
+{
+    return QMessageBox::question(this, tr("刷新配置"),
+        tr("当前有未保存的修改，重新载入会丢弃它们。继续?"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+}
+
+void HermesConfigWidget::resetScope()
+{
+    m_filter->clear();
+    onConfigLoaded({}, {});
+    m_tabs->setCurrentIndex(0);
+}
+
 void HermesConfigWidget::refresh()
 {
-    loadConfig();
+    if (!m_saving && !hasDraft())
+        loadConfig();
 }
 
 // ---------------------------------------------------------------------------
@@ -394,15 +428,17 @@ void HermesConfigWidget::loadConfig()
     if (!m_backend || m_loading)
         return;
     m_loading = true;
+    m_tabs->setEnabled(false);
     HermesBackend *backend = m_backend;
     schedule([this, backend]() {
-        const QString home = backend->hermesHome();
+        const QString home = backend->profileHome();
         const QString configContent =
             backend->readFile(home + QStringLiteral("/config.yaml"));
         const QString envContent =
             backend->readFile(home + QStringLiteral("/.env"));
         QMetaObject::invokeMethod(this, [this, configContent, envContent]() {
             m_loading = false;
+            m_tabs->setEnabled(true);
             onConfigLoaded(configContent, envContent);
         }, Qt::QueuedConnection);
     });
@@ -422,9 +458,11 @@ void HermesConfigWidget::onConfigLoaded(const QString &rawConfig,
 }
 
 // 对应Python: _populate_form
-void HermesConfigWidget::populateForm()
+void HermesConfigWidget::populateForm(const QStringList &skip)
 {
     for (FormField &field : m_fields) {
+        if (skip.contains(field.path))
+            continue;
         const QString raw = getNestedValue(m_rawConfig, field.path);
         switch (field.kind) {
         case FormField::Line: {
@@ -440,7 +478,7 @@ void HermesConfigWidget::populateForm()
             if (!ok)
                 val = w->minimum();
             w->setValue(val);
-            field.loadedInt = val;
+            field.loadedInt = w->value();
             break;
         }
         case FormField::Combo: {
@@ -451,7 +489,9 @@ void HermesConfigWidget::populateForm()
                 const int idx = w->findText(raw);
                 if (idx >= 0) {
                     w->setCurrentIndex(idx);
-                } else if (!raw.isEmpty()) {
+                } else if (raw.isEmpty()) {
+                    w->setCurrentIndex(0);
+                } else {
                     w->addItem(raw);
                     w->setCurrentText(raw);
                 }
@@ -484,7 +524,7 @@ void HermesConfigWidget::populateEnvTable()
         m_providerTable->setItem(0, 1, new QTableWidgetItem(QString()));
         return;
     }
-    const QStringList keys = m_envData.keys(); // QMap 已按键排序
+    const QStringList keys = m_envData.keys().filter(m_filter->text().trimmed(), Qt::CaseInsensitive);
     m_providerTable->setRowCount(keys.size());
     for (int row = 0; row < keys.size(); ++row) {
         const QString &key = keys.at(row);
@@ -494,7 +534,8 @@ void HermesConfigWidget::populateEnvTable()
         const QString display =
             isSecretKey(key) ? maskValue(value) : value;
         m_providerTable->setItem(row, 1, new QTableWidgetItem(display));
-        auto *editBtn = new QPushButton(tr("编辑"), m_providerTable);
+        auto *editBtn = i18n::text(new QPushButton(m_providerTable), [] { return tr("编辑"); });
+        editBtn->setCursor(Qt::PointingHandCursor);
         connect(editBtn, &QPushButton::clicked,
                 this, [this, key]() { editEnvKey(key); });
         m_providerTable->setCellWidget(row, 2, editBtn);
@@ -517,7 +558,7 @@ void HermesConfigWidget::onAddEnvKey()
         return;
     const QString value = QInputDialog::getText(
         this, tr("新增环境变量"), tr("%1 的值:").arg(key),
-        QLineEdit::Normal, QString(), &ok);
+        isSecretKey(key) ? QLineEdit::Password : QLineEdit::Normal, QString(), &ok);
     if (!ok)
         return;
     m_envData.insert(key, value.trimmed());
@@ -530,7 +571,7 @@ void HermesConfigWidget::editEnvKey(const QString &key)
     bool ok = false;
     const QString newValue = QInputDialog::getText(
         this, tr("编辑环境变量"), tr("%1 的值:").arg(key),
-        QLineEdit::Normal, m_envData.value(key), &ok);
+        isSecretKey(key) ? QLineEdit::Password : QLineEdit::Normal, m_envData.value(key), &ok);
     if (ok) {
         m_envData.insert(key, newValue.trimmed());
         populateEnvTable();
@@ -548,7 +589,7 @@ void HermesConfigWidget::onSaveForm()
         QMessageBox::warning(this, tr("警告"), tr("未连接后端"));
         return;
     }
-    if (m_saving)
+    if (m_saving || m_loading)
         return;
 
     const QList<QPair<QString, QString>> scalarChanges =
@@ -560,35 +601,49 @@ void HermesConfigWidget::onSaveForm()
         return;
     }
 
+    if (((!scalarChanges.isEmpty() && m_rawConfigEdit->document()->isModified())
+         || (!envChanges.isEmpty() && m_rawEnvEdit->document()->isModified())) && !confirmReload())
+        return;
     m_saving = true;
-    m_saveBtn->setEnabled(false);
+    m_tabs->setEnabled(false);
     HermesBackend *backend = m_backend;
-    const QString rawEnv = m_rawEnv;
-    schedule([this, backend, scalarChanges, envChanges, rawEnv]() {
+    schedule([this, backend, scalarChanges, envChanges]() {
         QStringList okKeys;
         QStringList failedKeys;
         for (const auto &change : scalarChanges) {
-            const QString output = backend->execCli(
-                {QStringLiteral("config"), QStringLiteral("set"),
-                 change.first, change.second});
-            // hermes 成功时输出包含 "✓ Set"，失败/异常则无
-            if (output.contains(QLatin1String("Set"))
-                && output.contains(QStringLiteral("✓")))
+            const auto result = backend->execCliDetailed(backend->scoped(
+                {"config", "set", change.first, change.second}));
+            if (result.ok)
                 okKeys.append(change.first);
             else
                 failedKeys.append(change.first);
         }
 
+        const auto home = backend->profileHome();
+        const auto yaml = okKeys.isEmpty() ? QString() : backend->readFile(home + "/config.yaml");
         bool envSaved = false;
+        QString newContent;
         if (!envChanges.isEmpty()) {
-            const QString newContent = updateEnvContent(rawEnv, envChanges);
-            backend->writeFile(
-                backend->hermesHome() + QStringLiteral("/.env"), newContent);
-            envSaved = true;
+            const auto path = home + "/.env";
+            newContent = updateEnvContent(backend->readFile(path), envChanges);
+            envSaved = backend->writeFile(path, newContent);
+            if (!envSaved)
+                failedKeys.append(QStringLiteral(".env"));
         }
 
-        QMetaObject::invokeMethod(this, [this, okKeys, failedKeys,
-                                         envSaved]() {
+        QMetaObject::invokeMethod(this, [this, okKeys, failedKeys, yaml, newContent, envSaved]() {
+            // Only rebase successful writes. Keep drafts in the other file and any failed fields.
+            if (!okKeys.isEmpty()) {
+                m_rawConfig = yaml;
+                m_rawConfigEdit->setPlainText(yaml);
+                populateForm(failedKeys);
+            }
+            if (envSaved) {
+                m_rawEnv = newContent;
+                m_rawEnvEdit->setPlainText(newContent);
+                m_envData = parseEnv(newContent);
+                populateEnvTable();
+            }
             onSaveFinished(okKeys, failedKeys, envSaved);
         }, Qt::QueuedConnection);
     });
@@ -653,7 +708,7 @@ void HermesConfigWidget::onSaveFinished(const QStringList &okKeys,
                                         bool envSaved)
 {
     m_saving = false;
-    m_saveBtn->setEnabled(true);
+    m_tabs->setEnabled(true);
     QStringList parts;
     if (!okKeys.isEmpty())
         parts.append(tr("已保存 %1 项配置").arg(okKeys.size()));
@@ -666,12 +721,8 @@ void HermesConfigWidget::onSaveFinished(const QStringList &okKeys,
                              parts.join(QLatin1Char('\n')));
     } else {
         const QString message = parts.join(QLatin1Char('\n'));
-        QMessageBox::information(
-            this, tr("成功"),
-            message.isEmpty() ? tr("配置已保存") : message);
+        emit saved(message.isEmpty() ? tr("配置已保存") : message);
     }
-    // 重新加载以刷新 loaded 基准值和原始文本
-    loadConfig();
 }
 
 // ---------------------------------------------------------------------------
@@ -681,56 +732,62 @@ void HermesConfigWidget::onSaveFinished(const QStringList &okKeys,
 // 对应Python: _on_save_raw_yaml
 void HermesConfigWidget::onSaveRawYaml()
 {
-    if (!m_backend) {
-        QMessageBox::warning(this, tr("警告"), tr("未连接后端"));
-        return;
-    }
-    const QString content = m_rawConfigEdit->toPlainText();
-    // 语法校验：校验失败则拒绝写入
-    QString error;
-    if (!validateYamlBasic(content, &error)) {
-        QMessageBox::critical(this, tr("YAML 语法错误"),
-                              tr("无法保存，请修正后重试：\n%1").arg(error));
-        return;
-    }
-    HermesBackend *backend = m_backend;
-    schedule([this, backend, content]() {
-        const bool ok = backend->writeFile(
-            backend->hermesHome() + QStringLiteral("/config.yaml"), content);
-        QMetaObject::invokeMethod(this, [this, ok]() {
-            if (ok) {
-                QMessageBox::information(this, tr("成功"),
-                                         tr("config.yaml 已保存"));
-                loadConfig();
-            } else {
-                QMessageBox::critical(this, tr("错误"),
-                                      tr("保存失败: 写入 config.yaml 失败"));
-            }
-        }, Qt::QueuedConnection);
-    });
+    saveRawFile(true);
 }
 
-// 对应Python: _on_save_raw_env
 void HermesConfigWidget::onSaveRawEnv()
 {
-    if (!m_backend) {
-        QMessageBox::warning(this, tr("警告"), tr("未连接后端"));
+    saveRawFile(false);
+}
+
+void HermesConfigWidget::saveRawFile(bool yaml)
+{
+    if (!m_backend || m_saving || m_loading)
+        return;
+    auto *editor = yaml ? m_rawConfigEdit : m_rawEnvEdit;
+    const auto content = editor->toPlainText();
+    const auto original = yaml ? m_rawConfig : m_rawEnv;
+    if (!editor->document()->isModified() || content == original) {
+        editor->document()->setModified(false);
+        emit saved(tr("没有需要保存的改动"));
         return;
     }
-    const QString content = m_rawEnvEdit->toPlainText();
-    HermesBackend *backend = m_backend;
-    schedule([this, backend, content]() {
-        const bool ok = backend->writeFile(
-            backend->hermesHome() + QStringLiteral("/.env"), content);
-        QMetaObject::invokeMethod(this, [this, ok]() {
-            if (ok) {
-                QMessageBox::information(this, tr("成功"),
-                                         tr(".env 已保存"));
-                loadConfig();
-            } else {
-                QMessageBox::critical(this, tr("错误"),
-                                      tr("保存失败: 写入 .env 失败"));
+    QString error;
+    if (yaml && !ProfileConfigDialog::validateYaml(content, &error)) {
+        QMessageBox::critical(this, tr("YAML 语法错误"), tr("无法保存，请修正后重试：\n%1").arg(error));
+        return;
+    }
+    if ((yaml ? !collectScalarChanges().isEmpty() : !collectEnvChanges().isEmpty()) && !confirmReload())
+        return;
+    m_saving = true;
+    m_tabs->setEnabled(false);
+    schedule([this, backend = m_backend, yaml, content, original]() {
+        const QString path = backend->profileHome() + (yaml ? "/config.yaml" : "/.env");
+        const bool conflict = backend->readFile(path) != original;
+        const bool ok = !conflict && backend->writeFile(path, content);
+        QMetaObject::invokeMethod(this, [this, yaml, content, conflict, ok]() {
+            m_saving = false;
+            m_tabs->setEnabled(true);
+            if (conflict) {
+                QMessageBox::warning(this, tr("警告"), tr("文件已被外部修改，请重新载入。"));
+                return;
             }
+            if (!ok) {
+                QMessageBox::critical(this, tr("错误"), yaml ? tr("保存失败: 写入 config.yaml 失败")
+                                                           : tr("保存失败: 写入 .env 失败"));
+                return;
+            }
+            if (yaml) {
+                m_rawConfig = content;
+                populateForm();
+                m_rawConfigEdit->document()->setModified(false);
+            } else {
+                m_rawEnv = content;
+                m_envData = parseEnv(content);
+                populateEnvTable();
+                m_rawEnvEdit->document()->setModified(false);
+            }
+            emit saved(yaml ? tr("config.yaml 已保存") : tr(".env 已保存"));
         }, Qt::QueuedConnection);
     });
 }
@@ -752,8 +809,7 @@ void HermesConfigWidget::onCheck()
     m_checkBtn->setEnabled(false);
     HermesBackend *backend = m_backend;
     schedule([this, backend]() {
-        QString output = backend->execCli(
-            {QStringLiteral("config"), QStringLiteral("check")}).trimmed();
+        QString output = backend->execCli(backend->scoped({"config", "check"})).trimmed();
         if (output.isEmpty())
             output = tr("(无输出)");
         QMetaObject::invokeMethod(this, [this, output]() {

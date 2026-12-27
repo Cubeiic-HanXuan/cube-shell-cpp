@@ -67,7 +67,9 @@
   - 上一个标签页
 - 工具
   - SSH 隧道管理
-  - Hermes Agent
+  - [Hermes Agent](docs/Hermes-Agent.md)
+    - 选择本机或已连接的 SSH 主机，按名称、模型或别名搜索 Profile，按 Enter 打开对话。配置、记忆、技能和网关跟随所选 Profile。
+    - 定时任务可直接选择频率和时间，也支持手写 Cron。勾选「所有 Profile」可跨 Agent 查看任务和最近输出。
   - Claude code
   - [Codex（本机 CLI）](docs/plans/2026-12-25-codex-management-design.md)
     - 状态页显示本机 CLI 版本、路径和登录状态。选择工作目录后可新建会话或打开 `codex agents`。安装、登录、退出、诊断与更新在终端中完成，完成后点击「刷新状态」。

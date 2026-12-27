@@ -8,11 +8,17 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFutureWatcher>
+#include <QtConcurrent>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QtDebug>
@@ -113,6 +119,7 @@ void HermesBackend::setRemoteExecutor(CommandExecutor *executor)
 // 对应Python: backend._find_hermes_bin
 QString HermesBackend::findHermesBin() const
 {
+    QMutexLocker lock(&m_cacheMutex);
     if (!m_cachedBin.isEmpty())
         return m_cachedBin;
     QString found = QStandardPaths::findExecutable(QStringLiteral("hermes"));
@@ -134,7 +141,9 @@ QString HermesBackend::findHermesBin() const
         }
     }
     // 都找不到就返回裸命令名,让后续报错更明确
-    m_cachedBin = found.isEmpty() ? QStringLiteral("hermes") : found;
+    if (found.isEmpty())
+        return QStringLiteral("hermes");
+    m_cachedBin = found;
     return m_cachedBin;
 }
 
@@ -152,15 +161,27 @@ QString HermesBackend::shellQuote(const QString &s) const
 // 对应Python: LocalBackend.exec_cli / RemoteBackend.exec_cli
 HermesBackend::CliResult HermesBackend::execCliDetailed(const QStringList &args, int timeoutMs)
 {
+    return runCli(args, timeoutMs, false);
+}
+
+HermesBackend::CliResult HermesBackend::execSkillUninstall(const QString &name)
+{
+    // The panel has already confirmed this specific uninstall with the user.
+    return runCli(scoped({"skills", "uninstall", name}), kDefaultTimeoutMs, true);
+}
+
+HermesBackend::CliResult HermesBackend::runCli(const QStringList &args, int timeoutMs,
+                                               bool confirmUninstall)
+{
     CliResult out;
     if (m_executor) {
         QStringList quoted;
         for (const QString &a : args)
-            quoted << (a.contains(QLatin1Char(' ')) || a.contains(QLatin1Char('\''))
-                           ? shellQuote(a) : a);
-        const QString cmd = QStringLiteral("hermes ") + quoted.join(QLatin1Char(' '));
+            quoted << shellQuote(a);
+        const QString cmd = (confirmUninstall ? QStringLiteral("printf 'y\\n' | hermes ")
+                                              : QStringLiteral("hermes ")) + quoted.join(' ');
         const ExecResult res = m_executor->exec(cmd, false, timeoutMs);
-        out.ok = res.ok();
+        out.ok = res.ok() && res.exitCode == 0;
         out.exitCode = res.exitCode;
         out.stdoutText = res.stdoutText;
         out.stderrText = res.stderrText.isEmpty() ? res.errorMessage : res.stderrText;
@@ -173,6 +194,9 @@ HermesBackend::CliResult HermesBackend::execCliDetailed(const QStringList &args,
         out.stderrText = proc.errorString();
         return out;
     }
+    if (confirmUninstall)
+        proc.write("y\n");
+    proc.closeWriteChannel();
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
         proc.waitForFinished(1000);
@@ -223,16 +247,19 @@ bool HermesBackend::writeFile(const QString &path, const QString &content)
             QStringLiteral("echo %1 | base64 -d > %2")
                 .arg(QString::fromLatin1(b64), shellQuote(path)),
             false, kDefaultTimeoutMs);
-        return res.ok();
+        return res.ok() && res.exitCode == 0;
     }
     const QString dir = QFileInfo(path).absolutePath();
     if (!dir.isEmpty())
         QDir().mkpath(dir);
-    QFile f(path);
+    QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly))
         return false;
-    f.write(content.toUtf8());
-    return true;
+    if (QFileInfo(path).fileName() == ".env"
+        && !f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner))
+        return false;
+    const auto bytes = content.toUtf8();
+    return f.write(bytes) == bytes.size() && f.commit();
 }
 
 QStringList HermesBackend::listDir(const QString &path)
@@ -270,26 +297,58 @@ bool HermesBackend::deleteFile(const QString &path)
         const ExecResult res = m_executor->exec(
             QStringLiteral("rm -f %1").arg(shellQuote(path)),
             false, kDefaultTimeoutMs);
-        return res.ok();
+        return res.ok() && res.exitCode == 0;
     }
     return QFile::remove(path);
+}
+
+QFuture<void> HermesBackend::run(std::function<void()> work)
+{
+    if (++m_pending == 1)
+        emit busyChanged(true);
+    auto *watcher = new QFutureWatcher<void>(this);
+    connect(watcher, &QFutureWatcher<void>::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        if (--m_pending == 0)
+            emit busyChanged(false);
+    });
+    auto future = QtConcurrent::run(std::move(work));
+    watcher->setFuture(future);
+    return future;
+}
+
+QStringList HermesBackend::scoped(const QStringList &args) const
+{
+    return QStringList{QStringLiteral("-p"), m_profile} + args;
+}
+
+QString HermesBackend::profileDirectory(const QString &root, const QString &name)
+{
+    return name.isEmpty() || name == "default" ? root : root + "/profiles/" + name;
+}
+
+QString HermesBackend::profileHome()
+{
+    return profileDirectory(hermesHome(), m_profile);
 }
 
 // 对应Python: get_hermes_home
 QString HermesBackend::hermesHome()
 {
     if (m_executor) {
+        QMutexLocker lock(&m_cacheMutex);
         if (m_cachedRemoteHome.isEmpty()) {
             const ExecResult res = m_executor->exec(
-                QStringLiteral("echo $HOME"), false, kDefaultTimeoutMs);
+                QStringLiteral("printf %s \"${HERMES_HOME:-$HOME/.hermes}\""), false, kDefaultTimeoutMs);
             const QString home = res.stdoutText.trimmed();
             m_cachedRemoteHome = home.isEmpty()
                 ? QStringLiteral("~/.hermes")
-                : home + QStringLiteral("/.hermes");
+                : home;
         }
         return m_cachedRemoteHome;
     }
-    return QDir::homePath() + QStringLiteral("/.hermes");
+    const auto custom = qEnvironmentVariable("HERMES_HOME");
+    return custom.isEmpty() ? QDir::homePath() + QStringLiteral("/.hermes") : QDir::cleanPath(custom);
 }
 
 // ---------------------------------------------------------------------------
@@ -358,7 +417,7 @@ QString HermesBackend::parseApiServerKey(const QString &envContent)
 QString HermesBackend::apiServerUrl()
 {
     const QString content =
-        readFile(hermesHome() + QStringLiteral("/config.yaml"));
+        readFile(profileHome() + QStringLiteral("/config.yaml"));
     if (content.isEmpty())
         return QStringLiteral("http://127.0.0.1:8642");
     return parseApiServerUrl(content);
@@ -367,7 +426,7 @@ QString HermesBackend::apiServerUrl()
 QString HermesBackend::apiServerKey()
 {
     const QString envKey =
-        parseApiServerKey(readFile(hermesHome() + QStringLiteral("/.env")));
+        parseApiServerKey(readFile(profileHome() + QStringLiteral("/.env")));
     if (!envKey.isEmpty())
         return envKey;
     return QStringLiteral("change-me-local-dev");
@@ -419,43 +478,55 @@ QList<HermesBackend::SqliteRow> parseSqliteOutput(const QString &output)
 
 } // namespace
 
-// 对应Python: LocalBackend.read_sqlite / RemoteBackend.read_sqlite
-QList<HermesBackend::SqliteRow> HermesBackend::readSqlite(const QString &dbPath,
-                                                          const QString &sql)
+QList<HermesBackend::SqliteRow> HermesBackend::readSqlite(const QString &dbPath, const QString &sql)
 {
-    if (m_executor) {
-        // 远程走 sqlite3 CLI,与 execCli 的 executor 分支同一模式
-        const QString cmd =
-            QStringLiteral("sqlite3 -separator '|' -header %1 %2")
-                .arg(shellQuote(dbPath), shellQuote(sql));
-        const ExecResult res = m_executor->exec(cmd, false, kDefaultTimeoutMs);
-        if (!res.ok()) {
-            qWarning() << "readSqlite: remote sqlite3 failed for" << dbPath;
+    // JSON preserves newlines and pipes in messages and titles. Fall back only when the
+    // installed sqlite3 does not support -json, never retry a failed SQL statement.
+    for (bool json : {true, false}) {
+        QStringList args = json ? QStringList{"-json"} : QStringList{"-header", "-separator", "|"};
+        args << dbPath << sql;
+        QString output, error;
+        bool ok;
+        if (m_executor) {
+            for (auto &arg : args)
+                arg = shellQuote(arg);
+            const auto result = m_executor->exec("sqlite3 " + args.join(' '), false, kDefaultTimeoutMs);
+            ok = result.ok() && result.exitCode == 0;
+            output = result.stdoutText;
+            error = result.stderrText;
+        } else {
+            QProcess proc;
+            proc.start("sqlite3", args);
+            proc.closeWriteChannel();
+            if (!proc.waitForStarted(5000) || !proc.waitForFinished(kDefaultTimeoutMs)) {
+                proc.kill();
+                proc.waitForFinished(1000);
+                return {};
+            }
+            ok = proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+            output = QString::fromUtf8(proc.readAllStandardOutput());
+            error = QString::fromUtf8(proc.readAllStandardError());
+        }
+        if (!ok) {
+            if (json && error.contains("-json") && error.contains("unknown option", Qt::CaseInsensitive))
+                continue;
             return {};
         }
-        return parseSqliteOutput(res.stdoutText);
-    }
+        if (!json)
+            return parseSqliteOutput(output);
 
-    QProcess proc;
-    proc.start(QStringLiteral("sqlite3"),
-               {QStringLiteral("-separator"), QStringLiteral("|"),
-                QStringLiteral("-header"), dbPath, sql});
-    if (!proc.waitForStarted(5000)) {
-        qWarning() << "readSqlite: sqlite3 not found or failed to start";
-        return {};
+        QList<SqliteRow> rows;
+        const auto array = QJsonDocument::fromJson(output.toUtf8()).array();
+        for (const auto &value : array) {
+            const auto object = value.toObject();
+            SqliteRow row;
+            for (auto it = object.begin(); it != object.end(); ++it)
+                row.columns.insert(it.key(), it.value().toVariant().toString());
+            rows.append(row);
+        }
+        return rows;
     }
-    if (!proc.waitForFinished(kDefaultTimeoutMs)) {
-        proc.kill();
-        proc.waitForFinished(1000);
-        qWarning() << "readSqlite: sqlite3 timed out for" << dbPath;
-        return {};
-    }
-    if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
-        qWarning() << "readSqlite: sqlite3 failed:"
-                   << QString::fromUtf8(proc.readAllStandardError()).trimmed();
-        return {};
-    }
-    return parseSqliteOutput(QString::fromUtf8(proc.readAllStandardOutput()));
+    return {};
 }
 
 // ---------------------------------------------------------------------------

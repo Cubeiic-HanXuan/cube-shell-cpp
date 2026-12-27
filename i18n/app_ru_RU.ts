@@ -7068,6 +7068,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Ошибка выполнения команды (код выхода %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Больше действий</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7295,6 +7299,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Линия %1: Затерянный колонн после ключа</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Несчитаны изменения существуют. перегрузка их отменит. продолжить?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Файл изменён другой программой. Загрузите его заново.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7309,6 +7321,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Удаление навыков: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>Шлюз не перешёл в ожидаемое состояние. Проверьте журналы.</translation>
     </message>
 </context>
 <context>
@@ -7477,6 +7493,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>Система</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Нет сеансов</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7591,6 +7611,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>Очистить журнал</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Ежедневно</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Пн–пт</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Ежечасно</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>По понедельникам</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>1-го числа месяца</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Вступит в силу после перезапуска шлюза</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Все профили</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Необычные изменения обнаружены. Вы уверены, что хотите закрыть?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Нет задач</translation>
     </message>
 </context>
 <context>
@@ -10564,6 +10624,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Успех</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Необычные изменения обнаружены. Вы уверены, что хотите закрыть?</translation>
     </message>
 </context>
 <context>

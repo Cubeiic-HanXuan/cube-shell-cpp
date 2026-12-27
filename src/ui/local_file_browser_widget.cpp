@@ -10,6 +10,7 @@
 #include "browser_file_tree.h"
 #include "file_icons.h"
 #include "pane_badge.h"
+#include "util/FileUtil.h"
 #include "dialogs/CompressDialog.h"
 #include "editors/TextEditor.h"
 
@@ -60,6 +61,65 @@
 #include <algorithm>
 
 namespace cubeshell {
+
+namespace {
+
+// 文件名 → 扩展名（小写，不含点）；无扩展名或以点结尾返回空串。
+// 隐藏文件的前导点不算扩展名分隔符（“.sh” 是个没有扩展名的文件）。
+QString localScriptExtension(const QString &name)
+{
+    const int dot = name.lastIndexOf(QLatin1Char('.'));
+    if (dot <= 0 || dot == name.size() - 1)
+        return QString();
+    return name.mid(dot + 1).toLower();
+}
+
+// 本机文件树只把常见脚本类型暴露为可执行入口。扩展名白名单的作用是
+// 避免把普通可执行文件或动态库也变成“一键执行”菜单项。
+const QHash<QString, QString> &localScriptInterpreters()
+{
+    static const QHash<QString, QString> map = {
+        {QStringLiteral("sh"), QStringLiteral("sh")},
+        {QStringLiteral("command"), QStringLiteral("sh")},
+        {QStringLiteral("bash"), QStringLiteral("bash")},
+        {QStringLiteral("zsh"), QStringLiteral("zsh")},
+        {QStringLiteral("ksh"), QStringLiteral("ksh")},
+        {QStringLiteral("fish"), QStringLiteral("fish")},
+        {QStringLiteral("py"), QStringLiteral("python3")},
+        {QStringLiteral("pyw"), QStringLiteral("python3")},
+        {QStringLiteral("pl"), QStringLiteral("perl")},
+        {QStringLiteral("rb"), QStringLiteral("ruby")},
+        {QStringLiteral("lua"), QStringLiteral("lua")},
+        {QStringLiteral("php"), QStringLiteral("php")},
+        {QStringLiteral("js"), QStringLiteral("node")},
+        {QStringLiteral("mjs"), QStringLiteral("node")},
+#ifdef Q_OS_WIN
+        {QStringLiteral("bat"), QString()},
+        {QStringLiteral("cmd"), QString()},
+        {QStringLiteral("ps1"), QString()},
+#endif
+    };
+    return map;
+}
+
+#ifdef Q_OS_WIN
+// Windows 本地终端默认优先使用 PowerShell，最后才回退到 cmd。双引号路径
+// 同时可被 PowerShell 与 cmd 解析，Windows 文件名本身不能包含双引号。
+QString windowsShellQuote(const QString &path)
+{
+    QString quoted = path;
+    quoted.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+    return QLatin1Char('"') + quoted + QLatin1Char('"');
+}
+
+QString windowsInterpreter(const QString &name)
+{
+    const QString executable = QStandardPaths::findExecutable(name + QStringLiteral(".exe"));
+    return executable.isEmpty() ? name : windowsShellQuote(executable);
+}
+#endif
+
+} // namespace
 
 // 条目角色布局（kPathRole/kIsDirRole/kIsUpRole 及排序用的 kSizeRole/kMtimeRole）
 // 统一由 file_browser_common.h 提供，与 SFTP 面板共用同一套，
@@ -624,10 +684,20 @@ void LocalFileBrowserWidget::showContextMenu(const QPoint &pos)
     addItem(uiicon::Icon::Download, tr("下载文件"), &LocalFileBrowserWidget::downloadSelected);
     addItem(uiicon::Icon::Upload, tr("上传文件"), &LocalFileBrowserWidget::uploadFiles);
     addItem(uiicon::Icon::Edit, tr("编辑文本"), &LocalFileBrowserWidget::editSelected);
+#ifdef CUBESHELL_WITH_LOCALPTY
+    if (QTreeWidgetItem *clicked = m_tree->itemAt(pos);
+        clicked && !clicked->data(0, kIsUpRole).toBool()
+        && looksLikeScript(clicked->text(0), clicked->data(0, kIsDirRole).toBool())) {
+        // 复用 SFTP 面板已有翻译条目，避免为相同菜单文案复制 28 份语言资源。
+        addItem(uiicon::Icon::Play,
+                QCoreApplication::translate("cubeshell::SftpBrowserWidget", "执行脚本"),
+                &LocalFileBrowserWidget::runScriptSelected, uiicon::Role::Success);
+    }
+#endif
     addItem(uiicon::Icon::FolderPlus, tr("创建文件夹"), &LocalFileBrowserWidget::createDirHere);
     addItem(uiicon::Icon::FilePlus, tr("创建文件"), &LocalFileBrowserWidget::createFileHere);
     addItem(uiicon::Icon::Refresh, tr("刷新"), &LocalFileBrowserWidget::refresh);
-    // 本机专属两项。对应Python: is_local 时的 action_new_local_terminal / action_show_in_explorer
+    // 本机专属操作。脚本执行送进当前终端，新建终端和文件管理器入口保持原有行为。
 #ifdef CUBESHELL_WITH_LOCALPTY
     // 鸿蒙：无本地 shell，「新建位于文件夹位置的终端窗口」入口摘除。
     addItem(uiicon::Icon::ProtocolSsh, tr("新建位于文件夹位置的终端窗口"),
@@ -838,6 +908,71 @@ void LocalFileBrowserWidget::editSelected()
             });
     editor->show();
 }
+
+bool LocalFileBrowserWidget::looksLikeScript(const QString &name, bool isDir)
+{
+    if (isDir || name.isEmpty())
+        return false;
+    return localScriptInterpreters().contains(localScriptExtension(name));
+}
+
+QString LocalFileBrowserWidget::scriptRunCommand(const QString &path, quint32 perm, bool isSymlink)
+{
+    const QString extension = localScriptExtension(QFileInfo(path).fileName());
+#ifdef Q_OS_WIN
+    Q_UNUSED(perm);
+    Q_UNUSED(isSymlink);
+    const QString quoted = windowsShellQuote(path);
+    if (extension == QLatin1String("bat") || extension == QLatin1String("cmd"))
+        return QStringLiteral("& %1").arg(quoted);
+    if (extension == QLatin1String("ps1")) {
+        QString powershell = QStandardPaths::findExecutable(QStringLiteral("pwsh.exe"));
+        if (powershell.isEmpty())
+            powershell = QStandardPaths::findExecutable(QStringLiteral("powershell.exe"));
+        if (!powershell.isEmpty())
+            return QStringLiteral("%1 -NoProfile -ExecutionPolicy Bypass -File %2")
+                .arg(windowsShellQuote(powershell), quoted);
+        return QStringLiteral("& %1").arg(quoted);
+    }
+    if (extension == QLatin1String("py") || extension == QLatin1String("pyw")) {
+        const QString launcher = QStandardPaths::findExecutable(QStringLiteral("py.exe"));
+        if (!launcher.isEmpty())
+            return QStringLiteral("%1 -3 %2").arg(windowsShellQuote(launcher), quoted);
+        return windowsInterpreter(QStringLiteral("python")) + QLatin1Char(' ') + quoted;
+    }
+    const QString interpreter = localScriptInterpreters().value(extension);
+    return interpreter.isEmpty() ? QStringLiteral("& %1").arg(quoted)
+                                 : windowsInterpreter(interpreter) + QLatin1Char(' ') + quoted;
+#else
+    const QString quoted = FileUtil::shellQuote(path);
+    // 和远程文件树保持一致：POSIX 可执行脚本优先走自身 shebang，符号链接
+    // 则补解释器，避免把链接自身的权限位误当成目标权限。
+    if (!isSymlink && (perm & 0111) != 0)
+        return quoted;
+    const QString interpreter = localScriptInterpreters().value(extension);
+    return interpreter.isEmpty() ? quoted : interpreter + QLatin1Char(' ') + quoted;
+#endif
+}
+
+#ifdef CUBESHELL_WITH_LOCALPTY
+// 本地脚本执行：命令交给当前本机终端，输出、交互输入和 Ctrl-C 都留在同一终端。
+void LocalFileBrowserWidget::runScriptSelected()
+{
+    QTreeWidgetItem *item = m_tree->currentItem();
+    const QString path = selectedPath();
+    if (!item || path.isEmpty()
+        || !looksLikeScript(item->text(0), item->data(0, kIsDirRole).toBool()))
+        return;
+
+    const QFileInfo fi(path);
+    const QFile::Permissions permissions = fi.permissions();
+    quint32 mode = 0;
+    if (permissions & QFile::ExeOwner) mode |= 0100;
+    if (permissions & QFile::ExeGroup) mode |= 0010;
+    if (permissions & QFile::ExeOther) mode |= 0001;
+    emit terminalCommandRequested(scriptRunCommand(path, mode, fi.isSymLink()));
+}
+#endif
 
 // 对应Python: createDir（本机路径下 LocalSFTPClient.mkdir → os.mkdir）
 void LocalFileBrowserWidget::createDirHere()

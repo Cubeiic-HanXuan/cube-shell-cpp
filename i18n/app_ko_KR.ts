@@ -7066,6 +7066,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>命令执行失败（退出码 %1）</source>
         <translation>명령 실행 실패(종료 코드 %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>더 많은 행동</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7293,6 +7297,14 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>라인 %1 : 열쇠 후 잃어버린 콜론</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>변화를 잃어버리지 않는다.Reloading은 그들을 삭제할 것입니다.</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>다른 프로그램에서 파일을 변경했습니다. 다시 불러오세요.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7307,6 +7319,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>删除 Skill: %1</source>
         <translation>제거 기술 : %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>게이트웨이가 예상 상태에 도달하지 못했습니다. 로그를 확인하세요.</translation>
     </message>
 </context>
 <context>
@@ -7475,6 +7491,10 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
         <source>系统</source>
         <translation>시스템</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>세션이 없습니다</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7589,6 +7609,46 @@ Zhipu를 사용하는 방법 GLM-ASRZhipu 오픈 플랫폼에 입력하시기 �
     <message>
         <source>清空日志</source>
         <translation>로그 지우기</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>매일</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>월–금</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>매시간</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>매주 월요일</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>매월 1일</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>게이트웨이를 다시 시작하면 적용됩니다</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>모든 프로필</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>잃어버린 변화가 발견되었습니다.당신은 닫고 싶어 확신?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>작업이 없습니다</translation>
     </message>
 </context>
 <context>
@@ -10558,6 +10618,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>성공</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>잃어버린 변화가 발견되었습니다.당신은 닫고 싶어 확신?</translation>
     </message>
 </context>
 <context>

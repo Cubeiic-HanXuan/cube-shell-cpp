@@ -36,6 +36,7 @@ class QSplitter;
 class QTabWidget;
 class QTableWidget;
 class QTextEdit;
+class QTimeEdit;
 class QToolButton;
 
 namespace cubeshell {
@@ -48,10 +49,12 @@ class HermesPanel : public QWidget {
     Q_OBJECT
 public:
     explicit HermesPanel(QWidget *parent = nullptr);
+    ~HermesPanel() override;
 
     HermesBackend *backend() const { return m_backend; }
     HermesTaskModel *taskModel() const { return m_tasks; }
     HermesGateway *gateway() const { return m_gateway; }
+    bool confirmClose();
 
     // 主窗口把已建立的 SSH 会话喂进连接模式下拉框(与 ClaudeCodePanel 的
     // addRemoteConnection 同源;index 0 恒为"本地")。
@@ -63,8 +66,13 @@ public slots:
     void refresh();
 
 signals:
+    void connectionsRequested();
     // 对应Python: AgentWidget.open_terminal_requested(转发给主窗口开终端)
     void openTerminalRequested(const QString &profileName);
+    void remoteTerminalRequested(const QString &profileName, CommandExecutor *source);
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 private slots:
     // --- cron ---
@@ -74,7 +82,7 @@ private slots:
     void onRunNowClicked();
     void onJobRowChanged();
     void onJobsLoaded(const QList<cubeshell::HermesCronJob> &jobs);
-    void onOutputLoaded(const QString &logContent);
+    void onOutputLoaded(const QString &logContent, const QString &jobId, const QString &profile);
     // --- gateway ---
     void onStartGatewayClicked();
     void onStopGatewayClicked();
@@ -83,7 +91,6 @@ private slots:
     // 平台卡片上的交互 对应Python: gateway_widget.py 的 _toggle_platform /
     // _toggle_config_form / _save_platform_config / _test_platform
     void onPlatformToggled(const QString &platformId, bool enabled);
-    void onToggleConfigForm(const QString &platformId);
     void onSavePlatformConfigClicked(const QString &platformId);
     void onTestPlatformClicked(const QString &platformId);
     // --- skills ---
@@ -100,7 +107,23 @@ private slots:
 
 private:
     void buildUi();
+    void syncNavigation();
     void setupCursors();
+    bool canChangeScope();
+    bool hasDraft() const;
+    void resetScope();
+    void updateJobActions();
+    void loadJobs();
+    void setJobPending(bool pending);
+    QString jobSchedule() const;
+    void updateJobForm();
+    void showJobDetail();
+    void filterJobs();
+    void filterSkills();
+    void setSkillPending(bool pending);
+    void loadSkills();
+    void updateProfileChoices(const QStringList &names, const QString &active);
+    void recordLog(const QString &text);
     void appendLog(const QString &text);
     void setLogDrawerExpanded(bool expanded);
     const HermesCronJob *selectedJob() const;
@@ -113,6 +136,8 @@ private:
     void updateCardsFromConfig(
         const QList<cubeshell::GatewayPlatformConfig> &configs);
     void setGatewayStatusPending(const QString &text);
+    void loadGateway();
+    void setGatewayBusy(bool busy);
     void appendGatewayLog(const QString &text);
 
     // 对应Python: gateway_widget.GatewayWidget._platform_cards 的一项
@@ -120,7 +145,7 @@ private:
         QFrame *card = nullptr;
         QCheckBox *enableCb = nullptr;
         QLabel *tokenLabel = nullptr;
-        QWidget *formWidget = nullptr;
+        QPushButton *configure = nullptr;
         QMap<QString, QLineEdit *> fieldInputs; // field -> 输入框
     };
 
@@ -132,6 +157,9 @@ private:
     QList<HermesSkillInfo> m_skills;
 
     // 连接模式 + 主 Tab(懒加载依赖 currentChanged)
+    int m_modeIndex = 0;
+    QComboBox *m_profileCombo = nullptr;
+    QComboBox *m_navigation = nullptr;
     QComboBox *m_modeCombo = nullptr;
     QTabWidget *m_tabWidget = nullptr;
     // 新增 4 个功能页
@@ -140,27 +168,52 @@ private:
     HermesConfigWidget *m_configWidget = nullptr;
     HermesMemoryWidget *m_memoryWidget = nullptr;
     // 既有 3 个 Tab 的页面容器(onTabChanged 里按指针识别)
+    QWidget *m_previousPage = nullptr;
+    QWidget *m_deferredPage = nullptr;
     QWidget *m_cronTab = nullptr;
     QWidget *m_gatewayTab = nullptr;
     QWidget *m_skillsTab = nullptr;
 
     // cron tab
+    QLineEdit *m_jobSearch = nullptr;
+    QCheckBox *m_allJobs = nullptr;
+    QPushButton *m_refreshJobs = nullptr;
+    QPushButton *m_submitJob = nullptr;
+    QLabel *m_scheduleHint = nullptr;
+    QToolButton *m_jobJson = nullptr;
+    QString m_jobOutput;
+    bool m_jobPending = false;
+    QPushButton *m_runJob = nullptr;
+    QPushButton *m_pauseJob = nullptr;
+    QPushButton *m_removeJob = nullptr;
+    QPushButton *m_createJob = nullptr;
+    QWidget *m_jobForm = nullptr;
     QTableWidget *m_jobTable = nullptr;
     QTextEdit *m_jobDetail = nullptr;
-    QLineEdit *m_scheduleEdit = nullptr;
+    QComboBox *m_schedule = nullptr;
+    QTimeEdit *m_jobTime = nullptr;
     QLineEdit *m_nameEdit = nullptr;
     QLineEdit *m_skillsEdit = nullptr;
     QComboBox *m_deliverCombo = nullptr;
     QPlainTextEdit *m_promptEdit = nullptr;
     // gateway tab
+    QLineEdit *m_platformFilter = nullptr;
     QLabel *m_gatewayStatusLabel = nullptr;
     QPushButton *m_gatewayStartBtn = nullptr;
     QPushButton *m_gatewayStopBtn = nullptr;
+    QPushButton *m_gatewayRefresh = nullptr;
+    bool m_gatewayChanging = false;
     // platform_id -> 卡片控件 / 表单展开状态
     // 对应Python: _platform_cards / _expanded
     QMap<QString, GatewayCard> m_gatewayCards;
-    QMap<QString, bool> m_gatewayExpanded;
     // skills tab
+    QSplitter *m_skillSplit = nullptr;
+    QLineEdit *m_skillSearch = nullptr;
+    QPushButton *m_removeSkill = nullptr;
+    QPushButton *m_installSkill = nullptr;
+    bool m_installingSkill = false;
+    QPushButton *m_refreshSkills = nullptr;
+    QLabel *m_skillCount = nullptr;
     QListWidget *m_skillList = nullptr;
     QTextEdit *m_skillContent = nullptr;
     QLineEdit *m_skillNameEdit = nullptr;
@@ -169,6 +222,7 @@ private:
     QWidget *m_logDrawer = nullptr;
     QToolButton *m_logToggleBtn = nullptr;
     QTextEdit *m_logView = nullptr;
+    QLabel *m_logSummary = nullptr;
     bool m_logExpanded = false;
 };
 

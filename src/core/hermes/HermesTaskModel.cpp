@@ -4,15 +4,32 @@
 #include "hermes/HermesTaskModel.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 
 #include "hermes/HermesBackend.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
 #include <QRegularExpression>
 #include <QtConcurrent>
 
 namespace cubeshell {
+
+namespace {
+bool validComponent(const QString &part)
+{
+    return !part.isEmpty() && part != "." && part != ".." && !part.contains('/')
+        && !part.contains('\\') && !part.contains(QChar::Null);
+}
+
+QString outputDirectory(HermesBackend *backend, const QString &profile, const QString &id)
+{
+    if (!validComponent(id) || (!profile.isEmpty() && !validComponent(profile)))
+        return {};
+    return HermesBackend::profileDirectory(backend->hermesHome(), profile) + "/cron/output/" + id;
+}
+} // namespace
 
 // ---------------------------------------------------------------------------
 // HermesCronJob
@@ -23,6 +40,8 @@ HermesCronJob HermesCronJob::fromJson(const QJsonObject &obj, const QString &pro
     HermesCronJob job;
     job.raw = obj;
     job.id = obj.value(QStringLiteral("id")).toVariant().toString();
+    if (job.id.isEmpty())
+        job.id = obj.value("job_id").toVariant().toString();
     job.name = obj.value(QStringLiteral("name")).toString();
 
     // schedule 可能是对象 {"expr": "...", "display": "..."} 或字符串
@@ -32,7 +51,7 @@ HermesCronJob HermesCronJob::fromJson(const QJsonObject &obj, const QString &pro
         const QJsonObject so = sched.toObject();
         job.schedule = so.value(QStringLiteral("display")).toString();
         if (job.schedule.isEmpty())
-            job.schedule = so.value(QStringLiteral("expr")).toString();
+            job.schedule = so.value(QStringLiteral("expr")).toString(so.value("expression").toString());
     } else {
         job.schedule = sched.toVariant().toString();
     }
@@ -53,11 +72,12 @@ HermesCronJob HermesCronJob::fromJson(const QJsonObject &obj, const QString &pro
     job.deliver = obj.value(QStringLiteral("deliver"))
                       .toString(obj.value(QStringLiteral("deliver_to"))
                                     .toString(QStringLiteral("none")));
+    if (job.schedule.isEmpty())
+        job.schedule = obj.value("schedule_display").toString();
     job.prompt = obj.value(QStringLiteral("prompt")).toString();
 
-    job.profileSource = obj.value(QStringLiteral("profile_source")).toString();
-    if (job.profileSource.isEmpty())
-        job.profileSource = profile;
+    // Copied jobs can still carry their original profile_source. The file owns the job.
+    job.profileSource = profile.isEmpty() ? QStringLiteral("default") : profile;
     return job;
 }
 
@@ -83,7 +103,7 @@ void HermesTaskModel::schedule(std::function<void()> job)
         if (m_futures.at(i).isFinished())
             m_futures.removeAt(i);
     }
-    m_futures.append(QtConcurrent::run(std::move(job)));
+    m_futures.append(m_backend->run(std::move(job)));
 }
 
 QStringList HermesTaskModel::profileArgs(const QString &profile) const
@@ -131,6 +151,8 @@ void HermesTaskModel::loadJobs()
         if (m_backend->fileExists(profilesDir)) {
             const QStringList profiles = m_backend->listDir(profilesDir);
             for (const QString &profileName : profiles) {
+                if (!validComponent(profileName) || profileName.startsWith('.') || profileName == "default")
+                    continue;
                 const QString jobsPath = profilesDir + QLatin1Char('/')
                     + profileName + QStringLiteral("/cron/jobs.json");
                 if (m_backend->fileExists(jobsPath))
@@ -148,22 +170,30 @@ void HermesTaskModel::loadJobs()
     });
 }
 
+void HermesTaskModel::runJobCommand(const QString &label, const QStringList &args)
+{
+    const auto result = m_backend->execCliDetailed(args);
+    if (result.ok)
+        emit commandDone(label, result.stdoutText);
+    else
+        emit errorOccurred(label + " · " + (result.stderrText.isEmpty() ? result.stdoutText : result.stderrText));
+}
+
 // 对应Python: CronWorker._do_create_job
 void HermesTaskModel::createJob(const QString &scheduleExpr, const QString &prompt,
                                 const QString &name, const QString &skills,
                                 const QString &deliverTo)
 {
     schedule([this, scheduleExpr, prompt, name, skills, deliverTo]() {
-        QStringList args{QStringLiteral("cron"), QStringLiteral("create"),
-                         scheduleExpr, prompt};
+        QStringList args = m_backend->scoped({"cron", "create", normalizedSchedule(scheduleExpr), prompt});
         if (!name.isEmpty())
             args << QStringLiteral("--name") << name;
-        if (!skills.isEmpty())
-            args << QStringLiteral("--skills") << skills;
+        for (const auto &skill : skills.split(',', Qt::SkipEmptyParts))
+            if (!skill.trimmed().isEmpty())
+                args << QStringLiteral("--skill") << skill.trimmed();
         if (!deliverTo.isEmpty() && deliverTo != QLatin1String("none"))
             args << QStringLiteral("--deliver") << deliverTo;
-        const QString output = m_backend->execCli(args);
-        emit commandDone(QCoreApplication::translate("HermesTaskModel", "创建任务"), output);
+        runJobCommand(QCoreApplication::translate("HermesTaskModel", "创建任务"), args);
     });
 }
 
@@ -173,7 +203,7 @@ void HermesTaskModel::removeJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("remove") << jobId;
-        emit commandDone(QCoreApplication::translate("HermesTaskModel", "删除任务"), m_backend->execCli(args));
+        runJobCommand(QCoreApplication::translate("HermesTaskModel", "删除任务"), args);
     });
 }
 
@@ -183,7 +213,7 @@ void HermesTaskModel::pauseJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("pause") << jobId;
-        emit commandDone(QCoreApplication::translate("HermesTaskModel", "暂停任务"), m_backend->execCli(args));
+        runJobCommand(QCoreApplication::translate("HermesTaskModel", "暂停任务"), args);
     });
 }
 
@@ -193,7 +223,7 @@ void HermesTaskModel::resumeJob(const QString &jobId, const QString &profile)
     schedule([this, jobId, profile]() {
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("resume") << jobId;
-        emit commandDone(QCoreApplication::translate("HermesTaskModel", "恢复任务"), m_backend->execCli(args));
+        runJobCommand(QCoreApplication::translate("HermesTaskModel", "恢复任务"), args);
     });
 }
 
@@ -204,13 +234,20 @@ void HermesTaskModel::runJobNow(const QString &jobId, const QString &profile)
         // 1. 标记任务为立即触发
         QStringList args = profileArgs(profile);
         args << QStringLiteral("cron") << QStringLiteral("run") << jobId;
-        const QString output = m_backend->execCli(args);
-        // 2. 强制执行一次 tick,确保任务立即运行(不等 gateway 60s 轮询)
-        QStringList tickArgs = profileArgs(profile);
-        tickArgs << QStringLiteral("cron") << QStringLiteral("tick")
-                 << QStringLiteral("--accept-hooks");
-        m_backend->execCli(tickArgs, 120 * 1000);
-        emit commandDone(QCoreApplication::translate("HermesTaskModel", "立即执行"), output);
+        auto result = m_backend->execCliDetailed(args, 120000);
+        // Older gateways only queue a run. Avoid a second tick after synchronous execution.
+        if (result.ok && result.stdoutText.contains("next scheduler tick", Qt::CaseInsensitive)) {
+            const auto tick = m_backend->execCliDetailed(profileArgs(profile)
+                + QStringList{"cron", "tick"}, 120000);
+            if (!tick.ok)
+                result = tick;
+            else
+                result.stdoutText += '\n' + tick.stdoutText;
+        }
+        if (!result.ok)
+            emit errorOccurred(result.stderrText.isEmpty() ? result.stdoutText : result.stderrText);
+        else
+            emit commandDone(QCoreApplication::translate("HermesTaskModel", "立即执行"), result.stdoutText);
     });
 }
 
@@ -218,23 +255,10 @@ void HermesTaskModel::runJobNow(const QString &jobId, const QString &profile)
 void HermesTaskModel::loadOutput(const QString &jobId, const QString &profile)
 {
     schedule([this, jobId, profile]() {
-        const QString home = m_backend->hermesHome();
-        // 优先在 profile 目录下查找输出
-        QString outputDir = profile.isEmpty()
-            ? home + QStringLiteral("/cron/output/") + jobId
-            : home + QStringLiteral("/profiles/") + profile
-                  + QStringLiteral("/cron/output/") + jobId;
-        if (!m_backend->fileExists(outputDir)) {
-            // fallback: 尝试顶层目录
-            outputDir = home + QStringLiteral("/cron/output/") + jobId;
-            if (!m_backend->fileExists(outputDir)) {
-                emit outputLoaded(QCoreApplication::translate("HermesTaskModel", "暂无执行日志"));
-                return;
-            }
-        }
-        QStringList files = m_backend->listDir(outputDir);
+        const QString outputDir = outputDirectory(m_backend, profile, jobId);
+        QStringList files = outputDir.isEmpty() ? QStringList{} : m_backend->listDir(outputDir);
         if (files.isEmpty()) {
-            emit outputLoaded(QCoreApplication::translate("HermesTaskModel", "暂无执行日志"));
+            emit outputLoaded(QCoreApplication::translate("HermesTaskModel", "暂无执行日志"), jobId, profile);
             return;
         }
         // 按文件名倒序取最近的日志(假设文件名包含时间戳)
@@ -248,7 +272,7 @@ void HermesTaskModel::loadOutput(const QString &jobId, const QString &profile)
             logContent += QStringLiteral("━━━ %1 ━━━\n%2\n\n").arg(fname, content);
         }
         emit outputLoaded(logContent.isEmpty()
-                              ? QCoreApplication::translate("HermesTaskModel", "暂无执行日志") : logContent);
+                              ? QCoreApplication::translate("HermesTaskModel", "暂无执行日志") : logContent, jobId, profile);
     });
 }
 
@@ -256,19 +280,15 @@ void HermesTaskModel::loadOutput(const QString &jobId, const QString &profile)
 void HermesTaskModel::clearOutput(const QString &jobId, const QString &profile)
 {
     schedule([this, jobId, profile]() {
-        const QString home = m_backend->hermesHome();
-        const QString outputDir = profile.isEmpty()
-            ? home + QStringLiteral("/cron/output/") + jobId
-            : home + QStringLiteral("/profiles/") + profile
-                  + QStringLiteral("/cron/output/") + jobId;
-        if (!m_backend->fileExists(outputDir)) {
+        const QString outputDir = outputDirectory(m_backend, profile, jobId);
+        if (outputDir.isEmpty() || !m_backend->fileExists(outputDir)) {
             emit commandDone(QCoreApplication::translate("HermesTaskModel", "清除日志"), QCoreApplication::translate("HermesTaskModel", "无日志可清除"));
             return;
         }
         const QStringList files = m_backend->listDir(outputDir);
         int count = 0;
         for (const QString &fname : files) {
-            if (m_backend->deleteFile(outputDir + QLatin1Char('/') + fname))
+            if (validComponent(fname) && m_backend->deleteFile(outputDir + QLatin1Char('/') + fname))
                 ++count;
         }
         emit commandDone(QCoreApplication::translate("HermesTaskModel", "清除日志"),
@@ -292,6 +312,8 @@ static bool validateCronField(const QString &field, int minVal, int maxVal)
         const QRegularExpressionMatch m = tokenRe.match(token);
         if (!m.hasMatch())
             return false;
+        if (token.contains('/') && token.section('/', 1).toInt() <= 0)
+            return false;
         if (token.startsWith(QLatin1Char('*')))
             continue;
         const QString base = token.section(QLatin1Char('/'), 0, 0);
@@ -308,21 +330,29 @@ static bool validateCronField(const QString &field, int minVal, int maxVal)
     return true;
 }
 
+QString HermesTaskModel::normalizedSchedule(const QString &expr)
+{
+    // Older Hermes versions only accept numeric cron fields.
+    static const QMap<QString, QString> aliases{
+        {"@yearly", "0 0 1 1 *"}, {"@annually", "0 0 1 1 *"},
+        {"@monthly", "0 0 1 * *"}, {"@weekly", "0 0 * * 0"},
+        {"@daily", "0 0 * * *"}, {"@hourly", "0 * * * *"}
+    };
+    const auto value = expr.simplified();
+    return aliases.value(value, value);
+}
+
 bool HermesTaskModel::validateCronExpression(const QString &expr, QString *errorOut)
 {
-    const QString trimmed = expr.trimmed();
+    const QString trimmed = normalizedSchedule(expr);
     if (trimmed.isEmpty()) {
         if (errorOut)
             *errorOut = QCoreApplication::translate("HermesTaskModel", "计划表达式不能为空");
         return false;
     }
-    // @ 别名(hermes CLI 常见支持)
-    static const QStringList aliases = {
-        QStringLiteral("@yearly"), QStringLiteral("@annually"),
-        QStringLiteral("@monthly"), QStringLiteral("@weekly"),
-        QStringLiteral("@daily"), QStringLiteral("@hourly"),
-    };
-    if (aliases.contains(trimmed))
+    static const QRegularExpression duration(QStringLiteral("^(?:every )?[1-9][0-9]*[mhd]$"));
+    if (duration.match(trimmed).hasMatch()
+        || (trimmed.contains('T') && QDateTime::fromString(trimmed, Qt::ISODate).isValid()))
         return true;
 
     const QStringList fields =

@@ -2098,7 +2098,7 @@ void MainWindow::showHermesPanel()
     // 已有 Hermes 标签页 → 直接切过去（主/副分屏都查）。
     for (QTabWidget *tabs : allPanes()) {
         for (int i = 0; i < tabs->count(); ++i) {
-            if (tabs->tabText(i) == tabName) {
+            if (qobject_cast<HermesPanel *>(tabs->widget(i))) {
                 tabs->setCurrentIndex(i);
                 return;
             }
@@ -2107,31 +2107,47 @@ void MainWindow::showHermesPanel()
 
     auto *panel = new HermesPanel(this);
 
-    // 把已建立的 SSH 会话喂给面板的连接模式下拉框。
-    // 与 showClaudeCodePanel 同款:每个会话复用同一个 executor
-    //(随 session tab 销毁,面板切回本地)。
-    QStringList hosts;
-    QList<CommandExecutor *> executors;
-    for (QTabWidget *tabs : allPanes()) {
-        for (int i = 0; i < tabs->count(); ++i) {
-            auto *session = qobject_cast<SshSessionTab *>(tabs->widget(i));
-            if (!session || !session->terminal())
-                continue;
-            const auto client = session->terminal()->sshClient();
-            if (!client)
-                continue;
-            auto *executor = session->findChild<CommandExecutor *>(
-                QStringLiteral("hermesExecutor"));
-            if (!executor) {
-                executor = new CommandExecutor(client.get(), session);
-                executor->setObjectName(QStringLiteral("hermesExecutor"));
+    // Rebuild the picker on demand so connections opened after the panel are available.
+    // Keep the selected client alive for in-flight reads even if its SSH tab closes.
+    connect(panel, &HermesPanel::connectionsRequested, this, [this, panel] {
+        QStringList hosts;
+        QList<CommandExecutor *> executors;
+        QMap<SshClient *, CommandExecutor *> existing;
+        for (auto *executor : panel->findChildren<CommandExecutor *>(QString(), Qt::FindDirectChildrenOnly))
+            existing.insert(executor->client(), executor);
+        for (QTabWidget *tabs : allPanes()) {
+            for (int i = 0; i < tabs->count(); ++i) {
+                auto *session = qobject_cast<SshSessionTab *>(tabs->widget(i));
+                if (!session || !session->terminal())
+                    continue;
+                const auto client = session->terminal()->sshClient();
+                if (!client || !client->isConnected())
+                    continue;
+                auto *executor = existing.value(client.get());
+                if (!executor)
+                    executor = new CommandExecutor(client, panel);
+                const auto &device = session->device();
+                hosts.append(device.host.isEmpty() ? device.name :
+                    (device.username.isEmpty() ? device.host : device.username + '@' + device.host));
+                executors.append(executor);
             }
-            const DeviceEntry &device = session->device();
-            hosts.append(device.host.isEmpty() ? device.name : device.host);
-            executors.append(executor);
         }
-    }
-    panel->setAvailableConnections(hosts, executors);
+        panel->setAvailableConnections(hosts, executors);
+    });
+    connect(panel, &HermesPanel::remoteTerminalRequested, this,
+            [this](const QString &profileName, CommandExecutor *executor) {
+        for (QTabWidget *tabs : allPanes()) {
+            for (int i = 0; i < tabs->count(); ++i) {
+                auto *session = qobject_cast<SshSessionTab *>(tabs->widget(i));
+                const auto client = session && session->terminal() ? session->terminal()->sshClient() : nullptr;
+                if (client && executor && client.get() == executor->client() && client->isConnected()) {
+                    openSshSessionWithCommand(session->device(), QStringLiteral("hermes -p %1 chat").arg(profileName));
+                    return;
+                }
+            }
+        }
+        QMessageBox::warning(this, tr("无法恢复会话"), tr("会话所属的 SSH 连接已断开，请重新连接后刷新会话列表。"));
+    });
 
 #ifdef CUBESHELL_WITH_LOCALPTY
     // Agent 页请求"在终端中打开"→ 新开本机终端跑 hermes chat。
@@ -3141,14 +3157,16 @@ bool MainWindow::isLiveSession(QWidget *page) const
 // 没有活动会话、或用户此前勾过"不再提示"时不弹框直接放行。
 bool MainWindow::confirmDiscardSessions(const QList<QPointer<QWidget>> &pages, bool quitting)
 {
-#ifdef CUBESHELL_WITH_LOCALPROC
     for (const auto &page : pages) {
+        auto *hermes = qobject_cast<HermesPanel *>(page.data());
+        if (hermes && !hermes->confirmClose()) return false;
+#ifdef CUBESHELL_WITH_LOCALPROC
         auto *dsh = qobject_cast<cubeshell::DshPanel *>(page.data());
         if (dsh && !dsh->confirmClose()) return false;
         auto *codex = qobject_cast<CodexPanel *>(page.data());
         if (codex && !codex->confirmClose()) return false;
-    }
 #endif
+    }
     QStringList liveNames;
     for (QWidget *page : pages) {
         if (!isLiveSession(page))
@@ -4321,6 +4339,18 @@ QTermWidget *MainWindow::openLocalProgram(const QString &startDir, const QString
     // 对应Python: cube-shell.py::open_local_terminal_in_selected_folder
     connect(browser, &LocalFileBrowserWidget::newTerminalRequested,
             this, &MainWindow::openLocalTerminalAt);
+    // 本地文件树「执行脚本」沿用远程文件树语义，把命令送进当前标签自己的
+    // shell。这样输出、交互输入和 Ctrl-C 都留在用户正在查看的本机终端。
+    connect(browser, &LocalFileBrowserWidget::terminalCommandRequested,
+            this, [term](const QString &command) {
+        if (!term || command.trimmed().isEmpty())
+            return;
+#ifdef Q_OS_WIN
+        term->sendText(command + QStringLiteral("\r"));
+#else
+        term->sendText(command + QStringLiteral("\n"));
+#endif
+    });
     m_browserStack->addWidget(browser);
     m_tabBrowsers.insert(term, browser);
     updateLeftPanel();

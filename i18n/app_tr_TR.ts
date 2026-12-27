@@ -7138,6 +7138,10 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Komut başarısız oldu (çıkış kodu %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Daha fazla eylem</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7365,6 +7369,14 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Line %1 : anahtarın ardından kaybolan kolon</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Değişenler var. yeniden yükleme bunları ortadan kaldırır. devamı?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Dosya başka bir uygulamada değiştirildi. Yeniden yükleyin.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7379,6 +7391,10 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Yetenek kaldırma: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>Ağ geçidi beklenen duruma ulaşmadı. Günlükleri kontrol edin.</translation>
     </message>
 </context>
 <context>
@@ -7547,6 +7563,10 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
         <source>系统</source>
         <translation>Sistem</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Oturum yok</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7661,6 +7681,46 @@ Anahtarlık teması: %4 · Varsayılan ön ayar: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Günlüğü temizle</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Her gün</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Pzt–Cum</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Saatlik</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Her pazartesi</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Her ayın 1’i</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Ağ geçidi yeniden başlatıldığında geçerli olur</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Tüm profiller</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Yenile</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Düzensiz değişiklikler tespit edildi. kesinlikle kapatmak istiyor musunuz?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Görev yok</translation>
     </message>
 </context>
 <context>
@@ -10630,6 +10690,10 @@ Aşağıdaki detaylar bölümünde veya kopyasında mevcut olan tam içerik.</tr
     <message>
         <source>成功</source>
         <translation>Başarılı</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Düzensiz değişiklikler tespit edildi. kesinlikle kapatmak istiyor musunuz?</translation>
     </message>
 </context>
 <context>

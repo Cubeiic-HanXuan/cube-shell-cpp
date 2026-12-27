@@ -7138,6 +7138,10 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Lệnh thất bại (mã thoát %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Hơn hành động</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7365,6 +7369,14 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Line %1: Chưa có vỏ sau chìa khóa</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Những thay đổi không được lưu trữ tồn tại.Reloading sẽ loại bỏ chúng.Continue?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Tệp đã bị thay đổi từ bên ngoài. Hãy tải lại tệp.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7379,6 +7391,10 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Xóa kỹ năng: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>Cổng kết nối chưa đạt trạng thái mong đợi. Hãy kiểm tra nhật ký.</translation>
     </message>
 </context>
 <context>
@@ -7547,6 +7563,10 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
         <source>系统</source>
         <translation>Hệ thống</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Chưa có phiên</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7661,6 +7681,46 @@ Chủ đề giao diện: %4 · Cài đặt mặc định: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Xóa nhật ký</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Hằng ngày</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Thứ 2–6</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Mỗi giờ</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Mỗi thứ Hai</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Ngày 1 mỗi tháng</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Có hiệu lực sau khi khởi động lại cổng kết nối</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Mọi hồ sơ</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Làm mới</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Thay đổi không được tiết lộ. bạn chắc chắn bạn muốn đóng cửa?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Chưa có tác vụ</translation>
     </message>
 </context>
 <context>
@@ -10630,6 +10690,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Thành công</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Thay đổi không được tiết lộ. bạn chắc chắn bạn muốn đóng cửa?</translation>
     </message>
 </context>
 <context>

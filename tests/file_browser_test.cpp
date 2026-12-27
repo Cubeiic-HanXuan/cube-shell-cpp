@@ -568,6 +568,85 @@ static void testLocalCopyPlanning()
     CHECK(!QFileInfo::exists(cancelDir + QStringLiteral("/b.txt")));
 }
 
+// 本地文件树「执行脚本」的扩展名边界与跨平台命令拼装。
+static void testLocalScriptCommands()
+{
+    using W = LocalFileBrowserWidget;
+
+    CHECK(W::looksLikeScript(QStringLiteral("deploy.sh"), false));
+    CHECK(W::looksLikeScript(QStringLiteral("open.command"), false));
+    CHECK(W::looksLikeScript(QStringLiteral("backup.py"), false));
+    CHECK(W::looksLikeScript(QStringLiteral("release.v2.js"), false));
+    CHECK(!W::looksLikeScript(QStringLiteral("scripts.sh"), true));
+    CHECK(!W::looksLikeScript(QStringLiteral(".sh"), false));
+    CHECK(!W::looksLikeScript(QStringLiteral("program"), false));
+    CHECK(!W::looksLikeScript(QStringLiteral("notes.txt"), false));
+
+#ifdef Q_OS_WIN
+    CHECK(W::looksLikeScript(QStringLiteral("build.bat"), false));
+    CHECK(W::looksLikeScript(QStringLiteral("deploy.cmd"), false));
+    CHECK(W::looksLikeScript(QStringLiteral("install.ps1"), false));
+    const QString bat = W::scriptRunCommand(QStringLiteral("C:/work/my script.bat"), 0, false);
+    CHECK(bat == QStringLiteral("& \"C:/work/my script.bat\""));
+    const QString py = W::scriptRunCommand(QStringLiteral("C:/work/a.py"), 0, false);
+    CHECK(py.endsWith(QStringLiteral(" \"C:/work/a.py\""))
+          && (py.startsWith(QStringLiteral("python")) || py.contains(QStringLiteral("py.exe"))));
+#else
+    CHECK(!W::looksLikeScript(QStringLiteral("build.bat"), false));
+    CHECK(W::scriptRunCommand(QStringLiteral("/tmp/my script.sh"), 0755, false)
+          == QStringLiteral("'/tmp/my script.sh'"));
+    CHECK(W::scriptRunCommand(QStringLiteral("/tmp/my script.sh"), 0644, false)
+          == QStringLiteral("sh '/tmp/my script.sh'"));
+    CHECK(W::scriptRunCommand(QStringLiteral("/tmp/a.py"), 0644, false)
+          == QStringLiteral("python3 /tmp/a.py"));
+    CHECK(W::scriptRunCommand(QStringLiteral("/tmp/link.sh"), 0777, true)
+          == QStringLiteral("sh /tmp/link.sh"));
+#endif
+}
+
+#ifdef CUBESHELL_WITH_LOCALPTY
+// 右键动作最终必须发出命令信号，而不是在文件浏览器线程里另起一个无终端进程。
+static void testLocalScriptSignal()
+{
+    QTemporaryDir tmp;
+    CHECK(tmp.isValid());
+    const QString path = QDir(tmp.path()).filePath(QStringLiteral("run.sh"));
+    QFile file(path);
+    CHECK(file.open(QIODevice::WriteOnly));
+    CHECK(file.write("echo local\n") > 0);
+    file.close();
+
+    LocalFileBrowserWidget browser;
+    browser.setRootPath(tmp.path());
+    auto *tree = browser.findChild<QTreeWidget *>();
+    CHECK(tree);
+    if (!tree)
+        return;
+    QTreeWidgetItem *script = nullptr;
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        if (tree->topLevelItem(i)->text(0) == QStringLiteral("run.sh")) {
+            script = tree->topLevelItem(i);
+            break;
+        }
+    }
+    CHECK(script);
+    if (!script)
+        return;
+
+    tree->setCurrentItem(script);
+    QString received;
+    int count = 0;
+    QObject::connect(&browser, &LocalFileBrowserWidget::terminalCommandRequested,
+                     [&received, &count](const QString &command) {
+        received = command;
+        ++count;
+    });
+    CHECK(QMetaObject::invokeMethod(&browser, "runScriptSelected", Qt::DirectConnection));
+    CHECK(count == 1);
+    CHECK(received == LocalFileBrowserWidget::scriptRunCommand(path, 0644, false));
+}
+#endif
+
 // 删除前剔除祖先已在列表里的路径：目录进回收站后子项已不存在。
 static void testPruneNestedPaths()
 {
@@ -1066,6 +1145,10 @@ int main(int argc, char *argv[])
     testNestedTreeSortAndFilter();
     testLocalLazyLoadingTree();
     testLocalCopyPlanning();
+    testLocalScriptCommands();
+#ifdef CUBESHELL_WITH_LOCALPTY
+    testLocalScriptSignal();
+#endif
     testPruneNestedPaths();
     testFileDragButtons();
     testBrowserFileDrops();

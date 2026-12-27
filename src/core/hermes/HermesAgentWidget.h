@@ -26,13 +26,16 @@
 
 #include <functional>
 
+class QAction;
 class QLabel;
+class QSplitter;
 class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
 class QPlainTextEdit;
 class QPushButton;
 class QTabWidget;
+class QToolButton;
 
 namespace cubeshell {
 
@@ -86,6 +89,7 @@ public:
 
     // YAML 语法校验(yaml-cpp)。对应Python: yaml.safe_load 的 YAMLError 分支。
     static bool validateYaml(const QString &text, QString *errorOut = nullptr);
+    void reject() override;
 
 private slots:
     // 对应Python: ProfileConfigDialog._load / _on_save
@@ -135,6 +139,9 @@ public:
 
     // 对应Python: AgentWidget.set_backend(后端由 Panel 持有,此处不接管所有权)
     void setBackend(HermesBackend *backend);
+    QString currentProfileName() const;
+    void resetScope();
+    void selectProfile(const QString &name);
     HermesBackend *backend() const { return m_backend; }
 
     // --- pure helper (unit-testable) ---
@@ -150,6 +157,12 @@ public slots:
 signals:
     // 对应Python: AgentWidget.open_terminal_requested
     void openTerminalRequested(const QString &profileName);
+    void deploymentRequested();
+    void configurationRequested();
+    void profilesLoaded(const QStringList &names, const QString &active);
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 private slots:
     void onCreateClicked();
@@ -183,7 +196,6 @@ private:
     void schedule(std::function<void()> job);
 
     QVariantMap currentProfile() const;
-    QString currentProfileName() const;
 
     HermesBackend *m_backend = nullptr; // not owned
     QList<QVariantMap> m_profiles;
@@ -193,8 +205,15 @@ private:
     // 工具栏
     QPushButton *m_btnRefresh = nullptr;
     QPushButton *m_btnCreate = nullptr;
-    QPushButton *m_btnRename = nullptr;
-    QPushButton *m_btnDelete = nullptr;
+    QAction *m_btnRename = nullptr;
+    QAction *m_btnDelete = nullptr;
+    QToolButton *m_more = nullptr;
+    QSplitter *m_split = nullptr;
+    QWidget *m_detail = nullptr;
+    QLabel *m_count = nullptr;
+    QPushButton *m_deployment = nullptr;
+    QString m_preferredName;
+    QString m_loadError;
     // 左侧
     QLineEdit *m_searchInput = nullptr;
     QLabel *m_listStateLabel = nullptr;

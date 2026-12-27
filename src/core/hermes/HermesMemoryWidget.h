@@ -21,6 +21,7 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QTabWidget;
+class QSplitter;
 class QTableWidget;
 class QTextBrowser;
 
@@ -34,6 +35,11 @@ public:
 
     // 对应Python: set_backend(不触发加载)
     void setBackend(HermesBackend *backend);
+
+    bool hasDraft() const;
+    void resetScope();
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 public slots:
     // 对应Python: refresh(Tab 激活时调用,加载会话列表 + Memory 文件)
@@ -82,6 +88,10 @@ private:
     HermesBackend *m_backend = nullptr; // not owned
 
     // left panel
+    QSplitter *m_splitter = nullptr;
+    QPushButton *m_export = nullptr;
+    QPushButton *m_delete = nullptr;
+    int m_detailRequest = 0;
     QLineEdit *m_searchInput = nullptr;
     QComboBox *m_searchScopeCombo = nullptr;
     QTableWidget *m_sessionTable = nullptr;

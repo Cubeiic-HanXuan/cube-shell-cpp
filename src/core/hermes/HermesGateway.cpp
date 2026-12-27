@@ -6,6 +6,8 @@
 #include <QCoreApplication>
 
 #include "hermes/HermesBackend.h"
+#include "hermes/HermesAgentWidget.h"
+#include "hermes/HermesConfigWidget.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,6 +16,15 @@
 #include <QtConcurrent>
 
 namespace cubeshell {
+
+namespace {
+QString failureText(const HermesBackend::CliResult &result)
+{
+    const auto text = result.stderrText.trimmed().isEmpty() ? result.stdoutText.trimmed()
+                                                           : result.stderrText.trimmed();
+    return text.isEmpty() ? HermesAgentWidget::tr("命令执行失败（退出码 %1）").arg(result.exitCode) : text;
+}
+} // namespace
 
 // ---------------------------------------------------------------------------
 // platform catalog
@@ -84,7 +95,7 @@ void HermesGateway::schedule(std::function<void()> job)
         if (m_futures.at(i).isFinished())
             m_futures.removeAt(i);
     }
-    m_futures.append(QtConcurrent::run(std::move(job)));
+    m_futures.append(m_backend->run(std::move(job)));
 }
 
 // ---------------------------------------------------------------------------
@@ -95,22 +106,10 @@ void HermesGateway::schedule(std::function<void()> job)
 void HermesGateway::loadConfig()
 {
     schedule([this]() {
-        const QString home = m_backend->hermesHome();
+        const QString home = m_backend->profileHome();
 
-        // 读取 .env 文件解析平台配置
-        const QString envContent =
-            m_backend->readFile(home + QStringLiteral("/.env"));
-        QMap<QString, QString> envVars;
-        const QStringList envLines = envContent.split(QLatin1Char('\n'));
-        for (const QString &raw : envLines) {
-            const QString line = raw.trimmed();
-            if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
-                continue;
-            const int eq = line.indexOf(QLatin1Char('='));
-            if (eq > 0)
-                envVars.insert(line.left(eq).trimmed(),
-                               line.mid(eq + 1).trimmed());
-        }
+        const auto envVars = HermesConfigWidget::parseEnv(m_backend->readFile(home + "/.env"));
+        const auto yaml = m_backend->readFile(home + "/config.yaml");
 
         // 读取 gateway_state.json 获取平台连接状态
         QJsonObject platformStates;
@@ -136,12 +135,14 @@ void HermesGateway::loadConfig()
                 if (envVars.contains(envKey))
                     cfg.values.insert(field, envVars.value(envKey));
             }
-            if (cfg.values.isEmpty())
-                continue; // 有配置值才认为已配置
             const QJsonObject pstate =
                 platformStates.value(p.id).toObject();
             cfg.connected = pstate.value(QStringLiteral("state")).toString()
                             == QLatin1String("connected");
+            const auto enabled = HermesConfigWidget::getNestedValue(
+                yaml, "platforms." + p.id + ".enabled").toLower();
+            cfg.enabled = enabled.isEmpty() ? cfg.connected
+                : enabled == "true" || enabled == "yes" || enabled == "1" || enabled == "on";
             configs.append(cfg);
         }
         emit configLoaded(configs);
@@ -153,29 +154,17 @@ QString HermesGateway::activeProfileGateway()
 {
     const QString output =
         m_backend->execCli({QStringLiteral("profile"), QStringLiteral("list")});
-    if (output.isEmpty())
-        return QString();
-    const QStringList lines = output.split(QLatin1Char('\n'));
-    for (const QString &line : lines) {
-        const QString raw = line.trimmed();
-        if (raw.isEmpty() || raw.contains(QChar(0x2500)) // '─' 分隔线
-            || raw.startsWith(QLatin1String("Profile")))
-            continue;
-        if (!raw.startsWith(QChar(0x25C6))) // '◆' 活跃标记
-            continue;
-        const QString body = raw.mid(1);
-        const QStringList parts =
-            body.split(QRegularExpression(QStringLiteral("\\s+")),
-                       Qt::SkipEmptyParts);
-        // 形如: <name> <model> <gateway> ...
-        if (parts.size() >= 3)
-            return parts.at(2).trimmed().toLower();
+    const auto rows = HermesAgentWidget::parseProfileList(output);
+    for (const auto &row : rows) {
+        if (row.value("name").toString() == m_backend->profile())
+            return row.value("gateway").toString();
     }
-    return QString();
+    return {};
+
 }
 
 // 对应Python: GatewayWorker._detect_running(三层判据)
-bool HermesGateway::detectRunning()
+bool HermesGateway::detectRunning(QString *error)
 {
     // 1) 主判据:profile list 活跃行的 Gateway 列
     const QString gw = activeProfileGateway();
@@ -185,7 +174,7 @@ bool HermesGateway::detectRunning()
         return gw == QLatin1String("running");
     }
 
-    const QString home = m_backend->hermesHome();
+    const QString home = m_backend->profileHome();
 
     // 2) 回退:gateway_state.json(守护进程写入)
     const QString stateContent =
@@ -205,71 +194,92 @@ bool HermesGateway::detectRunning()
     }
 
     // 3) 回退:解析 CLI 文本输出(放宽匹配,兼容多种格式)
-    const QString output = m_backend->execCli(
-        {QStringLiteral("gateway"), QStringLiteral("status")});
+    const auto result = m_backend->execCliDetailed(m_backend->scoped({"gateway", "status"}));
+    const QString output = result.stdoutText;
+    if (!result.ok || output.trimmed().isEmpty()) {
+        *error = failureText(result);
+        return false;
+    }
     emit commandDone(QCoreApplication::translate("HermesGateway", "检查网关状态"),
                      output.isEmpty() ? QCoreApplication::translate("HermesGateway", "(无输出)") : output);
-    if (output.isEmpty())
-        return false;
     const QString lower = output.toLower();
     // 明确的停止标记优先,避免 "not running" 里含 "running" 被误判
     if (lower.contains(QLatin1String("not loaded"))
         || lower.contains(QLatin1String("not running"))
-        || lower.contains(QLatin1String("inactive")))
+        || lower.contains(QLatin1String("inactive")) || lower.contains("stopped"))
         return false;
     if (lower.contains(QLatin1String("is loaded"))
         || lower.contains(QLatin1String("is running"))
         || lower.contains(QLatin1String("active (running)")))
         return true;
-    // 兜底:出现 PID 数字通常意味着进程存在
-    return lower.contains(QLatin1String("pid"));
+    if (lower.contains(QRegularExpression(QStringLiteral(R"(\bpid[:=\s]+\d+)"))))
+        return true;
+    *error = output.trimmed();
+    return false;
 }
 
 // 对应Python: GatewayWorker._do_check_status
 void HermesGateway::checkStatus()
 {
     schedule([this]() {
-        emit statusChecked(detectRunning());
+        QString error;
+        const auto running = detectRunning(&error);
+        if (error.isEmpty())
+            emit statusChecked(running);
+        else
+            emit statusUnavailable(error);
     });
 }
 
 // 对应Python: GatewayWorker._do_start(启动异步,轮询 10 次)
 void HermesGateway::startGateway()
 {
-    schedule([this]() {
-        const QString output = m_backend->execCli(
-            {QStringLiteral("gateway"), QStringLiteral("start")});
-        emit commandDone(QCoreApplication::translate("HermesGateway", "启动网关"),
-                         output.isEmpty() ? QCoreApplication::translate("HermesGateway", "(无输出)") : output);
-        bool isRunning = false;
-        for (int i = 0; i < 10; ++i) { // 最多约 10 秒
-            QThread::msleep(1000);
-            if (detectRunning()) {
-                isRunning = true;
-                break;
-            }
-        }
-        emit statusChecked(isRunning);
-    });
+    changeGatewayState(true);
 }
 
 // 对应Python: GatewayWorker._do_stop(停止同样异步轮询)
 void HermesGateway::stopGateway()
 {
-    schedule([this]() {
-        const QString output = m_backend->execCli(
-            {QStringLiteral("gateway"), QStringLiteral("stop")});
-        emit commandDone(QCoreApplication::translate("HermesGateway", "停止网关"),
-                         output.isEmpty() ? QCoreApplication::translate("HermesGateway", "(无输出)") : output);
-        bool isRunning = true;
+    changeGatewayState(false);
+}
+
+void HermesGateway::changeGatewayState(bool start)
+{
+    schedule([this, start]() {
+        const auto label = start ? QCoreApplication::translate("HermesGateway", "启动网关")
+                                 : QCoreApplication::translate("HermesGateway", "停止网关");
+        const auto result = m_backend->execCliDetailed(m_backend->scoped({"gateway", start ? "start" : "stop"}));
+        if (!result.ok) {
+            emit errorOccurred(label + " · " + failureText(result));
+            return;
+        }
+        emit commandDone(label, result.stdoutText);
         for (int i = 0; i < 10; ++i) {
-            QThread::msleep(1000);
-            if (!detectRunning()) {
-                isRunning = false;
-                break;
+            if (i)
+                QThread::msleep(1000);
+            QString error;
+            const bool running = detectRunning(&error);
+            if (!error.isEmpty()) {
+                emit statusUnavailable(error);
+                return;
+            }
+            if (running == start) {
+                emit statusChecked(running);
+                return;
             }
         }
-        emit statusChecked(isRunning);
+        emit errorOccurred(label + " · " + tr("网关状态未按预期改变，请检查日志。"));
+    });
+}
+
+void HermesGateway::setPlatformEnabled(const QString &platformId, bool enabled)
+{
+    schedule([this, platformId, enabled]() {
+        const auto result = m_backend->execCliDetailed(m_backend->scoped(
+            {"config", "set", "platforms." + platformId + ".enabled", enabled ? "true" : "false"}));
+        emit platformToggleFinished(platformId, enabled, result.ok);
+        if (!result.ok)
+            emit errorOccurred(platformId + " · " + failureText(result));
     });
 }
 
@@ -277,11 +287,13 @@ void HermesGateway::stopGateway()
 void HermesGateway::testPlatform(const QString &platformId)
 {
     schedule([this, platformId]() {
-        const QString output = m_backend->execCli(
-            {QStringLiteral("send"), QStringLiteral("--to"), platformId,
-             QStringLiteral("Test from CubeShell")});
-        emit commandDone(QCoreApplication::translate("HermesGateway", "测试 %1").arg(platformId),
-                         output.isEmpty() ? QCoreApplication::translate("HermesGateway", "(无输出)") : output);
+        const auto result = m_backend->execCliDetailed(
+            m_backend->scoped({"send", "--to", platformId, "Test from CubeShell"}));
+        const auto label = QCoreApplication::translate("HermesGateway", "测试 %1").arg(platformId);
+        if (result.ok)
+            emit commandDone(label, result.stdoutText);
+        else
+            emit errorOccurred(label + " · " + failureText(result));
     });
 }
 
@@ -354,11 +366,13 @@ void HermesGateway::savePlatformConfig(const QString &platformId,
 {
     schedule([this, platformId, fields]() {
         const QString envPath =
-            m_backend->hermesHome() + QStringLiteral("/.env");
+            m_backend->profileHome() + QStringLiteral("/.env");
         const QString envContent = m_backend->readFile(envPath);
         const QString newContent =
             rewriteEnvContent(envContent, platformId, fields);
-        if (!m_backend->writeFile(envPath, newContent)) {
+        const bool ok = m_backend->writeFile(envPath, newContent);
+        emit platformSaveFinished(platformId, ok);
+        if (!ok) {
             emit errorOccurred(QCoreApplication::translate("HermesGateway", "写入 .env 失败: %1").arg(envPath));
             return;
         }
@@ -472,9 +486,7 @@ void HermesGateway::findSkillsRecursive(const QString &baseDir,
             continue;
         const QString subPath = currentDir + QLatin1Char('/') + entry;
         // 只递归目录(能 list 出内容即视为目录)
-        const QStringList subEntries = m_backend->listDir(subPath);
-        if (!subEntries.isEmpty())
-            findSkillsRecursive(baseDir, subPath, skills, maxDepth, depth + 1);
+        findSkillsRecursive(baseDir, subPath, skills, maxDepth, depth + 1);
     }
 }
 
@@ -483,7 +495,7 @@ void HermesGateway::loadSkills()
 {
     schedule([this]() {
         const QString skillsDir =
-            m_backend->hermesHome() + QStringLiteral("/skills");
+            m_backend->profileHome() + QStringLiteral("/skills");
         QList<HermesSkillInfo> skills;
         if (m_backend->fileExists(skillsDir))
             findSkillsRecursive(skillsDir, skillsDir, skills, 4, 0);
@@ -499,9 +511,11 @@ void HermesGateway::installSkill(const QString &name)
         return;
     }
     schedule([this, name]() {
-        const QString output = m_backend->execCli(
-            {QStringLiteral("skills"), QStringLiteral("install"), name});
-        emit commandDone(tr("安装 Skill: %1").arg(name), output, true);
+        const auto result = m_backend->execCliDetailed(m_backend->scoped({"skills", "install", name}));
+        if (!result.ok)
+            emit errorOccurred(result.stderrText.isEmpty() ? result.stdoutText : result.stderrText, true);
+        else
+            emit commandDone(tr("安装 Skill: %1").arg(name), result.stdoutText, true);
     });
 }
 
@@ -513,9 +527,11 @@ void HermesGateway::removeSkill(const QString &name)
         return;
     }
     schedule([this, name]() {
-        const QString output = m_backend->execCli(
-            {QStringLiteral("skills"), QStringLiteral("remove"), name});
-        emit commandDone(tr("删除 Skill: %1").arg(name), output, true);
+        const auto result = m_backend->execSkillUninstall(name);
+        if (!result.ok)
+            emit errorOccurred(result.stderrText.isEmpty() ? result.stdoutText : result.stderrText, true);
+        else
+            emit commandDone(tr("删除 Skill: %1").arg(name), result.stdoutText, true);
     });
 }
 

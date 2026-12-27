@@ -76,7 +76,8 @@ public:
     // 对应Python: CronWorker._parse_jobs_file(兼容 {jobs:[...]} 与 [...])
     static QList<HermesCronJob> parseJobsFile(const QString &content,
                                               const QString &profileName);
-    // Basic 5-field cron expression check (also accepts @hourly 等别名).
+    // Five-field cron, aliases, Hermes durations, intervals and ISO timestamps.
+    static QString normalizedSchedule(const QString &expr);
     static bool validateCronExpression(const QString &expr,
                                        QString *errorOut = nullptr);
 
@@ -84,11 +85,12 @@ signals:
     // Emitted from worker threads — connect with Qt::QueuedConnection.
     void jobsLoaded(const QList<cubeshell::HermesCronJob> &jobs);
     void commandDone(const QString &description, const QString &output);
-    void outputLoaded(const QString &logContent);
+    void outputLoaded(const QString &logContent, const QString &jobId, const QString &profile);
     void errorOccurred(const QString &message);
 
 private:
     void schedule(std::function<void()> job);
+    void runJobCommand(const QString &label, const QStringList &args);
     QStringList profileArgs(const QString &profile) const;
 
     HermesBackend *m_backend = nullptr; // not owned

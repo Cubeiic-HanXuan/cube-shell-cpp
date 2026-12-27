@@ -7139,6 +7139,10 @@ Interface theme: %4 · Default preset: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Command failed (exit code %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>More Actions</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7366,6 +7370,14 @@ Interface theme: %4 · Default preset: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Line %1: Missing colon after key</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Unsaved changes exist. Reloading will discard them. Continue?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>The file was changed externally. Reload it first.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7380,6 +7392,10 @@ Interface theme: %4 · Default preset: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Remove Skill: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>The gateway did not reach the expected state. Check the logs.</translation>
     </message>
 </context>
 <context>
@@ -7548,6 +7564,10 @@ Interface theme: %4 · Default preset: %5</translation>
         <source>系统</source>
         <translation>System</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>No sessions yet</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7662,6 +7682,46 @@ Interface theme: %4 · Default preset: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Clear Log</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Daily</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Mon–Fri</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Hourly</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Mondays</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>1st of each month</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Takes effect after restarting the gateway</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>All profiles</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Unsaved changes detected. Are you sure you want to close?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>No tasks yet</translation>
     </message>
 </context>
 <context>
@@ -10633,6 +10693,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Success</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Unsaved changes detected. Are you sure you want to close?</translation>
     </message>
 </context>
 <context>

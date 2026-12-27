@@ -7139,6 +7139,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>कमांड विफल (एग्जिट कोड %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>अधिक कार्रवाई</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7366,6 +7370,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>लाइन %1 : कुंजी के बाद खोया हुआ कोलोन</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>अप्रत्याशित परिवर्तन मौजूद हैं. पुनरारंभ उन्हें खारिज करेगा. आगे?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>फ़ाइल को किसी अन्य ऐप में बदला गया है। इसे फिर से लोड करें।</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7380,6 +7392,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>हटाने के लिए कौशल: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>गेटवे अपेक्षित स्थिति में नहीं पहुँचा। लॉग देखें।</translation>
     </message>
 </context>
 <context>
@@ -7548,6 +7564,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>सिस्टम</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>कोई सत्र नहीं</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7662,6 +7682,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>लॉग साफ़ करें</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>रोज़</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>सोम–शुक्र</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>हर घंटे</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>हर सोमवार</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>हर महीने की पहली तारीख</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>गेटवे फिर से शुरू करने पर लागू होगा</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>सभी प्रोफ़ाइल</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>रिफ्रेश करें</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>अप्रचलित परिवर्तनों का पता लगाया गया. क्या आप निश्चित हैं कि आप बंद करना चाहते हैं?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>कोई कार्य नहीं</translation>
     </message>
 </context>
 <context>
@@ -10633,6 +10693,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>सफल</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>अप्रचलित परिवर्तनों का पता लगाया गया. क्या आप निश्चित हैं कि आप बंद करना चाहते हैं?</translation>
     </message>
 </context>
 <context>

@@ -7138,6 +7138,10 @@ Interface theme: %4 · Pre-set default: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Perintah gagal (kode keluar %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Lebih banyak tindakan</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7365,6 +7369,14 @@ Interface theme: %4 · Pre-set default: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>LINE %1 : kekurangan kolon setelah kunci</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Perubahan yang tidak disimpan ada.Reloading akan menyingkirkan mereka.Lanjutkan?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Berkas telah diubah oleh aplikasi lain. Muat ulang berkas.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7379,6 +7391,10 @@ Interface theme: %4 · Pre-set default: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Menghapus Skill: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>Gateway tidak mencapai status yang diharapkan. Periksa log.</translation>
     </message>
 </context>
 <context>
@@ -7547,6 +7563,10 @@ Interface theme: %4 · Pre-set default: %5</translation>
         <source>系统</source>
         <translation>Sistem</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Belum ada sesi</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7661,6 +7681,46 @@ Interface theme: %4 · Pre-set default: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Bersihkan log</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Setiap hari</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Sen–Jum</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Setiap jam</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Setiap Senin</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Tanggal 1 tiap bulan</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Berlaku setelah gateway dimulai ulang</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Semua profil</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Segarkan</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Perubahan yang tidak disembunyikan ditemukan. apakah Anda yakin Anda ingin menutup?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Belum ada tugas</translation>
     </message>
 </context>
 <context>
@@ -10630,6 +10690,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Berhasil</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Perubahan yang tidak disembunyikan ditemukan. apakah Anda yakin Anda ingin menutup?</translation>
     </message>
 </context>
 <context>

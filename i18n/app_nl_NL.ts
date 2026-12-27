@@ -7139,6 +7139,10 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Opdracht mislukt (afsluitcode %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Meer acties</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7366,6 +7370,14 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Lijn %1: Verlies van de kolom na de sleutel</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Onbeheerde veranderingen bestaan.Reloading zal ze ontkennen.Volgens?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>Het bestand is extern gewijzigd. Laad het opnieuw.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7380,6 +7392,10 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Verwijder vaardigheden: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>De gateway heeft de verwachte status niet bereikt. Controleer de logboeken.</translation>
     </message>
 </context>
 <context>
@@ -7548,6 +7564,10 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
         <source>系统</source>
         <translation>Systeem</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Geen sessies</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7662,6 +7682,46 @@ Interface thema: %4 · De standaard voorgesteld: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Logboek wissen</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>Dagelijks</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Ma–vr</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Elk uur</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Elke maandag</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Elke 1e van de maand</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Actief na het herstarten van de gateway</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Alle profielen</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Vernieuwen</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Onbeheerde veranderingen ontdekt. ben je er zeker van dat je wilt sluiten?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Geen taken</translation>
     </message>
 </context>
 <context>
@@ -10633,6 +10693,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Succes</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Onbeheerde veranderingen ontdekt. ben je er zeker van dat je wilt sluiten?</translation>
     </message>
 </context>
 <context>

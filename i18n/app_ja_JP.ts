@@ -7066,6 +7066,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>コマンドの実行に失敗しました（終了コード %1）</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>さらなる行動</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7293,6 +7297,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>ライン %1 : キーの後に失われたコロン</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>変更が無く、再起動はそれらを消し去るだろう。</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>ファイルが外部で変更されました。再読み込みしてください。</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7307,6 +7319,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>削除スキル: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>ゲートウェイの状態が想定どおりに変わりませんでした。ログを確認してください。</translation>
     </message>
 </context>
 <context>
@@ -7475,6 +7491,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>システム</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>セッションはありません</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7589,6 +7609,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>ログをクリア</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>毎日</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>月〜金</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>毎時</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>毎週月曜</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>毎月1日</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>ゲートウェイの再起動後に有効になります</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>全プロファイル</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>変更が確認されていませんか?閉鎖したいですか?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>タスクはありません</translation>
     </message>
 </context>
 <context>
@@ -10558,6 +10618,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>成功</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>変更が確認されていませんか?閉鎖したいですか?</translation>
     </message>
 </context>
 <context>

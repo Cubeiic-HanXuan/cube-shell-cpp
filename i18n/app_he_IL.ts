@@ -7139,6 +7139,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>הפקודה נכשלה (קוד יציאה %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>עוד פעולות</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7366,6 +7370,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>קו %1: קוטר אבוד אחרי המפתח</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>שינויים לא נשמרים קיימים.העלאתם תסיר אותם.המשך?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>הקובץ שונה בתוכנה אחרת. יש לטעון אותו מחדש.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7380,6 +7392,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>הורדת מיומנות: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>השער לא הגיע למצב הצפוי. יש לבדוק את היומנים.</translation>
     </message>
 </context>
 <context>
@@ -7548,6 +7564,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>מערכת</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>אין הפעלות</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7662,6 +7682,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>נקה יומן</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>מדי יום</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>ב׳–ו׳</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>מדי שעה</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>בכל יום שני</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>ב־1 בכל חודש</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>ייכנס לתוקף לאחר הפעלה מחדש של השער</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>כל הפרופילים</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>רענן</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>שינויים לא נשמרים: האם אתה בטוח שאתה רוצה לסגור?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>אין משימות</translation>
     </message>
 </context>
 <context>
@@ -10633,6 +10693,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>הצלחה</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>שינויים לא נשמרים: האם אתה בטוח שאתה רוצה לסגור?</translation>
     </message>
 </context>
 <context>

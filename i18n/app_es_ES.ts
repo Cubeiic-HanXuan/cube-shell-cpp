@@ -7067,6 +7067,10 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>Error al ejecutar el comando (código de salida %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>Más acciones</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7294,6 +7298,14 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>Linea %1: Colón perdido después de la clave</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>Los cambios que no se han salvado existen.Reloading los descargará.Continuar?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>El archivo se ha modificado externamente. Vuelve a cargarlo.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7308,6 +7320,10 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>Eliminar las habilidades: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>La puerta de enlace no alcanzó el estado esperado. Consulta los registros.</translation>
     </message>
 </context>
 <context>
@@ -7476,6 +7492,10 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
         <source>系统</source>
         <translation>Sistema</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>Sin sesiones</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7590,6 +7610,46 @@ Tema de la interfaz: %4 · Pre-seta por defecto: %5</translation>
     <message>
         <source>清空日志</source>
         <translation>Limpiar registro</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>A diario</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>Lun–vie</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>Cada hora</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>Los lunes</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>Día 1 del mes</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>Se aplica al reiniciar la puerta de enlace</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>Todos los perfiles</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>Actualizar</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Los cambios no se detectaron. ¿Estás seguro de que quieres cerrar?</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>Sin tareas</translation>
     </message>
 </context>
 <context>
@@ -10561,6 +10621,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>Éxito</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>Los cambios no se detectaron. ¿Estás seguro de que quieres cerrar?</translation>
     </message>
 </context>
 <context>

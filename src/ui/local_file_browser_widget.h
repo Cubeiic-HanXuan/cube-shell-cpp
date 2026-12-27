@@ -9,6 +9,7 @@
 #include <QList>
 #include <QStringList>
 #include <QWidget>
+#include <QtGlobal>
 
 #include <atomic>
 #include <memory>
@@ -48,10 +49,18 @@ public:
     // 先问一次"覆盖 / 跳过"；复制在后台线程进行，完成后刷新该目录并报告失败项。
     void copyFilesInto(const QStringList &sources, const QString &targetDir);
 
+    // 本地条目是否属于可从文件树执行的脚本扩展名白名单。
+    // 抽成静态纯函数便于单测，也避免把可执行位误当成脚本。
+    static bool looksLikeScript(const QString &name, bool isDir);
+    // 生成送入本机终端的命令行。路径始终经过当前平台的 shell 转义。
+    static QString scriptRunCommand(const QString &path, quint32 perm, bool isSymlink);
+
 signals:
     // “新建位于文件夹位置的终端窗口”：由外层（main_window）接线打开新本机终端。
     // 对应Python: cube-shell.py::open_local_terminal_in_selected_folder
     void newTerminalRequested(const QString &dir);
+    // “执行脚本”：由外层接线，把命令送到当前本机终端。
+    void terminalCommandRequested(const QString &command);
 
 private slots:
     void goUp();
@@ -72,6 +81,10 @@ private slots:
     void downloadSelected();      // 对应Python: downloadFile（本机=复制到目标目录）
     void uploadFiles();           // 对应Python: uploadFile（本机=复制进当前目录）
     void editSelected();          // 对应Python: editFile（is_local 分支）
+#ifdef CUBESHELL_WITH_LOCALPTY
+    // 把本地脚本交给当前本机终端执行。没有本地终端后端时随能力开关裁剪。
+    void runScriptSelected();
+#endif
     void createDirHere();         // 对应Python: createDir
     void createFileHere();        // 对应Python: createFile
     void refresh();               // 对应Python: refresh → refreshDirs

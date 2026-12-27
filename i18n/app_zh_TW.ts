@@ -7066,6 +7066,10 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>命令执行失败（退出码 %1）</source>
         <translation>命令執行失敗（退出碼 %1）</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>更多操作</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7293,6 +7297,14 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>第 %1 行：缺少鍵名後的冒號</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>當前有未保存的修改，重新載入會丟棄它們。繼續?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>檔案已由其他程式修改，請重新載入。</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7307,6 +7319,10 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>删除 Skill: %1</source>
         <translation>刪除 Skill: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>閘道狀態未如預期變更，請檢查記錄。</translation>
     </message>
 </context>
 <context>
@@ -7475,6 +7491,10 @@ Enter 發送，Shift+Enter 換行</translation>
         <source>系统</source>
         <translation>系統</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>尚無工作階段</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7589,6 +7609,46 @@ Enter 發送，Shift+Enter 換行</translation>
     <message>
         <source>清空日志</source>
         <translation>清空日誌</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>每天</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>週一至週五</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>每小時</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>每週一</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>每月 1 日</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>重新啟動閘道後生效</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>所有 Profile</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>重新整理</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>有未保存的內容，確定關閉嗎？</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>尚無工作</translation>
     </message>
 </context>
 <context>
@@ -10558,6 +10618,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>成功</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>有未保存的內容，確定關閉嗎？</translation>
     </message>
 </context>
 <context>

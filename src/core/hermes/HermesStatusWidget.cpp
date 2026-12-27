@@ -2,6 +2,9 @@
 // 对应Python: core/hermes/status_widget.py
 
 #include "widgets/LiveUiText.h"
+#include "widgets/FlowLayout.h"
+#include "util/UiIcons.h"
+#include <QRegularExpression>
 #include "hermes/HermesStatusWidget.h"
 
 #include "hermes/HermesBackend.h"
@@ -111,7 +114,7 @@ void HermesStatusWidget::buildUi()
     mainLayout->addLayout(cardsLayout);
 
     // --- 快速操作按钮区域 ---
-    auto *btnLayout = new QHBoxLayout();
+    auto *btnLayout = new FlowLayout(nullptr);
     btnLayout->setSpacing(8);
 
     m_refreshBtn = i18n::text(new QPushButton(this), [] { return tr("刷新状态"); });
@@ -136,6 +139,9 @@ void HermesStatusWidget::buildUi()
     connect(m_installBtn, &QPushButton::clicked,
             this, &HermesStatusWidget::onInstallHermes);
 
+    m_refreshBtn->setIcon(uiicon::icon(uiicon::Icon::Refresh));
+    m_doctorBtn->setIcon(uiicon::icon(uiicon::Icon::ActivityPulse));
+    theme::setVariant(m_installBtn, theme::Variant::Primary);
     theme::setVariant(m_startGwBtn, theme::Variant::Primary);
     theme::setVariant(m_stopGwBtn, theme::Variant::Danger);
     btnLayout->addWidget(m_refreshBtn);
@@ -144,7 +150,7 @@ void HermesStatusWidget::buildUi()
     btnLayout->addWidget(m_doctorBtn);
     btnLayout->addWidget(m_updateBtn);
     btnLayout->addWidget(m_installBtn);
-    btnLayout->addStretch();
+
     mainLayout->addLayout(btnLayout);
 
     mainLayout->addStretch();
@@ -155,16 +161,24 @@ HermesStatusWidget::StatusCard HermesStatusWidget::createCard(
     const QString &titleText, const QString &valueText, QWidget **frameOut)
 {
     auto *frame = new QFrame(this);
-    frame->setFrameShape(QFrame::StyledPanel);
+    frame->setObjectName("hermesStatusCard");
+    theme::bindStyle(frame, [](const theme::Tokens &t) {
+        return QStringLiteral("QFrame#hermesStatusCard { background: %1; border: 1px solid %2;"
+                              "border-radius: 8px; }").arg(theme::css(t.surface), theme::css(t.border));
+    });
     auto *cardLayout = new QVBoxLayout(frame);
     cardLayout->setContentsMargins(12, 10, 12, 10);
     cardLayout->setSpacing(6);
 
     auto *titleLabel = new QLabel(titleText, frame);
-    titleLabel->setFont(boldFont());
+    theme::setTone(titleLabel, theme::Tone::Muted);
 
     auto *valueLabel = new QLabel(valueText, frame);
     valueLabel->setStyleSheet(QStringLiteral("border: none;"));
+    valueLabel->setWordWrap(true);
+    valueLabel->setTextFormat(Qt::PlainText);
+    valueLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    valueLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     valueLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
     cardLayout->addWidget(titleLabel);
@@ -203,9 +217,12 @@ void HermesStatusWidget::refresh()
 // 对应Python: refresh_status
 void HermesStatusWidget::refreshStatus()
 {
-    if (!m_backend)
+    if (!m_backend || m_pendingChecks || processRunning())
         return;
+    m_pendingChecks = 2;
     setButtonsEnabled(false);
+    for (const auto &card : {m_cardInstall, m_cardVersion, m_cardGateway, m_cardApi})
+        setCardStatus(card, tr("检测中..."), kToneUnknown);
     runCommand({QStringLiteral("--version")}, tr("获取版本"),
                "handleVersionResult");
     runCommand({QStringLiteral("status")}, tr("获取状态"),
@@ -452,19 +469,28 @@ void HermesStatusWidget::runCommand(const QStringList &args,
     }
     HermesBackend *backend = m_backend;
     const QByteArray handlerName(handler);
+    const bool passive = handlerName != "handleCommandDone";
+    if (!passive)
+        setButtonsEnabled(false);
+    const auto command = args.first() == "--version" || args.first() == "update"
+        ? args : backend->scoped(args);
     const int timeout = timeoutMs < 0 ? HermesBackend::kDefaultTimeoutMs
                                       : timeoutMs;
-    m_futures.append(QtConcurrent::run(
-        [this, backend, args, description, handlerName, timeout]() {
-            const QString output = backend->execCli(args, timeout);
+    m_futures.append(m_backend->run(
+        [this, backend, command, passive, description, handlerName, timeout]() {
+            const auto result = backend->execCliDetailed(command, timeout);
+            const auto output = result.ok || result.stderrText.isEmpty() ? result.stdoutText : result.stderrText;
             // 回 UI 线程：先写日志，再分发给对应的结果回调
             QMetaObject::invokeMethod(this, [this, description, output,
-                                             handlerName]() {
-                appendLog(description, output);
+                                             passive, handlerName, ok = result.ok]() {
+                appendLog(description, output, passive && ok);
+                const QString data = ok ? output : QString();
                 QMetaObject::invokeMethod(this, handlerName.constData(),
                                           Qt::DirectConnection,
                                           Q_ARG(QString, description),
-                                          Q_ARG(QString, output));
+                                          Q_ARG(QString, data));
+                if (passive && --m_pendingChecks == 0)
+                    setButtonsEnabled(true);
             }, Qt::QueuedConnection);
         }));
 }
@@ -477,7 +503,7 @@ void HermesStatusWidget::appendStamped(const QString &text)
 }
 
 void HermesStatusWidget::appendLog(const QString &description,
-                                   const QString &output)
+                                   const QString &output, bool passive)
 {
     const QString timestamp = QDateTime::currentDateTime()
                                   .toString(QStringLiteral("HH:mm:ss"));
@@ -485,7 +511,10 @@ void HermesStatusWidget::appendLog(const QString &description,
     const QString trimmed = output.trimmed();
     if (!trimmed.isEmpty())
         entry += QLatin1Char('\n') + trimmed;
-    emit logMessage(entry);
+    if (passive)
+        emit statusLog(entry);
+    else
+        emit logMessage(entry);
 }
 
 // ---------------------------------------------------------------------------
@@ -498,7 +527,8 @@ void HermesStatusWidget::handleVersionResult(const QString &description,
 {
     Q_UNUSED(description);
     const QString trimmed = output.trimmed();
-    m_cardVersion.value->setText(trimmed.isEmpty() ? tr("未安装") : trimmed);
+    m_cardVersion.value->setText(trimmed.isEmpty() ? tr("未安装") : trimmed.section('\n', 0, 0));
+    m_cardVersion.value->setToolTip(trimmed);
     // 判断安装状态：有输出且不含 "not found" 视为已安装
     const bool installed = !trimmed.isEmpty()
         && !output.toLower().contains(QLatin1String("not found"));
@@ -514,33 +544,27 @@ void HermesStatusWidget::handleStatusResult(const QString &description,
                                             const QString &output)
 {
     Q_UNUSED(description);
-    const QString text = output.toLower();
+    // Only consume the service's own status line. "not running" is a stopped state.
+    const auto state = [&output](const QString &service) {
+        const QRegularExpression re(service + QStringLiteral(
+            R"([^\n]*?(?:\n\s*Status\s*:[^\n]*?)?\b(not running|not loaded|inactive|stopped|running)\b)"),
+            QRegularExpression::CaseInsensitiveOption);
+        return re.match(output).captured(1).toLower();
+    };
+    auto show = [this](const StatusCard &card, const QString &value) {
+        if (value == "running")
+            setCardStatus(card, tr("运行中"), kToneOk);
+        else if (!value.isEmpty())
+            setCardStatus(card, tr("已停止"), kToneFail);
+        else
+            setCardStatus(card, tr("未知"), kToneUnknown);
+    };
+    const auto gateway = state(QStringLiteral("Gateway"));
+    show(m_cardGateway, gateway);
+    show(m_cardApi, state(QStringLiteral("API[ _-]Server")));
+    m_startGwBtn->setVisible(gateway != "running");
+    m_stopGwBtn->setVisible(gateway.isEmpty() || gateway == "running");
 
-    // 解析网关状态
-    if (text.contains(QLatin1String("gateway"))
-        && text.contains(QLatin1String("running"))) {
-        setCardStatus(m_cardGateway, tr("运行中"), kToneOk);
-    } else if (text.contains(QLatin1String("gateway"))
-               && (text.contains(QLatin1String("stopped"))
-                   || text.contains(QLatin1String("inactive")))) {
-        setCardStatus(m_cardGateway, tr("已停止"), kToneFail);
-    } else {
-        setCardStatus(m_cardGateway, tr("未知"), kToneUnknown);
-    }
-
-    // 解析 API Server 状态
-    if (text.contains(QLatin1String("api"))
-        && text.contains(QLatin1String("running"))) {
-        setCardStatus(m_cardApi, tr("运行中"), kToneOk);
-    } else if (text.contains(QLatin1String("api"))
-               && (text.contains(QLatin1String("stopped"))
-                   || text.contains(QLatin1String("inactive")))) {
-        setCardStatus(m_cardApi, tr("已停止"), kToneFail);
-    } else {
-        setCardStatus(m_cardApi, tr("未知"), kToneUnknown);
-    }
-
-    setButtonsEnabled(true);
 }
 
 // 对应Python: _on_command_done — 通用命令完成后自动刷新状态

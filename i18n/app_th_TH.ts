@@ -7138,6 +7138,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>คำสั่งล้มเหลว (รหัสออก %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>การกระทําเพิ่มเติม</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7365,6 +7369,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>สาย %1 : ปิดคอหลังจากกุญแจ</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>มีการเปลี่ยนแปลงที่ไม่ได้บันทึก การดาวน์โหลดจะถูกลบพวกเขา. ต่อไป?</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>ไฟล์ถูกแก้ไขจากภายนอก โปรดโหลดใหม่</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7379,6 +7391,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>การกําจัดทักษะ: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>เกตเวย์ไม่ได้อยู่ในสถานะที่คาดไว้ โปรดตรวจสอบบันทึก</translation>
     </message>
 </context>
 <context>
@@ -7547,6 +7563,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>ระบบ</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>ยังไม่มีเซสชัน</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7661,6 +7681,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>ล้างบันทึก</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>ทุกวัน</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>จ.–ศ.</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>ทุกชั่วโมง</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>ทุกวันจันทร์</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>วันที่ 1 ของเดือน</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>มีผลหลังจากรีสตาร์ตเกตเวย์</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>ทุกโปรไฟล์</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>รีเฟรช</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>การเปลี่ยนแปลงที่ไม่ได้รับการตรวจสอบ คุณแน่ใจว่าคุณต้องการปิด</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>ยังไม่มีงาน</translation>
     </message>
 </context>
 <context>
@@ -10630,6 +10690,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>สำเร็จ</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>การเปลี่ยนแปลงที่ไม่ได้รับการตรวจสอบ คุณแน่ใจว่าคุณต้องการปิด</translation>
     </message>
 </context>
 <context>

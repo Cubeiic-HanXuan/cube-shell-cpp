@@ -7143,6 +7143,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>命令执行失败（退出码 %1）</source>
         <translation>فشل تنفيذ الأمر (رمز الخروج %1)</translation>
     </message>
+    <message>
+        <source>更多操作</source>
+        <translation>المزيد من الإجراءات</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesConfigWidget</name>
@@ -7370,6 +7374,14 @@ Enter 发送，Shift+Enter 换行</source>
         <source>第 %1 行：缺少键名后的冒号</source>
         <translation>الخط %1 : القضيب المفقود بعد المفتاح</translation>
     </message>
+    <message>
+        <source>当前有未保存的修改，重新载入会丢弃它们。继续?</source>
+        <translation>هناك تغييرات غير محذوفة.سيتم إعادة تحميلها.مواصلة؟</translation>
+    </message>
+    <message>
+        <source>文件已被外部修改，请重新载入。</source>
+        <translation>تم تعديل الملف خارجيًا. أعد تحميله.</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesGateway</name>
@@ -7384,6 +7396,10 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>删除 Skill: %1</source>
         <translation>إزالة المهارات: %1</translation>
+    </message>
+    <message>
+        <source>网关状态未按预期改变，请检查日志。</source>
+        <translation>لم تصل البوابة إلى الحالة المتوقعة. تحقّق من السجلات.</translation>
     </message>
 </context>
 <context>
@@ -7552,6 +7568,10 @@ Enter 发送，Shift+Enter 换行</source>
         <source>系统</source>
         <translation>النظام</translation>
     </message>
+    <message>
+        <source>暂无会话</source>
+        <translation>لا توجد جلسات</translation>
+    </message>
 </context>
 <context>
     <name>cubeshell::HermesPanel</name>
@@ -7666,6 +7686,46 @@ Enter 发送，Shift+Enter 换行</source>
     <message>
         <source>清空日志</source>
         <translation>مسح السجل</translation>
+    </message>
+    <message>
+        <source>每天</source>
+        <translation>يوميًا</translation>
+    </message>
+    <message>
+        <source>周一至周五</source>
+        <translation>الاثنين–الجمعة</translation>
+    </message>
+    <message>
+        <source>每小时</source>
+        <translation>كل ساعة</translation>
+    </message>
+    <message>
+        <source>每周一</source>
+        <translation>كل اثنين</translation>
+    </message>
+    <message>
+        <source>每月 1 日</source>
+        <translation>أول كل شهر</translation>
+    </message>
+    <message>
+        <source>重启网关后生效</source>
+        <translation>يسري بعد إعادة تشغيل البوابة</translation>
+    </message>
+    <message>
+        <source>所有 Profile</source>
+        <translation>كل الملفات الشخصية</translation>
+    </message>
+    <message>
+        <source>刷新</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>التغيرات غير المكتشفة.هل أنت متأكد من أنك تريد إغلاق؟</translation>
+    </message>
+    <message>
+        <source>暂无任务</source>
+        <translation>لا توجد مهام</translation>
     </message>
 </context>
 <context>
@@ -10645,6 +10705,10 @@ PID: %2</translation>
     <message>
         <source>成功</source>
         <translation>نجاح</translation>
+    </message>
+    <message>
+        <source>有未保存的内容，确定关闭吗？</source>
+        <translation>التغيرات غير المكتشفة.هل أنت متأكد من أنك تريد إغلاق؟</translation>
     </message>
 </context>
 <context>

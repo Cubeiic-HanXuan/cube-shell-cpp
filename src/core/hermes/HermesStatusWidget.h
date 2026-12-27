@@ -41,10 +41,12 @@ public:
 
     // 调用 CLI 获取各项状态信息 对应Python: refresh_status
     void refreshStatus();
+    bool processRunning() const { return m_taskProcess && m_taskProcess->state() != QProcess::NotRunning; }
 
 signals:
     // 统一上抛至 HermesPanel 底部可折叠共享日志抽屉，消除状态页与面板的双日志叠加。
     void logMessage(const QString &line);
+    void statusLog(const QString &line);
 
 private slots:
     void onStartGateway();      // 对应Python: _start_gateway
@@ -71,7 +73,7 @@ private:
                        const QString &color);
     void setButtonsEnabled(bool enabled);
     void updateInstallButtonVisibility(bool installed);
-    void appendLog(const QString &description, const QString &output);
+    void appendLog(const QString &description, const QString &output, bool passive);
     // 带时间戳的单行日志
     void appendStamped(const QString &text);
     // 进程输出：按行切分后写入，保留未完成的尾部
@@ -109,6 +111,7 @@ private:
     QPushButton *m_updateBtn = nullptr;
     QPushButton *m_installBtn = nullptr;
 
+    int m_pendingChecks = 0;
     QProcess *m_taskProcess = nullptr;
     TaskKind m_taskKind = TaskKind::Update;
     QString m_taskBuffer;   // 未以换行结束的尾部输出

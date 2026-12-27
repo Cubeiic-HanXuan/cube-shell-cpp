@@ -20,6 +20,9 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QFuture>
+#include <QMutex>
+#include <functional>
 #include <QList>
 #include <QObject>
 #include <QPair>
@@ -70,6 +73,15 @@ public:
     void setRemoteExecutor(CommandExecutor *executor);
     bool isRemote() const { return m_executor != nullptr; }
 
+    // The panel changes scope only after all queued I/O and UI callbacks finish.
+    QFuture<void> run(std::function<void()> work);
+    bool busy() const { return m_pending != 0; }
+    void setProfile(const QString &name) { m_profile = name; }
+    QString profile() const { return m_profile; }
+    QStringList scoped(const QStringList &args) const;
+    static QString profileDirectory(const QString &root, const QString &name);
+    QString profileHome();
+
     // --- CLI ---
 
     struct CliResult {
@@ -79,6 +91,7 @@ public:
         QString stderrText;
     };
 
+    CliResult execSkillUninstall(const QString &name);
     // Run `hermes <args>` and return stdout (blocking, worker-thread safe).
     // 对应Python: LocalBackend.exec_cli / RemoteBackend.exec_cli
     QString execCli(const QStringList &args, int timeoutMs = kDefaultTimeoutMs);
@@ -118,10 +131,7 @@ public:
     // 对应Python: read_sqlite 返回的 dict 行
     struct SqliteRow { QHash<QString, QString> columns; };
 
-    // Run `sqlite3 -separator "|" -header <dbPath> <sql>` (QProcess locally,
-    // CommandExecutor remotely — same split as execCli) and parse the
-    // pipe-separated output. Failures log a qWarning() and yield an empty
-    // list; never throws/crashes.
+    // Query sqlite3 locally or through the SSH executor, preferring JSON for multiline data.
     // 对应Python: LocalBackend.read_sqlite / RemoteBackend.read_sqlite
     QList<SqliteRow> readSqlite(const QString &dbPath, const QString &sql);
 
@@ -143,13 +153,18 @@ public:
     static QString parseApiServerKey(const QString &envContent);
 
 signals:
+    void busyChanged(bool busy);
     // SSE stream lifecycle (emitted on this object's thread).
     void sseEvent(const QString &event, const QString &data);
     void sseFinished();
     void sseError(const QString &message);
 
 private:
+    CliResult runCli(const QStringList &args, int timeoutMs, bool confirmUninstall);
     QString findHermesBin() const;
+    QString m_profile = QStringLiteral("default");
+    int m_pending = 0;
+    mutable QMutex m_cacheMutex;
     QString shellQuote(const QString &s) const;
 
     CommandExecutor *m_executor = nullptr; // not owned
